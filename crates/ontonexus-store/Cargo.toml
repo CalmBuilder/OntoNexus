@@ -1,0 +1,24 @@
+[package]
+name = "ontonexus-store"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+ontonexus-core.workspace = true
+ontonexus-ingest.workspace = true
+ontonexus-reason.workspace = true
+# 物化把属性的值按 datatype 与单位读成数、日期（`attribute_value`）
+ontonexus-extract = { path = "../ontonexus-extract" }
+serde.workspace = true
+pgvector.workspace = true
+futures-util.workspace = true
+cron.workspace = true
+sqlx.workspace = true
+tokio.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+sha2.workspace = true
+chrono.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+url = "2.5.8"

@@ -1,0 +1,8787 @@
+{
+ "seed": 1,
+ "docs": [
+  {
+   "filename": "ontonexus-000.txt",
+   "entities": [
+    {
+     "names": [
+      "Helios Robotics"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "robotics company"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Alderport"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Norland"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "2012"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Alice Chen"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Atlas Index"
+     ],
+     "type": "MISC"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P17",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P571",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P740",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P112",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 5,
+     "r": "P108",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P1056",
+     "t": 6,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-001.txt",
+   "entities": [
+    {
+     "names": [
+      "Blue Harbor Labs"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "research laboratory"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Bramford"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Valdoria"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "2008"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Bruno Weiss"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Coral Engine"
+     ],
+     "type": "MISC"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P17",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P571",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P740",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P112",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 5,
+     "r": "P108",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P1056",
+     "t": 6,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-002.txt",
+   "entities": [
+    {
+     "names": [
+      "Northwind Analytics"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "analytics company"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Cinder Bay"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Kestrel Union"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "2015"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Carla Mendes"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Drift Protocol"
+     ],
+     "type": "MISC"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P17",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P571",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P740",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P112",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 5,
+     "r": "P108",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P1056",
+     "t": 6,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-003.txt",
+   "entities": [
+    {
+     "names": [
+      "Cobalt Energy"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "energy company"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Dunmere"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Mirelia"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "2004"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Darius Cole"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Ember Report"
+     ],
+     "type": "MISC"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P17",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P571",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P740",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P112",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 5,
+     "r": "P108",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P1056",
+     "t": 6,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-004.txt",
+   "entities": [
+    {
+     "names": [
+      "Aster Press"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "publishing house"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Elmsworth"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Sundara"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "1998"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Elena Rossi"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Field Notes Quarterly"
+     ],
+     "type": "MISC"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P17",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P571",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P740",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P112",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 5,
+     "r": "P108",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P1056",
+     "t": 6,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-005.txt",
+   "entities": [
+    {
+     "names": [
+      "Lumen University"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "university"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Alderport"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Norland"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "1920"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Farid Khan"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Glasshouse Project"
+     ],
+     "type": "MISC"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P17",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P571",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P740",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P112",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 5,
+     "r": "P108",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P1056",
+     "t": 6,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-006.txt",
+   "entities": [
+    {
+     "names": [
+      "Kestrel Institute"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "research institute"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Cinder Bay"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Kestrel Union"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "1965"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Grace Okafor"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Harbor Standard"
+     ],
+     "type": "MISC"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P17",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P571",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P740",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P112",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 5,
+     "r": "P108",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P1056",
+     "t": 6,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-007.txt",
+   "entities": [
+    {
+     "names": [
+      "Orchid Bio"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "biotechnology company"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Bramford"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Valdoria"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "2011"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Hugo Lind"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Ivory Dataset"
+     ],
+     "type": "MISC"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P17",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P571",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P740",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P112",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 5,
+     "r": "P108",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P1056",
+     "t": 6,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-008.txt",
+   "entities": [
+    {
+     "names": [
+      "Vesper Media"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "media company"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Dunmere"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Mirelia"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "2006"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Iris Novak"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Jasper Platform"
+     ],
+     "type": "MISC"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P17",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P571",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P740",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P112",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 5,
+     "r": "P108",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P1056",
+     "t": 6,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-009.txt",
+   "entities": [
+    {
+     "names": [
+      "Solstice Foundation"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "foundation"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Elmsworth"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Sundara"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "2001"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Jonas Berg"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Kingfisher Study"
+     ],
+     "type": "MISC"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P17",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P571",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P740",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P112",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 5,
+     "r": "P108",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P1056",
+     "t": 6,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-010.txt",
+   "entities": [
+    {
+     "names": [
+      "Redwood Systems"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "software company"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Alderport"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Norland"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "2017"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Keiko Sato"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Lantern Model"
+     ],
+     "type": "MISC"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P17",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P571",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P740",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P112",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 5,
+     "r": "P108",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P1056",
+     "t": 6,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-011.txt",
+   "entities": [
+    {
+     "names": [
+      "Quartz Works"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "manufacturing company"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Bramford"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Valdoria"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "1995"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Liam Walsh"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Meridian Archive"
+     ],
+     "type": "MISC"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P17",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P571",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P740",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P112",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 5,
+     "r": "P108",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P1056",
+     "t": 6,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-012.txt",
+   "entities": [
+    {
+     "names": [
+      "Juniper Health"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "healthcare company"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Cinder Bay"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Kestrel Union"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "2013"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Maya Patel"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Northstar Ledger"
+     ],
+     "type": "MISC"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P17",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P571",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P740",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P112",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 5,
+     "r": "P108",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P1056",
+     "t": 6,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-013.txt",
+   "entities": [
+    {
+     "names": [
+      "Atlas Logistics"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "logistics company"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Dunmere"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Mirelia"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "2002"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Nora Silva"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Opal Registry"
+     ],
+     "type": "MISC"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P17",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P571",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P740",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P112",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 5,
+     "r": "P108",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P1056",
+     "t": 6,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-014.txt",
+   "entities": [
+    {
+     "names": [
+      "Tidewater Finance"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "financial company"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Elmsworth"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Sundara"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "2009"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Omar Haddad"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Prism Survey"
+     ],
+     "type": "MISC"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P17",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P571",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P740",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P112",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 5,
+     "r": "P108",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P1056",
+     "t": 6,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-015.txt",
+   "entities": [
+    {
+     "names": [
+      "Helios Robotics"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Alderport"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Norland"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Atlas Index"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2012"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P131",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P159",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P17",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P123",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P571",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-016.txt",
+   "entities": [
+    {
+     "names": [
+      "Blue Harbor Labs"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Bramford"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Valdoria"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Coral Engine"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2008"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P131",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P159",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P17",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P123",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P571",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-017.txt",
+   "entities": [
+    {
+     "names": [
+      "Northwind Analytics"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Cinder Bay"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Kestrel Union"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Drift Protocol"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2015"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P131",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P159",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P17",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P123",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P571",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-018.txt",
+   "entities": [
+    {
+     "names": [
+      "Cobalt Energy"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Dunmere"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Mirelia"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Ember Report"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2004"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P131",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P159",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P17",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P123",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P571",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-019.txt",
+   "entities": [
+    {
+     "names": [
+      "Aster Press"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Elmsworth"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Sundara"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Field Notes Quarterly"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "1998"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P131",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P159",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P17",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P123",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P571",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-020.txt",
+   "entities": [
+    {
+     "names": [
+      "Lumen University"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Alderport"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Norland"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Glasshouse Project"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "1920"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P131",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P159",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P17",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P123",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P571",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-021.txt",
+   "entities": [
+    {
+     "names": [
+      "Kestrel Institute"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Cinder Bay"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Kestrel Union"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Harbor Standard"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "1965"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P131",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P159",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P17",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P123",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P571",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-022.txt",
+   "entities": [
+    {
+     "names": [
+      "Orchid Bio"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Bramford"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Valdoria"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Ivory Dataset"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2011"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P131",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P159",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P17",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P123",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P571",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-023.txt",
+   "entities": [
+    {
+     "names": [
+      "Vesper Media"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Dunmere"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Mirelia"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Jasper Platform"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2006"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P131",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P159",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P17",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P123",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P571",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-024.txt",
+   "entities": [
+    {
+     "names": [
+      "Solstice Foundation"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Elmsworth"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Sundara"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Kingfisher Study"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2001"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P131",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P159",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P17",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P123",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P571",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-025.txt",
+   "entities": [
+    {
+     "names": [
+      "Redwood Systems"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Alderport"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Norland"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Lantern Model"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2017"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P131",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P159",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P17",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P123",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P571",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-026.txt",
+   "entities": [
+    {
+     "names": [
+      "Quartz Works"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Bramford"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Valdoria"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Meridian Archive"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "1995"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P131",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P159",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P17",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P123",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P571",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-027.txt",
+   "entities": [
+    {
+     "names": [
+      "Juniper Health"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Cinder Bay"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Kestrel Union"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Northstar Ledger"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2013"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P131",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P159",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P17",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P123",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P571",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-028.txt",
+   "entities": [
+    {
+     "names": [
+      "Atlas Logistics"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Dunmere"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Mirelia"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Opal Registry"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2002"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P131",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P159",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P17",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P123",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P571",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-029.txt",
+   "entities": [
+    {
+     "names": [
+      "Tidewater Finance"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Elmsworth"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Sundara"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Prism Survey"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2009"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P131",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P159",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P17",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P123",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P571",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-030.txt",
+   "entities": [
+    {
+     "names": [
+      "Alice Chen"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "14 March 1980"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Alderport"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Norland"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Lumen University"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Helios Robotics"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Bruno Weiss"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Atlas Index"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2014"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P569",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P19",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P69",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P26",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P577",
+     "t": 8,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-031.txt",
+   "entities": [
+    {
+     "names": [
+      "Bruno Weiss"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "2 July 1975"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Bramford"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Valdoria"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Kestrel Institute"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Blue Harbor Labs"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Alice Chen"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Coral Engine"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2016"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P569",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P19",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P69",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P26",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P577",
+     "t": 8,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-032.txt",
+   "entities": [
+    {
+     "names": [
+      "Carla Mendes"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "9 November 1986"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Cinder Bay"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Kestrel Union"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Orchid College"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Northwind Analytics"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Darius Cole"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Drift Protocol"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2018"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P569",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P19",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P69",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P26",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P577",
+     "t": 8,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-033.txt",
+   "entities": [
+    {
+     "names": [
+      "Darius Cole"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "21 January 1972"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Dunmere"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Mirelia"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Solstice Academy"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Cobalt Energy"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Elena Rossi"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Ember Report"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2015"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P569",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P19",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P69",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P26",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P577",
+     "t": 8,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-034.txt",
+   "entities": [
+    {
+     "names": [
+      "Elena Rossi"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "30 May 1978"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Elmsworth"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Sundara"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Lumen University"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Aster Press"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Farid Khan"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Field Notes Quarterly"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2017"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P569",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P19",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P69",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P26",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P577",
+     "t": 8,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-035.txt",
+   "entities": [
+    {
+     "names": [
+      "Farid Khan"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "18 August 1969"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Alderport"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Norland"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Kestrel Institute"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Lumen University"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Grace Okafor"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Glasshouse Project"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2012"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P569",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P19",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P69",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P26",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P577",
+     "t": 8,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-036.txt",
+   "entities": [
+    {
+     "names": [
+      "Grace Okafor"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "5 December 1974"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Cinder Bay"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Kestrel Union"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Orchid College"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Kestrel Institute"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Hugo Lind"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Harbor Standard"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2019"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P569",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P19",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P69",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P26",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P577",
+     "t": 8,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-037.txt",
+   "entities": [
+    {
+     "names": [
+      "Hugo Lind"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "27 February 1983"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Bramford"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Valdoria"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Lumen University"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Orchid Bio"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Iris Novak"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Ivory Dataset"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2020"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P569",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P19",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P69",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P26",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P577",
+     "t": 8,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-038.txt",
+   "entities": [
+    {
+     "names": [
+      "Iris Novak"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "11 October 1981"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Dunmere"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Mirelia"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Solstice Academy"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Vesper Media"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Jonas Berg"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Jasper Platform"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2021"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P569",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P19",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P69",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P26",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P577",
+     "t": 8,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-039.txt",
+   "entities": [
+    {
+     "names": [
+      "Jonas Berg"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "3 April 1977"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Elmsworth"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Sundara"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Kestrel Institute"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Solstice Foundation"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Keiko Sato"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Kingfisher Study"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2018"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P569",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P19",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P69",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P26",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P577",
+     "t": 8,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-040.txt",
+   "entities": [
+    {
+     "names": [
+      "Keiko Sato"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "16 June 1988"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Alderport"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Norland"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Orchid College"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Redwood Systems"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Liam Walsh"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Lantern Model"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2022"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P569",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P19",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P69",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P26",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P577",
+     "t": 8,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-041.txt",
+   "entities": [
+    {
+     "names": [
+      "Liam Walsh"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "25 September 1970"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Bramford"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Valdoria"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Lumen University"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Quartz Works"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Maya Patel"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Meridian Archive"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2013"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P569",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P19",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P69",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P26",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P577",
+     "t": 8,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-042.txt",
+   "entities": [
+    {
+     "names": [
+      "Maya Patel"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "8 January 1985"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Cinder Bay"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Kestrel Union"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Solstice Academy"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Juniper Health"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Nora Silva"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Northstar Ledger"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2019"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P569",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P19",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P69",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P26",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P577",
+     "t": 8,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-043.txt",
+   "entities": [
+    {
+     "names": [
+      "Nora Silva"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "19 July 1979"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Dunmere"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Mirelia"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Orchid College"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Atlas Logistics"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Omar Haddad"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Opal Registry"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2016"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P569",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P19",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P69",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P26",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P577",
+     "t": 8,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-044.txt",
+   "entities": [
+    {
+     "names": [
+      "Omar Haddad"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "12 November 1982"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Elmsworth"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Sundara"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Kestrel Institute"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Tidewater Finance"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Priya Rao"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Prism Survey"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2014"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P569",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P19",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P69",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P26",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P577",
+     "t": 8,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-045.txt",
+   "entities": [
+    {
+     "names": [
+      "Priya Rao"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "6 May 1990"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Alderport"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Norland"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Lumen University"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Helios Robotics"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Alice Chen"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Atlas Index"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2023"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P569",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P19",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P69",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P26",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 7,
+     "r": "P577",
+     "t": 8,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-046.txt",
+   "entities": [
+    {
+     "names": [
+      "Alice Chen"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Helios Robotics"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Alderport"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Norland"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Atlas Index"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Lumen University"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2014"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P123",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P577",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P800",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-047.txt",
+   "entities": [
+    {
+     "names": [
+      "Bruno Weiss"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Blue Harbor Labs"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Bramford"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Valdoria"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Coral Engine"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Kestrel Institute"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2016"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P123",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P577",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P800",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-048.txt",
+   "entities": [
+    {
+     "names": [
+      "Carla Mendes"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Northwind Analytics"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Cinder Bay"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Kestrel Union"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Drift Protocol"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Orchid College"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2018"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P123",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P577",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P800",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-049.txt",
+   "entities": [
+    {
+     "names": [
+      "Darius Cole"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Cobalt Energy"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Dunmere"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Mirelia"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Ember Report"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Solstice Academy"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2015"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P123",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P577",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P800",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-050.txt",
+   "entities": [
+    {
+     "names": [
+      "Elena Rossi"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Aster Press"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Elmsworth"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Sundara"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Field Notes Quarterly"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Lumen University"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2017"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P123",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P577",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P800",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-051.txt",
+   "entities": [
+    {
+     "names": [
+      "Farid Khan"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Lumen University"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Alderport"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Norland"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Glasshouse Project"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Kestrel Institute"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2012"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P123",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P577",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P800",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-052.txt",
+   "entities": [
+    {
+     "names": [
+      "Grace Okafor"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Kestrel Institute"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Cinder Bay"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Kestrel Union"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Harbor Standard"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Orchid College"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2019"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P123",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P577",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P800",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-053.txt",
+   "entities": [
+    {
+     "names": [
+      "Hugo Lind"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Orchid Bio"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Bramford"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Valdoria"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Ivory Dataset"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Lumen University"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2020"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P123",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P577",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P800",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-054.txt",
+   "entities": [
+    {
+     "names": [
+      "Iris Novak"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Vesper Media"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Dunmere"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Mirelia"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Jasper Platform"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Solstice Academy"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2021"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P123",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P577",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P800",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-055.txt",
+   "entities": [
+    {
+     "names": [
+      "Jonas Berg"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Solstice Foundation"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Elmsworth"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Sundara"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Kingfisher Study"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Kestrel Institute"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2018"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P123",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P577",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P800",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-056.txt",
+   "entities": [
+    {
+     "names": [
+      "Keiko Sato"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Redwood Systems"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Alderport"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Norland"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Lantern Model"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Orchid College"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2022"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P123",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P577",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P800",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-057.txt",
+   "entities": [
+    {
+     "names": [
+      "Liam Walsh"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Quartz Works"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Bramford"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Valdoria"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Meridian Archive"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Lumen University"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2013"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P123",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P577",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P800",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-058.txt",
+   "entities": [
+    {
+     "names": [
+      "Maya Patel"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Juniper Health"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Cinder Bay"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Kestrel Union"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Northstar Ledger"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Solstice Academy"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2019"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P123",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P577",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P800",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-059.txt",
+   "entities": [
+    {
+     "names": [
+      "Nora Silva"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Atlas Logistics"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Dunmere"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Mirelia"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Opal Registry"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Orchid College"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2016"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P123",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P577",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P800",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-060.txt",
+   "entities": [
+    {
+     "names": [
+      "Omar Haddad"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Tidewater Finance"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Elmsworth"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Sundara"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Prism Survey"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Kestrel Institute"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2014"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P123",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P577",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P800",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-061.txt",
+   "entities": [
+    {
+     "names": [
+      "Priya Rao"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Helios Robotics"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Alderport"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Norland"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Atlas Index"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Lumen University"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2023"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P108",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P159",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P27",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P50",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P123",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P577",
+     "t": 6,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P800",
+     "t": 4,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-062.txt",
+   "entities": [
+    {
+     "names": [
+      "Atlas Index"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "technical report"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Alice Chen"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Aster Press"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2014"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Alderport"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Norland"
+     ],
+     "type": "LOC"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P50",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P123",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P577",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P159",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P17",
+     "t": 6,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-063.txt",
+   "entities": [
+    {
+     "names": [
+      "Coral Engine"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "software platform"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Bruno Weiss"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Aster Press"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2016"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Bramford"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Valdoria"
+     ],
+     "type": "LOC"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P50",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P123",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P577",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P159",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P17",
+     "t": 6,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-064.txt",
+   "entities": [
+    {
+     "names": [
+      "Drift Protocol"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "data standard"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Carla Mendes"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Vesper Media"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2018"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Cinder Bay"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Kestrel Union"
+     ],
+     "type": "LOC"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P50",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P123",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P577",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P159",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P17",
+     "t": 6,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-065.txt",
+   "entities": [
+    {
+     "names": [
+      "Ember Report"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "annual report"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Darius Cole"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Aster Press"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2015"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Dunmere"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Mirelia"
+     ],
+     "type": "LOC"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P50",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P123",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P577",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P159",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P17",
+     "t": 6,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-066.txt",
+   "entities": [
+    {
+     "names": [
+      "Field Notes Quarterly"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "academic journal"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Elena Rossi"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Aster Press"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2017"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Elmsworth"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Sundara"
+     ],
+     "type": "LOC"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P50",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P123",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P577",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P159",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P17",
+     "t": 6,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-067.txt",
+   "entities": [
+    {
+     "names": [
+      "Glasshouse Project"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "research project"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Farid Khan"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Lumen University"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2012"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Alderport"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Norland"
+     ],
+     "type": "LOC"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P50",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P123",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P577",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P159",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P17",
+     "t": 6,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-068.txt",
+   "entities": [
+    {
+     "names": [
+      "Harbor Standard"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "technical standard"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Grace Okafor"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Kestrel Institute"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2019"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Cinder Bay"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Kestrel Union"
+     ],
+     "type": "LOC"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P50",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P123",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P577",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P159",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P17",
+     "t": 6,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-069.txt",
+   "entities": [
+    {
+     "names": [
+      "Ivory Dataset"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "open dataset"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Hugo Lind"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Orchid Bio"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2020"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Bramford"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Valdoria"
+     ],
+     "type": "LOC"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P50",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P123",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P577",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P159",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P17",
+     "t": 6,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-070.txt",
+   "entities": [
+    {
+     "names": [
+      "Jasper Platform"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "software platform"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Iris Novak"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Vesper Media"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2021"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Dunmere"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Mirelia"
+     ],
+     "type": "LOC"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P50",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P123",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P577",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P159",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P17",
+     "t": 6,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-071.txt",
+   "entities": [
+    {
+     "names": [
+      "Kingfisher Study"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "clinical study"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Jonas Berg"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Solstice Foundation"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2018"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Elmsworth"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Sundara"
+     ],
+     "type": "LOC"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P50",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P123",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P577",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P159",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P17",
+     "t": 6,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-072.txt",
+   "entities": [
+    {
+     "names": [
+      "Lantern Model"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "machine learning model"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Keiko Sato"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Redwood Systems"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2022"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Alderport"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Norland"
+     ],
+     "type": "LOC"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P50",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P123",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P577",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P159",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P17",
+     "t": 6,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-073.txt",
+   "entities": [
+    {
+     "names": [
+      "Meridian Archive"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "digital archive"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Liam Walsh"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Quartz Works"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2013"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Bramford"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Valdoria"
+     ],
+     "type": "LOC"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P50",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P123",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P577",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P159",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P17",
+     "t": 6,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-074.txt",
+   "entities": [
+    {
+     "names": [
+      "Northstar Ledger"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "accounting standard"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Maya Patel"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Juniper Health"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2019"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Cinder Bay"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Kestrel Union"
+     ],
+     "type": "LOC"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P50",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P123",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P577",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P159",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P17",
+     "t": 6,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-075.txt",
+   "entities": [
+    {
+     "names": [
+      "Opal Registry"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "public registry"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Nora Silva"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Atlas Logistics"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2016"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Dunmere"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Mirelia"
+     ],
+     "type": "LOC"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P50",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P123",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P577",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P159",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P17",
+     "t": 6,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-076.txt",
+   "entities": [
+    {
+     "names": [
+      "Prism Survey"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "market survey"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Omar Haddad"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Tidewater Finance"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2014"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Elmsworth"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Sundara"
+     ],
+     "type": "LOC"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P50",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P123",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 0,
+     "r": "P577",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P159",
+     "t": 5,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P17",
+     "t": 6,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-077.txt",
+   "entities": [
+    {
+     "names": [
+      "Alderport"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Norland"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Helios Robotics"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Alice Chen"
+     ],
+     "type": "PER"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P131",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P150",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P159",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P19",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P27",
+     "t": 1,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-078.txt",
+   "entities": [
+    {
+     "names": [
+      "Bramford"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Valdoria"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Blue Harbor Labs"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Bruno Weiss"
+     ],
+     "type": "PER"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P131",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P150",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P159",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P19",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P27",
+     "t": 1,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-079.txt",
+   "entities": [
+    {
+     "names": [
+      "Cinder Bay"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Kestrel Union"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Northwind Analytics"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Carla Mendes"
+     ],
+     "type": "PER"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P131",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P150",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P159",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P19",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P27",
+     "t": 1,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-080.txt",
+   "entities": [
+    {
+     "names": [
+      "Dunmere"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Mirelia"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Cobalt Energy"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Darius Cole"
+     ],
+     "type": "PER"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P131",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P150",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P159",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P19",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P27",
+     "t": 1,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-081.txt",
+   "entities": [
+    {
+     "names": [
+      "Elmsworth"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Sundara"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Aster Press"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Elena Rossi"
+     ],
+     "type": "PER"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P131",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P150",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P159",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P19",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 3,
+     "r": "P27",
+     "t": 1,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-082.txt",
+   "entities": [
+    {
+     "names": [
+      "Norland"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Alderport"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Helios Robotics"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2012"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Alice Chen"
+     ],
+     "type": "PER"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P150",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P1376",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P17",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P571",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P27",
+     "t": 0,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-083.txt",
+   "entities": [
+    {
+     "names": [
+      "Valdoria"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Bramford"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Blue Harbor Labs"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2008"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Bruno Weiss"
+     ],
+     "type": "PER"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P150",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P1376",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P17",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P571",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P27",
+     "t": 0,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-084.txt",
+   "entities": [
+    {
+     "names": [
+      "Kestrel Union"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Cinder Bay"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Northwind Analytics"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2015"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Carla Mendes"
+     ],
+     "type": "PER"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P150",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P1376",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P17",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P571",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P27",
+     "t": 0,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-085.txt",
+   "entities": [
+    {
+     "names": [
+      "Mirelia"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Dunmere"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Cobalt Energy"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "2004"
+     ],
+     "type": "TIME"
+    },
+    {
+     "names": [
+      "Darius Cole"
+     ],
+     "type": "PER"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P150",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P1376",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P17",
+     "t": 0,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P571",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 4,
+     "r": "P27",
+     "t": 0,
+     "same_sentence": true
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-086.txt",
+   "entities": [
+    {
+     "names": [
+      "Atlas Index"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Alice Chen"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Aster Press"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Alderport"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Norland"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "technical report"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2014"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P50",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P108",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P159",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P17",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P123",
+     "t": 0,
+     "same_sentence": false
+    },
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 5,
+     "same_sentence": false
+    },
+    {
+     "h": 0,
+     "r": "P577",
+     "t": 6,
+     "same_sentence": false
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-087.txt",
+   "entities": [
+    {
+     "names": [
+      "Coral Engine"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Bruno Weiss"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Aster Press"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Bramford"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Valdoria"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "software platform"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2016"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P50",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P108",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P159",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P17",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P123",
+     "t": 0,
+     "same_sentence": false
+    },
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 5,
+     "same_sentence": false
+    },
+    {
+     "h": 0,
+     "r": "P577",
+     "t": 6,
+     "same_sentence": false
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-088.txt",
+   "entities": [
+    {
+     "names": [
+      "Drift Protocol"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Carla Mendes"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Vesper Media"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Cinder Bay"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Kestrel Union"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "data standard"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2018"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P50",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P108",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P159",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P17",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P123",
+     "t": 0,
+     "same_sentence": false
+    },
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 5,
+     "same_sentence": false
+    },
+    {
+     "h": 0,
+     "r": "P577",
+     "t": 6,
+     "same_sentence": false
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-089.txt",
+   "entities": [
+    {
+     "names": [
+      "Ember Report"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Darius Cole"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Aster Press"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Dunmere"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Mirelia"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "annual report"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2015"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P50",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P108",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P159",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P17",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P123",
+     "t": 0,
+     "same_sentence": false
+    },
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 5,
+     "same_sentence": false
+    },
+    {
+     "h": 0,
+     "r": "P577",
+     "t": 6,
+     "same_sentence": false
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-090.txt",
+   "entities": [
+    {
+     "names": [
+      "Field Notes Quarterly"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Elena Rossi"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Aster Press"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Elmsworth"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Sundara"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "academic journal"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2017"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P50",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P108",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P159",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P17",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P123",
+     "t": 0,
+     "same_sentence": false
+    },
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 5,
+     "same_sentence": false
+    },
+    {
+     "h": 0,
+     "r": "P577",
+     "t": 6,
+     "same_sentence": false
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-091.txt",
+   "entities": [
+    {
+     "names": [
+      "Glasshouse Project"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Farid Khan"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Lumen University"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Alderport"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Norland"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "research project"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2012"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P50",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P108",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P159",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P17",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P123",
+     "t": 0,
+     "same_sentence": false
+    },
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 5,
+     "same_sentence": false
+    },
+    {
+     "h": 0,
+     "r": "P577",
+     "t": 6,
+     "same_sentence": false
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-092.txt",
+   "entities": [
+    {
+     "names": [
+      "Harbor Standard"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Grace Okafor"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Kestrel Institute"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Cinder Bay"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Kestrel Union"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "technical standard"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2019"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P50",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P108",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P159",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P17",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P123",
+     "t": 0,
+     "same_sentence": false
+    },
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 5,
+     "same_sentence": false
+    },
+    {
+     "h": 0,
+     "r": "P577",
+     "t": 6,
+     "same_sentence": false
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-093.txt",
+   "entities": [
+    {
+     "names": [
+      "Ivory Dataset"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Hugo Lind"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Orchid Bio"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Bramford"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Valdoria"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "open dataset"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2020"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P50",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P108",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P159",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P17",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P123",
+     "t": 0,
+     "same_sentence": false
+    },
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 5,
+     "same_sentence": false
+    },
+    {
+     "h": 0,
+     "r": "P577",
+     "t": 6,
+     "same_sentence": false
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-094.txt",
+   "entities": [
+    {
+     "names": [
+      "Jasper Platform"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Iris Novak"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Vesper Media"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Dunmere"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Mirelia"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "software platform"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2021"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P50",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P108",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P159",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P17",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P123",
+     "t": 0,
+     "same_sentence": false
+    },
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 5,
+     "same_sentence": false
+    },
+    {
+     "h": 0,
+     "r": "P577",
+     "t": 6,
+     "same_sentence": false
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-095.txt",
+   "entities": [
+    {
+     "names": [
+      "Kingfisher Study"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Jonas Berg"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Solstice Foundation"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Elmsworth"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Sundara"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "clinical study"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2018"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P50",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P108",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P159",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P17",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P123",
+     "t": 0,
+     "same_sentence": false
+    },
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 5,
+     "same_sentence": false
+    },
+    {
+     "h": 0,
+     "r": "P577",
+     "t": 6,
+     "same_sentence": false
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-096.txt",
+   "entities": [
+    {
+     "names": [
+      "Lantern Model"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Keiko Sato"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Redwood Systems"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Alderport"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Norland"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "machine learning model"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2022"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P50",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P108",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P159",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P17",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P123",
+     "t": 0,
+     "same_sentence": false
+    },
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 5,
+     "same_sentence": false
+    },
+    {
+     "h": 0,
+     "r": "P577",
+     "t": 6,
+     "same_sentence": false
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-097.txt",
+   "entities": [
+    {
+     "names": [
+      "Meridian Archive"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Liam Walsh"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Quartz Works"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Bramford"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Valdoria"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "digital archive"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2013"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P50",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P108",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P159",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P17",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P123",
+     "t": 0,
+     "same_sentence": false
+    },
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 5,
+     "same_sentence": false
+    },
+    {
+     "h": 0,
+     "r": "P577",
+     "t": 6,
+     "same_sentence": false
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-098.txt",
+   "entities": [
+    {
+     "names": [
+      "Northstar Ledger"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Maya Patel"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Juniper Health"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Cinder Bay"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Kestrel Union"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "accounting standard"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2019"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P50",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P108",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P159",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P17",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P123",
+     "t": 0,
+     "same_sentence": false
+    },
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 5,
+     "same_sentence": false
+    },
+    {
+     "h": 0,
+     "r": "P577",
+     "t": 6,
+     "same_sentence": false
+    }
+   ]
+  },
+  {
+   "filename": "ontonexus-099.txt",
+   "entities": [
+    {
+     "names": [
+      "Opal Registry"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "Nora Silva"
+     ],
+     "type": "PER"
+    },
+    {
+     "names": [
+      "Atlas Logistics"
+     ],
+     "type": "ORG"
+    },
+    {
+     "names": [
+      "Dunmere"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "Mirelia"
+     ],
+     "type": "LOC"
+    },
+    {
+     "names": [
+      "public registry"
+     ],
+     "type": "MISC"
+    },
+    {
+     "names": [
+      "2016"
+     ],
+     "type": "TIME"
+    }
+   ],
+   "facts": [
+    {
+     "h": 0,
+     "r": "P50",
+     "t": 1,
+     "same_sentence": true
+    },
+    {
+     "h": 1,
+     "r": "P108",
+     "t": 2,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P159",
+     "t": 3,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P17",
+     "t": 4,
+     "same_sentence": true
+    },
+    {
+     "h": 2,
+     "r": "P123",
+     "t": 0,
+     "same_sentence": false
+    },
+    {
+     "h": 0,
+     "r": "P31",
+     "t": 5,
+     "same_sentence": false
+    },
+    {
+     "h": 0,
+     "r": "P577",
+     "t": 6,
+     "same_sentence": false
+    }
+   ]
+  }
+ ]
+}

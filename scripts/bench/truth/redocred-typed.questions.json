@@ -1,0 +1,114 @@
+[
+  {
+    "question": "Where is Helios Robotics headquartered?",
+    "expected_answer": "Alderport, Norland",
+    "needs": {
+      "classes": [
+        "organization",
+        "location"
+      ],
+      "properties": [
+        "p159"
+      ]
+    }
+  },
+  {
+    "question": "Who founded Helios Robotics?",
+    "expected_answer": "Alice Chen",
+    "needs": {
+      "properties": [
+        "p112"
+      ]
+    }
+  },
+  {
+    "question": "When was Blue Harbor Labs founded?",
+    "expected_answer": "2008",
+    "needs": {
+      "classes": [
+        "organization"
+      ],
+      "properties": [
+        "p571"
+      ]
+    }
+  },
+  {
+    "question": "Who wrote Atlas Index?",
+    "expected_answer": "Alice Chen",
+    "needs": {
+      "properties": [
+        "p50"
+      ]
+    }
+  },
+  {
+    "question": "Who published Coral Engine?",
+    "expected_answer": "Aster Press",
+    "needs": {
+      "properties": [
+        "p123"
+      ]
+    }
+  },
+  {
+    "question": "When was Ember Report published?",
+    "expected_answer": "2015",
+    "needs": {
+      "properties": [
+        "p577"
+      ]
+    }
+  },
+  {
+    "question": "Where was Alice Chen born?",
+    "expected_answer": "Alderport, Norland",
+    "needs": {
+      "classes": [
+        "person"
+      ],
+      "properties": [
+        "p19"
+      ]
+    }
+  },
+  {
+    "question": "Which organization employs Maya Patel?",
+    "expected_answer": "Juniper Health",
+    "needs": {
+      "properties": [
+        "p108"
+      ]
+    }
+  },
+  {
+    "question": "Where did Bruno Weiss study?",
+    "expected_answer": "Kestrel Institute",
+    "needs": {
+      "properties": [
+        "p69"
+      ]
+    }
+  },
+  {
+    "question": "Which country is Alderport located in?",
+    "expected_answer": "Norland",
+    "needs": {
+      "classes": [
+        "location"
+      ],
+      "properties": [
+        "p131"
+      ]
+    }
+  },
+  {
+    "question": "Who is married to Alice Chen?",
+    "expected_answer": "Bruno Weiss",
+    "needs": {
+      "properties": [
+        "p26"
+      ]
+    }
+  }
+]

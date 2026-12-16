@@ -1,0 +1,506 @@
+{
+ "source": "OntoNexus public benchmark corpus (self-authored, synthetic, seed 1)",
+ "seed": 1,
+ "docs": [
+  {
+   "filename": "ontonexus-000.txt",
+   "title": "Helios Robotics",
+   "text": "Helios Robotics is a robotics company headquartered in Alderport, Norland. Helios Robotics was founded in 2012 in Alderport by Alice Chen. Alice Chen works for Helios Robotics. Helios Robotics produces Atlas Index."
+  },
+  {
+   "filename": "ontonexus-001.txt",
+   "title": "Blue Harbor Labs",
+   "text": "Blue Harbor Labs is a research laboratory headquartered in Bramford, Valdoria. Blue Harbor Labs was founded in 2008 in Bramford by Bruno Weiss. Bruno Weiss works for Blue Harbor Labs. Blue Harbor Labs produces Coral Engine."
+  },
+  {
+   "filename": "ontonexus-002.txt",
+   "title": "Northwind Analytics",
+   "text": "Northwind Analytics is a analytics company headquartered in Cinder Bay, Kestrel Union. Northwind Analytics was founded in 2015 in Cinder Bay by Carla Mendes. Carla Mendes works for Northwind Analytics. Northwind Analytics produces Drift Protocol."
+  },
+  {
+   "filename": "ontonexus-003.txt",
+   "title": "Cobalt Energy",
+   "text": "Cobalt Energy is a energy company headquartered in Dunmere, Mirelia. Cobalt Energy was founded in 2004 in Dunmere by Darius Cole. Darius Cole works for Cobalt Energy. Cobalt Energy produces Ember Report."
+  },
+  {
+   "filename": "ontonexus-004.txt",
+   "title": "Aster Press",
+   "text": "Aster Press is a publishing house headquartered in Elmsworth, Sundara. Aster Press was founded in 1998 in Elmsworth by Elena Rossi. Elena Rossi works for Aster Press. Aster Press produces Field Notes Quarterly."
+  },
+  {
+   "filename": "ontonexus-005.txt",
+   "title": "Lumen University",
+   "text": "Lumen University is a university headquartered in Alderport, Norland. Lumen University was founded in 1920 in Alderport by Farid Khan. Farid Khan works for Lumen University. Lumen University produces Glasshouse Project."
+  },
+  {
+   "filename": "ontonexus-006.txt",
+   "title": "Kestrel Institute",
+   "text": "Kestrel Institute is a research institute headquartered in Cinder Bay, Kestrel Union. Kestrel Institute was founded in 1965 in Cinder Bay by Grace Okafor. Grace Okafor works for Kestrel Institute. Kestrel Institute produces Harbor Standard."
+  },
+  {
+   "filename": "ontonexus-007.txt",
+   "title": "Orchid Bio",
+   "text": "Orchid Bio is a biotechnology company headquartered in Bramford, Valdoria. Orchid Bio was founded in 2011 in Bramford by Hugo Lind. Hugo Lind works for Orchid Bio. Orchid Bio produces Ivory Dataset."
+  },
+  {
+   "filename": "ontonexus-008.txt",
+   "title": "Vesper Media",
+   "text": "Vesper Media is a media company headquartered in Dunmere, Mirelia. Vesper Media was founded in 2006 in Dunmere by Iris Novak. Iris Novak works for Vesper Media. Vesper Media produces Jasper Platform."
+  },
+  {
+   "filename": "ontonexus-009.txt",
+   "title": "Solstice Foundation",
+   "text": "Solstice Foundation is a foundation headquartered in Elmsworth, Sundara. Solstice Foundation was founded in 2001 in Elmsworth by Jonas Berg. Jonas Berg works for Solstice Foundation. Solstice Foundation produces Kingfisher Study."
+  },
+  {
+   "filename": "ontonexus-010.txt",
+   "title": "Redwood Systems",
+   "text": "Redwood Systems is a software company headquartered in Alderport, Norland. Redwood Systems was founded in 2017 in Alderport by Keiko Sato. Keiko Sato works for Redwood Systems. Redwood Systems produces Lantern Model."
+  },
+  {
+   "filename": "ontonexus-011.txt",
+   "title": "Quartz Works",
+   "text": "Quartz Works is a manufacturing company headquartered in Bramford, Valdoria. Quartz Works was founded in 1995 in Bramford by Liam Walsh. Liam Walsh works for Quartz Works. Quartz Works produces Meridian Archive."
+  },
+  {
+   "filename": "ontonexus-012.txt",
+   "title": "Juniper Health",
+   "text": "Juniper Health is a healthcare company headquartered in Cinder Bay, Kestrel Union. Juniper Health was founded in 2013 in Cinder Bay by Maya Patel. Maya Patel works for Juniper Health. Juniper Health produces Northstar Ledger."
+  },
+  {
+   "filename": "ontonexus-013.txt",
+   "title": "Atlas Logistics",
+   "text": "Atlas Logistics is a logistics company headquartered in Dunmere, Mirelia. Atlas Logistics was founded in 2002 in Dunmere by Nora Silva. Nora Silva works for Atlas Logistics. Atlas Logistics produces Opal Registry."
+  },
+  {
+   "filename": "ontonexus-014.txt",
+   "title": "Tidewater Finance",
+   "text": "Tidewater Finance is a financial company headquartered in Elmsworth, Sundara. Tidewater Finance was founded in 2009 in Elmsworth by Omar Haddad. Omar Haddad works for Tidewater Finance. Tidewater Finance produces Prism Survey."
+  },
+  {
+   "filename": "ontonexus-015.txt",
+   "title": "Helios Robotics report",
+   "text": "Helios Robotics is located in Alderport, Norland. Helios Robotics is headquartered in Alderport. Helios Robotics published the Atlas Index report in 2012."
+  },
+  {
+   "filename": "ontonexus-016.txt",
+   "title": "Blue Harbor Labs report",
+   "text": "Blue Harbor Labs is located in Bramford, Valdoria. Blue Harbor Labs is headquartered in Bramford. Blue Harbor Labs published the Coral Engine report in 2008."
+  },
+  {
+   "filename": "ontonexus-017.txt",
+   "title": "Northwind Analytics report",
+   "text": "Northwind Analytics is located in Cinder Bay, Kestrel Union. Northwind Analytics is headquartered in Cinder Bay. Northwind Analytics published the Drift Protocol report in 2015."
+  },
+  {
+   "filename": "ontonexus-018.txt",
+   "title": "Cobalt Energy report",
+   "text": "Cobalt Energy is located in Dunmere, Mirelia. Cobalt Energy is headquartered in Dunmere. Cobalt Energy published the Ember Report report in 2004."
+  },
+  {
+   "filename": "ontonexus-019.txt",
+   "title": "Aster Press report",
+   "text": "Aster Press is located in Elmsworth, Sundara. Aster Press is headquartered in Elmsworth. Aster Press published the Field Notes Quarterly report in 1998."
+  },
+  {
+   "filename": "ontonexus-020.txt",
+   "title": "Lumen University report",
+   "text": "Lumen University is located in Alderport, Norland. Lumen University is headquartered in Alderport. Lumen University published the Glasshouse Project report in 1920."
+  },
+  {
+   "filename": "ontonexus-021.txt",
+   "title": "Kestrel Institute report",
+   "text": "Kestrel Institute is located in Cinder Bay, Kestrel Union. Kestrel Institute is headquartered in Cinder Bay. Kestrel Institute published the Harbor Standard report in 1965."
+  },
+  {
+   "filename": "ontonexus-022.txt",
+   "title": "Orchid Bio report",
+   "text": "Orchid Bio is located in Bramford, Valdoria. Orchid Bio is headquartered in Bramford. Orchid Bio published the Ivory Dataset report in 2011."
+  },
+  {
+   "filename": "ontonexus-023.txt",
+   "title": "Vesper Media report",
+   "text": "Vesper Media is located in Dunmere, Mirelia. Vesper Media is headquartered in Dunmere. Vesper Media published the Jasper Platform report in 2006."
+  },
+  {
+   "filename": "ontonexus-024.txt",
+   "title": "Solstice Foundation report",
+   "text": "Solstice Foundation is located in Elmsworth, Sundara. Solstice Foundation is headquartered in Elmsworth. Solstice Foundation published the Kingfisher Study report in 2001."
+  },
+  {
+   "filename": "ontonexus-025.txt",
+   "title": "Redwood Systems report",
+   "text": "Redwood Systems is located in Alderport, Norland. Redwood Systems is headquartered in Alderport. Redwood Systems published the Lantern Model report in 2017."
+  },
+  {
+   "filename": "ontonexus-026.txt",
+   "title": "Quartz Works report",
+   "text": "Quartz Works is located in Bramford, Valdoria. Quartz Works is headquartered in Bramford. Quartz Works published the Meridian Archive report in 1995."
+  },
+  {
+   "filename": "ontonexus-027.txt",
+   "title": "Juniper Health report",
+   "text": "Juniper Health is located in Cinder Bay, Kestrel Union. Juniper Health is headquartered in Cinder Bay. Juniper Health published the Northstar Ledger report in 2013."
+  },
+  {
+   "filename": "ontonexus-028.txt",
+   "title": "Atlas Logistics report",
+   "text": "Atlas Logistics is located in Dunmere, Mirelia. Atlas Logistics is headquartered in Dunmere. Atlas Logistics published the Opal Registry report in 2002."
+  },
+  {
+   "filename": "ontonexus-029.txt",
+   "title": "Tidewater Finance report",
+   "text": "Tidewater Finance is located in Elmsworth, Sundara. Tidewater Finance is headquartered in Elmsworth. Tidewater Finance published the Prism Survey report in 2009."
+  },
+  {
+   "filename": "ontonexus-030.txt",
+   "title": "Alice Chen",
+   "text": "Alice Chen was born on 14 March 1980 in Alderport, Norland. Alice Chen studied at Lumen University. Alice Chen works for Helios Robotics and is married to Bruno Weiss. Atlas Index was written by Alice Chen and published in 2014."
+  },
+  {
+   "filename": "ontonexus-031.txt",
+   "title": "Bruno Weiss",
+   "text": "Bruno Weiss was born on 2 July 1975 in Bramford, Valdoria. Bruno Weiss studied at Kestrel Institute. Bruno Weiss works for Blue Harbor Labs and is married to Alice Chen. Coral Engine was written by Bruno Weiss and published in 2016."
+  },
+  {
+   "filename": "ontonexus-032.txt",
+   "title": "Carla Mendes",
+   "text": "Carla Mendes was born on 9 November 1986 in Cinder Bay, Kestrel Union. Carla Mendes studied at Orchid College. Carla Mendes works for Northwind Analytics and is married to Darius Cole. Drift Protocol was written by Carla Mendes and published in 2018."
+  },
+  {
+   "filename": "ontonexus-033.txt",
+   "title": "Darius Cole",
+   "text": "Darius Cole was born on 21 January 1972 in Dunmere, Mirelia. Darius Cole studied at Solstice Academy. Darius Cole works for Cobalt Energy and is married to Elena Rossi. Ember Report was written by Darius Cole and published in 2015."
+  },
+  {
+   "filename": "ontonexus-034.txt",
+   "title": "Elena Rossi",
+   "text": "Elena Rossi was born on 30 May 1978 in Elmsworth, Sundara. Elena Rossi studied at Lumen University. Elena Rossi works for Aster Press and is married to Farid Khan. Field Notes Quarterly was written by Elena Rossi and published in 2017."
+  },
+  {
+   "filename": "ontonexus-035.txt",
+   "title": "Farid Khan",
+   "text": "Farid Khan was born on 18 August 1969 in Alderport, Norland. Farid Khan studied at Kestrel Institute. Farid Khan works for Lumen University and is married to Grace Okafor. Glasshouse Project was written by Farid Khan and published in 2012."
+  },
+  {
+   "filename": "ontonexus-036.txt",
+   "title": "Grace Okafor",
+   "text": "Grace Okafor was born on 5 December 1974 in Cinder Bay, Kestrel Union. Grace Okafor studied at Orchid College. Grace Okafor works for Kestrel Institute and is married to Hugo Lind. Harbor Standard was written by Grace Okafor and published in 2019."
+  },
+  {
+   "filename": "ontonexus-037.txt",
+   "title": "Hugo Lind",
+   "text": "Hugo Lind was born on 27 February 1983 in Bramford, Valdoria. Hugo Lind studied at Lumen University. Hugo Lind works for Orchid Bio and is married to Iris Novak. Ivory Dataset was written by Hugo Lind and published in 2020."
+  },
+  {
+   "filename": "ontonexus-038.txt",
+   "title": "Iris Novak",
+   "text": "Iris Novak was born on 11 October 1981 in Dunmere, Mirelia. Iris Novak studied at Solstice Academy. Iris Novak works for Vesper Media and is married to Jonas Berg. Jasper Platform was written by Iris Novak and published in 2021."
+  },
+  {
+   "filename": "ontonexus-039.txt",
+   "title": "Jonas Berg",
+   "text": "Jonas Berg was born on 3 April 1977 in Elmsworth, Sundara. Jonas Berg studied at Kestrel Institute. Jonas Berg works for Solstice Foundation and is married to Keiko Sato. Kingfisher Study was written by Jonas Berg and published in 2018."
+  },
+  {
+   "filename": "ontonexus-040.txt",
+   "title": "Keiko Sato",
+   "text": "Keiko Sato was born on 16 June 1988 in Alderport, Norland. Keiko Sato studied at Orchid College. Keiko Sato works for Redwood Systems and is married to Liam Walsh. Lantern Model was written by Keiko Sato and published in 2022."
+  },
+  {
+   "filename": "ontonexus-041.txt",
+   "title": "Liam Walsh",
+   "text": "Liam Walsh was born on 25 September 1970 in Bramford, Valdoria. Liam Walsh studied at Lumen University. Liam Walsh works for Quartz Works and is married to Maya Patel. Meridian Archive was written by Liam Walsh and published in 2013."
+  },
+  {
+   "filename": "ontonexus-042.txt",
+   "title": "Maya Patel",
+   "text": "Maya Patel was born on 8 January 1985 in Cinder Bay, Kestrel Union. Maya Patel studied at Solstice Academy. Maya Patel works for Juniper Health and is married to Nora Silva. Northstar Ledger was written by Maya Patel and published in 2019."
+  },
+  {
+   "filename": "ontonexus-043.txt",
+   "title": "Nora Silva",
+   "text": "Nora Silva was born on 19 July 1979 in Dunmere, Mirelia. Nora Silva studied at Orchid College. Nora Silva works for Atlas Logistics and is married to Omar Haddad. Opal Registry was written by Nora Silva and published in 2016."
+  },
+  {
+   "filename": "ontonexus-044.txt",
+   "title": "Omar Haddad",
+   "text": "Omar Haddad was born on 12 November 1982 in Elmsworth, Sundara. Omar Haddad studied at Kestrel Institute. Omar Haddad works for Tidewater Finance and is married to Priya Rao. Prism Survey was written by Omar Haddad and published in 2014."
+  },
+  {
+   "filename": "ontonexus-045.txt",
+   "title": "Priya Rao",
+   "text": "Priya Rao was born on 6 May 1990 in Alderport, Norland. Priya Rao studied at Lumen University. Priya Rao works for Helios Robotics and is married to Alice Chen. Atlas Index was written by Priya Rao and published in 2023."
+  },
+  {
+   "filename": "ontonexus-046.txt",
+   "title": "Alice Chen at work",
+   "text": "Alice Chen works for Helios Robotics in Alderport. Helios Robotics is headquartered in Alderport. Alice Chen is a citizen of Norland. Atlas Index was written by Alice Chen and published by Lumen University in 2014."
+  },
+  {
+   "filename": "ontonexus-047.txt",
+   "title": "Bruno Weiss at work",
+   "text": "Bruno Weiss works for Blue Harbor Labs in Bramford. Blue Harbor Labs is headquartered in Bramford. Bruno Weiss is a citizen of Valdoria. Coral Engine was written by Bruno Weiss and published by Kestrel Institute in 2016."
+  },
+  {
+   "filename": "ontonexus-048.txt",
+   "title": "Carla Mendes at work",
+   "text": "Carla Mendes works for Northwind Analytics in Cinder Bay. Northwind Analytics is headquartered in Cinder Bay. Carla Mendes is a citizen of Kestrel Union. Drift Protocol was written by Carla Mendes and published by Orchid College in 2018."
+  },
+  {
+   "filename": "ontonexus-049.txt",
+   "title": "Darius Cole at work",
+   "text": "Darius Cole works for Cobalt Energy in Dunmere. Cobalt Energy is headquartered in Dunmere. Darius Cole is a citizen of Mirelia. Ember Report was written by Darius Cole and published by Solstice Academy in 2015."
+  },
+  {
+   "filename": "ontonexus-050.txt",
+   "title": "Elena Rossi at work",
+   "text": "Elena Rossi works for Aster Press in Elmsworth. Aster Press is headquartered in Elmsworth. Elena Rossi is a citizen of Sundara. Field Notes Quarterly was written by Elena Rossi and published by Lumen University in 2017."
+  },
+  {
+   "filename": "ontonexus-051.txt",
+   "title": "Farid Khan at work",
+   "text": "Farid Khan works for Lumen University in Alderport. Lumen University is headquartered in Alderport. Farid Khan is a citizen of Norland. Glasshouse Project was written by Farid Khan and published by Kestrel Institute in 2012."
+  },
+  {
+   "filename": "ontonexus-052.txt",
+   "title": "Grace Okafor at work",
+   "text": "Grace Okafor works for Kestrel Institute in Cinder Bay. Kestrel Institute is headquartered in Cinder Bay. Grace Okafor is a citizen of Kestrel Union. Harbor Standard was written by Grace Okafor and published by Orchid College in 2019."
+  },
+  {
+   "filename": "ontonexus-053.txt",
+   "title": "Hugo Lind at work",
+   "text": "Hugo Lind works for Orchid Bio in Bramford. Orchid Bio is headquartered in Bramford. Hugo Lind is a citizen of Valdoria. Ivory Dataset was written by Hugo Lind and published by Lumen University in 2020."
+  },
+  {
+   "filename": "ontonexus-054.txt",
+   "title": "Iris Novak at work",
+   "text": "Iris Novak works for Vesper Media in Dunmere. Vesper Media is headquartered in Dunmere. Iris Novak is a citizen of Mirelia. Jasper Platform was written by Iris Novak and published by Solstice Academy in 2021."
+  },
+  {
+   "filename": "ontonexus-055.txt",
+   "title": "Jonas Berg at work",
+   "text": "Jonas Berg works for Solstice Foundation in Elmsworth. Solstice Foundation is headquartered in Elmsworth. Jonas Berg is a citizen of Sundara. Kingfisher Study was written by Jonas Berg and published by Kestrel Institute in 2018."
+  },
+  {
+   "filename": "ontonexus-056.txt",
+   "title": "Keiko Sato at work",
+   "text": "Keiko Sato works for Redwood Systems in Alderport. Redwood Systems is headquartered in Alderport. Keiko Sato is a citizen of Norland. Lantern Model was written by Keiko Sato and published by Orchid College in 2022."
+  },
+  {
+   "filename": "ontonexus-057.txt",
+   "title": "Liam Walsh at work",
+   "text": "Liam Walsh works for Quartz Works in Bramford. Quartz Works is headquartered in Bramford. Liam Walsh is a citizen of Valdoria. Meridian Archive was written by Liam Walsh and published by Lumen University in 2013."
+  },
+  {
+   "filename": "ontonexus-058.txt",
+   "title": "Maya Patel at work",
+   "text": "Maya Patel works for Juniper Health in Cinder Bay. Juniper Health is headquartered in Cinder Bay. Maya Patel is a citizen of Kestrel Union. Northstar Ledger was written by Maya Patel and published by Solstice Academy in 2019."
+  },
+  {
+   "filename": "ontonexus-059.txt",
+   "title": "Nora Silva at work",
+   "text": "Nora Silva works for Atlas Logistics in Dunmere. Atlas Logistics is headquartered in Dunmere. Nora Silva is a citizen of Mirelia. Opal Registry was written by Nora Silva and published by Orchid College in 2016."
+  },
+  {
+   "filename": "ontonexus-060.txt",
+   "title": "Omar Haddad at work",
+   "text": "Omar Haddad works for Tidewater Finance in Elmsworth. Tidewater Finance is headquartered in Elmsworth. Omar Haddad is a citizen of Sundara. Prism Survey was written by Omar Haddad and published by Kestrel Institute in 2014."
+  },
+  {
+   "filename": "ontonexus-061.txt",
+   "title": "Priya Rao at work",
+   "text": "Priya Rao works for Helios Robotics in Alderport. Helios Robotics is headquartered in Alderport. Priya Rao is a citizen of Norland. Atlas Index was written by Priya Rao and published by Lumen University in 2023."
+  },
+  {
+   "filename": "ontonexus-062.txt",
+   "title": "Atlas Index",
+   "text": "Atlas Index is a technical report written by Alice Chen. Atlas Index was published by Aster Press in 2014. Aster Press is headquartered in Alderport, Norland."
+  },
+  {
+   "filename": "ontonexus-063.txt",
+   "title": "Coral Engine",
+   "text": "Coral Engine is a software platform written by Bruno Weiss. Coral Engine was published by Aster Press in 2016. Aster Press is headquartered in Bramford, Valdoria."
+  },
+  {
+   "filename": "ontonexus-064.txt",
+   "title": "Drift Protocol",
+   "text": "Drift Protocol is a data standard written by Carla Mendes. Drift Protocol was published by Vesper Media in 2018. Vesper Media is headquartered in Cinder Bay, Kestrel Union."
+  },
+  {
+   "filename": "ontonexus-065.txt",
+   "title": "Ember Report",
+   "text": "Ember Report is a annual report written by Darius Cole. Ember Report was published by Aster Press in 2015. Aster Press is headquartered in Dunmere, Mirelia."
+  },
+  {
+   "filename": "ontonexus-066.txt",
+   "title": "Field Notes Quarterly",
+   "text": "Field Notes Quarterly is a academic journal written by Elena Rossi. Field Notes Quarterly was published by Aster Press in 2017. Aster Press is headquartered in Elmsworth, Sundara."
+  },
+  {
+   "filename": "ontonexus-067.txt",
+   "title": "Glasshouse Project",
+   "text": "Glasshouse Project is a research project written by Farid Khan. Glasshouse Project was published by Lumen University in 2012. Lumen University is headquartered in Alderport, Norland."
+  },
+  {
+   "filename": "ontonexus-068.txt",
+   "title": "Harbor Standard",
+   "text": "Harbor Standard is a technical standard written by Grace Okafor. Harbor Standard was published by Kestrel Institute in 2019. Kestrel Institute is headquartered in Cinder Bay, Kestrel Union."
+  },
+  {
+   "filename": "ontonexus-069.txt",
+   "title": "Ivory Dataset",
+   "text": "Ivory Dataset is a open dataset written by Hugo Lind. Ivory Dataset was published by Orchid Bio in 2020. Orchid Bio is headquartered in Bramford, Valdoria."
+  },
+  {
+   "filename": "ontonexus-070.txt",
+   "title": "Jasper Platform",
+   "text": "Jasper Platform is a software platform written by Iris Novak. Jasper Platform was published by Vesper Media in 2021. Vesper Media is headquartered in Dunmere, Mirelia."
+  },
+  {
+   "filename": "ontonexus-071.txt",
+   "title": "Kingfisher Study",
+   "text": "Kingfisher Study is a clinical study written by Jonas Berg. Kingfisher Study was published by Solstice Foundation in 2018. Solstice Foundation is headquartered in Elmsworth, Sundara."
+  },
+  {
+   "filename": "ontonexus-072.txt",
+   "title": "Lantern Model",
+   "text": "Lantern Model is a machine learning model written by Keiko Sato. Lantern Model was published by Redwood Systems in 2022. Redwood Systems is headquartered in Alderport, Norland."
+  },
+  {
+   "filename": "ontonexus-073.txt",
+   "title": "Meridian Archive",
+   "text": "Meridian Archive is a digital archive written by Liam Walsh. Meridian Archive was published by Quartz Works in 2013. Quartz Works is headquartered in Bramford, Valdoria."
+  },
+  {
+   "filename": "ontonexus-074.txt",
+   "title": "Northstar Ledger",
+   "text": "Northstar Ledger is a accounting standard written by Maya Patel. Northstar Ledger was published by Juniper Health in 2019. Juniper Health is headquartered in Cinder Bay, Kestrel Union."
+  },
+  {
+   "filename": "ontonexus-075.txt",
+   "title": "Opal Registry",
+   "text": "Opal Registry is a public registry written by Nora Silva. Opal Registry was published by Atlas Logistics in 2016. Atlas Logistics is headquartered in Dunmere, Mirelia."
+  },
+  {
+   "filename": "ontonexus-076.txt",
+   "title": "Prism Survey",
+   "text": "Prism Survey is a market survey written by Omar Haddad. Prism Survey was published by Tidewater Finance in 2014. Tidewater Finance is headquartered in Elmsworth, Sundara."
+  },
+  {
+   "filename": "ontonexus-077.txt",
+   "title": "Alderport",
+   "text": "Alderport is a city in Norland. Helios Robotics is headquartered in Alderport. Alice Chen was born in Alderport, Norland. Alderport is located in Norland."
+  },
+  {
+   "filename": "ontonexus-078.txt",
+   "title": "Bramford",
+   "text": "Bramford is a city in Valdoria. Blue Harbor Labs is headquartered in Bramford. Bruno Weiss was born in Bramford, Valdoria. Bramford is located in Valdoria."
+  },
+  {
+   "filename": "ontonexus-079.txt",
+   "title": "Cinder Bay",
+   "text": "Cinder Bay is a city in Kestrel Union. Northwind Analytics is headquartered in Cinder Bay. Carla Mendes was born in Cinder Bay, Kestrel Union. Cinder Bay is located in Kestrel Union."
+  },
+  {
+   "filename": "ontonexus-080.txt",
+   "title": "Dunmere",
+   "text": "Dunmere is a city in Mirelia. Cobalt Energy is headquartered in Dunmere. Darius Cole was born in Dunmere, Mirelia. Dunmere is located in Mirelia."
+  },
+  {
+   "filename": "ontonexus-081.txt",
+   "title": "Elmsworth",
+   "text": "Elmsworth is a city in Sundara. Aster Press is headquartered in Elmsworth. Elena Rossi was born in Elmsworth, Sundara. Elmsworth is located in Sundara."
+  },
+  {
+   "filename": "ontonexus-082.txt",
+   "title": "Norland",
+   "text": "Norland contains Alderport. Alderport is the capital of Norland. Helios Robotics was founded in Norland in 2012. Alice Chen is a citizen of Norland."
+  },
+  {
+   "filename": "ontonexus-083.txt",
+   "title": "Valdoria",
+   "text": "Valdoria contains Bramford. Bramford is the capital of Valdoria. Blue Harbor Labs was founded in Valdoria in 2008. Bruno Weiss is a citizen of Valdoria."
+  },
+  {
+   "filename": "ontonexus-084.txt",
+   "title": "Kestrel Union",
+   "text": "Kestrel Union contains Cinder Bay. Cinder Bay is the capital of Kestrel Union. Northwind Analytics was founded in Kestrel Union in 2015. Carla Mendes is a citizen of Kestrel Union."
+  },
+  {
+   "filename": "ontonexus-085.txt",
+   "title": "Mirelia",
+   "text": "Mirelia contains Dunmere. Dunmere is the capital of Mirelia. Cobalt Energy was founded in Mirelia in 2004. Darius Cole is a citizen of Mirelia."
+  },
+  {
+   "filename": "ontonexus-086.txt",
+   "title": "Atlas Index profile",
+   "text": "Atlas Index was created by Alice Chen. Alice Chen worked with Aster Press in Alderport. Aster Press is headquartered in Alderport, Norland. Aster Press published the technical report in 2014."
+  },
+  {
+   "filename": "ontonexus-087.txt",
+   "title": "Coral Engine profile",
+   "text": "Coral Engine was created by Bruno Weiss. Bruno Weiss worked with Aster Press in Bramford. Aster Press is headquartered in Bramford, Valdoria. Aster Press published the software platform in 2016."
+  },
+  {
+   "filename": "ontonexus-088.txt",
+   "title": "Drift Protocol profile",
+   "text": "Drift Protocol was created by Carla Mendes. Carla Mendes worked with Vesper Media in Cinder Bay. Vesper Media is headquartered in Cinder Bay, Kestrel Union. Vesper Media published the data standard in 2018."
+  },
+  {
+   "filename": "ontonexus-089.txt",
+   "title": "Ember Report profile",
+   "text": "Ember Report was created by Darius Cole. Darius Cole worked with Aster Press in Dunmere. Aster Press is headquartered in Dunmere, Mirelia. Aster Press published the annual report in 2015."
+  },
+  {
+   "filename": "ontonexus-090.txt",
+   "title": "Field Notes Quarterly profile",
+   "text": "Field Notes Quarterly was created by Elena Rossi. Elena Rossi worked with Aster Press in Elmsworth. Aster Press is headquartered in Elmsworth, Sundara. Aster Press published the academic journal in 2017."
+  },
+  {
+   "filename": "ontonexus-091.txt",
+   "title": "Glasshouse Project profile",
+   "text": "Glasshouse Project was created by Farid Khan. Farid Khan worked with Lumen University in Alderport. Lumen University is headquartered in Alderport, Norland. Lumen University published the research project in 2012."
+  },
+  {
+   "filename": "ontonexus-092.txt",
+   "title": "Harbor Standard profile",
+   "text": "Harbor Standard was created by Grace Okafor. Grace Okafor worked with Kestrel Institute in Cinder Bay. Kestrel Institute is headquartered in Cinder Bay, Kestrel Union. Kestrel Institute published the technical standard in 2019."
+  },
+  {
+   "filename": "ontonexus-093.txt",
+   "title": "Ivory Dataset profile",
+   "text": "Ivory Dataset was created by Hugo Lind. Hugo Lind worked with Orchid Bio in Bramford. Orchid Bio is headquartered in Bramford, Valdoria. Orchid Bio published the open dataset in 2020."
+  },
+  {
+   "filename": "ontonexus-094.txt",
+   "title": "Jasper Platform profile",
+   "text": "Jasper Platform was created by Iris Novak. Iris Novak worked with Vesper Media in Dunmere. Vesper Media is headquartered in Dunmere, Mirelia. Vesper Media published the software platform in 2021."
+  },
+  {
+   "filename": "ontonexus-095.txt",
+   "title": "Kingfisher Study profile",
+   "text": "Kingfisher Study was created by Jonas Berg. Jonas Berg worked with Solstice Foundation in Elmsworth. Solstice Foundation is headquartered in Elmsworth, Sundara. Solstice Foundation published the clinical study in 2018."
+  },
+  {
+   "filename": "ontonexus-096.txt",
+   "title": "Lantern Model profile",
+   "text": "Lantern Model was created by Keiko Sato. Keiko Sato worked with Redwood Systems in Alderport. Redwood Systems is headquartered in Alderport, Norland. Redwood Systems published the machine learning model in 2022."
+  },
+  {
+   "filename": "ontonexus-097.txt",
+   "title": "Meridian Archive profile",
+   "text": "Meridian Archive was created by Liam Walsh. Liam Walsh worked with Quartz Works in Bramford. Quartz Works is headquartered in Bramford, Valdoria. Quartz Works published the digital archive in 2013."
+  },
+  {
+   "filename": "ontonexus-098.txt",
+   "title": "Northstar Ledger profile",
+   "text": "Northstar Ledger was created by Maya Patel. Maya Patel worked with Juniper Health in Cinder Bay. Juniper Health is headquartered in Cinder Bay, Kestrel Union. Juniper Health published the accounting standard in 2019."
+  },
+  {
+   "filename": "ontonexus-099.txt",
+   "title": "Opal Registry profile",
+   "text": "Opal Registry was created by Nora Silva. Nora Silva worked with Atlas Logistics in Dunmere. Atlas Logistics is headquartered in Dunmere, Mirelia. Atlas Logistics published the public registry in 2016."
+  }
+ ]
+}

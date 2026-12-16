@@ -1,0 +1,10 @@
+[package]
+name = "ontonexus-search"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+tantivy.workspace = true
+tantivy-jieba.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
