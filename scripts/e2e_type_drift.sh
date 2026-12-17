@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 类型漂移 E2E 编排：独立数据库 + 独立端口起 server，跑 scripts/e2e_type_drift.mjs。
-# 前置：compose 的 db 容器已在跑（docker compose up -d db）、node ≥ 18。
+# 前置：compose 的 db 容器已在跑（在 docker/ 下 docker compose up -d db）、node ≥ 18。
 # 用法: ./scripts/e2e_type_drift.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."

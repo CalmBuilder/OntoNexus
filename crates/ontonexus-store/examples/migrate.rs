@@ -5,7 +5,7 @@
 //! `cargo test --workspace`，先跑到的测试会撞 relation "organizations" does not exist
 //! （#869 验证时就是这样红了 32 个）。CI 从前靠 sqlx-cli 先 `migrate run` 一遍，可装它
 //! 要一分多钟，而连库测试如今在关键路径上的 backend job 里跑；这个 example 复用测试
-//! 本来就要编的 ontonexus-store，几乎不花额外时间。本地同理：`docker compose up -d db`
+//! 本来就要编的 ontonexus-store，几乎不花额外时间。本地同理：在 docker/ 下 `docker compose up -d db`
 //! 之后 `cargo run -p ontonexus-store --example migrate`，连库测试就能跑。
 //!
 //! 它只前滚，不做 sqlx-cli 的另一件事——在已迁移过的库上再放一遍看是否安全，

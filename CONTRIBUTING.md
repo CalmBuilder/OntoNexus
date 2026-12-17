@@ -26,7 +26,7 @@ Merging `dev → main` is done by maintainers on their own schedule; contributor
 
 - **Back-merge `main` into `dev` right after a release.** The `dev → main` merge commit lives only on `main`, so without this `main` reads as ahead even though the trees are identical, and the gap grows by one every release.
 - **Urgent fixes go through `dev` too.** A PR opened straight against `main` is the one thing that makes the two branches genuinely diverge, and then someone has to reconcile them by hand.
-- **A release moves the compose pin.** `docker-compose.yml` defaults `ONTONEXUS_IMAGE` to a fixed tag, and that tag is what the README's one-command start actually runs. Cutting a release is: merge `dev → main`, tag and publish, then a PR on `dev` that points the pin at the new tag. rc6 and rc7 shipped with the pin still on rc5, so everyone who followed the README ran a three-week-old build. Tags from rc8 on are multi-arch, and the pin has been on one of them since rc8.
+- **A release moves the compose pin.** `docker/docker-compose.yml` defaults `ONTONEXUS_IMAGE` to a fixed tag, and that tag is what the README's one-command start actually runs. Cutting a release is: merge `dev → main`, tag and publish, then a PR on `dev` that points the pin at the new tag. rc6 and rc7 shipped with the pin still on rc5, so everyone who followed the README ran a three-week-old build. Tags from rc8 on are multi-arch, and the pin has been on one of them since rc8.
 
 Both branches are protected: pull request required, CI (`backend` and `web`) must pass, no force pushes, no deletions, and admins are held to the same rules.
 
@@ -47,8 +47,10 @@ Requires Docker, Rust 1.85+, Node 20+, pnpm.
 PDF text extraction also uses `pdftotext` when the Rust parser cannot read a file. Source installs need Poppler and its CJK CMap data (`poppler-utils poppler-data` on Debian); the Docker image includes both. Without them the PDF fallback test skips, and a PDF that draws text we cannot read reports a reader failure rather than claiming the file is a scan.
 
 ```bash
-docker compose up -d db                 # Postgres with pgvector
-cargo run -p ontonexus-server              # runs migrations, :1516
+./app.sh start                          # database + backend + frontend (0.0.0.0)
+# or start components manually:
+cd docker && docker compose up -d db && cd ..
+cargo run -p ontonexus-server           # runs migrations, :1516
 cd web && pnpm install && pnpm dev      # :5173, proxies /api to the backend
 ```
 
@@ -80,7 +82,7 @@ They guard what the compiler cannot see: table aliases inside SQL strings, how `
 If you touched SQL under `crates/ontonexus-store/`, set it and run again:
 
 ```bash
-# 1517 is the host-side port: docker-compose.yml deliberately avoids 5432
+# 1517 is the host-side port: docker/docker-compose.yml deliberately avoids 5432
 # so a locally installed Postgres does not collide with the dev container.
 # Inside the compose network the app still talks to db:5432; 1517 is only
 # for code on the host reaching the container.

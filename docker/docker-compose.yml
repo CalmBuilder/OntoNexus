@@ -1,6 +1,6 @@
 services:
   db:
-    # 拉不动 Docker Hub 时可用 ONTONEXUS_DB_IMAGE 覆盖为任何带 pgvector 的 PG16+ 镜像
+    # 拉不动 Docker Hub 时可在 docker/.env 用 ONTONEXUS_DB_IMAGE 覆盖为任何带 pgvector 的 PG16+ 镜像
     image: ${ONTONEXUS_DB_IMAGE:-pgvector/pgvector:pg16}
     # Parallel queries on larger bases can exhaust Docker's default 64 MiB /dev/shm.
     # This raises the limit; memory is allocated only as it is used.
@@ -29,28 +29,28 @@ services:
       - dbdata:/var/lib/postgresql/data
       # 首次初始化时建受限角色；数据目录已存在的部署不会执行，需手动建一次
       # （见 README 的升级说明）。权限由迁移 0031 授予，不在这里给。
-      - ./docker/init-app-role.sh:/docker-entrypoint-initdb.d/10-app-role.sh:ro
+      - ./init-app-role.sh:/docker-entrypoint-initdb.d/10-app-role.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ontonexus -d ontonexus"]
       interval: 5s
       timeout: 3s
       retries: 10
 
-  # 完整部署：docker compose --profile app up -d
-  # 本地开发只起 db，应用用 cargo run 跑
+  # 完整部署：在本目录执行 docker compose --profile app up -d
+  # 本地开发只起 db，应用由根目录 ./app.sh 管理（cargo run 等价）
   #
   # 这里只写 image 不写 build：两者并存时，本地没有镜像的 up 会去"构建"而不是
   # "拉取"，预构建镜像就白发了。要从源码起，叠加 docker-compose.build.yml。
   app:
     # 钉在已发布的具体版本。**这个默认值就是 README 承诺的那条命令**，
     # 写一个不存在的标签，clone 下来第一步就是 manifest unknown。
-    # 所以撤掉一个版本时必须连它一起改——0.1.0 撤了，现在指向 rc。
-    # 转正之后改回 0.1.0（或改成 latest 让它自动跟随）。
-    image: ${ONTONEXUS_IMAGE:-ghcr.io/calmbuilder/ontonexus:0.1.0}
+    # 所以撤掉一个版本时必须连它一起改；正式发布后指向该版本标签
+    # （或改成 latest 让它自动跟随）。
+    image: ${ONTONEXUS_IMAGE:-ghcr.io/calmbuilder/ontonexus:0.1.1}
     profiles: ["app"]
     environment:
       # 默认以 owner 身份运行。要启用受限角色（业务表随便读写、台账只增不改），
-      # 在 .env 里同时给出这两条——见 .env.example。分开写而不做条件拼接，
+      # 在 docker/.env 里同时给出这两条——见 .env.example。分开写而不做条件拼接，
       # 是因为那种嵌套替换没人读得懂，出错了也查不出来。
       ONTONEXUS_DATABASE_URL: ${ONTONEXUS_DATABASE_URL:-postgres://ontonexus:${ONTONEXUS_DB_PASSWORD:-ontonexus}@db:5432/ontonexus}
       # 下面三条**只写键名不写值**：这样变量没设时容器里就没有这个变量，而
@@ -77,7 +77,7 @@ services:
       # 原始文件（files/）与全文索引（index/）。不挂出来的话，容器一重建
       # 它们就没了，而库里的 documents 记录还在——引用全断且不报错。
       # 备份 = 这个目录 + 数据库。
-      - ./data:/app/data
+      - ../data:/app/data
     ports:
       - "1516:1516"
     depends_on:
