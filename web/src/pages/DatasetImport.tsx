@@ -55,7 +55,11 @@ import {
   buttonLike,
   localDateTime,
 } from "../ui";
-import { DatasetImportHelp } from "./DatasetImportHelp";
+import {
+  DatasetImportHelp,
+  KANGYANG_TEMPLATE_FILENAME,
+  KANGYANG_TEMPLATE_URL,
+} from "./DatasetImportHelp";
 
 const ROLES: DatasetImportRole[] = [
   "ontology.classes",
@@ -732,14 +736,25 @@ function UploadPanel({
                 </>
               )}
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              icon={<BookOpen size={13} />}
-              onClick={() => setHelpOpen(true)}
-            >
-              {S.datasetImport.help.open}
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                className={buttonLike("ghost", "sm")}
+                href={KANGYANG_TEMPLATE_URL}
+                download={KANGYANG_TEMPLATE_FILENAME}
+                title={S.datasetImport.downloadTemplateHint}
+              >
+                <Download size={13} />
+                {S.datasetImport.downloadTemplate}
+              </a>
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={<BookOpen size={13} />}
+                onClick={() => setHelpOpen(true)}
+              >
+                {S.datasetImport.help.open}
+              </Button>
+            </div>
           </div>
           <p className="mt-2 text-fine text-ink-2">{S.datasetImport.dropHint}</p>
         </div>

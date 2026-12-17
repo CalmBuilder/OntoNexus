@@ -202,6 +202,9 @@ export const zh: Strings = {
     canceledToast: "已取消导入",
     commitBlocked: "请先修正阻断错误并重新预览后再提交。",
     dropHint: "把文件拖到这里，或点击「选择文件」。最多 20 个文件。",
+    downloadTemplate: "下载模板数据",
+    downloadTemplateHint:
+      "下载康养示例模板包（含完整 JSON/JSONL 数据包与 CSV/Excel 表头示例）",
     ignoredResources: "忽略的资源",
     entitiesNew: "新增实体",
     entitiesExisting: "已有实体",
@@ -236,10 +239,17 @@ export const zh: Strings = {
     help: {
       open: "格式与字段说明",
       title: "格式与字段说明",
-      description: "上传格式、标准数据包文件、目标字段、限制与常见阻断原因的速查说明。",
+      description:
+        "上传格式、标准数据包文件、模板数据、目标字段、限制与常见阻断原因的速查说明。",
       close: "关闭",
       copy: "复制",
       copied: "已复制",
+      template: {
+        title: "下载模板数据",
+        description:
+          "由康养示例（`examples/kangyang`）生成的模板包：`bundle/` 可直接上传构建图谱，`tables/` 提供 CSV 与 Excel 的表头及 JSON 单元格示例。",
+        button: "下载康养模板数据",
+      },
       tabs: {
         bundle: "数据包文件",
         fields: "字段映射",
@@ -291,6 +301,7 @@ export const zh: Strings = {
           "`business_rules.json` 的 `rule_key` 只作为记录来源与记录键保存，不是规则表字段；`expected_matches` 会与预览结果比较，不一致时给出警告。",
           "同一次上传中内容完全相同的文件只保留一份；之后的副本标记为「重复」并报告 `duplicate_file_content`。",
           "可选的 `dataset-manifest.json` 不是必需的；只有希望它作为一个被忽略的资源出现时才需要上传。",
+          "CSV / Excel 的表头规则、任意自定义表头如何映射，以及模板包内容见「格式与限制」页签和「下载模板数据」按钮。",
         ],
         examplesTitle: "可复制示例",
         exampleLabel: "示例文件",
@@ -769,6 +780,15 @@ export const zh: Strings = {
       limits: {
         intro:
           "上传内容以确定性方式读取，不执行公式或宏。固定上限会作为阻断错误执行；预览行数和字节数是服务端配置的默认值。",
+        headersTitle: "CSV / Excel 表头规则",
+        headersIntro:
+          "CSV、TSV、XLSX、XLS、ODS 共用同一套表头规则：",
+        headers: [
+          "表头行：默认把第 1 行作为表头；如果前面有标题或说明行，可在「映射资源」中把「表头起始行」改为对应物理行号。当前只支持 1 行表头，不支持多行堆叠表头。",
+          "任意表头是否兼容：表头名称可以是任意非空文本（中英文、空格、下划线等，默认去除首尾空白），但同一张表内不能重复；空白、重复或缺失表头会阻断预览（`header_blank` / `header_duplicate` / `header_missing`）。",
+          "自动识别与手动映射：自动识别只会匹配规范字段名及部分中英文别名（例如 `key` / `label` / `description`、`name` / `type_key`、`subject` / `predicate` / `object`、`attribute` / `value`）。自定义表头也能导入，但需要在「映射资源」中选择角色并为每列指定目标字段（或应用映射模板）；未映射的列会被忽略。",
+          "多工作表与模板：Excel / ODS 的每个工作表分别读取自己的表头，隐藏工作表默认忽略；映射模板按表头名称匹配列，表头改名会产生结构漂移，需要确认漂移并重新预览。",
+        ],
         formatsTitle: "支持的格式",
         colFormat: "格式",
         colBehavior: "读取方式",
@@ -848,7 +868,7 @@ export const zh: Strings = {
           },
           {
             title: "表头与编辑",
-            body: "当前只支持一行表头；由 `header_start_row` 指定。空白或重复表头会阻断预览。任何映射或选项修改都会使上次预览失效，因此提交前必须重新预览。提交是独立的后台任务，阶段顺序固定，可在批次边界重试或取消。",
+            body: "CSV / TSV / XLSX / XLS / ODS 默认第 1 行为表头，可用 `header_start_row` 指定其他行；只支持一行表头。表头允许任意非空且不重复的文本，规范字段名或别名会自动映射，自定义表头需在「映射资源」中手动指定目标字段（未映射列忽略）。空白或重复表头会阻断预览。任何映射或选项修改都会使上次预览失效，因此提交前必须重新预览；提交是独立后台任务，可在批次边界重试或取消。",
           },
         ],
       },
@@ -858,12 +878,11 @@ export const zh: Strings = {
         v1Title: "v1 不支持的项目",
         v1Items: [
           "替换、upsert、回滚或删除已有图谱记录；记录键冲突时会直接阻断。",
-          "压缩包数据包（`.zip`、`.tar`、`.gz`）；请分别上传其中的文件。",
+          "压缩包数据包（`.zip`、`.tar`、`.gz`）；下载的模板 zip 也请先解压，再分别上传其中的文件。",
           "多行堆叠表头；`header_rows` 固定为 1。",
           "用 CSV 子表表达规则条件或结论；请在单元格中提供 JSON 数组/对象。",
           "`computed` 或 `relation` 类型的规则结论，以及带 `side: \"y\"` 的连接条件。",
           "计算公式；只读取缓存值，缺失缓存时该单元格为空并给出警告。",
-          "标准 Excel 模板下载接口；请复制「数据包文件」中的示例。",
           "使用个人访问令牌（PAT）执行导入写入；v1 需要已登录且具有编辑权限的会话。",
           "导入期间调用模型做抽取或对齐；导入完全确定性运行，不调用任何模型。",
           "编辑已排队、运行中、已完成或已取消的运行，或未重新预览直接提交。",

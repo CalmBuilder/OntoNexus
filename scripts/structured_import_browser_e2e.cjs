@@ -19,14 +19,13 @@
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
+const { execFileSync } = require("node:child_process");
 const { chromium } = require("playwright");
 
 const BASE = (process.env.E2E_BASE || "http://127.0.0.1:18317").replace(/\/$/, "");
 const FIXTURES = process.env.E2E_FIXTURES
   ? path.resolve(process.env.E2E_FIXTURES)
   : path.resolve(__dirname, "../crates/ontonexus-ingest/tests/fixtures/structured");
-const ROOT = path.resolve(__dirname, "..");
-const KANGYANG = path.join(ROOT, "examples/kangyang/dataset");
 const ONLY = (process.env.E2E_ONLY || "")
   .split(",")
   .map((s) => s.trim())
@@ -120,6 +119,44 @@ async function newWorkspaceKb(label) {
 async function gotoImport(page, kb) {
   await page.goto(`${BASE}/kb/${kb}/import`, { waitUntil: "networkidle" });
   await page.getByRole("heading", { name: "Structured import" }).waitFor({ timeout: 15000 });
+}
+
+async function downloadAndExtractTemplate(page, destDir) {
+  const link = page
+    .getByRole("link", { name: "Download template data", exact: true })
+    .first();
+  await link.waitFor({ timeout: 10000 });
+  const [download] = await Promise.all([
+    page.waitForEvent("download", { timeout: 15000 }),
+    link.click(),
+  ]);
+  check(
+    download.suggestedFilename() === "kangyang-import-template.zip",
+    "template download filename",
+    download.suggestedFilename(),
+  );
+  fs.mkdirSync(destDir, { recursive: true });
+  const zipPath = path.join(destDir, "kangyang-import-template.zip");
+  await download.saveAs(zipPath);
+  const zipSize = fs.statSync(zipPath).size;
+  check(zipSize > 500000, "downloaded template zip is non-trivial", `${zipSize} bytes`);
+  const extractDir = path.join(destDir, "template");
+  fs.rmSync(extractDir, { recursive: true, force: true });
+  fs.mkdirSync(extractDir, { recursive: true });
+  execFileSync("unzip", ["-q", "-o", zipPath, "-d", extractDir]);
+  for (const rel of [
+    "README.md",
+    "bundle/ontology.json",
+    "bundle/entities.json",
+    "bundle/knowledge_atoms.jsonl",
+    "bundle/entity_attributes.jsonl",
+    "bundle/business_rules.json",
+    "tables/kangyang_tables.xlsx",
+    "tables/csv/relation_facts.csv",
+  ]) {
+    check(fs.existsSync(path.join(extractDir, rel)), `template contains ${rel}`);
+  }
+  return extractDir;
 }
 
 async function uploadUi(page, kb, files, name, expectOk = true) {
@@ -424,6 +461,10 @@ async function main() {
       helpText.includes("ontology.json") && helpText.includes("knowledge_atoms.jsonl"),
       "formats & fields dialog lists bundle files",
     );
+    check(
+      helpText.includes("Download template data"),
+      "formats & fields dialog exposes template download",
+    );
     await helpDialog.getByRole("tab", { name: "Field mapping", exact: true }).click();
     helpText = await helpDialog.innerText();
     check(
@@ -435,6 +476,12 @@ async function main() {
     check(
       helpText.includes("64 MiB") && helpText.includes("200,000"),
       "formats & limits tab shows limits",
+    );
+    check(
+      helpText.includes("CSV / Excel header rules") &&
+        helpText.includes("Arbitrary headers") &&
+        helpText.includes("header_start_row"),
+      "formats & limits tab documents CSV/Excel header rules",
     );
     await helpDialog.getByRole("tab", { name: "Boundaries & errors", exact: true }).click();
     helpText = await helpDialog.innerText();
@@ -533,6 +580,7 @@ async function main() {
     const gbPv = await clickPreview(page, kb, gbUp.id);
     check(gbPv.import.validation.valid === true, "gb18030 preview valid with existing classes", JSON.stringify(gbPv.import.validation.issue_summary));
     check((gbPv.import.validation.issue_summary.by_code.encoding_assumed || 0) >= 1, "gb18030 encoding_assumed warning shown");
+    await page.getByText("encoding_assumed", { exact: true }).first().waitFor({ timeout: 10000 });
     check((await page.locator("body").innerText()).includes("encoding_assumed"), "gb18030 warning visible in UI issues");
   });
 
@@ -821,17 +869,89 @@ async function main() {
     check(detail.source_id !== null, "derived workbook commit source created");
   });
 
+  // ---------------- Scenario: downloaded template CSV and XLSX samples through browser ----------------
+  await scenario("downloaded_template_tables_browser", async () => {
+    const templateKB = await newWorkspaceKb("template-tables");
+    await gotoImport(page, templateKB);
+    const templateDir = await downloadAndExtractTemplate(
+      page,
+      path.join(tmp, "template-tables"),
+    );
+    const csvDir = path.join(templateDir, "tables/csv");
+    const csvFiles = [
+      "ontology_classes.csv",
+      "ontology_relations.csv",
+      "ontology_attributes.csv",
+      "entities.csv",
+      "relation_facts.csv",
+      "attribute_facts.csv",
+      "business_rules.csv",
+    ].map((name) => path.join(csvDir, name));
+    const csvUp = await uploadUi(page, templateKB, csvFiles, "template CSV browser");
+    const csvPv = await clickPreview(page, templateKB, csvUp.id);
+    check(
+      csvPv.import.validation.valid === true,
+      "template CSV preview valid",
+      JSON.stringify(csvPv.import.validation.issue_summary),
+    );
+    const csvSummary = csvPv.import.validation.summary;
+    check(
+      csvSummary.ontology.classes.create === 3 &&
+        csvSummary.ontology.relations.create === 1 &&
+        csvSummary.ontology.attributes.create === 7 &&
+        csvSummary.entities.new === 16 &&
+        csvSummary.relation_facts.create === 12 &&
+        csvSummary.attribute_facts.create === 13 &&
+        csvSummary.rules.create === 2 &&
+        csvSummary.expected.rule_matches === 3,
+      "template CSV counts match Kangyang subset",
+      JSON.stringify(csvSummary),
+    );
+    const csvDetail = await clickCommit(page, templateKB, csvUp.id, 60000);
+    check(csvDetail.source_id !== null, "template CSV commit creates source");
+
+    const xlsxKB = await newWorkspaceKb("template-xlsx");
+    await gotoImport(page, xlsxKB);
+    const xlsxPath = path.join(templateDir, "tables/kangyang_tables.xlsx");
+    const xlsxUp = await uploadUi(page, xlsxKB, [xlsxPath], "template XLSX browser");
+    const xlsxPv = await clickPreview(page, xlsxKB, xlsxUp.id);
+    check(
+      xlsxPv.import.validation.valid === true,
+      "template XLSX preview valid",
+      JSON.stringify(xlsxPv.import.validation.issue_summary),
+    );
+    const xlsxSummary = xlsxPv.import.validation.summary;
+    check(
+      xlsxSummary.ontology.classes.create === 3 &&
+        xlsxSummary.ontology.relations.create === 1 &&
+        xlsxSummary.ontology.attributes.create === 7 &&
+        xlsxSummary.entities.new === 16 &&
+        xlsxSummary.relation_facts.create === 12 &&
+        xlsxSummary.attribute_facts.create === 13 &&
+        xlsxSummary.rules.create === 2 &&
+        xlsxSummary.expected.rule_matches === 3,
+      "template XLSX counts match Kangyang subset",
+      JSON.stringify(xlsxSummary),
+    );
+    const xlsxDetail = await clickCommit(page, xlsxKB, xlsxUp.id, 60000);
+    check(xlsxDetail.source_id !== null, "template XLSX commit creates source");
+  });
+
   // ---------------- Scenario: optional slow full Kangyang bundle through browser ----------------
   if (INCLUDE_FULL) {
     await scenario("kangyang_full_standard_bundle_browser", async () => {
       const kb = await newWorkspaceKb("kangyang");
       await gotoImport(page, kb);
+      const templateDir = await downloadAndExtractTemplate(
+        page,
+        path.join(tmp, "template-kangyang-full"),
+      );
       const files = [
-        path.join(KANGYANG, "ontology.json"),
-        path.join(KANGYANG, "entities.json"),
-        path.join(KANGYANG, "knowledge_atoms.jsonl"),
-        path.join(KANGYANG, "entity_attributes.jsonl"),
-        path.join(KANGYANG, "business_rules.json"),
+        path.join(templateDir, "bundle/ontology.json"),
+        path.join(templateDir, "bundle/entities.json"),
+        path.join(templateDir, "bundle/knowledge_atoms.jsonl"),
+        path.join(templateDir, "bundle/entity_attributes.jsonl"),
+        path.join(templateDir, "bundle/business_rules.json"),
       ];
       const up = await uploadUi(page, kb, files, "康养轻量级知识图谱 browser");
       const pv = await clickPreview(page, kb, up.id);
@@ -841,7 +961,7 @@ async function main() {
       check(s.ontology.classes.create === 14 && s.ontology.relations.create === 24 && s.ontology.attributes.create === 9, "full Kangyang ontology counts");
       check(s.entities.new === 1378 && s.relation_facts.create === 14079 && s.attribute_facts.create === 983, "full Kangyang data counts");
       check(s.rules.create === 5 && s.expected.rule_matches === 280, "full Kangyang rule counts");
-      const detail = await clickCommit(page, kb, up.id, 720000);
+      const detail = await clickCommit(page, kb, up.id, 1800000);
       check(detail.source_id !== null, "full Kangyang browser commit source");
     });
   }

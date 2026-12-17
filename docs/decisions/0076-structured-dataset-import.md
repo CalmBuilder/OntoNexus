@@ -245,5 +245,6 @@ Remaining product choices (do not change frozen architecture decisions without u
 - Multi-row stacked headers beyond `header_rows` (v1 `header_rows=1`) and CSV rules table layout
   besides JSON cells.
 - Rule import beyond `typing`/`attribute` single-entity conclusions (computed/relation conclusions
-  and joined conditions are explicitly blocked in v1) and a standard workbook template download
-  endpoint (omitted from the v1 contract).
+  and joined conditions are explicitly blocked in v1) and a parametric workbook template generation
+  endpoint (a static Kangyang sample template zip is now downloadable from the import page; zip
+  upload remains deferred).

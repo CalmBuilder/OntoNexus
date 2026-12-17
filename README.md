@@ -10,7 +10,7 @@ Ontology-driven. Evidence-backed.
 [![官网](https://img.shields.io/badge/OFFICIAL-CALMBUILDER.GITHUB.IO%2FOntoNexus-4FD1C5?style=flat-square&labelColor=161B22&logo=githubpages&logoColor=FFFFFF)](https://calmbuilder.github.io/OntoNexus/)
 [![Rust](https://img.shields.io/badge/Rust-1.85%2B-F74C00?style=flat-square&labelColor=161B22&logo=rust&logoColor=FFFFFF)](https://www.rust-lang.org)
 [![Postgres](https://img.shields.io/badge/PostgreSQL-pgvector-4169E1?style=flat-square&labelColor=161B22&logo=postgresql&logoColor=FFFFFF)](https://www.postgresql.org)
-[![Version](https://img.shields.io/badge/version-v0.1-0B1118?style=flat-square&labelColor=161B22)](#当前状态)
+[![Version](https://img.shields.io/badge/version-v0.1.1-0B1118?style=flat-square&labelColor=161B22)](#当前状态)
 [![English](https://img.shields.io/badge/LANG-ENGLISH-DA3633?style=flat-square&labelColor=161B22)](README.en.md)
 
 [为什么 OntoNexus](#为什么-ontonexus) · [演示](#演示) · [功能亮点](#功能亮点) · [适用场景](#适用场景) · [快速开始](#快速开始) · [架构](#架构) · [评测与基准](#评测与基准) · [路线图](#路线图)
@@ -57,7 +57,7 @@ Ontology-driven. Evidence-backed.
 ### 知识与数据接入
 
 - **多格式文档**：上传 PDF、DOCX、PPTX、XLSX、XLS、ODS、CSV、TSV、Markdown、HTML 或纯文本，自动识别历史编码。
-- **结构化数据集导入**：通过导入向导上传 JSON、JSONL、CSV、TSV、XLSX、XLS 或 ODS 多文件/多工作表，映射并预览校验后提交，无需模型即可写入本体、实体、关系/属性事实与业务规则；示例数据见 [`examples/kangyang/`](examples/kangyang/)。
+- **结构化数据集导入**：通过导入向导上传 JSON、JSONL、CSV、TSV、XLSX、XLS 或 ODS 多文件/多工作表，映射并预览校验后提交，无需模型即可写入本体、实体、关系/属性事实与业务规则；导入页可下载由康养示例生成的模板数据（含可直接上传的 JSON/JSONL 数据包与 CSV/Excel 表头示例），示例数据见 [`examples/kangyang/`](examples/kangyang/)。
 - **扫描件、图片与录音**：扫描件与图片可由 MinerU 服务或火山方舟视觉模型识别；录音由支持 `diarized_json` 的转写模型读取并标注说话人（视频文件暂不支持，请先提取音轨）。
 - **定时数据源**：网页、RSS、GitHub、Jira、Notion、WebDAV 与 S3 兼容存储按计划同步；其余来源通过 API 接入。
 - **混合检索与问答**：Tantivy 全文检索 + pgvector 向量检索，经 RRF 融合；回答流式输出并带可回到原文的引用。
@@ -101,24 +101,41 @@ Ontology-driven. Evidence-backed.
 ```bash
 git clone https://github.com/CalmBuilder/OntoNexus.git
 cd OntoNexus
+cd docker
 docker compose -f docker-compose.yml -f docker-compose.build.yml --profile app up -d --build
 ```
 
 打开 <http://localhost:1516> 并注册。首个账户自动成为系统管理员，同时创建所有人可读的公共知识库。抽取业务文档前，请先在 **管理 → 模型** 配置 chat 与 embedding 模型端点。
 
-> 数据库口令（`.env` 中的 `ONTONEXUS_DB_PASSWORD`，默认 `ontonexus`）在数据卷首次初始化时写入。已运行的部署如需修改口令，要同步执行：`docker compose exec db psql -U ontonexus -c "ALTER USER ontonexus PASSWORD '<新口令>'"`；或执行 `docker compose --profile app down -v` 重建（会删除全部数据）。
+> 数据库口令（`docker/.env` 中的 `ONTONEXUS_DB_PASSWORD`，默认 `ontonexus`）在数据卷首次初始化时写入。已运行的部署如需修改口令，要同步执行：`cd docker && docker compose exec db psql -U ontonexus -c "ALTER USER ontonexus PASSWORD '<新口令>'"`；或执行 `cd docker && docker compose --profile app down -v` 重建（会删除全部数据）。
 
 ### 本地开发
 
+根目录 `./app.sh` 提供一键启停。Docker 组件（PostgreSQL + pgvector）使用 `docker/` 目录下独立的 `docker-compose.yml` 与 `docker/.env`；首次启动会从 `docker/.env.example` 自动生成配置，再通过 `docker compose up` 启动数据库，并构建、后台启动后端与前端开发服务。
+
+```bash
+./app.sh start       # 启动数据库、后端和前端
+./app.sh status      # 查看数据库、进程与健康检查
+./app.sh logs api    # 持续查看日志：api、web、db、all
+./app.sh restart     # 重启全部组件
+./app.sh stop        # 停止后端、前端和数据库容器（数据卷保留）
+```
+
+默认监听 `0.0.0.0`：后端 `1516`，前端 `5173`，从宿主机访问 `http://<虚拟机IP>:5173`。后端监听地址可用 `ONTONEXUS_BIND_ADDR` 覆盖，前端可用 `ONTONEXUS_WEB_HOST` / `ONTONEXUS_WEB_PORT` 覆盖；数据库端口与口令在 `docker/.env` 中修改。Docker 组件也可以在 `docker/` 目录单独用 `docker compose up -d db` 管理。
+
+`start` 遇到上次异常退出留下的受管孤儿进程（按工作目录与服务标记识别）会自动清理；后端或前端端口被当前用户的本地进程占用时，会先结束占用进程（先 TERM 后 KILL，拒绝处理系统/其他用户进程）再启动；记录中的进程仍在但健康检查失败时会自动重启该组件。`stop` 也会清理没有 PID 记录的受管遗留进程。
+
+手动启动等价于：
+
 ```bash
 # 1. 启动 Postgres（含 pgvector）
-docker compose up -d db
+cd docker && docker compose up -d db && cd ..
 
 # 2. 启动后端（:1516，启动时自动执行迁移）
 cargo run -p ontonexus-server
 
-# 3. 启动前端（:5173，/api 代理到后端）
-cd web && pnpm install && pnpm dev
+# 3. 启动前端（:5173，/api 代理到后端，监听所有网卡）
+cd web && pnpm install && pnpm dev -- --host 0.0.0.0
 ```
 
 ## 架构
@@ -198,7 +215,7 @@ flowchart LR
 
 ## 当前状态
 
-OntoNexus 处于 **v0.1** 阶段。数据库 schema 会随版本演进，迁移只前滚、不提供回退。生产环境请使用 `ONTONEXUS_IMAGE` 固定具体版本，并在升级前备份数据库与 `data` 目录。
+OntoNexus 处于 **v0.1.1** 阶段。数据库 schema 会随版本演进，迁移只前滚、不提供回退。生产环境请使用 `ONTONEXUS_IMAGE` 固定具体版本，并在升级前备份数据库与 `data` 目录。
 
 公网部署前请阅读 [SECURITY.zh-CN.md](SECURITY.zh-CN.md)。
 

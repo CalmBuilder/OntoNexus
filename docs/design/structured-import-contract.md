@@ -2300,8 +2300,10 @@ client call is made during preview.
   download report, commit disabled while errors or validation stale) → commit/progress
   (stage, per-resource checkpoints, cancel) → history/detail (re-open, download issues,
   reuse template). Mapping edit mutation invalidates `["dataset-import",kbId,id]` and
-  shows new `mapping_sha`/draft state. A standard workbook template download is not in
-  v1 contract (no fake endpoint); hide/omit until specified (see §9).
+  shows new `mapping_sha`/draft state. A parametric workbook template download endpoint is not in
+  the v1 contract; since 0.1.1 the upload card and help dialog link to a static Kangyang sample
+  package (`/import-templates/kangyang-import-template.zip`, full bundle + CSV/XLSX samples) and the
+  help dialog documents CSV/Excel header rules (see §9).
 
 ## 7. Validation, limits and error codes
 
@@ -2797,7 +2799,8 @@ These are recorded so implementers do not invent a fake capability:
   tables for rule conditions (rules use JSON cells); `computed`/`relation` rule
   conclusions and joined conditions in imported rules (supported only for `typing`/
   `attribute` single-entity rules; `unsupported_conclusion_kind` /
-  `condition_side_without_join` blockers); standard Excel template download endpoint;
+  `condition_side_without_join` blockers); parametric Excel template generation endpoint
+  (a static Kangyang sample zip is downloadable from 0.1.1; zip upload remains deferred);
   personal-access-token writes for import endpoints (session `AuthUser` only);
   `relation_category`/dataset metadata columns without a target store column
   (`field_not_persisted` warning); separate evidence table or direct typed-fact writes

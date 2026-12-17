@@ -196,6 +196,9 @@ export const en = {
     canceledToast: "Import canceled",
     commitBlocked: "Fix blocking errors and refresh the preview before committing.",
     dropHint: "Drop files here or use Choose files. Up to 20 files.",
+    downloadTemplate: "Download template data",
+    downloadTemplateHint:
+      "Download the Kangyang example template (full JSON/JSONL bundle plus CSV/Excel header samples)",
     ignoredResources: "Ignored resources",
     entitiesNew: "New entities",
     entitiesExisting: "Existing entities",
@@ -231,10 +234,16 @@ export const en = {
       open: "Formats & fields",
       title: "Formats & fields",
       description:
-        "Reference for upload formats, bundle files, target fields, limits and common blockers.",
+        "Reference for upload formats, bundle files, template data, target fields, limits and common blockers.",
       close: "Close",
       copy: "Copy",
       copied: "Copied",
+      template: {
+        title: "Download template data",
+        description:
+          "Template package generated from the Kangyang example (`examples/kangyang`): `bundle/` uploads directly to build a graph, and `tables/` shows CSV and Excel headers with JSON cell examples.",
+        button: "Download Kangyang template",
+      },
       tabs: {
         bundle: "Bundle files",
         fields: "Field mapping",
@@ -286,6 +295,7 @@ export const en = {
           "`business_rules.json` `rule_key` is stored as record provenance, not as a rule column. `expected_matches` is compared with preview results and warns on mismatch.",
           "Duplicate file content in one upload is stored once; later copies are marked duplicate and emit `duplicate_file_content`.",
           "An optional `dataset-manifest.json` is not required; upload it only if you want it listed as an ignored resource.",
+          "CSV/Excel header rules, mapping arbitrary custom headers, and template package contents are explained under Formats & limits and the Download template data button.",
         ],
         examplesTitle: "Copyable examples",
         exampleLabel: "Example file",
@@ -764,6 +774,15 @@ export const en = {
       limits: {
         intro:
           "Uploads are read deterministically without executing formulas or macros. Fixed limits are enforced as blockers; preview row and byte limits are server-configured defaults.",
+        headersTitle: "CSV / Excel header rules",
+        headersIntro:
+          "CSV, TSV, XLSX, XLS and ODS share the same header rules:",
+        headers: [
+          "Header row: row 1 is the header by default. If a title or notes row precedes it, change Header start row under Map resources to that physical row. Only one header row is supported; stacked multi-row headers are not supported.",
+          "Arbitrary headers: any non-empty header text is accepted (Chinese/English, spaces, underscores and so on; leading/trailing whitespace is trimmed by default), but labels within one table must be unique. Blank, duplicate or missing headers block preview (`header_blank` / `header_duplicate` / `header_missing`).",
+          "Auto-detection vs manual mapping: auto-detection matches only canonical field names and some English/Chinese aliases (for example `key` / `label` / `description`, `name` / `type_key`, `subject` / `predicate` / `object`, `attribute` / `value`). Custom headers still import, but you must choose the role and map each column to a target field under Map resources (or apply a mapping template); unmapped columns are ignored.",
+          "Multi-sheet and templates: each Excel/ODS sheet has its own header; hidden sheets are ignored by default. Saved mapping templates match columns by header name, so renamed headers produce schema drift that must be confirmed before previewing again.",
+        ],
         formatsTitle: "Supported formats",
         colFormat: "Format",
         colBehavior: "Read behavior",
@@ -843,7 +862,7 @@ export const en = {
           },
           {
             title: "Headers and edits",
-            body: "Only one header row is supported; `header_start_row` selects it. Blank or duplicate headers block preview. Any mapping or option edit invalidates the previous preview, so preview again before committing. Commit is a separate background job with fixed stages and can be retried or canceled at a batch boundary.",
+            body: "CSV, TSV, XLSX, XLS and ODS use row 1 as the header by default; `header_start_row` selects another physical row. Only one header row is supported. Header labels may be any non-empty, unique text: canonical names/aliases are auto-mapped, while custom headers must be mapped manually to target fields under Map resources (unmapped columns are ignored). Blank or duplicate headers block preview. Any mapping or option edit invalidates the previous preview, so preview again before committing; commit is a separate background job and can be retried or canceled at a batch boundary.",
           },
         ],
       },
@@ -853,12 +872,11 @@ export const en = {
         v1Title: "Not supported in v1",
         v1Items: [
           "Replace, upsert, rollback or delete existing graph records; a record-key conflict blocks instead.",
-          "Archive bundles (`.zip`, `.tar`, `.gz`); upload the individual files.",
+          "Archive bundles (`.zip`, `.tar`, `.gz`); extract the downloaded template zip first and upload its files individually.",
           "Stacked or multi-row headers; `header_rows` is fixed to 1.",
           "CSV child tables for rule conditions or conclusions; provide JSON arrays/objects in cells.",
           "Rule conclusions of kind `computed` or `relation`, and joined conditions with `side: \"y\"`.",
           "Formula evaluation; only cached values are read and missing caches become empty cells with a warning.",
-          "A standard Excel template download endpoint; use the copyable examples in Bundle files.",
           "Personal access token writes for import; v1 requires a signed-in session with Editor access.",
           "Model-based extraction or alignment during import; imports are deterministic and call no model.",
           "Editing a queued, running, completed or canceled run, or committing without a fresh preview.",

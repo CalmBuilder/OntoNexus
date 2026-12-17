@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Copy } from "lucide-react";
+import { Copy, Download } from "lucide-react";
 import { S } from "../i18n";
 import { copyAndSay } from "../clipboard";
 import {
@@ -14,7 +14,12 @@ import {
   Th,
   THead,
   Tr,
+  buttonLike,
 } from "../ui";
+
+export const KANGYANG_TEMPLATE_URL =
+  "/import-templates/kangyang-import-template.zip";
+export const KANGYANG_TEMPLATE_FILENAME = "kangyang-import-template.zip";
 
 type HelpTab = "bundle" | "fields" | "limits" | "unsupported";
 type HelpRoleKey =
@@ -109,6 +114,24 @@ export function DatasetImportHelp({ onClose }: { onClose: () => void }) {
         >
           {tab === "bundle" && (
             <div className="space-y-6">
+              <section className="flex flex-wrap items-center justify-between gap-4 rounded-panel border border-line bg-surface p-4">
+                <div className="min-w-0 max-w-xl">
+                  <h3 className="text-body font-medium text-ink">
+                    {h.template.title}
+                  </h3>
+                  <p className="mt-1 text-small leading-relaxed text-ink-2">
+                    <RichText text={h.template.description} />
+                  </p>
+                </div>
+                <a
+                  className={buttonLike("secondary", "sm")}
+                  href={KANGYANG_TEMPLATE_URL}
+                  download={KANGYANG_TEMPLATE_FILENAME}
+                >
+                  <Download size={13} />
+                  {h.template.button}
+                </a>
+              </section>
               <p className="text-small leading-relaxed text-ink-2">
                 <RichText text={h.bundle.intro} />
               </p>
@@ -309,6 +332,21 @@ export function DatasetImportHelp({ onClose }: { onClose: () => void }) {
               <p className="text-small leading-relaxed text-ink-2">
                 <RichText text={h.limits.intro} />
               </p>
+              <section className="space-y-2">
+                <h3 className="text-body font-medium text-ink">
+                  {h.limits.headersTitle}
+                </h3>
+                <p className="text-small leading-relaxed text-ink-2">
+                  <RichText text={h.limits.headersIntro} />
+                </p>
+                <ul className="list-disc space-y-1 pl-4 text-small leading-relaxed text-ink-2">
+                  {h.limits.headers.map((item, i) => (
+                    <li key={i}>
+                      <RichText text={item} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
               <section className="space-y-2">
                 <h3 className="text-body font-medium text-ink">
                   {h.limits.formatsTitle}

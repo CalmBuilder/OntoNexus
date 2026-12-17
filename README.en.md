@@ -10,7 +10,7 @@ Ontology-driven. Evidence-backed.
 [![Website](https://img.shields.io/badge/WEBSITE-CALMBUILDER.GITHUB.IO%2FOntoNexus-4FD1C5?style=flat-square&labelColor=161B22&logo=githubpages&logoColor=FFFFFF)](https://calmbuilder.github.io/OntoNexus/)
 [![Rust](https://img.shields.io/badge/Rust-1.85%2B-F74C00?style=flat-square&labelColor=161B22&logo=rust&logoColor=FFFFFF)](https://www.rust-lang.org)
 [![Postgres](https://img.shields.io/badge/PostgreSQL-pgvector-4169E1?style=flat-square&labelColor=161B22&logo=postgresql&logoColor=FFFFFF)](https://www.postgresql.org)
-[![Version](https://img.shields.io/badge/version-v0.1-0B1118?style=flat-square&labelColor=161B22)](#status)
+[![Version](https://img.shields.io/badge/version-v0.1.1-0B1118?style=flat-square&labelColor=161B22)](#status)
 [![中文](https://img.shields.io/badge/LANG-%E4%B8%AD%E6%96%87-DA3633?style=flat-square&labelColor=161B22)](README.md)
 
 [Why OntoNexus](#why-ontonexus) · [Demos](#demos) · [Features](#features) · [Use cases](#use-cases) · [Quick start](#quick-start) · [Architecture](#architecture) · [Benchmarks](#benchmarks) · [Roadmap](#roadmap)
@@ -57,7 +57,7 @@ Source clips live in [`assets/videos/`](assets/videos/); each clip is available 
 ### Knowledge and data ingestion
 
 - **Multi-format documents**: upload PDF, DOCX, PPTX, XLSX, XLS, ODS, CSV, TSV, Markdown, HTML or plain text, with legacy encodings detected on the way in.
-- **Structured dataset import**: upload multi-file JSON, JSONL, CSV, TSV, XLSX, XLS or ODS workbooks through the import wizard, map columns, preview validation and commit ontology, entities, relation/attribute facts and business rules without a model; see the [Kangyang example dataset](examples/kangyang/).
+- **Structured dataset import**: upload multi-file JSON, JSONL, CSV, TSV, XLSX, XLS or ODS workbooks through the import wizard, map columns, preview validation and commit ontology, entities, relation/attribute facts and business rules without a model; the import page also offers a downloadable template generated from the Kangyang example (a ready-to-upload JSON/JSONL bundle plus CSV/Excel header samples); see the [Kangyang example dataset](examples/kangyang/).
 - **Scans, images and recordings**: scans and images are read by a MinerU service or a Volcengine Ark vision model; recordings are transcribed with speaker labels by a `diarized_json` transcription model (video files are not read yet — extract the audio track first).
 - **Scheduled sources**: web pages, RSS, GitHub, Jira, Notion, WebDAV and S3-compatible buckets sync on a schedule; everything else comes in through the API.
 - **Hybrid search and chat**: Tantivy full-text plus pgvector embeddings fused with RRF; streamed answers carry inline citations that open the source passage.
@@ -101,24 +101,41 @@ Requirements: Docker (local development also needs Rust 1.85+, Node 20+, pnpm).
 ```bash
 git clone https://github.com/CalmBuilder/OntoNexus.git
 cd OntoNexus
+cd docker
 docker compose -f docker-compose.yml -f docker-compose.build.yml --profile app up -d --build
 ```
 
 Open <http://localhost:1516> and register. The first account automatically becomes the system administrator, and a public knowledge base readable by everyone is created at the same time. Before extracting business documents, configure chat and embedding model endpoints under **Administration → Models**.
 
-> The database password (`ONTONEXUS_DB_PASSWORD` in `.env`, default `ontonexus`) is applied when the data volume is first initialised. To change it on a running deployment, update the database as well: `docker compose exec db psql -U ontonexus -c "ALTER USER ontonexus PASSWORD '<new password>'"`; or start over with `docker compose --profile app down -v` (deletes all data).
+> The database password (`ONTONEXUS_DB_PASSWORD` in `docker/.env`, default `ontonexus`) is applied when the data volume is first initialised. To change it on a running deployment, update the database as well: `cd docker && docker compose exec db psql -U ontonexus -c "ALTER USER ontonexus PASSWORD '<new password>'"`; or start over with `cd docker && docker compose --profile app down -v` (deletes all data).
 
 ### Local development
 
+`./app.sh` at the repository root provides one-command lifecycle management. Docker components (PostgreSQL + pgvector) use the dedicated `docker/docker-compose.yml` and `docker/.env` files; on first start the script creates `docker/.env` from `docker/.env.example`, starts the database with `docker compose up`, and builds and backgrounds the backend and frontend dev server.
+
+```bash
+./app.sh start       # start database, backend and frontend
+./app.sh status      # show database, process and health status
+./app.sh logs api    # follow logs: api, web, db or all
+./app.sh restart     # restart all components
+./app.sh stop        # stop backend, frontend and database container (volume kept)
+```
+
+Both services listen on `0.0.0.0` by default: backend `1516`, frontend `5173`. From the host open `http://<VM-IP>:5173`. Override the backend bind with `ONTONEXUS_BIND_ADDR` and the frontend with `ONTONEXUS_WEB_HOST` / `ONTONEXUS_WEB_PORT`; database port and password live in `docker/.env`. Docker components can also be managed directly with `docker compose up -d db` inside `docker/`.
+
+When `start` finds managed orphan processes left by a previous crash (identified by checkout and service markers), it cleans them up automatically. If the backend or frontend port is held by a local process owned by the current user, it terminates that process (TERM first, then KILL; protected system processes and processes owned by other users are refused) before starting. A recorded process that is alive but fails its readiness check is restarted automatically. `stop` also cleans up managed leftovers without PID records.
+
+Equivalent manual startup:
+
 ```bash
 # 1. Postgres with pgvector
-docker compose up -d db
+cd docker && docker compose up -d db && cd ..
 
 # 2. Backend on :1516, runs migrations on startup
 cargo run -p ontonexus-server
 
-# 3. Frontend on :5173, proxying /api to the backend
-cd web && pnpm install && pnpm dev
+# 3. Frontend on :5173, proxying /api to the backend, on all interfaces
+cd web && pnpm install && pnpm dev -- --host 0.0.0.0
 ```
 
 ## Architecture
@@ -198,7 +215,7 @@ The repository includes offline-reproducible public evaluation corpora and bench
 
 ## Status
 
-OntoNexus is at **v0.1**. The database schema evolves between versions and migrations only roll forward with no rollback. Pin a specific version with `ONTONEXUS_IMAGE` in production, and back up the database along with the `data` directory before upgrading.
+OntoNexus is at **v0.1.1**. The database schema evolves between versions and migrations only roll forward with no rollback. Pin a specific version with `ONTONEXUS_IMAGE` in production, and back up the database along with the `data` directory before upgrading.
 
 Please read [SECURITY.md](SECURITY.md) before exposing it to the public internet.
 

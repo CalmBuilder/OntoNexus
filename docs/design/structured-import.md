@@ -1,6 +1,6 @@
 # Structured dataset import
 
-> **Status**: Implemented, audited and verified on `feature/structured-dataset-import` (Phases 0–5 locally verified: ingest structured fixture/formats-limits/parser tests 9 + 11 + 6 passed; server `dataset_import_tests` 27 passed + ignored full Kangyang real-file regression passed; web guard/typecheck/build/vitest 56 files/371 tests; real-browser E2E 147 assertions including the full Kangyang bundle; `examples/kangyang/` tracked as the fixture/example source; audit fixes applied across parser/validation/API/ledger guards on 2026-12-17). · 2026-12-17.
+> **Status**: Implemented, merged to `main` and shipped in v0.1.1 (Phases 0–5 verified: ingest structured fixture/formats-limits/parser tests 9 + 11 + 6 passed; server `dataset_import_tests` 27 passed + ignored full Kangyang real-file regression passed; web guard/typecheck/build/vitest 56 files/371 tests; real-browser E2E 177 assertions on 0.1.1 including downloaded template CSV/XLSX samples and the full Kangyang bundle; `examples/kangyang/` tracked as the fixture/example source; audit fixes applied across parser/validation/API/ledger guards on 2026-12-17). · 2026-12-17.
 > Decision record: [0076](../decisions/0076-structured-dataset-import.md).
 > Implementation contract: [structured-import-contract.md](structured-import-contract.md)
 > (Dataset Import Package v1 JSON Schema, API JSON, DDL, transforms, error codes, limits
@@ -622,8 +622,10 @@ as `/api/v1/kbs/{kb_id}/dataset-import-templates`.
   no-op when claimed; running job checks canceled at each stage/batch boundary and stops before
   next write, preserving checkpoints and canceled status.
 - Templates: `GET/POST/DELETE /dataset-import-templates` under KB.
-- A standard workbook template download endpoint is **not part of the v1 contract** (no fake
-  endpoint); the UI hides/omits it until a later spec adds one (contract §9).
+- A parametric workbook template download endpoint is **not part of the v1 contract** (no fake
+  endpoint). Since 0.1.1 the import page links to a static downloadable sample package generated
+  from `examples/kangyang/` (full JSON/JSONL bundle plus CSV/XLSX table samples with canonical
+  headers); uploaded archives still need to be extracted first.
 
 Permissions: upload/map/preview/commit/cancel require `Editor` (same as ontology/rule editing);
 history/templates visible to KB readers at least; audit records `dataset.import.created`,
@@ -848,7 +850,7 @@ copy-paste task brief, work-unit loop, stop conditions and definition of done) i
 | 1 | `ontonexus-ingest::structured` parsers (JSON/JSONL/CSV/TSV/XLSX/XLS/ODS), workbook metadata-first, mapping/transforms, canonical records, pure table/schema/cross-resource validation, limits/security unit tests; `parse()` untouched | Parser/mapping/validation unit suite passes including negative/limits/ODS warning; existing `parse()` tests pass; no store/reason dependency in ingest |
 | 2 | Migration 0127 (import tables with same-import/same-KB provenance constraints/triggers + `phrase_bindings`/`type_bindings` CHECKs for `decided_by='import'` + job_priority); flat store module; shared internal statements-ingest helper extracted/reused from push path; `bind_import`/`decide`/`stale`/`settled`/both type_alignment guards `import` protection + no-model binding/materialize tests; no-model `resolve_import_document` + shared `stated_reading`; public `span_of`; deterministic entity helper; pure `business_rules` shape validator + shared fixpoint helper (preview includes existing enabled rules, no `ensure_is_a` write); `jobs::requeue_failed/failed_count` exclusion; API routes registered in `api/mod.rs` with existing auth/error/blob helpers; upload/discover/mapping/preview (sync v1, optimistic guarded persistence) + graph-aware preview/rule dry-run using store/reason; history/templates/issue endpoints; audit | Preview no-write integration tests pass (including no `ensure_is_a`/`known_as` writes); mapping PATCH resets validation/hash and preview/PATCH race returns conflict without stale writes; provenance FK/trigger tests pass; sync limits/error code tested; `decided_by='import'` migration + type/phrase binding/materialize test passes without model; import-mode time resolution/test with chat configured makes zero model calls; API auth/error schemas match contract samples |
 | 3 | Commit job dispatch in `main.rs` + claim/resume guard (`job_id`, `queued|running`); fixed stage order (recheck plan → ontology/type bindings → per-run statements source + entity assurance + batch ingest/process/extract/`resolve_import_document` inline → explicit bindings + materialize + typed/evidence assertions → rules + reasoning materialize + per-rule derived count equality); checkpoint/retry/duplicate-skip/Terminal semantics; failed/canceled partial-write immutability + cross-run record_map skip/conflict; deleted-doc retry `import_evidence_deleted`; import-mode suppression in `extraction_open::run_open`; provenance record map + source/evidence links + issue download; audit/events | No-model commit integration tests pass (zero model calls with chat/embedding configured); preview-vs-commit per-rule derived counts equal; retry/resume/orphan recovery has no duplicates; failed/canceled partial behavior/immutability tested; duplicate run skips by default (all-duplicate source_id NULL); Kangyang API acceptance counts/source/evidence/record_map assertions pass (builtin `known_as`/`is_a` handled); permissions/audit verified |
-| 4 | `DatasetImport` wizard + router/Shell TABS/KbScope/i18n/api wiring, mapping templates, progress/history, query invalidation/polling; `web/DESIGN.md` guard-compliant UI (standard template download omitted in v1) | UI smoke/E2E on Kangyang bundle, multi-sheet, multi-file; `pnpm guard` + `tsc` + build + vitest pass; progress/status and invalidation work against real API |
+| 4 | `DatasetImport` wizard + router/Shell TABS/KbScope/i18n/api wiring, mapping templates, progress/history, query invalidation/polling; `web/DESIGN.md` guard-compliant UI (0.1.1 adds static Kangyang template download and CSV/Excel header rules in the help dialog) | UI smoke/E2E on Kangyang bundle, multi-sheet, multi-file; `pnpm guard` + `tsc` + build + vitest pass; progress/status and invalidation work against real API |
 | 5 | Hardening/regression/docs: large fixture/performance/memory limits, full existing Rust/frontend suites, migration+docs/README/DATASET_CARD updates, Python scripts reduced to API reference/CLI wrapper or clearly marked legacy; final acceptance checklist audit | Full regression suites pass; limits/performance verified; docs updated; old scripts no longer required for UI capability; no unfinished blockers in §9 |
 
 ## 11. Resolved decisions and remaining product choices
@@ -886,5 +888,6 @@ Still open product choices (must not change frozen decisions above without updat
 - Whether zip bundles should be accepted (multi-file upload is in scope; zip is deferred).
 - Rule import scope beyond `typing`/`attribute` single-entity conclusions (computed/relation
   conclusions and joined conditions are explicitly rejected in v1 with
-  `unsupported_conclusion_kind`/`condition_side_without_join`) and a standard workbook template
-  download endpoint (omitted from v1 contract).
+  `unsupported_conclusion_kind`/`condition_side_without_join`) and a parametric workbook template
+  download endpoint (a static Kangyang template package is shipped from 0.1.1; zip upload remains
+  deferred).

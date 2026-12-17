@@ -113,8 +113,9 @@ python3 examples/kangyang/scripts/import_to_utopia.py \
 
 > **结构化导入（UI）**：日常导入数据集无需运行 Python 脚本。打开知识库 → **导入**，上传
 > `ontology.json`、`entities.json`、`knowledge_atoms.jsonl`、`entity_attributes.jsonl`、
-> `business_rules.json`，按向导校验预览并提交即可；脚本仍保留用于数据生成、离线校验与
-> 旧版 CLI 参考。
+> `business_rules.json`，按向导校验预览并提交即可；导入页的「下载模板数据」也提供由本目录
+> 数据生成的模板包（完整 JSON/JSONL 数据包与 CSV/Excel 表头示例）。脚本仍保留用于数据生成、
+> 离线校验与旧版 CLI 参考。
 
 ## 构建一个新的图谱（含业务规则）
 
