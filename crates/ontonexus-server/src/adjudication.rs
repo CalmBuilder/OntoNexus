@@ -534,6 +534,19 @@ mod tests {
             .and(path("/chat/completions"))
             .respond_with(|request: &Request| {
                 let body: Value = request.body_json().unwrap();
+                let batch_reply = json!({"verdicts":[{
+                    "i":0,"verdict":"unsure","confidence":0.5
+                }]})
+                .to_string();
+                if body["stream"] == true {
+                    let frame = json!({"choices":[{"delta":{"content":batch_reply}}]});
+                    let done = json!({"choices":[{"delta":{},"finish_reason":"stop"}]});
+                    return ResponseTemplate::new(200)
+                        .insert_header("content-type", "text/event-stream")
+                        .set_body_string(format!(
+                            "data: {frame}\n\ndata: {done}\n\ndata: [DONE]\n\n"
+                        ));
+                }
                 let message = if body["tools"].is_array() {
                     json!({"role":"assistant","content":null,"tool_calls":[{
                         "id":"defer-1","type":"function","function":{
@@ -541,9 +554,7 @@ mod tests {
                         }
                     }]})
                 } else {
-                    json!({"role":"assistant","content":json!({"verdicts":[{
-                        "i":0,"verdict":"unsure","confidence":0.5
-                    }]}).to_string()})
+                    json!({"role":"assistant","content":batch_reply})
                 };
                 ResponseTemplate::new(200).set_body_json(json!({
                     "choices":[{"message":message,"finish_reason":"stop"}]

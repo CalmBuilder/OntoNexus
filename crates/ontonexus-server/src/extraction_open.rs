@@ -1081,11 +1081,11 @@ pub(crate) async fn run_open(
     let mut statement_count = 0usize;
 
     // 名字向量的嵌入客户端（0041 决定 3 通道 2）。没配嵌入模型就是 None：召回退回
-    // 字面相等，抽取照常
-    // statements 来源是确定性的结构化陈述：不需要为名字再补向量，避免大量无谓嵌入请求。
+    // 字面相等，抽取照常。只有 0071 的 identity 来源不要向量；普通 statements 推送
+    // 与散文走同一条路（0054 决定 3），继续走名字向量召回；结构化导入模式同样不补向量。
     let embed = settings
         .and_then(crate::llm_util::embed_client)
-        .filter(|_| !identity && !pushed && !import_mode);
+        .filter(|_| !identity && !import_mode);
     // 文档自己说到的日期（0064 决定 1）：每一块报上来的，连它所在的标题路径。块与块之间
     // 不传——一条日期管到哪，看的是它自己那一块正文里的标题，块并行抽的时候照样成立（#588）
     let mut time_entries: Vec<ontonexus_extract::time::TimeEntry> = Vec::new();

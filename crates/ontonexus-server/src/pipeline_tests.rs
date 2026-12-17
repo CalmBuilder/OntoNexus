@@ -273,13 +273,16 @@ async fn every_chunk_gets_the_vector_of_its_own_text() -> anyhow::Result<()> {
     }
     let mut sizes: Vec<usize> = f.fake.arrivals().into_iter().map(|(_, n)| n).collect();
     sizes.sort_unstable();
-    assert_eq!(sizes, vec![8, 16, 16], "two full batches and the remainder");
+    // EMBED_BATCH=16, while LlmClient::embed caps each endpoint request at 10 inputs:
+    // 16+16+8 becomes 10+6, 10+6, 8 at the fake endpoint.
+    assert_eq!(sizes, vec![6, 6, 8, 10, 10], "client-capped batches");
 
+    let calls_before = f.fake.arrivals().len();
     let empty = f.document_with_chunks(0).await?;
     assert_eq!(f.embed(empty).await?, 0);
     assert_eq!(
         f.fake.arrivals().len(),
-        3,
+        calls_before,
         "an empty document makes no request"
     );
     f.cleanup().await
