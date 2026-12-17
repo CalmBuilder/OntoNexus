@@ -111,13 +111,14 @@ Open <http://localhost:1516> and register. The first account automatically becom
 
 ### Local development
 
-`./app.sh` at the repository root provides one-command lifecycle management. Docker components (PostgreSQL + pgvector) use the dedicated `docker/docker-compose.yml` and `docker/.env` files; on first start the script creates `docker/.env` from `docker/.env.example`, starts the database with `docker compose up`, and builds and backgrounds the backend and frontend dev server.
+`./app.sh` at the repository root builds and installs the release backend at `.app/bin/ontonexus-server` on first start. Restart after changing the backend source. The script checks the source, migrations, bundled docs and build configuration, and rebuilds changed inputs before stopping the old service. Run `./app.sh build` to prepare the release binary separately. You can clean Cargo's `target/` when no build or test is using it. The database starts through Docker Compose under `docker/`, with the first start creating `docker/.env` from `docker/.env.example`. The local frontend uses the Vite dev server.
 
 ```bash
 ./app.sh start       # start database, backend and frontend
+./app.sh restart api # rebuild if needed, then restart the backend only
 ./app.sh status      # show database, process and health status
 ./app.sh logs api    # follow logs: api, web, db or all
-./app.sh restart     # restart all components
+./app.sh restart     # rebuild the backend if needed, then restart all components
 ./app.sh stop        # stop backend, frontend and database container (volume kept)
 ```
 

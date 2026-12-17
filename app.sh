@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # OntoNexus 根目录一键启停入口：Docker 组件由 docker/ 下的 Compose 管理，
-# 本机后端与前端开发服务由本脚本托管。默认监听 0.0.0.0，方便从宿主机访问虚拟机。
+# 本机运行已构建的 release 后端和前端开发服务。默认监听 0.0.0.0。
 set -Eeuo pipefail
 
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -10,7 +10,8 @@ DOCKER_ENV_EXAMPLE="$DOCKER_DIR/.env.example"
 STATE_DIR="$ROOT_DIR/.app"
 LOG_DIR="$STATE_DIR/logs"
 WEB_DIR="$ROOT_DIR/web"
-SERVER_BIN="$ROOT_DIR/target/debug/ontonexus-server"
+BIN_DIR="$STATE_DIR/bin"
+SERVER_BIN="$BIN_DIR/ontonexus-server"
 
 API_BIND="${ONTONEXUS_BIND_ADDR:-0.0.0.0:${ONTONEXUS_API_PORT:-1516}}"
 API_PORT="${API_BIND##*:}"
@@ -33,12 +34,14 @@ usage() {
   cat <<'EOF'
 OntoNexus 一键启停脚本
 
-用法：./app.sh {start|stop|restart|status|logs|help}
+用法：./app.sh {build|start|stop|restart [api]|status|logs|help}
 
-  start          启动 Docker 组件（PostgreSQL）并后台启动后端与前端；
+  build          编译 release 后端并安装到 .app/bin/，不重启服务
+  start          启动 Docker 组件、后端和前端，首次启动自动构建后端；
                  自动清理遗留孤儿进程并结束占用应用端口的进程
   stop           停止前端、后端和数据库容器（保留数据卷），清理遗留进程
-  restart        重启全部组件
+  restart        后端源码有变化时先构建，再重启全部组件
+  restart api    后端源码有变化时先构建，再只重启后端
   status         查看数据库、进程与健康检查状态
   logs [组件]    持续查看日志：api、web、db、all（默认 all），Ctrl-C 退出
   help           显示本帮助
@@ -111,12 +114,22 @@ compose() {
   (cd "$DOCKER_DIR" && docker compose --env-file .env -f docker-compose.yml "$@")
 }
 
+normalize_port() {
+  local port="$1" name="$2" value
+  [[ "$port" =~ ^[0-9]+$ ]] || die "${name}端口无效：$port"
+  [[ "$port" =~ ^0*([0-9]{1,5})$ ]] || die "${name}端口越界：$port"
+  value=$((10#${BASH_REMATCH[1]}))
+  ((value >= 1 && value <= 65535)) || die "${name}端口越界：$port"
+  printf '%s\n' "$value"
+}
+
 verify_ports() {
-  [[ "$API_PORT" =~ ^[0-9]+$ ]] || die "后端端口无效：$API_BIND"
-  [[ "$WEB_PORT" =~ ^[0-9]+$ ]] || die "前端端口无效：$WEB_PORT"
-  (( API_PORT >= 1 && API_PORT <= 65535 )) || die "后端端口越界：$API_PORT"
-  (( WEB_PORT >= 1 && WEB_PORT <= 65535 )) || die "前端端口越界：$WEB_PORT"
+  API_PORT="$(normalize_port "$API_PORT" 后端)"
+  WEB_PORT="$(normalize_port "$WEB_PORT" 前端)"
   [[ "$API_PORT" != "$WEB_PORT" ]] || die "后端与前端不能使用同一端口：$API_PORT"
+  API_BIND="${API_BIND%:*}:$API_PORT"
+  API_HEALTH_URL="http://${API_CONNECT_HOST}:${API_PORT}/api/v1/health"
+  WEB_READY_URL="http://${WEB_CONNECT_HOST}:${WEB_PORT}/"
 }
 
 database_url() {
@@ -478,11 +491,81 @@ stop_database() {
   fi
 }
 
-ensure_backend_binary() {
+backend_source_digest() {
+  local -a inputs=(Cargo.toml Cargo.lock crates migrations web/src/docs)
+  local path
+  for path in .cargo/config .cargo/config.toml rust-toolchain rust-toolchain.toml; do
+    if [[ -e "$path" ]]; then
+      inputs+=("$path")
+    fi
+  done
+  find -L "${inputs[@]}" -type f -print0 |
+    LC_ALL=C sort -z |
+    xargs -0 -r sha256sum --zero |
+    sha256sum | cut -d ' ' -f 1
+}
+
+backend_build_record() {
+  local binary_digest
+  binary_digest="$(sha256sum <"$2")" || return 1
+  printf '%s %s\n' "$1" "${binary_digest%% *}"
+}
+
+with_app_lock() (
+  mkdir -p "$STATE_DIR"
+  exec 9>>"$STATE_DIR/backend-build.lock"
+  flock 9
+  "$@"
+)
+
+clean_workspace_release() {
+  local target_dir="$1" workspace_packages package
+  local -a package_args=()
+  # 文件内容变化但时间戳相同时，Cargo 仍可能沿用旧产物。仅清理项目自己的 crate。
+  workspace_packages="$(cargo metadata --locked --no-deps --format-version 1 |
+    python3 -c 'import json, sys; print("\n".join(package["name"] for package in json.load(sys.stdin)["packages"]))')"
+  [[ -n "$workspace_packages" ]] || die "未找到需要重新构建的 Cargo 工作区包。"
+  while IFS= read -r package; do
+    package_args+=(--package "$package")
+  done <<<"$workspace_packages"
+  cargo clean --locked --release --target-dir "$target_dir" "${package_args[@]}"
+}
+
+build_backend() (
+  prepare_path
+  local target_dir="${CARGO_TARGET_DIR:-$ROOT_DIR/target}" staged_bin
+  local source_digest verified_digest current_record
+  mkdir -p "$BIN_DIR"
+  source_digest="$(backend_source_digest)"
+  if [[ "${1:-}" == if-needed && -f "$SERVER_BIN" && -x "$SERVER_BIN" && -f "$SERVER_BIN.build" ]]; then
+    current_record="$(backend_build_record "$source_digest" "$SERVER_BIN")"
+    if printf '%s\n' "$current_record" | cmp -s - "$SERVER_BIN.build"; then
+      echo "后端发布程序已是当前版本，跳过构建。"
+      return
+    fi
+  fi
+
   command -v cargo >/dev/null 2>&1 || die "未找到 cargo，请先安装 Rust 1.85+。"
-  echo "构建后端 ontonexus-server..."
-  cargo build --locked -p ontonexus-server
-  [[ -x "$SERVER_BIN" ]] || die "后端构建完成但未找到 $SERVER_BIN"
+  echo "构建 release 后端 ontonexus-server..."
+  if [[ -d "$target_dir/release" ]]; then
+    clean_workspace_release "$target_dir"
+  fi
+  CARGO_TARGET_DIR="$target_dir" cargo build --locked --release -p ontonexus-server --bin ontonexus-server
+  verified_digest="$(backend_source_digest)"
+  [[ "$source_digest" == "$verified_digest" ]] || die "构建期间后端源码发生了变化，请重新执行。"
+
+  # 先在运行目录写入完整文件，再替换路径。已运行的后端继续使用原程序。
+  staged_bin="$(mktemp "$BIN_DIR/.ontonexus-server.XXXXXX")"
+  trap 'rm -f -- "$staged_bin" "$staged_bin.build"' EXIT
+  install -m 0755 -- "$target_dir/release/ontonexus-server" "$staged_bin"
+  backend_build_record "$source_digest" "$staged_bin" >"$staged_bin.build"
+  mv -fT -- "$staged_bin" "$SERVER_BIN"
+  mv -fT -- "$staged_bin.build" "$SERVER_BIN.build"
+  printf '已安装 %s\n' "$SERVER_BIN"
+)
+
+require_backend_binary() {
+  [[ -f "$SERVER_BIN" && -x "$SERVER_BIN" ]] || die "缺少后端发布程序，请先执行 ./app.sh build。"
 }
 
 ensure_web_dependencies() {
@@ -509,7 +592,7 @@ launch_api() {
     ONTONEXUS_APP_SERVICE=api \
     ONTONEXUS_DATABASE_URL="$db_url" \
     ONTONEXUS_BIND_ADDR="$API_BIND" \
-    "$SERVER_BIN" >>"$LOG_DIR/api.log" 2>&1 </dev/null &
+    "$SERVER_BIN" >>"$LOG_DIR/api.log" 2>&1 </dev/null 9>&- &
   local pid=$!
   write_state api "$pid"
 }
@@ -527,7 +610,7 @@ launch_web() {
       ONTONEXUS_DEV_API="http://${API_CONNECT_HOST}:${API_PORT}" \
       "$node_bin" "$WEB_DIR/node_modules/vite/bin/vite.js" \
       --host "$WEB_HOST" --port "$WEB_PORT" --strictPort
-  ) >>"$LOG_DIR/web.log" 2>&1 </dev/null &
+  ) >>"$LOG_DIR/web.log" 2>&1 </dev/null 9>&- &
   local pid=$!
   write_state web "$pid"
 }
@@ -594,9 +677,31 @@ print_access_info() {
   printf '日志：./app.sh logs [api|web|db]；停止：./app.sh stop\n'
 }
 
+start_api() {
+  require_backend_binary
+  stop_component api
+  cleanup_managed_processes api "后端" || die "无法清理遗留的后端进程。"
+  if [[ "${1:-}" == restart ]]; then
+    port_in_use "$API_PORT" && die "后端端口 $API_PORT 仍被其他进程占用。"
+  else
+    release_port "$API_PORT" "后端"
+  fi
+  launch_api
+  echo "等待后端就绪..."
+  if ! wait_for_ready "后端" "$API_HEALTH_URL" \
+    "$STATE_DIR/api.pid" 120 "$LOG_DIR/api.log" "$API_PORT"; then
+    stop_component api
+    cleanup_managed_processes api "后端" || true
+    return 1
+  fi
+}
+
 start_command() {
   prepare_path
   verify_ports
+  if ! service_ready api && [[ ! -f "$SERVER_BIN" || ! -x "$SERVER_BIN" ]]; then
+    build_backend if-needed
+  fi
   mkdir -p "$STATE_DIR" "$LOG_DIR"
   clear_stale_state api
   clear_stale_state web
@@ -610,19 +715,8 @@ start_command() {
     if pid_is_ours "$STATE_DIR/api.pid"; then
       echo "检测到后端进程存在但服务未就绪，自动重启："
     fi
-    stop_component api
-    cleanup_managed_processes api "后端" || die "无法清理遗留的后端进程。"
-    release_port "$API_PORT" "后端"
-    ensure_backend_binary
-    launch_api
+    start_api
     started_api=1
-    echo "等待后端就绪..."
-    if ! wait_for_ready "后端" "$API_HEALTH_URL" \
-      "$STATE_DIR/api.pid" 120 "$LOG_DIR/api.log" "$API_PORT"; then
-      stop_component api
-      cleanup_managed_processes api "后端" || true
-      exit 1
-    fi
   fi
 
   if service_ready web; then
@@ -673,6 +767,13 @@ stop_command() {
 }
 
 restart_command() {
+  prepare_path
+  verify_ports
+  build_backend if-needed
+  if [[ "${1:-}" == api ]]; then
+    start_api restart
+    return
+  fi
   stop_command
   start_command
 }
@@ -752,17 +853,21 @@ show_logs() {
 }
 
 case "${1:-start}" in
+  build)
+    [[ $# -le 1 ]] || die "build 不接受额外参数。"
+    with_app_lock build_backend
+    ;;
   start)
     [[ $# -le 1 ]] || die "start 不接受额外参数。"
-    start_command
+    with_app_lock start_command
     ;;
   stop)
     [[ $# -le 1 ]] || die "stop 不接受额外参数。"
-    stop_command
+    with_app_lock stop_command
     ;;
   restart)
-    [[ $# -le 1 ]] || die "restart 不接受额外参数。"
-    restart_command
+    [[ $# -le 2 && "${2-api}" == api ]] || die "用法：./app.sh restart [api]"
+    with_app_lock restart_command "${2-}"
     ;;
   status)
     [[ $# -le 1 ]] || die "status 不接受额外参数。"

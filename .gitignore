@@ -16,6 +16,8 @@ data/
 !/docs/decisions/
 !/docs/design/
 !/docs/pipeline.md
+# 本地版本和上游同步记录
+/changelogs/
 .claude/
 
 # 测量台与临时脚本的运行产物。**按前缀整段忽略**：

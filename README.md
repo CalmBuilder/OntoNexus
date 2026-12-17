@@ -111,13 +111,14 @@ docker compose -f docker-compose.yml -f docker-compose.build.yml --profile app u
 
 ### 本地开发
 
-根目录 `./app.sh` 提供一键启停。Docker 组件（PostgreSQL + pgvector）使用 `docker/` 目录下独立的 `docker-compose.yml` 与 `docker/.env`；首次启动会从 `docker/.env.example` 自动生成配置，再通过 `docker compose up` 启动数据库，并构建、后台启动后端与前端开发服务。
+根目录的 `./app.sh` 首次启动时会构建 release 后端，并安装到 `.app/bin/ontonexus-server`。更新源码后直接重启即可。脚本在停掉旧服务前检查后端源码、迁移、内置文档和构建配置，有变更才重新构建。`./app.sh build` 也可以单独准备发布程序。Cargo 的 `target/` 可以在没有构建或测试任务使用时清理。数据库通过 `docker/` 下的 Compose 启动，首次启动会从 `docker/.env.example` 生成配置。本机前端由 Vite 开发服务提供。
 
 ```bash
 ./app.sh start       # 启动数据库、后端和前端
+./app.sh restart api # 有后端变更时自动构建，只重启后端
 ./app.sh status      # 查看数据库、进程与健康检查
 ./app.sh logs api    # 持续查看日志：api、web、db、all
-./app.sh restart     # 重启全部组件
+./app.sh restart     # 有后端变更时自动构建，再重启全部组件
 ./app.sh stop        # 停止后端、前端和数据库容器（数据卷保留）
 ```
 
