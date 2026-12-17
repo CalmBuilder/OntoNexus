@@ -7,7 +7,7 @@ import remarkGfm from "remark-gfm";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { Command, Search } from "lucide-react";
 import { api } from "../api";
-import { S } from "../i18n";
+import { S, lang } from "../i18n";
 import {
   Button,
   cn,
@@ -19,13 +19,30 @@ import {
 import { HeaderActions } from "./HeaderActions";
 import { usePageTitle } from "../useTitle";
 import ingestMd from "../docs/ingest.md?raw";
+import ingestZhMd from "../docs/ingest.zh.md?raw";
+import storageMd from "../docs/storage.md?raw";
+import storageZhMd from "../docs/storage.zh.md?raw";
 import mcpMd from "../docs/mcp.md?raw";
+import mcpZhMd from "../docs/mcp.zh.md?raw";
 import { fetchMe } from "../authSession";
 
-/** 文档清单：slug → 标题 + 内容（构建期打进 bundle） */
+/** 文档清单：slug → 标题 + 内容（构建期打进 bundle；正文和标题随界面语言切换） */
 const DOCS: { slug: string; title: string; body: string }[] = [
-  { slug: "ingest", title: "Ingest interfaces", body: ingestMd },
-  { slug: "mcp", title: "Agents over MCP", body: mcpMd },
+  {
+    slug: "ingest",
+    title: S.docs.articles.ingest,
+    body: lang === "zh" ? ingestZhMd : ingestMd,
+  },
+  {
+    slug: "storage",
+    title: S.docs.articles.storage,
+    body: lang === "zh" ? storageZhMd : storageMd,
+  },
+  {
+    slug: "mcp",
+    title: S.docs.articles.mcp,
+    body: lang === "zh" ? mcpZhMd : mcpMd,
+  },
 ];
 
 /** 全文检索（客户端，文档已在 bundle 里）：命中行 → 文档 + 以命中词为中心的摘录 */

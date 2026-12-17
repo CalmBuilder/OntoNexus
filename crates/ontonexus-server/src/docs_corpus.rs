@@ -3,18 +3,54 @@
 
 use ontonexus_search::{DocsIndex, DocsSection};
 
-/// (slug, 标题, 正文)。slug 必须与前端 DOCS 清单一致（引用链接 /docs/{slug} 才对得上）。
-const ARTICLES: &[(&str, &str, &str)] = &[
-    (
-        "ingest",
-        "Ingest interfaces",
-        include_str!("../../../web/src/docs/ingest.md"),
-    ),
-    (
-        "mcp",
-        "Agents over MCP",
-        include_str!("../../../web/src/docs/mcp.md"),
-    ),
+/// 一份内置文档语料：slug 与前端 Docs 清单一致，`file` 用于核对源码目录覆盖，
+/// 标题和正文按语言分别打包；chat 的 search_docs 同时索引中英文，中文提问也能命中。
+struct Article {
+    slug: &'static str,
+    title: &'static str,
+    /// Source markdown filename, checked against `web/src/docs/*.md` by unit tests.
+    #[cfg_attr(not(test), allow(dead_code))]
+    file: &'static str,
+    body: &'static str,
+}
+
+const ARTICLES: &[Article] = &[
+    Article {
+        slug: "ingest",
+        title: "Ingest interfaces",
+        file: "ingest.md",
+        body: include_str!("../../../web/src/docs/ingest.md"),
+    },
+    Article {
+        slug: "ingest",
+        title: "数据接入接口",
+        file: "ingest.zh.md",
+        body: include_str!("../../../web/src/docs/ingest.zh.md"),
+    },
+    Article {
+        slug: "storage",
+        title: "Database and graph storage",
+        file: "storage.md",
+        body: include_str!("../../../web/src/docs/storage.md"),
+    },
+    Article {
+        slug: "storage",
+        title: "数据库与知识图谱存储",
+        file: "storage.zh.md",
+        body: include_str!("../../../web/src/docs/storage.zh.md"),
+    },
+    Article {
+        slug: "mcp",
+        title: "Agents over MCP",
+        file: "mcp.md",
+        body: include_str!("../../../web/src/docs/mcp.md"),
+    },
+    Article {
+        slug: "mcp",
+        title: "通过 MCP 使用智能体",
+        file: "mcp.zh.md",
+        body: include_str!("../../../web/src/docs/mcp.zh.md"),
+    },
 ];
 
 /// 启动时建索引；语料是编译期常量，失败即程序错误，响亮地死。
@@ -26,16 +62,16 @@ pub fn build_index() -> DocsIndex {
 /// h2 之前的引言归入"标题节"（anchor 为空，链接落到文章顶部）。
 fn sections() -> Vec<DocsSection> {
     let mut out = Vec::new();
-    for (slug, title, body) in ARTICLES {
-        let mut heading = (*title).to_string();
+    for article in ARTICLES {
+        let mut heading = article.title.to_string();
         let mut anchor = String::new();
         let mut buf: Vec<&str> = Vec::new();
         let mut flush = |heading: &str, anchor: &str, buf: &mut Vec<&str>| {
             let text = buf.join("\n").trim().to_string();
             if !text.is_empty() {
                 out.push(DocsSection {
-                    slug: (*slug).to_string(),
-                    title: (*title).to_string(),
+                    slug: article.slug.to_string(),
+                    title: article.title.to_string(),
                     heading: heading.to_string(),
                     anchor: anchor.to_string(),
                     body: text,
@@ -43,7 +79,7 @@ fn sections() -> Vec<DocsSection> {
             }
             buf.clear();
         };
-        for line in body.lines() {
+        for line in article.body.lines() {
             if let Some(h) = line.strip_prefix("## ") {
                 flush(&heading, &anchor, &mut buf);
                 // 与前端 tocOf 同法清洗：去掉行内 code/强调符号
@@ -102,10 +138,41 @@ mod tests {
         let secs = sections();
         assert!(secs.len() >= 4, "ingest.md 应切出引言 + 3 个以上小节");
         assert!(secs.iter().any(|s| s.anchor == "shared-semantics"));
+        assert!(secs.iter().any(|s| s.anchor == "共同语义"));
         // 引言节：anchor 空，heading 用文章标题
         assert!(secs
             .iter()
             .any(|s| s.anchor.is_empty() && s.heading == "Ingest interfaces"));
+        assert!(secs
+            .iter()
+            .any(|s| s.anchor.is_empty() && s.heading == "数据接入接口"));
+    }
+
+    #[test]
+    fn chinese_queries_find_the_chinese_manual_sections() {
+        let index = build_index();
+        let hits = index.search("数据库 存储", 4).unwrap();
+        assert!(hits
+            .iter()
+            .any(|h| h.slug == "storage" && h.title == "数据库与知识图谱存储"));
+    }
+
+    #[test]
+    fn storage_article_is_indexed_in_both_locales() {
+        let secs = sections();
+        assert!(secs
+            .iter()
+            .any(|s| s.slug == "storage" && s.heading == "Database and graph storage"));
+        assert!(secs
+            .iter()
+            .any(|s| s.slug == "storage" && s.heading == "数据库与知识图谱存储"));
+        assert!(secs.iter().any(|s| {
+            s.slug == "storage"
+                && s.anchor == "4-the-core-graph-entities-facts-evidence-and-qualifiers"
+        }));
+        assert!(secs.iter().any(|s| {
+            s.slug == "storage" && s.anchor == "四-核心图谱-实体-事实-证据和限定信息"
+        }));
     }
 
     /// 每一份语料文件都得进 `ARTICLES`，否则 chat 的 search_docs 工具找不到它——
@@ -131,17 +198,15 @@ mod tests {
             .collect();
         on_disk.sort();
 
-        let indexed: Vec<String> = ARTICLES
+        let mut indexed_sorted: Vec<String> = ARTICLES
             .iter()
-            .map(|(slug, _, _)| format!("{slug}.md"))
+            .map(|article| article.file.to_string())
             .collect();
-        // indexed 也得排序好让两条 assert 一对一
-        let mut indexed_sorted = indexed.clone();
         indexed_sorted.sort();
 
         assert_eq!(
             on_disk, indexed_sorted,
-            "web/src/docs/*.md 列表与 ARTICLES 不一致：\n  on disk: {on_disk:?}\n  indexed:  {indexed:?}\n\
+            "web/src/docs/*.md 列表与 ARTICLES 不一致：\n  on disk: {on_disk:?}\n  indexed:  {indexed_sorted:?}\n\
              新增一份语料要在两边都登记；删一份同理。drift = chat 搜不到。"
         );
     }

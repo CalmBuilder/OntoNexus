@@ -1233,6 +1233,11 @@ export const en = {
     backTitle: "Back to OntoNexus",
     searchPlaceholder: "Search the docs…",
     noResults: "No matches.",
+    articles: {
+      ingest: "Ingest interfaces",
+      storage: "Database and graph storage",
+      mcp: "Agents over MCP",
+    },
   },
   // 告警的措辞在客户端，按 kind 查——服务端只发 kind 与 detail，
   // 不产出展示文案（docs/decisions/0004）
