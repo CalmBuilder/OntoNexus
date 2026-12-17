@@ -57,6 +57,7 @@ Source clips live in [`assets/videos/`](assets/videos/); each clip is available 
 ### Knowledge and data ingestion
 
 - **Multi-format documents**: upload PDF, DOCX, PPTX, XLSX, XLS, ODS, CSV, TSV, Markdown, HTML or plain text, with legacy encodings detected on the way in.
+- **Structured dataset import**: upload multi-file JSON, JSONL, CSV, TSV, XLSX, XLS or ODS workbooks through the import wizard, map columns, preview validation and commit ontology, entities, relation/attribute facts and business rules without a model; see the [Kangyang example dataset](examples/kangyang/).
 - **Scans, images and recordings**: scans and images are read by a MinerU service or a Volcengine Ark vision model; recordings are transcribed with speaker labels by a `diarized_json` transcription model (video files are not read yet — extract the audio track first).
 - **Scheduled sources**: web pages, RSS, GitHub, Jira, Notion, WebDAV and S3-compatible buckets sync on a schedule; everything else comes in through the API.
 - **Hybrid search and chat**: Tantivy full-text plus pgvector embeddings fused with RRF; streamed answers carry inline citations that open the source passage.
@@ -180,7 +181,7 @@ The repository includes offline-reproducible public evaluation corpora and bench
 ## Documentation
 
 - [MCP guide](web/src/docs/mcp.md) · [Ingestion contract](web/src/docs/ingest.md)
-- [Design documents](docs/design/README.md) · [Architecture decision records (ADRs)](docs/decisions/README.md)
+- [Design documents](docs/design/README.md) · [Architecture decision records (ADRs)](docs/decisions/README.md) · [Kangyang example dataset](examples/kangyang/README.md)
 - [Benchmark guide](scripts/bench/README.md) · [Public benchmark corpus](scripts/bench/corpora/README.md)
 - [Brand and trademark assets](assets/brand/README.md)
 - [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md)

@@ -1,0 +1,582 @@
+{
+  "classes": [
+    {
+      "key": "disease",
+      "label": "疾病",
+      "description": "老年常见慢性疾病、老年综合征及不良健康结局。"
+    },
+    {
+      "key": "symptom",
+      "label": "症状",
+      "description": "症状、体征及 HPO 标准异常表型术语。"
+    },
+    {
+      "key": "risk_factor",
+      "label": "风险因素",
+      "description": "使疾病或不良健康结局风险升高的行为、环境、生理与社会因素。"
+    },
+    {
+      "key": "health_indicator",
+      "label": "健康指标",
+      "description": "用于健康风险评估的生理、生化、功能与量表指标。"
+    },
+    {
+      "key": "food",
+      "label": "食物",
+      "description": "常见食物实体（对应 USDA FoodData Central FDC 编号）。"
+    },
+    {
+      "key": "nutrient",
+      "label": "营养素",
+      "description": "食物营养素实体。"
+    },
+    {
+      "key": "exercise",
+      "label": "运动方式",
+      "description": "运动、康复训练与物理活动方式。"
+    },
+    {
+      "key": "intervention",
+      "label": "干预措施",
+      "description": "膳食、生活方式、护理、心理、用药与健康教育干预措施。"
+    },
+    {
+      "key": "population",
+      "label": "人群",
+      "description": "老年人群及特定健康风险/慢病亚人群。"
+    },
+    {
+      "key": "contraindication",
+      "label": "禁忌条件",
+      "description": "干预、运动、食物或评估方法的禁忌条件。"
+    },
+    {
+      "key": "health_goal",
+      "label": "健康目标",
+      "description": "个性化康养方案的健康管理目标。"
+    },
+    {
+      "key": "assessment_method",
+      "label": "评估方法",
+      "description": "老年综合评估、筛查、量表与检查方法。"
+    },
+    {
+      "key": "knowledge_atom",
+      "label": "知识原子",
+      "description": "具有独立业务语义、可检索可推理的康养知识原子（逻辑类）。"
+    },
+    {
+      "key": "evidence",
+      "label": "证据来源",
+      "description": "指南、标准、文献、数据库与临床试验等证据来源（逻辑类）。"
+    }
+  ],
+  "relations": [
+    {
+      "key": "HAS_SYMPTOM",
+      "label": "常见表现",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "fact",
+      "domains": [
+        "disease"
+      ],
+      "ranges": [
+        "symptom"
+      ],
+      "description": "某种老年慢性疾病或健康问题常见的症状、体征或异常表型。"
+    },
+    {
+      "key": "IS_A",
+      "label": "属于",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "fact",
+      "is_transitive": true,
+      "domains": [
+        "symptom"
+      ],
+      "ranges": [
+        "symptom"
+      ],
+      "description": "HPO 表型术语之间的上下位层级关系。"
+    },
+    {
+      "key": "ASSOCIATED_WITH",
+      "label": "与…相关",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "statistical_association",
+      "domains": [
+        "risk_factor",
+        "symptom",
+        "health_indicator",
+        "disease",
+        "population"
+      ],
+      "ranges": [
+        "disease",
+        "symptom"
+      ],
+      "description": "流行病学或临床观察中的统计关联，不等同于因果。"
+    },
+    {
+      "key": "INCREASES_RISK_OF",
+      "label": "增加风险",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "causal",
+      "domains": [
+        "risk_factor",
+        "symptom",
+        "health_indicator",
+        "disease",
+        "population"
+      ],
+      "ranges": [
+        "disease",
+        "symptom"
+      ],
+      "description": "有证据支持的风险因素使不良健康结局发生风险升高。"
+    },
+    {
+      "key": "CAUSES",
+      "label": "可导致",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "causal",
+      "domains": [
+        "risk_factor",
+        "disease"
+      ],
+      "ranges": [
+        "disease",
+        "symptom"
+      ],
+      "description": "有证据支持的因果作用，须与单纯统计关联区分。"
+    },
+    {
+      "key": "PREDICTS",
+      "label": "提示风险",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "statistical_association",
+      "domains": [
+        "health_indicator",
+        "symptom"
+      ],
+      "ranges": [
+        "disease",
+        "symptom"
+      ],
+      "description": "健康指标异常或特定表型提示某种疾病风险，用于风险评估。"
+    },
+    {
+      "key": "MEASURED_BY",
+      "label": "通过…测量",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "fact",
+      "domains": [
+        "health_indicator"
+      ],
+      "ranges": [
+        "assessment_method"
+      ],
+      "description": "健康指标的测量或检查方法。"
+    },
+    {
+      "key": "ASSESSED_BY",
+      "label": "通过…评估",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "fact",
+      "domains": [
+        "disease",
+        "symptom",
+        "risk_factor"
+      ],
+      "ranges": [
+        "assessment_method"
+      ],
+      "description": "疾病、症状或风险因素的标准评估方法。"
+    },
+    {
+      "key": "USED_TO_ASSESS",
+      "label": "用于评估",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "fact",
+      "domains": [
+        "assessment_method"
+      ],
+      "ranges": [
+        "disease",
+        "symptom",
+        "risk_factor",
+        "health_indicator",
+        "population"
+      ],
+      "description": "评估方法或量表用于评估的对象。"
+    },
+    {
+      "key": "CONTAINS",
+      "label": "含有",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "fact",
+      "domains": [
+        "food"
+      ],
+      "ranges": [
+        "nutrient"
+      ],
+      "description": "食物中营养素含量，含量与单位以限定属性记录（每100克）。"
+    },
+    {
+      "key": "SUPPORTS",
+      "label": "促进或维持",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "fact",
+      "domains": [
+        "nutrient",
+        "food"
+      ],
+      "ranges": [
+        "health_goal",
+        "health_indicator",
+        "disease"
+      ],
+      "description": "营养素或食物对生理功能、健康目标或疾病预防的支持作用。"
+    },
+    {
+      "key": "AFFECTS",
+      "label": "影响",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "causal",
+      "domains": [
+        "food",
+        "nutrient",
+        "risk_factor",
+        "intervention",
+        "exercise"
+      ],
+      "ranges": [
+        "health_indicator"
+      ],
+      "description": "膳食、营养、风险因素或干预对健康指标的影响，方向记在限定属性中。"
+    },
+    {
+      "key": "REDUCES_RISK_OF",
+      "label": "降低风险",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "causal",
+      "domains": [
+        "intervention",
+        "exercise",
+        "food",
+        "nutrient"
+      ],
+      "ranges": [
+        "disease",
+        "symptom",
+        "risk_factor"
+      ],
+      "description": "有证据支持的干预措施、运动或营养因素降低疾病或不良结局风险。"
+    },
+    {
+      "key": "PREVENTS",
+      "label": "预防",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "recommendation",
+      "domains": [
+        "intervention",
+        "exercise",
+        "food",
+        "nutrient",
+        "assessment_method"
+      ],
+      "ranges": [
+        "disease",
+        "symptom",
+        "risk_factor"
+      ],
+      "description": "指南、标准或研究证据推荐的疾病与风险预防措施。"
+    },
+    {
+      "key": "IMPROVES",
+      "label": "改善",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "causal",
+      "domains": [
+        "exercise",
+        "intervention",
+        "nutrient",
+        "food"
+      ],
+      "ranges": [
+        "symptom",
+        "health_indicator",
+        "health_goal",
+        "disease",
+        "risk_factor"
+      ],
+      "description": "干预、运动或营养措施改善症状、指标、功能状态或疾病结局。"
+    },
+    {
+      "key": "DELAYS_PROGRESSION",
+      "label": "延缓进展",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "causal",
+      "domains": [
+        "intervention",
+        "exercise"
+      ],
+      "ranges": [
+        "disease",
+        "symptom"
+      ],
+      "description": "干预或运动延缓慢性疾病或功能衰退的进展。"
+    },
+    {
+      "key": "MANAGES",
+      "label": "辅助管理",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "recommendation",
+      "domains": [
+        "intervention",
+        "exercise",
+        "food",
+        "assessment_method"
+      ],
+      "ranges": [
+        "disease",
+        "symptom",
+        "risk_factor"
+      ],
+      "description": "用于慢病管理、症状管理或风险因素管理的措施。"
+    },
+    {
+      "key": "ACHIEVES",
+      "label": "有助于实现",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "causal",
+      "domains": [
+        "intervention",
+        "exercise",
+        "nutrient",
+        "food",
+        "assessment_method"
+      ],
+      "ranges": [
+        "health_goal"
+      ],
+      "description": "措施或营养素对健康目标的促进作用。"
+    },
+    {
+      "key": "RECOMMENDED_FOR",
+      "label": "推荐用于",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "recommendation",
+      "domains": [
+        "intervention",
+        "exercise",
+        "food",
+        "nutrient",
+        "assessment_method"
+      ],
+      "ranges": [
+        "population"
+      ],
+      "description": "指南、标准或专业知识推荐适用的人群。"
+    },
+    {
+      "key": "APPLICABLE_TO",
+      "label": "适用于",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "recommendation",
+      "domains": [
+        "intervention",
+        "exercise",
+        "food",
+        "assessment_method"
+      ],
+      "ranges": [
+        "population"
+      ],
+      "description": "干预、运动或评估方法适用的人群范围。"
+    },
+    {
+      "key": "REQUIRES_ASSESSMENT",
+      "label": "需先评估",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "recommendation",
+      "domains": [
+        "intervention",
+        "exercise"
+      ],
+      "ranges": [
+        "assessment_method"
+      ],
+      "description": "实施干预或运动前应先完成的评估。"
+    },
+    {
+      "key": "HAS_CONTRAINDICATION",
+      "label": "存在禁忌",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "fact",
+      "domains": [
+        "intervention",
+        "exercise",
+        "food",
+        "nutrient",
+        "assessment_method"
+      ],
+      "ranges": [
+        "contraindication"
+      ],
+      "description": "干预、运动、食物或营养素存在明确禁忌条件。"
+    },
+    {
+      "key": "CONTRAINDICATED_FOR",
+      "label": "禁忌用于",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "recommendation",
+      "domains": [
+        "intervention",
+        "exercise",
+        "food",
+        "nutrient",
+        "assessment_method"
+      ],
+      "ranges": [
+        "population"
+      ],
+      "description": "特定人群不宜使用该干预、运动、食物或评估方法。"
+    },
+    {
+      "key": "HAS_HEALTH_GOAL",
+      "label": "管理目标",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "recommendation",
+      "domains": [
+        "disease"
+      ],
+      "ranges": [
+        "health_goal"
+      ],
+      "description": "慢性疾病或老年健康问题的健康管理目标。"
+    }
+  ],
+  "attributes": [
+    {
+      "key": "knowledge_id",
+      "label": "知识编号",
+      "kind": "attribute",
+      "datatype": "text",
+      "domains": [
+        "knowledge_atom"
+      ],
+      "description": "知识原子唯一编号"
+    },
+    {
+      "key": "evidence_locator",
+      "label": "证据位置",
+      "kind": "attribute",
+      "datatype": "text",
+      "domains": [
+        "knowledge_atom"
+      ],
+      "description": "来源中的定位信息"
+    },
+    {
+      "key": "potassium_mg",
+      "label": "钾含量（mg/100g）",
+      "kind": "attribute",
+      "datatype": "number",
+      "unit": "mg/100g",
+      "domains": [
+        "food"
+      ],
+      "description": "每100克食物钾含量，源自 USDA 食物营养知识原子。"
+    },
+    {
+      "key": "sodium_mg",
+      "label": "钠含量（mg/100g）",
+      "kind": "attribute",
+      "datatype": "number",
+      "unit": "mg/100g",
+      "domains": [
+        "food"
+      ],
+      "description": "每100克食物钠含量，源自 USDA 食物营养知识原子。"
+    },
+    {
+      "key": "protein_g",
+      "label": "蛋白质含量（g/100g）",
+      "kind": "attribute",
+      "datatype": "number",
+      "unit": "g/100g",
+      "domains": [
+        "food"
+      ],
+      "description": "每100克食物蛋白质含量，源自 USDA 食物营养知识原子。"
+    },
+    {
+      "key": "fiber_g",
+      "label": "膳食纤维含量（g/100g）",
+      "kind": "attribute",
+      "datatype": "number",
+      "unit": "g/100g",
+      "domains": [
+        "food"
+      ],
+      "description": "每100克食物膳食纤维含量，源自 USDA 食物营养知识原子。"
+    },
+    {
+      "key": "calcium_mg",
+      "label": "钙含量（mg/100g）",
+      "kind": "attribute",
+      "datatype": "number",
+      "unit": "mg/100g",
+      "domains": [
+        "food"
+      ],
+      "description": "每100克食物钙含量，源自 USDA 食物营养知识原子。"
+    },
+    {
+      "key": "dietary_caution",
+      "label": "基于规则的饮食提示",
+      "kind": "attribute",
+      "datatype": "text",
+      "domains": [
+        "food"
+      ],
+      "description": "业务规则根据食物营养属性推导出的饮食注意事项（待专业复核）。"
+    },
+    {
+      "key": "nutrition_tag",
+      "label": "基于规则的营养标签",
+      "kind": "attribute",
+      "datatype": "text",
+      "domains": [
+        "food"
+      ],
+      "description": "业务规则根据食物营养属性推导出的营养标签（待专业复核）。"
+    }
+  ]
+}

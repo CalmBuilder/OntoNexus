@@ -183,7 +183,7 @@ system without introducing a parallel style.
   acceptance counts (14079 atoms, 1378 entities, 983 attribute facts, 5 rules, 280 rule conclusions
   / M-QA-16/M-QA-17 behavior) plus multi-sheet and multi-file fixtures. Note the repo's existing
   Kangyang data count is a fixture baseline; the final expected numbers come from the checked-in
-  `kangyang/dataset/` at implementation time.
+  `examples/kangyang/dataset/` at implementation time.
 - **Q-2 (medium) — tests follow existing harness.** Use `ontonexus_store::test_db::url()` skip
   convention for DB tests, adjacent `#[path = "..."]` API test modules, and add a no-model test
   proving open-statement → explicit binding → `materialize` works for state relations/attributes

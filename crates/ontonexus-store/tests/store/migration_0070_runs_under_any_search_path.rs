@@ -311,6 +311,9 @@ const LEDGER_TABLES: &[&str] = &[
     "attribute_rule_versions",
     "attribute_rules",
     "chunks",
+    "dataset_import_record_map",
+    "dataset_import_templates",
+    "dataset_imports",
     "derived_facts",
     "documents",
     "entities",
@@ -444,6 +447,11 @@ const TRIGGER_EDGES: &[(&str, &str, &str)] = &[
         "typed_fact_sources",
         "statement_id",
         "typed_fact_sources_same_kb",
+    ),
+    (
+        "dataset_imports",
+        "source_id",
+        "dataset_imports_source_same_kb",
     ),
 ];
 
@@ -642,16 +650,18 @@ impl Coverage {
         dump("PREFLIGHT_MISSING", &self.preflight_missing);
         dump("STALE_PREFLIGHT", &self.stale_preflight);
         // 0109 adds the statement and expected-property references on regression cases.
-        if self.declarative.len() != 44 {
+        // 0127 adds dataset_import_record_map.import_id -> dataset_imports.id.
+        if self.declarative.len() != 45 {
             problems.push_str(&format!(
-                "  DECLARATIVE_EDGES = {} (expected 44)\n",
+                "  DECLARATIVE_EDGES = {} (expected 45)\n",
                 self.declarative.len()
             ));
         }
         // 0121 adds the chunk a role word is recorded against.
-        if self.trigger_covered.len() != 17 {
+        // 0127 adds dataset_imports.source_id -> sources.id (trigger-covered).
+        if self.trigger_covered.len() != 18 {
             problems.push_str(&format!(
-                "  TRIGGER_EDGES = {} (expected 17)\n",
+                "  TRIGGER_EDGES = {} (expected 18)\n",
                 self.trigger_covered.len()
             ));
         }
@@ -924,6 +934,20 @@ fn classify(
             }
         } else if let Some(reason) = exemptions.get(&(e.src_table.as_str(), e.src_col.as_str())) {
             cov.non_scope.push(format!("{label} ({reason})"));
+        } else if let Some(tg) = registry.get(&(e.src_table.as_str(), e.src_col.as_str())) {
+            // 直接 kb 边也可以由列级 trigger 检查(0127 dataset_imports.source_id)。
+            match triggers.get(&(e.src_table.clone(), (*tg).to_string())) {
+                Some(cols) if cols.contains(&e.src_col) => {
+                    cov.trigger_covered.push(label);
+                    cov.protected.insert(edge_key(e));
+                }
+                Some(_) => cov
+                    .unprotected_trigger
+                    .push(format!("{label}: trigger {tg} does not watch this column")),
+                None => cov
+                    .unprotected_trigger
+                    .push(format!("{label}: trigger {tg} is not installed")),
+            }
         } else {
             // 直接 kb 边:同一条约束内必须同时绑住 (kb_id→kb_id) 与 (ref→id);
             // 单列 FOREIGN KEY (ref) REFERENCES t(id) 不算同库覆盖
@@ -1070,8 +1094,8 @@ async fn a_protected_edge_missing_from_preflight_fails_the_guard() -> anyhow::Re
 #[test]
 fn the_preflight_check_notices_a_dropped_or_stray_edge() -> anyhow::Result<()> {
     let surface = preflight_surface()?;
-    // 同一份文件两个方向各数一次:61 条结构边 + 5 条 merged 过滤检查
-    assert_eq!(surface.edges.len(), 61, "preflight 必须覆盖全部保护边");
+    // 同一份文件两个方向各数一次:63 条结构边(0127 新增两条导入边) + 5 条 merged 过滤检查
+    assert_eq!(surface.edges.len(), 63, "preflight 必须覆盖全部保护边");
     assert_eq!(
         surface.filters,
         [

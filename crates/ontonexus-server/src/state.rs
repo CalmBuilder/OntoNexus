@@ -46,6 +46,9 @@ pub struct AppState {
     /// 表的 owner 的连接串：迁移身份与运行身份分开时才有（`ONTONEXUS_MIGRATION_URL`）。
     /// 运行期只有建向量索引用它，用完即关（`vector_index::build_as_owner`，#1120）
     pub owner_database_url: Option<String>,
+    /// Structured import preview configured limits (contract §7.1).
+    pub dataset_import_preview_max_rows: usize,
+    pub dataset_import_preview_max_bytes: usize,
 }
 
 impl AppState {
@@ -81,6 +84,8 @@ impl AppState {
             events,
             live: Arc::new(crate::live::Registry::default()),
             owner_database_url: cfg.migration_url.clone(),
+            dataset_import_preview_max_rows: cfg.dataset_import_preview_max_rows,
+            dataset_import_preview_max_bytes: cfg.dataset_import_preview_max_bytes,
         }
     }
 

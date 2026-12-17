@@ -4,7 +4,7 @@
 // / 未匹配信号面板 / 概览。
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import {
   ArrowLeft,
   ArrowLeftRight,
@@ -136,7 +136,11 @@ export function Ontology() {
   const { kb } = useKb();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const search = useSearch({ from: "/app/kb/$kbId/ontology" });
   const [sel, setSel] = useState<Sel>(null);
+  useEffect(() => {
+    if (search.panel === "rules") setSel({ kind: "rules" });
+  }, [search.panel]);
   const [edit, setEdit] = useState<Edit>(null);
   const [railTab, setRailTab] = useState<"classes" | "properties">("classes");
   /* 主区看图还是看表（#498）。**默认图**，而且**记住上次那一版**——这是

@@ -795,9 +795,175 @@ async fn insert_conditions(
     Ok(())
 }
 
+/// Pure shape validation shared by create/update callers and structured-import preview.
+/// It deliberately performs no DB lookup and never calls `ensure_is_a` (which writes
+/// builtin relation types); preview resolves class/predicate references separately.
+pub fn validate_rule_shape(
+    name: &str,
+    conditions: &[ConditionInput],
+    conclusion: &ConclusionInput,
+    join_predicate_id: Option<Uuid>,
+) -> AppResult<()> {
+    validate_name(name)?;
+    if conditions.is_empty() {
+        return Err(AppError::invalid(
+            "no_conditions",
+            "A rule needs at least one condition; without one it would conclude for every entity of the class.",
+        ));
+    }
+    let joined = conclusion.kind == "relation";
+    for c in conditions {
+        validate_condition_shape(c, joined)?;
+    }
+    validate_conclusion_shape(conclusion)?;
+    validate_join_shape(
+        &conclusion.kind,
+        join_predicate_id.or(conclusion.join_predicate_id),
+    )
+}
+
+/// Pure shape check for one condition. Shared by `validate_rule_shape` (import
+/// preview) and DB-aware `validate_conditions` (create/update).
+fn validate_condition_shape(
+    c: &ConditionInput,
+    joined: bool,
+) -> AppResult<ontonexus_reason::rules::Op> {
+    let op = ontonexus_reason::rules::Op::parse(&c.op).ok_or_else(|| {
+        AppError::invalid(
+            "bad_op",
+            "A condition compares with >, >=, <, <=, a range, a set (in or not in), or presence.",
+        )
+    })?;
+    let side = ontonexus_reason::rules::Side::parse(&c.side).ok_or_else(|| {
+        AppError::invalid(
+            "bad_condition_side",
+            "A condition reads x (the rule's subject) or y (the joined entity).",
+        )
+    })?;
+    if !joined && side != ontonexus_reason::rules::Side::X {
+        return Err(AppError::invalid(
+            "condition_side_without_join",
+            "Only a joined rule can read the other side of an edge.",
+        ));
+    }
+    if matches!(
+        op,
+        ontonexus_reason::rules::Op::Gt
+            | ontonexus_reason::rules::Op::Gte
+            | ontonexus_reason::rules::Op::Lt
+            | ontonexus_reason::rules::Op::Lte
+    ) {
+        if let Some(expr) = c.operand.as_ref().filter(|v| v.is_object()) {
+            ontonexus_reason::rules::Expr::from_json(expr)
+                .map_err(|e| AppError::invalid(e.code(), e.message()))?;
+            return Ok(op);
+        }
+    }
+    let shaped = match op {
+        ontonexus_reason::rules::Op::Present => c.operand.is_none(),
+        ontonexus_reason::rules::Op::NotIn => c
+            .operand
+            .as_ref()
+            .and_then(|v| v.as_array())
+            .is_some_and(|a| !a.is_empty()),
+        ontonexus_reason::rules::Op::Between => c
+            .operand
+            .as_ref()
+            .and_then(|v| v.as_array())
+            .is_some_and(|a| a.len() == 2 && a.iter().all(|x| x.as_f64().is_some())),
+        ontonexus_reason::rules::Op::In => c
+            .operand
+            .as_ref()
+            .and_then(|v| v.as_array())
+            .is_some_and(|a| !a.is_empty()),
+        _ => c.operand.as_ref().is_some_and(|v| {
+            v.as_f64().is_some()
+                || v.as_str()
+                    .and_then(|s| s.trim().parse::<f64>().ok())
+                    .is_some()
+        }),
+    };
+    if !shaped {
+        return Err(AppError::invalid(
+            "bad_operand",
+            "That comparison does not match the value it was given: a threshold needs a number, a range needs two, a set needs at least one entry, and presence takes none.",
+        ));
+    }
+    Ok(op)
+}
+
+/// Pure shape check for a rule conclusion. Shared by `validate_rule_shape`
+/// (import preview) and DB-aware `validate_conclusion` (create/update).
+fn validate_conclusion_shape(conclusion: &ConclusionInput) -> AppResult<()> {
+    match conclusion.kind.as_str() {
+        "typing" => {
+            if conclusion.type_id.is_none() {
+                return Err(AppError::invalid(
+                    "no_class",
+                    "A typing rule needs the class it concludes.",
+                ));
+            }
+        }
+        "attribute" => {
+            if conclusion.predicate_id.is_none() {
+                return Err(AppError::invalid(
+                    "no_predicate",
+                    "An attribute rule needs the attribute it sets.",
+                ));
+            }
+            if conclusion.value.is_none() {
+                return Err(AppError::invalid(
+                    "no_value",
+                    "An attribute rule needs the value it sets.",
+                ));
+            }
+        }
+        "computed" => {
+            if conclusion.predicate_id.is_none() {
+                return Err(AppError::invalid(
+                    "no_predicate",
+                    "A computed rule needs the attribute it sets.",
+                ));
+            }
+            let Some(expr) = conclusion.expr.as_ref() else {
+                return Err(AppError::invalid(
+                    "no_expression",
+                    "A computed rule needs the expression it computes.",
+                ));
+            };
+            let expr = ontonexus_reason::rules::Expr::from_json(expr)
+                .map_err(|e| AppError::invalid(e.code(), e.message()))?;
+            let mut reads = Vec::new();
+            expr.predicates(&mut reads);
+            if reads.is_empty() {
+                return Err(AppError::invalid(
+                    "constant_expression",
+                    "A computed rule that reads no attribute is a constant; set the value directly.",
+                ));
+            }
+        }
+        "relation" => {
+            if conclusion.predicate_id.is_none() {
+                return Err(AppError::invalid(
+                    "no_predicate",
+                    "A relation rule needs the relation it concludes.",
+                ));
+            }
+        }
+        _ => {
+            return Err(AppError::invalid(
+                "bad_conclusion",
+                "A conclusion is a typing, an attribute, a computed attribute or a relation.",
+            ));
+        }
+    }
+    Ok(())
+}
+
 /// 结论的校验。**建与改共用这一份**——分成两处写，改一次就能绕过建时的判据，
 /// 而库里的 CHECK 只会回一个约束名，读的人无从知道错在哪一格。
 async fn validate_conclusion(pool: &PgPool, kb_id: Uuid, c: &ConclusionInput) -> AppResult<()> {
+    validate_conclusion_shape(c)?;
     match c.kind.as_str() {
         "typing" => {
             let t = c.type_id.ok_or_else(|| {
@@ -823,12 +989,6 @@ async fn validate_conclusion(pool: &PgPool, kb_id: Uuid, c: &ConclusionInput) ->
                     "An attribute rule needs the attribute it sets.",
                 )
             })?;
-            if c.value.is_none() {
-                return Err(AppError::invalid(
-                    "no_value",
-                    "An attribute rule needs the value it sets.",
-                ));
-            }
             attribute_predicate(pool, kb_id, p).await
         }
         // 算出来的属性（0032）：谓词照旧要在，值换成一棵算式树
@@ -849,12 +1009,6 @@ async fn validate_conclusion(pool: &PgPool, kb_id: Uuid, c: &ConclusionInput) ->
             // 「这条规则什么都不推」，而写它的人看不见任何理由（`not_in`
             // 那次就是这么丢的，见 #494）
             let reads = validate_expr(expr)?;
-            if reads.is_empty() {
-                return Err(AppError::invalid(
-                    "constant_expression",
-                    "A computed rule that reads no attribute is a constant; set the value directly.",
-                ));
-            }
             for r in reads {
                 attribute_predicate(pool, kb_id, r).await?;
             }
@@ -900,28 +1054,10 @@ async fn validate_conditions(
     joined: bool,
 ) -> AppResult<()> {
     for c in conditions {
-        let op = ontonexus_reason::rules::Op::parse(&c.op).ok_or_else(|| {
-            AppError::invalid(
-                "bad_op",
-                "A condition compares with >, >=, <, <=, a range, a set (in or not in), or presence.",
-            )
-        })?;
-        let side = ontonexus_reason::rules::Side::parse(&c.side).ok_or_else(|| {
-            AppError::invalid(
-                "bad_condition_side",
-                "A condition reads x (the rule's subject) or y (the joined entity).",
-            )
-        })?;
-        if !joined && side != ontonexus_reason::rules::Side::X {
-            return Err(AppError::invalid(
-                "condition_side_without_join",
-                "Only a joined rule can read the other side of an edge.",
-            ));
-        }
+        let op = validate_condition_shape(c, joined)?;
         attribute_predicate(pool, kb_id, c.predicate_id).await?;
-        // ADR 0032 already permits expression thresholds. Validate the same AST
-        // and same-base attribute references as computed conclusions; sets,
-        // ranges and presence retain their separate operand contracts.
+        // ADR 0032 already permits expression thresholds. The AST shape was
+        // checked above; now every attribute it reads must exist in this base.
         if matches!(
             op,
             ontonexus_reason::rules::Op::Gt
@@ -933,38 +1069,7 @@ async fn validate_conditions(
                 for predicate in validate_expr(expr)? {
                     attribute_predicate(pool, kb_id, predicate).await?;
                 }
-                continue;
             }
-        }
-        let shaped = match op {
-            ontonexus_reason::rules::Op::Present => c.operand.is_none(),
-            ontonexus_reason::rules::Op::NotIn => c
-                .operand
-                .as_ref()
-                .and_then(|v| v.as_array())
-                .is_some_and(|a| !a.is_empty()),
-            ontonexus_reason::rules::Op::Between => c
-                .operand
-                .as_ref()
-                .and_then(|v| v.as_array())
-                .is_some_and(|a| a.len() == 2 && a.iter().all(|x| x.as_f64().is_some())),
-            ontonexus_reason::rules::Op::In => c
-                .operand
-                .as_ref()
-                .and_then(|v| v.as_array())
-                .is_some_and(|a| !a.is_empty()),
-            _ => c.operand.as_ref().is_some_and(|v| {
-                v.as_f64().is_some()
-                    || v.as_str()
-                        .and_then(|s| s.trim().parse::<f64>().ok())
-                        .is_some()
-            }),
-        };
-        if !shaped {
-            return Err(AppError::invalid(
-                "bad_operand",
-                "That comparison does not match the value it was given: a threshold needs a number, a range needs two, a set needs at least one entry, and presence takes none.",
-            ));
         }
     }
     Ok(())
@@ -1044,4 +1149,203 @@ async fn exists(
         .await?;
     row.map(|_| ())
         .ok_or_else(|| AppError::invalid(code, message))
+}
+
+/// Full stored rule definition used by structured-import preview to compare the
+/// planned definition against the store's `DEFINITION_SQL` shape without writing.
+#[derive(Debug, Clone)]
+pub struct StoredRuleDefinition {
+    pub id: Uuid,
+    pub name: String,
+    pub description: String,
+    pub subject_type_id: Uuid,
+    pub conclusion: String,
+    pub conclude_type_id: Option<Uuid>,
+    pub conclude_predicate_id: Option<Uuid>,
+    pub conclude_value: Option<serde_json::Value>,
+    pub conclude_expr: Option<serde_json::Value>,
+    pub join_predicate_id: Option<Uuid>,
+    pub enabled: bool,
+    pub version_id: Option<Uuid>,
+    pub conditions: Vec<ConditionInput>,
+    pub definition: serde_json::Value,
+}
+
+pub async fn list_rule_definitions(
+    pool: &PgPool,
+    kb_id: Uuid,
+) -> AppResult<Vec<StoredRuleDefinition>> {
+    let rows: Vec<(
+        Uuid,
+        String,
+        String,
+        Uuid,
+        String,
+        Option<Uuid>,
+        Option<Uuid>,
+        Option<serde_json::Value>,
+        Option<serde_json::Value>,
+        Option<Uuid>,
+        bool,
+        Option<Uuid>,
+        serde_json::Value,
+    )> = sqlx::query_as(&format!(
+        "SELECT r.id, r.name, r.description, r.subject_type_id, r.conclusion,
+                r.conclude_type_id, r.conclude_predicate_id, r.conclude_value,
+                r.conclude_expr, r.join_predicate_id, r.enabled,
+                (SELECT v.id FROM attribute_rule_versions v
+                  WHERE v.rule_id = r.id AND v.superseded_at IS NULL),
+                {DEFINITION_SQL}
+           FROM attribute_rules r
+          WHERE r.kb_id = $1
+          ORDER BY r.id"
+    ))
+    .bind(kb_id)
+    .fetch_all(pool)
+    .await?;
+    let ids: Vec<Uuid> = rows.iter().map(|r| r.0).collect();
+    let mut conds: Vec<(
+        Uuid,
+        i32,
+        i32,
+        Uuid,
+        String,
+        Option<serde_json::Value>,
+        String,
+    )> = if ids.is_empty() {
+        Vec::new()
+    } else {
+        sqlx::query_as(
+            "SELECT rule_id, group_seq, seq, predicate_id, op, operand, subject_side
+                   FROM attribute_rule_conditions
+                  WHERE rule_id = ANY($1)
+                  ORDER BY rule_id, group_seq, seq",
+        )
+        .bind(&ids)
+        .fetch_all(pool)
+        .await?
+    };
+    let mut out = Vec::with_capacity(rows.len());
+    for (
+        id,
+        name,
+        description,
+        subject_type_id,
+        conclusion,
+        conclude_type_id,
+        conclude_predicate_id,
+        conclude_value,
+        conclude_expr,
+        join_predicate_id,
+        enabled,
+        version_id,
+        definition,
+    ) in rows
+    {
+        let rule_conditions = conds
+            .iter()
+            .filter(|c| c.0 == id)
+            .map(
+                |(_, group, _seq, predicate_id, op, operand, side)| ConditionInput {
+                    group: *group,
+                    predicate_id: *predicate_id,
+                    op: op.clone(),
+                    operand: operand.clone(),
+                    side: side.clone(),
+                },
+            )
+            .collect();
+        out.push(StoredRuleDefinition {
+            id,
+            name,
+            description,
+            subject_type_id,
+            conclusion,
+            conclude_type_id,
+            conclude_predicate_id,
+            conclude_value,
+            conclude_expr,
+            join_predicate_id,
+            enabled,
+            version_id,
+            conditions: rule_conditions,
+            definition,
+        });
+    }
+    conds.clear();
+    Ok(out)
+}
+
+/// Build the exact `DEFINITION_SQL` JSON shape for a planned rule definition.
+/// `conditions` are in caller order; sequence numbers follow store insertion
+/// (0-based within each group in first-seen group order).
+pub fn planned_rule_definition(
+    subject_type_id: Uuid,
+    conclusion: &str,
+    conclude_type_id: Option<Uuid>,
+    conclude_predicate_id: Option<Uuid>,
+    conclude_value: Option<serde_json::Value>,
+    conclude_expr: Option<serde_json::Value>,
+    join_predicate_id: Option<Uuid>,
+    conditions: &[ConditionInput],
+) -> serde_json::Value {
+    let mut next: std::collections::HashMap<i32, i32> = std::collections::HashMap::new();
+    let mut list: Vec<(i32, i32, i32, serde_json::Value)> = Vec::new();
+    for c in conditions {
+        let seq = next.entry(c.group).or_insert(0);
+        list.push((
+            c.group,
+            *seq,
+            c.group,
+            json!({
+                "group": c.group,
+                "seq": *seq,
+                "side": c.side,
+                "predicate_id": c.predicate_id,
+                "op": c.op,
+                "operand": c.operand,
+            }),
+        ));
+        *seq += 1;
+    }
+    list.sort_by_key(|(g, s, _, _)| (*g, *s));
+    let conditions = list.into_iter().map(|(_, _, _, v)| v).collect::<Vec<_>>();
+    json!({
+        "subject_type_id": subject_type_id,
+        "conclusion": conclusion,
+        "conclude_type_id": conclude_type_id,
+        "conclude_predicate_id": conclude_predicate_id,
+        "conclude_value": conclude_value,
+        "conclude_expr": conclude_expr,
+        "join_predicate_id": join_predicate_id,
+        "conditions": conditions,
+    })
+}
+
+#[cfg(test)]
+mod shape_tests {
+    use super::validate_join_shape;
+
+    #[test]
+    fn join_shape_errors_use_the_shared_contract_codes() {
+        let err = validate_join_shape("relation", None).unwrap_err();
+        assert!(matches!(
+            err,
+            ontonexus_core::AppError::Invalid {
+                code: "no_join_predicate",
+                ..
+            }
+        ));
+        assert!(validate_join_shape("relation", Some(uuid::Uuid::nil())).is_ok());
+        let err = validate_join_shape("attribute", Some(uuid::Uuid::nil())).unwrap_err();
+        assert!(matches!(
+            err,
+            ontonexus_core::AppError::Invalid {
+                code: "join_without_relation",
+                ..
+            }
+        ));
+        assert!(validate_join_shape("attribute", None).is_ok());
+        assert!(validate_join_shape("typing", None).is_ok());
+    }
 }

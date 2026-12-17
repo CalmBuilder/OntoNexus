@@ -1,0 +1,58 @@
+{
+  "total_atoms": 3280,
+  "checks": 10,
+  "passed": 10,
+  "failed": 0,
+  "details": [
+    {
+      "name": "标准图谱知识原子 >= 1000",
+      "ok": true,
+      "detail": "3280"
+    },
+    {
+      "name": "7 项标准全部成图",
+      "ok": true,
+      "detail": "['WS/T 875-2026', 'WS/T 876-2026', 'WS/T 877-2026', 'WS/T 878-2026', 'WS/T 887-2026', 'WS/T 888-2026', 'WS/T 889-2026']"
+    },
+    {
+      "name": "必填字段完整",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "证据可追溯率 100%",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "重复知识率 0%",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "定义域/值域一致",
+      "ok": true,
+      "detail": "违规 0"
+    },
+    {
+      "name": "网络仅 1 个连通分量",
+      "ok": true,
+      "detail": "实体 541，最大分量 541"
+    },
+    {
+      "name": "无孤立且最小度 >= 2",
+      "ok": true,
+      "detail": "最小度 2，实体 541"
+    },
+    {
+      "name": "关系类型 >= 12",
+      "ok": true,
+      "detail": "实际 21"
+    },
+    {
+      "name": "标准原文复核状态明确",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

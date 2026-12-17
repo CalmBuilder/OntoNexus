@@ -1,0 +1,228 @@
+{
+  "total_atoms": 14079,
+  "checks": 44,
+  "failed": 0,
+  "passed": 44,
+  "details": [
+    {
+      "name": "知识原子总数 >= 6500",
+      "ok": true,
+      "detail": "实际 14079"
+    },
+    {
+      "name": "知识域达标：老年慢性疾病知识",
+      "ok": true,
+      "detail": "828 >= 800"
+    },
+    {
+      "name": "知识域达标：疾病症状及异常表型知识",
+      "ok": true,
+      "detail": "789 >= 700"
+    },
+    {
+      "name": "知识域达标：健康风险因素知识",
+      "ok": true,
+      "detail": "837 >= 600"
+    },
+    {
+      "name": "知识域达标：健康指标及评估知识",
+      "ok": true,
+      "detail": "507 >= 400"
+    },
+    {
+      "name": "知识域达标：膳食与食物营养知识",
+      "ok": true,
+      "detail": "5747 >= 1500"
+    },
+    {
+      "name": "知识域达标：运动与康复知识",
+      "ok": true,
+      "detail": "998 >= 500"
+    },
+    {
+      "name": "知识域达标：睡眠与生活方式知识",
+      "ok": true,
+      "detail": "429 >= 350"
+    },
+    {
+      "name": "知识域达标：心理与认知健康知识",
+      "ok": true,
+      "detail": "670 >= 400"
+    },
+    {
+      "name": "知识域达标：老年护理与失能预防知识",
+      "ok": true,
+      "detail": "952 >= 400"
+    },
+    {
+      "name": "知识域达标：疾病预防与健康教育知识",
+      "ok": true,
+      "detail": "420 >= 350"
+    },
+    {
+      "name": "知识域达标：健康干预禁忌及注意事项",
+      "ok": true,
+      "detail": "319 >= 300"
+    },
+    {
+      "name": "知识域达标：康养评估及服务管理知识",
+      "ok": true,
+      "detail": "1583 >= 200"
+    },
+    {
+      "name": "来源达标：medlineplus",
+      "ok": true,
+      "detail": "6624 >= 2800"
+    },
+    {
+      "name": "来源达标：nhc",
+      "ok": true,
+      "detail": "1359 >= 700"
+    },
+    {
+      "name": "来源达标：hpo",
+      "ok": true,
+      "detail": "1361 >= 1000"
+    },
+    {
+      "name": "来源达标：usda",
+      "ok": true,
+      "detail": "3971 >= 1500"
+    },
+    {
+      "name": "来源达标：research",
+      "ok": true,
+      "detail": "764 >= 500"
+    },
+    {
+      "name": "知识域 >= 10 类",
+      "ok": true,
+      "detail": "12"
+    },
+    {
+      "name": "必填字段完整",
+      "ok": true,
+      "detail": "缺字段 0"
+    },
+    {
+      "name": "证据可追溯率 = 100%",
+      "ok": true,
+      "detail": "14079/14079"
+    },
+    {
+      "name": "所有知识原子有知识文本",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "审核状态明确",
+      "ok": true,
+      "detail": "pending（待专家审核）"
+    },
+    {
+      "name": "重复知识率 <= 2%",
+      "ok": true,
+      "detail": "0/14079 = 0.00%"
+    },
+    {
+      "name": "知识文本唯一率",
+      "ok": true,
+      "detail": "重复文本 0"
+    },
+    {
+      "name": "实体类别唯一",
+      "ok": true,
+      "detail": "冲突 0"
+    },
+    {
+      "name": "本体定义域/值域一致",
+      "ok": true,
+      "detail": "违规 0"
+    },
+    {
+      "name": "语义关系类型 >= 15",
+      "ok": true,
+      "detail": "实际 21 类"
+    },
+    {
+      "name": "实体类型 >= 12",
+      "ok": true,
+      "detail": "实例类别 12 类"
+    },
+    {
+      "name": "四类关系齐全（事实/统计关联/因果/推荐）",
+      "ok": true,
+      "detail": "{'fact': 6657, 'recommendation': 3547, 'causal': 3679, 'statistical_association': 196}"
+    },
+    {
+      "name": "禁忌与推荐无矛盾（同一主体-人群）",
+      "ok": true,
+      "detail": "冲突 0"
+    },
+    {
+      "name": "同义关系近重复为 0",
+      "ok": true,
+      "detail": "近重复 0"
+    },
+    {
+      "name": "无自环知识",
+      "ok": true,
+      "detail": "自环 0"
+    },
+    {
+      "name": "禁忌条件实体多样性 >= 30",
+      "ok": true,
+      "detail": "唯一禁忌条件 71，禁忌边 319"
+    },
+    {
+      "name": "禁忌关系均有禁忌条件对象",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "网络仅 1 个连通分量（无孤立知识）",
+      "ok": true,
+      "detail": "实体 1378，最大连通分量 1378，原子 14079"
+    },
+    {
+      "name": "网络平均度 >= 3",
+      "ok": true,
+      "detail": "平均度 19.45，中位数 10"
+    },
+    {
+      "name": "无孤立实体且实体最小度 >= 2",
+      "ok": true,
+      "detail": "最小度 2，度<=1 实体 0"
+    },
+    {
+      "name": "关键营养素/评估实体非孤儿（度>=10）",
+      "ok": true,
+      "detail": "{'维生素B12': 57, '维生素C': 94, '叶酸': 103, '老年综合评估': 80}"
+    },
+    {
+      "name": "所有营养素均有 >=5 条临床功能关系",
+      "ok": true,
+      "detail": "营养素 30 个，最少 5"
+    },
+    {
+      "name": "导出文件存在：gnn_nodes.csv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "导出文件存在：gnn_edges.csv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "导出文件存在：causal_edges.jsonl",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "导出文件存在：entities.json",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

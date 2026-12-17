@@ -10,6 +10,7 @@ pub mod audit;
 pub mod business_rules;
 pub mod competency_questions;
 pub mod conversations;
+pub mod dataset_imports;
 pub mod datasources;
 pub mod db;
 pub mod documents;

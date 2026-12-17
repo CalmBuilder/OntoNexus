@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "selector": {
+    "role": "relation_facts",
+    "sheet_name_pattern": "facts*"
+  },
+  "dialect": {
+    "delimiter": ",",
+    "header_start_row": 1,
+    "encoding": "utf-8"
+  },
+  "header_rows": 1,
+  "schema": {
+    "fields": [
+      {
+        "source_name": "record_id",
+        "target": "record_id",
+        "type": "string",
+        "required": false
+      },
+      {
+        "source_name": "subject",
+        "target": "subject",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "primary_key": [
+      "record_id"
+    ],
+    "unique_keys": [],
+    "foreign_keys": []
+  },
+  "mapping": {
+    "version": 1,
+    "constants": {},
+    "qualifiers": {},
+    "evidence": {},
+    "options": {}
+  }
+}

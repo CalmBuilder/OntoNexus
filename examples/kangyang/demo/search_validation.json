@@ -1,0 +1,922 @@
+{
+  "cases": [
+    {
+      "id": "S-01",
+      "kb": "康养轻量级知识图谱",
+      "kb_id": "01a27a6c-ac4c-74d0-b596-b364904a9729",
+      "query": "高盐饮食与高血压",
+      "search_url": "http://192.168.124.229:1516/kb/01a27a6c-ac4c-74d0-b596-b364904a9729/search?q=%E9%AB%98%E7%9B%90%E9%A5%AE%E9%A3%9F%E4%B8%8E%E9%AB%98%E8%A1%80%E5%8E%8B",
+      "vector_used": true,
+      "hits": [
+        {
+          "filename": "康养知识文档-健康风险因素知识-03.md",
+          "seq": 66,
+          "score": 0.03278688524590164,
+          "bm25_rank": 1,
+          "vector_rank": 1,
+          "text": "# 康养知识文档 · 健康风险因素知识（第3部分）\n\n## 高盐饮食（风险因素）\n\n- 高盐饮食会增加冠心病的发生风险。 [KY-RISK-000222；增加风险；适用人群：冠心病老年人、65岁及以上老年人；证据：MedlinePlus Health Topics（Nutrition）]\n- 高盐饮食会增加肥胖症的发生风险。 [KY-RISK-000390；增加风险；适用人群：肥胖老年人、代谢综合征老年人；证据：MedlinePlus Health Topics（Nutrition）]\n- 高盐饮食会增加高血压的发生风险。 [KY-RISK-000201；增加风险；适用人群：高血压老年人、65岁及以上老年人；证据：MedlinePlus Health Topics（High Blood Pressure）]"
+        },
+        {
+          "filename": "康养知识文档-健康风险因素知识-03.md",
+          "seq": 65,
+          "score": 0.03225806451612903,
+          "bm25_rank": 2,
+          "vector_rank": 2,
+          "text": "# 康养知识文档 · 健康风险因素知识（第3部分）\n\n## 高盐饮食（风险因素）\n\n- 高盐饮食会增加2型糖尿病的发生风险。 [KY-RISK-000220；增加风险；适用人群：糖尿病老年人、65岁及以上老年人；证据：MedlinePlus Health Topics（Diabetes Type 2）]\n- 高盐饮食会增加代谢综合征的发生风险。 [KY-RISK-000400；增加风险；适用人群：代谢综合征老年人、肥胖老年人；证据：MedlinePlus Health Topics（Nutrition）]"
+        },
+        {
+          "filename": "康养知识文档-健康干预禁忌及注意事项-02.md",
+          "seq": 81,
+          "score": 0.03057889822595705,
+          "bm25_rank": 8,
+          "vector_rank": 3,
+          "text": "# 康养知识文档 · 健康干预禁忌及注意事项（第2部分）\n\n## 限盐饮食（干预措施）\n\n- 限盐饮食存在禁忌或注意事项：严重低钠血症患者限制过量饮水。 [KY-CONTRA-000464；存在禁忌；适用人群：高血压老年人、心力衰竭老年人；证据：MedlinePlus Health Topics（Nutrition）]\n- 限盐饮食存在禁忌或注意事项：服用利尿剂者需监测电解质。 [KY-CONTRA-000465；存在禁忌；适用人群：高血压老年人、心力衰竭老年人；证据：MedlinePlus Health Topics（Nutrition）]"
+        },
+        {
+          "filename": "康养知识文档-健康干预禁忌及注意事项-01.md",
+          "seq": 8,
+          "score": 0.03007688828584351,
+          "bm25_rank": 7,
+          "vector_rank": 6,
+          "text": "# 康养知识文档 · 健康干预禁忌及注意事项（第1部分）\n\n## 低盐饮食（干预措施）\n\n- 低盐饮食存在禁忌或注意事项：严重低钠血症患者限制过量饮水。 [KY-CONTRA-000310；存在禁忌；适用人群：高血压老年人、心力衰竭老年人；证据：MedlinePlus Health Topics（Nutrition）]\n- 低盐饮食存在禁忌或注意事项：服用利尿剂者需监测电解质。 [KY-CONTRA-000311；存在禁忌；适用人群：高血压老年人、心力衰竭老年人；证据：MedlinePlus Health Topics（Nutrition）]"
+        },
+        {
+          "filename": "康养知识文档-老年慢性疾病知识-05.md",
+          "seq": 55,
+          "score": 0.02877846790890269,
+          "bm25_rank": 9,
+          "vector_rank": 10,
+          "text": "# 康养知识文档 · 老年慢性疾病知识（第5部分）\n\n## 限盐饮食（干预措施）\n\n- 限盐饮食可用于心力衰竭的辅助管理。 [KY-CHRONIC-000164；辅助管理；适用人群：心力衰竭老年人、65岁及以上老年人、心血管病高风险老年人；证据：MedlinePlus Health Topics（Nutrition）]\n- 限盐饮食可用于高血压的辅助管理。 [KY-CHRONIC-000108；辅助管理；适用人群：高血压老年人、65岁及以上老年人、社区老年人；证据：MedlinePlus Health Topics（High Blood Pressure）]"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "S-02",
+      "kb": "康养轻量级知识图谱",
+      "kb_id": "01a27a6c-ac4c-74d0-b596-b364904a9729",
+      "query": "维生素B12缺乏 贫血 认知障碍",
+      "search_url": "http://192.168.124.229:1516/kb/01a27a6c-ac4c-74d0-b596-b364904a9729/search?q=%E7%BB%B4%E7%94%9F%E7%B4%A0B12%E7%BC%BA%E4%B9%8F%20%E8%B4%AB%E8%A1%80%20%E8%AE%A4%E7%9F%A5%E9%9A%9C%E7%A2%8D",
+      "vector_used": true,
+      "hits": [
+        {
+          "filename": "康养知识文档-膳食与食物营养知识-31.md",
+          "seq": 65,
+          "score": 0.03252247488101534,
+          "bm25_rank": 1,
+          "vector_rank": 2,
+          "text": "# 康养知识文档 · 膳食与食物营养知识（第31部分）\n\n## 维生素B12（营养素）\n\n- 维生素B12有助于预防贫血。 [KY-DIET-001541；预防；适用人群：65岁及以上老年人、社区老年人；证据：MedlinePlus Health Topics（Anemia）]\n- 维生素B12推荐用于营养不良老年人。 [KY-DIET-002644；推荐用于；适用人群：营养不良老年人；证据：MedlinePlus Health Topics（Nutrition）]\n- 维生素B12推荐用于认知障碍老年人。 [KY-DIET-002645；推荐用于；适用人群：认知障碍老年人；证据：MedlinePlus Health Topics（Alzheimer's Disease）]"
+        },
+        {
+          "filename": "康养知识文档-膳食与食物营养知识-31.md",
+          "seq": 64,
+          "score": 0.032018442622950824,
+          "bm25_rank": 4,
+          "vector_rank": 1,
+          "text": "# 康养知识文档 · 膳食与食物营养知识（第31部分）\n\n## 维生素B12（营养素）\n\n- 维生素B12有助于改善记忆力下降。 [KY-DIET-002641；改善；适用人群：65岁及以上老年人、社区老年人；证据：MedlinePlus Health Topics（Alzheimer's Disease）]\n- 维生素B12有助于改善贫血。 [KY-DIET-002642；改善；适用人群：65岁及以上老年人、社区老年人；证据：MedlinePlus Health Topics（Anemia）]\n- 维生素B12有助于预防维生素B12缺乏。 [KY-DIET-002643；预防；适用人群：65岁及以上老年人、社区老年人；证据：MedlinePlus Health Topics（Healthy Aging）]"
+        },
+        {
+          "filename": "康养知识文档-健康风险因素知识-02.md",
+          "seq": 44,
+          "score": 0.031754032258064516,
+          "bm25_rank": 2,
+          "vector_rank": 4,
+          "text": "# 康养知识文档 · 健康风险因素知识（第2部分）\n\n## 维生素B12缺乏（风险因素）\n\n- 维生素B12缺乏与认知障碍存在统计关联。 [KY-RISK-000895；与…相关；适用人群：高龄老年人、营养不良老年人、社区老年人；证据：MedlinePlus Health Topics（Alzheimer's Disease）]\n- 维生素B12缺乏与阿尔茨海默病存在统计关联。 [KY-RISK-000896；与…相关；适用人群：高龄老年人、营养不良老年人、社区老年人；证据：MedlinePlus Health Topics（Alzheimer's Disease）]"
+        },
+        {
+          "filename": "康养知识文档-健康风险因素知识-02.md",
+          "seq": 46,
+          "score": 0.031746031746031744,
+          "bm25_rank": 3,
+          "vector_rank": 3,
+          "text": "# 康养知识文档 · 健康风险因素知识（第2部分）\n\n## 维生素B12缺乏（风险因素）\n\n- 维生素B12缺乏会增加记忆力下降的发生风险。 [KY-RISK-000898；增加风险；适用人群：高龄老年人、营养不良老年人、社区老年人；证据：MedlinePlus Health Topics（Alzheimer's Disease）]\n- 维生素B12缺乏会增加贫血的发生风险。 [KY-RISK-000899；增加风险；适用人群：高龄老年人、营养不良老年人、社区老年人；证据：MedlinePlus Health Topics（Anemia）]"
+        },
+        {
+          "filename": "康养知识文档-膳食与食物营养知识-31.md",
+          "seq": 14,
+          "score": 0.03076923076923077,
+          "bm25_rank": 5,
+          "vector_rank": 5,
+          "text": "# 康养知识文档 · 膳食与食物营养知识（第31部分）\n\n## 维生素B12补充（干预措施）\n\n- 维生素B12补充推荐用于认知障碍老年人。 [KY-DIET-003255；推荐用于；适用人群：认知障碍老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 877-2026 医养结合健康教育服务标准 · 维生素B12补充）]"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "S-03",
+      "kb": "康养轻量级知识图谱",
+      "kb_id": "01a27a6c-ac4c-74d0-b596-b364904a9729",
+      "query": "叶酸 同型半胱氨酸 脑卒中",
+      "search_url": "http://192.168.124.229:1516/kb/01a27a6c-ac4c-74d0-b596-b364904a9729/search?q=%E5%8F%B6%E9%85%B8%20%E5%90%8C%E5%9E%8B%E5%8D%8A%E8%83%B1%E6%B0%A8%E9%85%B8%20%E8%84%91%E5%8D%92%E4%B8%AD",
+      "vector_used": true,
+      "hits": [
+        {
+          "filename": "康养知识文档-健康指标及评估知识-02.md",
+          "seq": 18,
+          "score": 0.03047794966520434,
+          "bm25_rank": 1,
+          "vector_rank": 11,
+          "text": "# 康养知识文档 · 健康指标及评估知识（第2部分）\n\n## 同型半胱氨酸（健康指标）\n\n- 同型半胱氨酸可通过同型半胱氨酸检测进行测量。 [KY-INDICATOR-000281；通过…测量；适用人群：65岁及以上老年人、社区老年人；证据：MedlinePlus Health Topics（Healthy Aging）]\n- 同型半胱氨酸可通过血液生化检测进行测量。 [KY-INDICATOR-000282；通过…测量；适用人群：65岁及以上老年人、社区老年人；证据：MedlinePlus Health Topics（Healthy Aging）]\n- 同型半胱氨酸异常或阳性提示脑卒中风险升高。 [KY-INDICATOR-000283；提示风险；适用人群：65岁及以上老年人、社区老年人；证据：MedlinePlus Health Topics（Stroke）]"
+        },
+        {
+          "filename": "康养知识文档-康养评估及服务管理知识-02.md",
+          "seq": 41,
+          "score": 0.030017921146953404,
+          "bm25_rank": 2,
+          "vector_rank": 12,
+          "text": "# 康养知识文档 · 康养评估及服务管理知识（第2部分）\n\n## 同型半胱氨酸检测（评估方法）\n\n- 同型半胱氨酸检测可用于评估脑卒中。 [KY-ASSESS-001136；用于评估；适用人群：心血管病高风险老年人、卒中后老年人、认知障碍老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 888-2026 医疗机构老年综合评估技术操作标准 · 同型半胱氨酸检测）]"
+        },
+        {
+          "filename": "康养知识文档-康养评估及服务管理知识-02.md",
+          "seq": 35,
+          "score": 0.029571646010002173,
+          "bm25_rank": 3,
+          "vector_rank": 13,
+          "text": "# 康养知识文档 · 康养评估及服务管理知识（第2部分）\n\n## 同型半胱氨酸检测（评估方法）\n\n- 同型半胱氨酸检测有助于实现“预防脑卒中”的健康目标。 [KY-ASSESS-001131；有助于实现；适用人群：心血管病高风险老年人、卒中后老年人、认知障碍老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 888-2026 医疗机构老年综合评估技术操作标准 · 同型半胱氨酸检测）]"
+        },
+        {
+          "filename": "康养知识文档-膳食与食物营养知识-31.md",
+          "seq": 40,
+          "score": 0.029386529386529386,
+          "bm25_rank": 14,
+          "vector_rank": 3,
+          "text": "# 康养知识文档 · 膳食与食物营养知识（第31部分）\n\n## 叶酸（营养素）\n\n- 叶酸有助于降低同型半胱氨酸。 [KY-DIET-001536；影响；适用人群：65岁及以上老年人、社区老年人；证据：MedlinePlus Health Topics（Healthy Aging）]\n- 叶酸有助于维持血红蛋白。 [KY-DIET-002019；影响；适用人群：65岁及以上老年人、社区老年人；证据：MedlinePlus Health Topics（Nutrition）]\n- 叶酸有助于改善记忆力下降。 [KY-DIET-002020；改善；适用人群：65岁及以上老年人、社区老年人；证据：MedlinePlus Health Topics（Alzheimer's Disease）]"
+        },
+        {
+          "filename": "康养知识文档-膳食与食物营养知识-31.md",
+          "seq": 43,
+          "score": 0.028298204527712725,
+          "bm25_rank": 24,
+          "vector_rank": 1,
+          "text": "# 康养知识文档 · 膳食与食物营养知识（第31部分）\n\n## 叶酸（营养素）\n\n- 叶酸有助于降低脑卒中风险。 [KY-DIET-002026；降低风险；适用人群：65岁及以上老年人、社区老年人；证据：MedlinePlus Health Topics（Stroke）]\n- 叶酸有助于降低认知障碍风险。 [KY-DIET-002027；降低风险；适用人群：65岁及以上老年人、社区老年人；证据：MedlinePlus Health Topics（Alzheimer's Disease）]"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "S-04",
+      "kb": "康养轻量级知识图谱",
+      "kb_id": "01a27a6c-ac4c-74d0-b596-b364904a9729",
+      "query": "维生素C 缺铁性贫血 伤口愈合",
+      "search_url": "http://192.168.124.229:1516/kb/01a27a6c-ac4c-74d0-b596-b364904a9729/search?q=%E7%BB%B4%E7%94%9F%E7%B4%A0C%20%E7%BC%BA%E9%93%81%E6%80%A7%E8%B4%AB%E8%A1%80%20%E4%BC%A4%E5%8F%A3%E6%84%88%E5%90%88",
+      "vector_used": true,
+      "hits": [
+        {
+          "filename": "康养知识文档-膳食与食物营养知识-32.md",
+          "seq": 5,
+          "score": 0.03278688524590164,
+          "bm25_rank": 1,
+          "vector_rank": 1,
+          "text": "# 康养知识文档 · 膳食与食物营养知识（第32部分）\n\n## 维生素C（营养素）\n\n- 维生素C有助于改善贫血。 [KY-DIET-002660；改善；适用人群：65岁及以上老年人、社区老年人；证据：MedlinePlus Health Topics（Anemia）]\n- 维生素C有助于预防维生素C缺乏。 [KY-DIET-002661；预防；适用人群：65岁及以上老年人、社区老年人；证据：MedlinePlus Health Topics（Healthy Aging）]\n- 维生素C有助于预防缺铁性贫血。 [KY-DIET-002662；预防；适用人群：65岁及以上老年人、社区老年人；证据：MedlinePlus Health Topics（Anemia）]"
+        },
+        {
+          "filename": "康养知识文档-健康风险因素知识-02.md",
+          "seq": 49,
+          "score": 0.03128054740957967,
+          "bm25_rank": 2,
+          "vector_rank": 6,
+          "text": "# 康养知识文档 · 健康风险因素知识（第2部分）\n\n## 维生素C缺乏（风险因素）\n\n- 维生素C缺乏与贫血存在统计关联。 [KY-RISK-000903；与…相关；适用人群：高龄老年人、营养不良老年人、社区老年人；证据：MedlinePlus Health Topics（Anemia）]\n- 维生素C缺乏会增加伤口愈合缓慢的发生风险。 [KY-RISK-000904；增加风险；适用人群：高龄老年人、营养不良老年人、社区老年人；证据：MedlinePlus Health Topics（Healthy Aging）]"
+        },
+        {
+          "filename": "康养知识文档-膳食与食物营养知识-31.md",
+          "seq": 17,
+          "score": 0.03128054740957967,
+          "bm25_rank": 6,
+          "vector_rank": 2,
+          "text": "# 康养知识文档 · 膳食与食物营养知识（第31部分）\n\n## 维生素C补充（干预措施）\n\n- 维生素C补充有助于改善伤口愈合缓慢。 [KY-DIET-003258；改善；适用人群：65岁及以上老年人、营养不良老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 877-2026 医养结合健康教育服务标准 · 维生素C补充）]"
+        },
+        {
+          "filename": "康养知识文档-膳食与食物营养知识-32.md",
+          "seq": 4,
+          "score": 0.03057889822595705,
+          "bm25_rank": 8,
+          "vector_rank": 3,
+          "text": "# 康养知识文档 · 膳食与食物营养知识（第32部分）\n\n## 维生素C（营养素）\n\n- 维生素C有助于维持血红蛋白。 [KY-DIET-002658；影响；适用人群：65岁及以上老年人、社区老年人；证据：MedlinePlus Health Topics（Nutrition）]\n- 维生素C有助于改善伤口愈合缓慢。 [KY-DIET-001544；改善；适用人群：65岁及以上老年人、社区老年人；证据：MedlinePlus Health Topics（Healthy Aging）]\n- 维生素C有助于改善牙龈出血。 [KY-DIET-002659；改善；适用人群：65岁及以上老年人、社区老年人；证据：MedlinePlus Health Topics（Dental Health）]"
+        },
+        {
+          "filename": "康养知识文档-膳食与食物营养知识-31.md",
+          "seq": 16,
+          "score": 0.03055037313432836,
+          "bm25_rank": 7,
+          "vector_rank": 4,
+          "text": "# 康养知识文档 · 膳食与食物营养知识（第31部分）\n\n## 维生素C补充（干预措施）\n\n- 维生素C补充有助于实现“促进伤口愈合”的健康目标。 [KY-DIET-003257；有助于实现；适用人群：65岁及以上老年人、营养不良老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 877-2026 医养结合健康教育服务标准 · 维生素C补充）]"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "S-05",
+      "kb": "康养轻量级知识图谱",
+      "kb_id": "01a27a6c-ac4c-74d0-b596-b364904a9729",
+      "query": "老年综合评估 衰弱 肌少症",
+      "search_url": "http://192.168.124.229:1516/kb/01a27a6c-ac4c-74d0-b596-b364904a9729/search?q=%E8%80%81%E5%B9%B4%E7%BB%BC%E5%90%88%E8%AF%84%E4%BC%B0%20%E8%A1%B0%E5%BC%B1%20%E8%82%8C%E5%B0%91%E7%97%87",
+      "vector_used": true,
+      "hits": [
+        {
+          "filename": "康养知识文档-康养评估及服务管理知识-07.md",
+          "seq": 54,
+          "score": 0.030621785881252923,
+          "bm25_rank": 2,
+          "vector_rank": 9,
+          "text": "# 康养知识文档 · 康养评估及服务管理知识（第7部分）\n\n## 衰弱筛查（评估方法）\n\n- 衰弱筛查可用于评估冠心病。 [KY-ASSESS-000922；用于评估；适用人群：65岁及以上老年人、养老机构老年人；证据：MedlinePlus Health Topics（Heart Failure）]\n- 衰弱筛查可用于评估肌少症。 [KY-ASSESS-001496；用于评估；适用人群：衰弱老年人、高龄老年人、社区老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 888-2026 医疗机构老年综合评估技术操作标准 · 衰弱筛查）]"
+        },
+        {
+          "filename": "康养知识文档-康养评估及服务管理知识-05.md",
+          "seq": 66,
+          "score": 0.02862400327131466,
+          "bm25_rank": 7,
+          "vector_rank": 13,
+          "text": "# 康养知识文档 · 康养评估及服务管理知识（第5部分）\n\n## 简易体能状况量表（评估方法）\n\n- 简易体能状况量表可用于评估肌少症。 [KY-ASSESS-001353；用于评估；适用人群：衰弱老年人、肌少症老年人、社区老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 888-2026 医疗机构老年综合评估技术操作标准 · 简易体能状况量表）]"
+        },
+        {
+          "filename": "康养知识文档-康养评估及服务管理知识-04.md",
+          "seq": 12,
+          "score": 0.027108970929195647,
+          "bm25_rank": 3,
+          "vector_rank": 29,
+          "text": "# 康养知识文档 · 康养评估及服务管理知识（第4部分）\n\n## 握力测量（评估方法）\n\n- 握力测量可用于评估衰弱综合征。 [KY-ASSESS-001244；用于评估；适用人群：肌少症老年人、衰弱老年人、65岁及以上老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 888-2026 医疗机构老年综合评估技术操作标准 · 握力测量）]\n- 握力测量可用于评估高血压。 [KY-ASSESS-000523；用于评估；适用人群：65岁及以上老年人、养老机构老年人；证据：MedlinePlus Health Topics（High Blood Pressure）]"
+        },
+        {
+          "filename": "康养知识文档-老年慢性疾病知识-02.md",
+          "seq": 86,
+          "score": 0.02639344262295082,
+          "bm25_rank": 40,
+          "vector_rank": 1,
+          "text": "# 康养知识文档 · 老年慢性疾病知识（第2部分）\n\n## 肌少症（疾病）\n\n- 肌少症可通过握力测量进行规范评估。 [KY-CHRONIC-000266；通过…评估；适用人群：肌少症老年人、衰弱老年人、高龄老年人；证据：MedlinePlus Health Topics（Healthy Aging）]\n- 肌少症可通过步速测试进行规范评估。 [KY-CHRONIC-000267；通过…评估；适用人群：肌少症老年人、衰弱老年人、高龄老年人；证据：MedlinePlus Health Topics（Healthy Aging）]"
+        },
+        {
+          "filename": "康养知识文档-老年慢性疾病知识-02.md",
+          "seq": 85,
+          "score": 0.026333113890717574,
+          "bm25_rank": 38,
+          "vector_rank": 2,
+          "text": "# 康养知识文档 · 老年慢性疾病知识（第2部分）\n\n## 肌少症（疾病）\n\n- 肌少症可通过五次起坐测试进行规范评估。 [KY-CHRONIC-000268；通过…评估；适用人群：肌少症老年人、衰弱老年人、高龄老年人；证据：MedlinePlus Health Topics（Healthy Aging）]\n- 肌少症可通过体力活动评估进行规范评估。 [KY-CHRONIC-000271；通过…评估；适用人群：肌少症老年人、衰弱老年人、高龄老年人；证据：MedlinePlus Health Topics（Healthy Aging）]"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "S-06",
+      "kb": "康养轻量级知识图谱",
+      "kb_id": "01a27a6c-ac4c-74d0-b596-b364904a9729",
+      "query": "跌倒 平衡训练 太极拳",
+      "search_url": "http://192.168.124.229:1516/kb/01a27a6c-ac4c-74d0-b596-b364904a9729/search?q=%E8%B7%8C%E5%80%92%20%E5%B9%B3%E8%A1%A1%E8%AE%AD%E7%BB%83%20%E5%A4%AA%E6%9E%81%E6%8B%B3",
+      "vector_used": true,
+      "hits": [
+        {
+          "filename": "康养知识文档-运动与康复知识-02.md",
+          "seq": 38,
+          "score": 0.03177805800756621,
+          "bm25_rank": 5,
+          "vector_rank": 1,
+          "text": "# 康养知识文档 · 运动与康复知识（第2部分）\n\n## 太极平衡训练（运动方式）\n\n- 太极平衡训练有助于降低跌倒风险。 [KY-EXERCISE-000099；降低风险；适用人群：社区老年人、65岁及以上老年人、衰弱老年人；证据：ClinicalTrials.gov（NCT06918678 · Feasibility and Efficacy of A Remote Tai Chi Program in Older Adults）]\n- 实施太极平衡训练前，应先完成日常生活能力评估。 [KY-EXERCISE-000108；需先评估；适用人群：社区老年人、65岁及以上老年人、衰弱老年人；证据：ClinicalTrials.gov（NCT06918678 · Feasibility and Efficacy of A Remote Tai Chi Program in Older Adults）]"
+        },
+        {
+          "filename": "康养知识文档-运动与康复知识-02.md",
+          "seq": 39,
+          "score": 0.03128054740957967,
+          "bm25_rank": 6,
+          "vector_rank": 2,
+          "text": "# 康养知识文档 · 运动与康复知识（第2部分）\n\n## 太极平衡训练（运动方式）\n\n- 实施太极平衡训练前，应先完成跌倒风险评估。 [KY-EXERCISE-000107；需先评估；适用人群：社区老年人、65岁及以上老年人、衰弱老年人；证据：ClinicalTrials.gov（NCT06918678 · Feasibility and Efficacy of A Remote Tai Chi Program in Older Adults）]"
+        },
+        {
+          "filename": "康养知识文档-运动与康复知识-02.md",
+          "seq": 46,
+          "score": 0.030798389007344232,
+          "bm25_rank": 3,
+          "vector_rank": 7,
+          "text": "# 康养知识文档 · 运动与康复知识（第2部分）\n\n## 太极拳（运动方式）\n\n- 太极拳有助于改善容易跌倒。 [KY-EXERCISE-000304；改善；适用人群：社区老年人、65岁及以上老年人、跌倒高风险老年人；证据：MedlinePlus Health Topics（Falls）]\n- 太极拳有助于改善平衡障碍。 [KY-EXERCISE-000092；改善；适用人群：社区老年人、65岁及以上老年人、跌倒高风险老年人；证据：ClinicalTrials.gov（NCT01961037 · Translation of an Evidence-Based Fall-Prevention Program Into Rural West Virginia Churches）]"
+        },
+        {
+          "filename": "康养知识文档-运动与康复知识-02.md",
+          "seq": 56,
+          "score": 0.02844163539403516,
+          "bm25_rank": 1,
+          "vector_rank": 23,
+          "text": "# 康养知识文档 · 运动与康复知识（第2部分）\n\n## 太极拳（运动方式）\n\n- 太极拳有助于降低髋部骨折风险。 [KY-EXERCISE-000013；降低风险；适用人群：社区老年人、65岁及以上老年人、跌倒高风险老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 878-2026 老年人失能预防服务标准 · 太极拳）]\n- 实施太极拳前，应先完成平衡功能评估。 [KY-EXERCISE-000095；需先评估；适用人群：社区老年人、65岁及以上老年人、跌倒高风险老年人；证据：ClinicalTrials.gov（NCT01961037 · Translation of an Evidence-Based Fall-Prevention Program Into Rural West Virginia Churches）]"
+        },
+        {
+          "filename": "康养知识文档-运动与康复知识-02.md",
+          "seq": 40,
+          "score": 0.02803379416282642,
+          "bm25_rank": 2,
+          "vector_rank": 24,
+          "text": "# 康养知识文档 · 运动与康复知识（第2部分）\n\n## 太极拳（运动方式）\n\n- 太极拳有助于实现“提高平衡能力”的健康目标。 [KY-EXERCISE-000008；有助于实现；适用人群：社区老年人、65岁及以上老年人、跌倒高风险老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 878-2026 老年人失能预防服务标准 · 太极拳）]\n- 太极拳有助于实现“提高日常生活能力”的健康目标。 [KY-EXERCISE-000297；有助于实现；适用人群：社区老年人、65岁及以上老年人、跌倒高风险老年人；证据：MedlinePlus Health Topics（Exercise for Older Adults）]"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "S-07",
+      "kb": "康养轻量级知识图谱",
+      "kb_id": "01a27a6c-ac4c-74d0-b596-b364904a9729",
+      "query": "骨质疏松 钙 维生素D 髋部骨折",
+      "search_url": "http://192.168.124.229:1516/kb/01a27a6c-ac4c-74d0-b596-b364904a9729/search?q=%E9%AA%A8%E8%B4%A8%E7%96%8F%E6%9D%BE%20%E9%92%99%20%E7%BB%B4%E7%94%9F%E7%B4%A0D%20%E9%AB%8B%E9%83%A8%E9%AA%A8%E6%8A%98",
+      "vector_used": true,
+      "hits": [
+        {
+          "filename": "康养知识文档-运动与康复知识-06.md",
+          "seq": 19,
+          "score": 0.03278688524590164,
+          "bm25_rank": 1,
+          "vector_rank": 1,
+          "text": "# 康养知识文档 · 运动与康复知识（第6部分）\n\n## 补充钙和维生素D（干预措施）\n\n- 补充钙和维生素D有助于降低髋部骨折风险。 [KY-EXERCISE-000997；降低风险；适用人群：骨质疏松老年人、绝经后女性、高龄老年人；证据：ClinicalTrials.gov（NCT07935915 · Bone Deterioration After Kidney Transplantation Assessed by DXA and HR-pQCT）]\n- 实施补充钙和维生素D前，应先完成25-羟维生素D检测。 [KY-EXERCISE-000998；需先评估；适用人群：骨质疏松老年人、绝经后女性、高龄老年人；证据：ClinicalTrials.gov（NCT07935915 · Bone Deterioration After Kidney Transplantation Assessed by DXA and HR-pQCT）]"
+        },
+        {
+          "filename": "康养知识文档-老年慢性疾病知识-05.md",
+          "seq": 28,
+          "score": 0.03225806451612903,
+          "bm25_rank": 2,
+          "vector_rank": 2,
+          "text": "# 康养知识文档 · 老年慢性疾病知识（第5部分）\n\n## 补充钙和维生素D（干预措施）\n\n- 补充钙和维生素D可用于髋部骨折的辅助管理。 [KY-CHRONIC-000684；辅助管理；适用人群：髋部骨折老年人、骨质疏松老年人、术后康复老年人；证据：MedlinePlus Health Topics（Osteoporosis）]"
+        },
+        {
+          "filename": "康养知识文档-老年慢性疾病知识-05.md",
+          "seq": 27,
+          "score": 0.031746031746031744,
+          "bm25_rank": 3,
+          "vector_rank": 3,
+          "text": "# 康养知识文档 · 老年慢性疾病知识（第5部分）\n\n## 补充钙和维生素D（干预措施）\n\n- 补充钙和维生素D可用于椎体压缩性骨折的辅助管理。 [KY-CHRONIC-000699；辅助管理；适用人群：骨质疏松老年人、椎体骨折老年人、绝经后女性；证据：MedlinePlus Health Topics（Osteoporosis）]\n- 补充钙和维生素D可用于骨质疏松症的辅助管理。 [KY-CHRONIC-000237；辅助管理；适用人群：骨质疏松老年人、绝经后女性、高龄老年人；证据：MedlinePlus Health Topics（Osteoporosis）]"
+        },
+        {
+          "filename": "康养知识文档-运动与康复知识-06.md",
+          "seq": 14,
+          "score": 0.031009615384615385,
+          "bm25_rank": 4,
+          "vector_rank": 5,
+          "text": "# 康养知识文档 · 运动与康复知识（第6部分）\n\n## 补充钙和维生素D（干预措施）\n\n- 补充钙和维生素D有助于实现“预防骨质疏松性骨折”的健康目标。 [KY-EXERCISE-000989；有助于实现；适用人群：骨质疏松老年人、绝经后女性、高龄老年人；证据：ClinicalTrials.gov（NCT07935915 · Bone Deterioration After Kidney Transplantation Assessed by DXA and HR-pQCT）]\n- 补充钙和维生素D有助于改善容易跌倒。 [KY-EXERCISE-000990；改善；适用人群：骨质疏松老年人、绝经后女性、高龄老年人；证据：ClinicalTrials.gov（NCT07935915 · Bone Deterioration After Kidney Transplantation Assessed by DXA and HR-pQCT）]"
+        },
+        {
+          "filename": "康养知识文档-运动与康复知识-06.md",
+          "seq": 16,
+          "score": 0.030776515151515152,
+          "bm25_rank": 6,
+          "vector_rank": 4,
+          "text": "# 康养知识文档 · 运动与康复知识（第6部分）\n\n## 补充钙和维生素D（干预措施）\n\n- 补充钙和维生素D推荐用于绝经后女性。 [KY-EXERCISE-000993；推荐用于；适用人群：骨质疏松老年人、绝经后女性、高龄老年人；证据：ClinicalTrials.gov（NCT07935915 · Bone Deterioration After Kidney Transplantation Assessed by DXA and HR-pQCT）]\n- 补充钙和维生素D推荐用于骨质疏松老年人。 [KY-EXERCISE-000994；推荐用于；适用人群：骨质疏松老年人、绝经后女性、高龄老年人；证据：ClinicalTrials.gov（NCT07935915 · Bone Deterioration After Kidney Transplantation Assessed by DXA and HR-pQCT）]"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "S-08",
+      "kb": "康养轻量级知识图谱",
+      "kb_id": "01a27a6c-ac4c-74d0-b596-b364904a9729",
+      "query": "吞咽障碍 误吸 食物性状",
+      "search_url": "http://192.168.124.229:1516/kb/01a27a6c-ac4c-74d0-b596-b364904a9729/search?q=%E5%90%9E%E5%92%BD%E9%9A%9C%E7%A2%8D%20%E8%AF%AF%E5%90%B8%20%E9%A3%9F%E7%89%A9%E6%80%A7%E7%8A%B6",
+      "vector_used": true,
+      "hits": [
+        {
+          "filename": "康养知识文档-老年护理与失能预防知识-06.md",
+          "seq": 16,
+          "score": 0.03200204813108039,
+          "bm25_rank": 2,
+          "vector_rank": 3,
+          "text": "# 康养知识文档 · 老年护理与失能预防知识（第6部分）\n\n## 食物性状调整（干预措施）\n\n- 食物性状调整有助于实现“预防误吸”的健康目标。 [KY-CARE-000075；有助于实现；适用人群：吞咽障碍老年人、卒中后老年人、帕金森病老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 876-2026 医养结合健康管理服务标准 · 食物性状调整）]"
+        },
+        {
+          "filename": "康养知识文档-老年护理与失能预防知识-06.md",
+          "seq": 27,
+          "score": 0.031099324975891997,
+          "bm25_rank": 1,
+          "vector_rank": 8,
+          "text": "# 康养知识文档 · 老年护理与失能预防知识（第6部分）\n\n## 食物性状调整（干预措施）\n\n- 食物性状调整有助于降低误吸风险。 [KY-CARE-000850；降低风险；适用人群：吞咽障碍老年人、卒中后老年人、帕金森病老年人；证据：MedlinePlus Health Topics（Healthy Aging）]\n- 实施食物性状调整前，应先完成吞咽功能筛查。 [KY-CARE-000078；需先评估；适用人群：吞咽障碍老年人、卒中后老年人、帕金森病老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 876-2026 医养结合健康管理服务标准 · 食物性状调整）]"
+        },
+        {
+          "filename": "康养知识文档-老年护理与失能预防知识-05.md",
+          "seq": 16,
+          "score": 0.029051670471052088,
+          "bm25_rank": 19,
+          "vector_rank": 1,
+          "text": "# 康养知识文档 · 老年护理与失能预防知识（第5部分）\n\n## 误吸预防（干预措施）\n\n- 误吸预防有助于改善食物滞留感。 [KY-CARE-000713；改善；适用人群：吞咽障碍老年人、卒中后老年人、帕金森病老年人；证据：MedlinePlus Health Topics（Healthy Aging）]\n- 误吸预防有助于改善饮水呛咳。 [KY-CARE-000714；改善；适用人群：吞咽障碍老年人、卒中后老年人、帕金森病老年人；证据：MedlinePlus Health Topics（Healthy Aging）]"
+        },
+        {
+          "filename": "康养知识文档-老年护理与失能预防知识-05.md",
+          "seq": 17,
+          "score": 0.02832415420928403,
+          "bm25_rank": 22,
+          "vector_rank": 2,
+          "text": "# 康养知识文档 · 老年护理与失能预防知识（第5部分）\n\n## 误吸预防（干预措施）\n\n- 误吸预防可用于吞咽障碍的辅助管理。 [KY-CARE-000069；辅助管理；适用人群：吞咽障碍老年人、卒中后老年人、帕金森病老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 876-2026 医养结合健康管理服务标准 · 误吸预防）]\n- 误吸预防可用于帕金森病的辅助管理。 [KY-CARE-000715；辅助管理；适用人群：吞咽障碍老年人、卒中后老年人、帕金森病老年人；证据：MedlinePlus Health Topics（Parkinson's Disease）]"
+        },
+        {
+          "filename": "康养知识文档-健康干预禁忌及注意事项-02.md",
+          "seq": 83,
+          "score": 0.02749719416386083,
+          "bm25_rank": 6,
+          "vector_rank": 21,
+          "text": "# 康养知识文档 · 健康干预禁忌及注意事项（第2部分）\n\n## 食物性状调整（干预措施）\n\n- 食物性状调整存在禁忌或注意事项：严重吞咽障碍患者避免经口进食未评估食物。 [KY-CONTRA-000016；存在禁忌；适用人群：吞咽障碍老年人、卒中后老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 876-2026 医养结合健康管理服务标准 · 食物性状调整）]"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "S-09",
+      "kb": "康养轻量级知识图谱",
+      "kb_id": "01a27a6c-ac4c-74d0-b596-b364904a9729",
+      "query": "糖尿病足 足部护理 周围神经病变",
+      "search_url": "http://192.168.124.229:1516/kb/01a27a6c-ac4c-74d0-b596-b364904a9729/search?q=%E7%B3%96%E5%B0%BF%E7%97%85%E8%B6%B3%20%E8%B6%B3%E9%83%A8%E6%8A%A4%E7%90%86%20%E5%91%A8%E5%9B%B4%E7%A5%9E%E7%BB%8F%E7%97%85%E5%8F%98",
+      "vector_used": true,
+      "hits": [
+        {
+          "filename": "康养知识文档-老年护理与失能预防知识-05.md",
+          "seq": 38,
+          "score": 0.032266458495966696,
+          "bm25_rank": 3,
+          "vector_rank": 1,
+          "text": "# 康养知识文档 · 老年护理与失能预防知识（第5部分）\n\n## 足部护理（干预措施）\n\n- 足部护理可用于糖尿病周围神经病变的辅助管理。 [KY-CARE-000023；辅助管理；适用人群：糖尿病老年人、糖尿病足高风险老年人、下肢动脉硬化闭塞症老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 878-2026 老年人失能预防服务标准 · 足部护理）]"
+        },
+        {
+          "filename": "康养知识文档-老年慢性疾病知识-02.md",
+          "seq": 58,
+          "score": 0.032018442622950824,
+          "bm25_rank": 1,
+          "vector_rank": 4,
+          "text": "# 康养知识文档 · 老年慢性疾病知识（第2部分）\n\n## 糖尿病周围神经病变（疾病）\n\n- 糖尿病周围神经病变的健康管理目标包括改善足部感觉。 [KY-CHRONIC-000859；管理目标；适用人群：糖尿病老年人、糖尿病足高风险老年人、65岁及以上老年人；证据：MedlinePlus Health Topics（Diabetes Type 2）]\n- 糖尿病周围神经病变的健康管理目标包括预防糖尿病足。 [KY-CHRONIC-000857；管理目标；适用人群：糖尿病老年人、糖尿病足高风险老年人、65岁及以上老年人；证据：MedlinePlus Health Topics（Diabetes Type 2）]"
+        },
+        {
+          "filename": "康养知识文档-老年慢性疾病知识-02.md",
+          "seq": 57,
+          "score": 0.0315136476426799,
+          "bm25_rank": 2,
+          "vector_rank": 5,
+          "text": "# 康养知识文档 · 老年慢性疾病知识（第2部分）\n\n## 糖尿病周围神经病变（疾病）\n\n- 糖尿病周围神经病变可通过血糖检测进行规范评估。 [KY-CHRONIC-000848；通过…评估；适用人群：糖尿病老年人、糖尿病足高风险老年人、65岁及以上老年人；证据：MedlinePlus Health Topics（Diabetes Type 2）]\n- 糖尿病周围神经病变可通过足部检查进行规范评估。 [KY-CHRONIC-000847；通过…评估；适用人群：糖尿病老年人、糖尿病足高风险老年人、65岁及以上老年人；证据：MedlinePlus Health Topics（Diabetes Type 2）]"
+        },
+        {
+          "filename": "康养知识文档-老年护理与失能预防知识-05.md",
+          "seq": 45,
+          "score": 0.03057889822595705,
+          "bm25_rank": 8,
+          "vector_rank": 3,
+          "text": "# 康养知识文档 · 老年护理与失能预防知识（第5部分）\n\n## 足部护理（干预措施）\n\n- 实施足部护理前，应先完成周围神经筛查。 [KY-CARE-000741；需先评估；适用人群：糖尿病老年人、糖尿病足高风险老年人、下肢动脉硬化闭塞症老年人；证据：MedlinePlus Health Topics（Healthy Aging）]\n- 实施足部护理前，应先完成血管超声。 [KY-CARE-000742；需先评估；适用人群：糖尿病老年人、糖尿病足高风险老年人、下肢动脉硬化闭塞症老年人；证据：MedlinePlus Health Topics（Healthy Aging）]"
+        },
+        {
+          "filename": "康养知识文档-老年慢性疾病知识-02.md",
+          "seq": 55,
+          "score": 0.027673192771084338,
+          "bm25_rank": 4,
+          "vector_rank": 23,
+          "text": "# 康养知识文档 · 老年慢性疾病知识（第2部分）\n\n## 糖尿病周围神经病变（疾病）\n\n- 糖尿病周围神经病变可通过单丝试验进行规范评估。 [KY-CHRONIC-000844；通过…评估；适用人群：糖尿病老年人、糖尿病足高风险老年人、65岁及以上老年人；证据：MedlinePlus Health Topics（Diabetes Type 2）]\n- 糖尿病周围神经病变可通过周围神经筛查进行规范评估。 [KY-CHRONIC-000843；通过…评估；适用人群：糖尿病老年人、糖尿病足高风险老年人、65岁及以上老年人；证据：MedlinePlus Health Topics（Diabetes Type 2）]"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "S-10",
+      "kb": "康养轻量级知识图谱",
+      "kb_id": "01a27a6c-ac4c-74d0-b596-b364904a9729",
+      "query": "失眠 CBT-I 睡眠卫生",
+      "search_url": "http://192.168.124.229:1516/kb/01a27a6c-ac4c-74d0-b596-b364904a9729/search?q=%E5%A4%B1%E7%9C%A0%20CBT-I%20%E7%9D%A1%E7%9C%A0%E5%8D%AB%E7%94%9F",
+      "vector_used": true,
+      "hits": [
+        {
+          "filename": "康养知识文档-睡眠与生活方式知识-02.md",
+          "seq": 68,
+          "score": 0.03149801587301587,
+          "bm25_rank": 4,
+          "vector_rank": 3,
+          "text": "# 康养知识文档 · 睡眠与生活方式知识（第2部分）\n\n## 认知行为疗法CBT-I（干预措施）\n\n- 认知行为疗法CBT-I有助于改善日间嗜睡。 [KY-SLEEP-000074；改善；适用人群：失眠老年人、焦虑老年人、抑郁老年人；证据：MedlinePlus Health Topics（Alzheimer's Disease）]\n- 认知行为疗法CBT-I有助于改善早醒。 [KY-SLEEP-000071；改善；适用人群：失眠老年人、焦虑老年人、抑郁老年人；证据：MedlinePlus Health Topics（Alzheimer's Disease）]\n- 认知行为疗法CBT-I有助于改善焦虑。 [KY-SLEEP-000072；改善；适用人群：失眠老年人、焦虑老年人、抑郁老年人；证据：MedlinePlus Health Topics（Anxiety）]"
+        },
+        {
+          "filename": "康养知识文档-睡眠与生活方式知识-02.md",
+          "seq": 65,
+          "score": 0.03128054740957967,
+          "bm25_rank": 6,
+          "vector_rank": 2,
+          "text": "# 康养知识文档 · 睡眠与生活方式知识（第2部分）\n\n## 认知行为疗法CBT-I（干预措施）\n\n- 认知行为疗法CBT-I有助于实现“缩短入睡时间”的健康目标。 [KY-SLEEP-000076；有助于实现；适用人群：失眠老年人、焦虑老年人、抑郁老年人；证据：MedlinePlus Health Topics（Alzheimer's Disease）]\n- 认知行为疗法CBT-I有助于降低匹兹堡睡眠质量指数。 [KY-SLEEP-000088；影响；适用人群：失眠老年人、焦虑老年人、抑郁老年人；证据：MedlinePlus Health Topics（Sleep Disorders）]"
+        },
+        {
+          "filename": "康养知识文档-睡眠与生活方式知识-02.md",
+          "seq": 75,
+          "score": 0.031024531024531024,
+          "bm25_rank": 3,
+          "vector_rank": 6,
+          "text": "# 康养知识文档 · 睡眠与生活方式知识（第2部分）\n\n## 认知行为疗法CBT-I（干预措施）\n\n- 实施认知行为疗法CBT-I前，应先完成焦虑筛查GAD-7。 [KY-SLEEP-000087；需先评估；适用人群：失眠老年人、焦虑老年人、抑郁老年人；证据：MedlinePlus Health Topics（Anxiety）]\n- 实施认知行为疗法CBT-I前，应先完成睡眠日记。 [KY-SLEEP-000086；需先评估；适用人群：失眠老年人、焦虑老年人、抑郁老年人；证据：MedlinePlus Health Topics（Sleep Disorders）]"
+        },
+        {
+          "filename": "康养知识文档-睡眠与生活方式知识-02.md",
+          "seq": 69,
+          "score": 0.030679156908665108,
+          "bm25_rank": 1,
+          "vector_rank": 10,
+          "text": "# 康养知识文档 · 睡眠与生活方式知识（第2部分）\n\n## 认知行为疗法CBT-I（干预措施）\n\n- 认知行为疗法CBT-I有助于改善睡眠浅。 [KY-SLEEP-000090；改善；适用人群：失眠老年人、焦虑老年人、抑郁老年人；证据：MedlinePlus Health Topics（Sleep Disorders）]\n- 认知行为疗法CBT-I有助于改善睡眠维持困难。 [KY-SLEEP-000070；改善；适用人群：失眠老年人、焦虑老年人、抑郁老年人；证据：MedlinePlus Health Topics（Sleep Disorders）]"
+        },
+        {
+          "filename": "康养知识文档-睡眠与生活方式知识-02.md",
+          "seq": 66,
+          "score": 0.030330882352941176,
+          "bm25_rank": 8,
+          "vector_rank": 4,
+          "text": "# 康养知识文档 · 睡眠与生活方式知识（第2部分）\n\n## 认知行为疗法CBT-I（干预措施）\n\n- 认知行为疗法CBT-I有助于降低焦虑量表评分。 [KY-SLEEP-000089；影响；适用人群：失眠老年人、焦虑老年人、抑郁老年人；证据：MedlinePlus Health Topics（Anxiety）]\n- 认知行为疗法CBT-I适用于抑郁老年人。 [KY-SLEEP-000082；适用于；适用人群：失眠老年人、焦虑老年人、抑郁老年人；证据：MedlinePlus Health Topics（Depression）]"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "S-11",
+      "kb": "康养轻量级知识图谱",
+      "kb_id": "01a27a6c-ac4c-74d0-b596-b364904a9729",
+      "query": "多重用药 用药审查 跌倒",
+      "search_url": "http://192.168.124.229:1516/kb/01a27a6c-ac4c-74d0-b596-b364904a9729/search?q=%E5%A4%9A%E9%87%8D%E7%94%A8%E8%8D%AF%20%E7%94%A8%E8%8D%AF%E5%AE%A1%E6%9F%A5%20%E8%B7%8C%E5%80%92",
+      "vector_used": true,
+      "hits": [
+        {
+          "filename": "康养知识文档-老年护理与失能预防知识-04.md",
+          "seq": 23,
+          "score": 0.032018442622950824,
+          "bm25_rank": 4,
+          "vector_rank": 1,
+          "text": "# 康养知识文档 · 老年护理与失能预防知识（第4部分）\n\n## 用药审查（干预措施）\n\n- 用药审查有助于实现“预防跌倒”的健康目标。 [KY-CARE-000180；有助于实现；适用人群：多重用药老年人、跌倒高风险老年人、高龄老年人；证据：ClinicalTrials.gov（NCT06119308 · Brief Cognitive Behavioral Therapy to Enhance Benzodiazepine Deprescribing）]\n- 用药审查可用于多重用药的辅助管理。 [KY-CARE-000184；辅助管理；适用人群：多重用药老年人、跌倒高风险老年人、高龄老年人；证据：ClinicalTrials.gov（NCT06119308 · Brief Cognitive Behavioral Therapy to Enhance Benzodiazepine Deprescribing）]"
+        },
+        {
+          "filename": "康养知识文档-老年护理与失能预防知识-04.md",
+          "seq": 24,
+          "score": 0.031746031746031744,
+          "bm25_rank": 3,
+          "vector_rank": 3,
+          "text": "# 康养知识文档 · 老年护理与失能预防知识（第4部分）\n\n## 用药审查（干预措施）\n\n- 用药审查推荐用于多重用药老年人。 [KY-CARE-000185；推荐用于；适用人群：多重用药老年人、跌倒高风险老年人、高龄老年人；证据：ClinicalTrials.gov（NCT06119308 · Brief Cognitive Behavioral Therapy to Enhance Benzodiazepine Deprescribing）]\n- 用药审查推荐用于跌倒高风险老年人。 [KY-CARE-000186；推荐用于；适用人群：多重用药老年人、跌倒高风险老年人、高龄老年人；证据：ClinicalTrials.gov（NCT06119308 · Brief Cognitive Behavioral Therapy to Enhance Benzodiazepine Deprescribing）]"
+        },
+        {
+          "filename": "康养知识文档-康养评估及服务管理知识-09.md",
+          "seq": 18,
+          "score": 0.0315136476426799,
+          "bm25_rank": 2,
+          "vector_rank": 5,
+          "text": "# 康养知识文档 · 康养评估及服务管理知识（第9部分）\n\n## 用药审查（干预措施）\n\n- 用药审查有助于改善口干。 [KY-ASSESS-000601；改善；适用人群：多重用药老年人、跌倒高风险老年人、高龄老年人；证据：MedlinePlus Health Topics（Healthy Aging）]\n- 用药审查有助于改善头晕。 [KY-ASSESS-000602；改善；适用人群：多重用药老年人、跌倒高风险老年人、高龄老年人；证据：MedlinePlus Health Topics（Healthy Aging）]\n- 用药审查有助于改善容易跌倒。 [KY-ASSESS-000603；改善；适用人群：多重用药老年人、跌倒高风险老年人、高龄老年人；证据：MedlinePlus Health Topics（Falls）]"
+        },
+        {
+          "filename": "康养知识文档-康养评估及服务管理知识-09.md",
+          "seq": 17,
+          "score": 0.03131881575727918,
+          "bm25_rank": 1,
+          "vector_rank": 7,
+          "text": "# 康养知识文档 · 康养评估及服务管理知识（第9部分）\n\n## 用药审查（干预措施）\n\n- 用药审查有助于降低多重用药数量。 [KY-ASSESS-000598；影响；适用人群：多重用药老年人、跌倒高风险老年人、高龄老年人；证据：MedlinePlus Health Topics（Healthy Aging）]\n- 用药审查适用于养老机构老年人。 [KY-ASSESS-000599；适用于；适用人群：多重用药老年人、跌倒高风险老年人、高龄老年人；证据：MedlinePlus Health Topics（Healthy Aging）]\n- 用药审查有助于改善乏力。 [KY-ASSESS-000600；改善；适用人群：多重用药老年人、跌倒高风险老年人、高龄老年人；证据：MedlinePlus Health Topics（Healthy Aging）]"
+        },
+        {
+          "filename": "康养知识文档-老年护理与失能预防知识-04.md",
+          "seq": 26,
+          "score": 0.030330882352941176,
+          "bm25_rank": 8,
+          "vector_rank": 4,
+          "text": "# 康养知识文档 · 老年护理与失能预防知识（第4部分）\n\n## 用药审查（干预措施）\n\n- 用药审查有助于降低谵妄风险。 [KY-CARE-000182；降低风险；适用人群：多重用药老年人、跌倒高风险老年人、高龄老年人；证据：ClinicalTrials.gov（NCT06119308 · Brief Cognitive Behavioral Therapy to Enhance Benzodiazepine Deprescribing）]\n- 用药审查有助于降低跌倒风险。 [KY-CARE-000181；降低风险；适用人群：多重用药老年人、跌倒高风险老年人、高龄老年人；证据：ClinicalTrials.gov（NCT06119308 · Brief Cognitive Behavioral Therapy to Enhance Benzodiazepine Deprescribing）]"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "S-12",
+      "kb": "康养轻量级知识图谱",
+      "kb_id": "01a27a6c-ac4c-74d0-b596-b364904a9729",
+      "query": "便秘 膳食纤维 排便功能",
+      "search_url": "http://192.168.124.229:1516/kb/01a27a6c-ac4c-74d0-b596-b364904a9729/search?q=%E4%BE%BF%E7%A7%98%20%E8%86%B3%E9%A3%9F%E7%BA%A4%E7%BB%B4%20%E6%8E%92%E4%BE%BF%E5%8A%9F%E8%83%BD",
+      "vector_used": true,
+      "hits": [
+        {
+          "filename": "康养知识文档-疾病预防与健康教育知识-01.md",
+          "seq": 53,
+          "score": 0.032266458495966696,
+          "bm25_rank": 1,
+          "vector_rank": 3,
+          "text": "# 康养知识文档 · 疾病预防与健康教育知识（第1部分）\n\n## 增加膳食纤维（干预措施）\n\n- 增加膳食纤维有助于实现“改善排便功能”的健康目标。 [KY-PREVENT-000477；有助于实现；适用人群：便秘老年人、糖尿病老年人、高脂血症老年人；证据：ClinicalTrials.gov（NCT04028258 · Effect of a Mixture of Fibers and Carbohydrates on Intestinal Transit in Children Diagnosed With Functional Constipation）]"
+        },
+        {
+          "filename": "康养知识文档-疾病预防与健康教育知识-01.md",
+          "seq": 58,
+          "score": 0.032266458495966696,
+          "bm25_rank": 3,
+          "vector_rank": 1,
+          "text": "# 康养知识文档 · 疾病预防与健康教育知识（第1部分）\n\n## 增加膳食纤维（干预措施）\n\n- 增加膳食纤维有助于预防排便次数减少。 [KY-PREVENT-000347；预防；适用人群：便秘老年人、糖尿病老年人、高脂血症老年人；证据：ClinicalTrials.gov（NCT04028258 · Effect of a Mixture of Fibers and Carbohydrates on Intestinal Transit in Children Diagnosed With Functional Constipation）]"
+        },
+        {
+          "filename": "康养知识文档-膳食与食物营养知识-32.md",
+          "seq": 26,
+          "score": 0.03225806451612903,
+          "bm25_rank": 2,
+          "vector_rank": 2,
+          "text": "# 康养知识文档 · 膳食与食物营养知识（第32部分）\n\n## 膳食纤维（营养素）\n\n- 膳食纤维有助于改善排便次数减少。 [KY-DIET-002734；改善；适用人群：65岁及以上老年人、社区老年人；证据：MedlinePlus Health Topics（Nutrition）]\n- 膳食纤维有助于预防便秘。 [KY-DIET-001528；预防；适用人群：65岁及以上老年人、社区老年人；证据：MedlinePlus Health Topics（Nutrition）]\n- 膳食纤维有助于预防膳食纤维摄入不足。 [KY-DIET-002735；预防；适用人群：65岁及以上老年人、社区老年人；证据：MedlinePlus Health Topics（Nutrition）]"
+        },
+        {
+          "filename": "康养知识文档-膳食与食物营养知识-31.md",
+          "seq": 24,
+          "score": 0.031009615384615385,
+          "bm25_rank": 4,
+          "vector_rank": 5,
+          "text": "# 康养知识文档 · 膳食与食物营养知识（第31部分）\n\n## 膳食纤维补充（干预措施）\n\n- 膳食纤维补充有助于实现“改善排便功能”的健康目标。 [KY-DIET-003265；有助于实现；适用人群：65岁及以上老年人、营养不良老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 877-2026 医养结合健康教育服务标准 · 膳食纤维补充）]"
+        },
+        {
+          "filename": "康养知识文档-膳食与食物营养知识-32.md",
+          "seq": 24,
+          "score": 0.030536130536130537,
+          "bm25_rank": 5,
+          "vector_rank": 6,
+          "text": "# 康养知识文档 · 膳食与食物营养知识（第32部分）\n\n## 膳食纤维（营养素）\n\n- 膳食纤维有助于实现“改善排便功能”的健康目标。 [KY-DIET-001526；有助于实现；适用人群：65岁及以上老年人、社区老年人；证据：MedlinePlus Health Topics（Nutrition）]\n- 膳食纤维有助于实现“改善血脂”的健康目标。 [KY-DIET-001527；有助于实现；适用人群：65岁及以上老年人、社区老年人；证据：MedlinePlus Health Topics（Nutrition）]"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "S-13",
+      "kb": "康养轻量级知识图谱",
+      "kb_id": "01a27a6c-ac4c-74d0-b596-b364904a9729",
+      "query": "老年抑郁症 社会支持 心理治疗",
+      "search_url": "http://192.168.124.229:1516/kb/01a27a6c-ac4c-74d0-b596-b364904a9729/search?q=%E8%80%81%E5%B9%B4%E6%8A%91%E9%83%81%E7%97%87%20%E7%A4%BE%E4%BC%9A%E6%94%AF%E6%8C%81%20%E5%BF%83%E7%90%86%E6%B2%BB%E7%96%97",
+      "vector_used": true,
+      "hits": [
+        {
+          "filename": "康养知识文档-心理与认知健康知识-02.md",
+          "seq": 83,
+          "score": 0.03200204813108039,
+          "bm25_rank": 2,
+          "vector_rank": 3,
+          "text": "# 康养知识文档 · 心理与认知健康知识（第2部分）\n\n## 支持性心理治疗（干预措施）\n\n- 支持性心理治疗可使社会支持评分升高。 [KY-MIND-000168；影响；适用人群：抑郁老年人、焦虑老年人、独居老年人；证据：MedlinePlus Health Topics（Healthy Aging）]\n- 支持性心理治疗有助于降低老年抑郁量表评分。 [KY-MIND-000166；影响；适用人群：抑郁老年人、焦虑老年人、独居老年人；证据：MedlinePlus Health Topics（Depression）]"
+        },
+        {
+          "filename": "康养知识文档-心理与认知健康知识-03.md",
+          "seq": 2,
+          "score": 0.030886196246139225,
+          "bm25_rank": 1,
+          "vector_rank": 9,
+          "text": "# 康养知识文档 · 心理与认知健康知识（第3部分）\n\n## 支持性心理治疗（干预措施）\n\n- 实施支持性心理治疗前，应先完成社会支持评估。 [KY-MIND-000165；需先评估；适用人群：抑郁老年人、焦虑老年人、独居老年人；证据：MedlinePlus Health Topics（Healthy Aging）]\n- 实施支持性心理治疗前，应先完成老年抑郁量表GDS-15。 [KY-MIND-000163；需先评估；适用人群：抑郁老年人、焦虑老年人、独居老年人；证据：MedlinePlus Health Topics（Depression）]"
+        },
+        {
+          "filename": "康养知识文档-心理与认知健康知识-02.md",
+          "seq": 89,
+          "score": 0.029206349206349208,
+          "bm25_rank": 3,
+          "vector_rank": 15,
+          "text": "# 康养知识文档 · 心理与认知健康知识（第2部分）\n\n## 支持性心理治疗（干预措施）\n\n- 支持性心理治疗可用于老年抑郁症的辅助管理。 [KY-MIND-000092；辅助管理；适用人群：抑郁老年人、焦虑老年人、独居老年人；证据：ClinicalTrials.gov（NCT05946109 · Effect of an Exercise Program for Frail Older Adults）]\n- 支持性心理治疗可用于阿尔茨海默病的辅助管理。 [KY-MIND-000150；辅助管理；适用人群：抑郁老年人、焦虑老年人、独居老年人；证据：MedlinePlus Health Topics（Alzheimer's Disease）]"
+        },
+        {
+          "filename": "康养知识文档-心理与认知健康知识-04.md",
+          "seq": 4,
+          "score": 0.028298204527712725,
+          "bm25_rank": 24,
+          "vector_rank": 1,
+          "text": "# 康养知识文档 · 心理与认知健康知识（第4部分）\n\n## 社会支持（干预措施）\n\n- 社会支持有助于降低老年抑郁症风险。 [KY-MIND-000199；降低风险；适用人群：独居老年人、空巢老年人、抑郁老年人；证据：MedlinePlus Health Topics（Depression）]\n- 社会支持有助于降低自杀风险。 [KY-MIND-000202；降低风险；适用人群：独居老年人、空巢老年人、抑郁老年人；证据：MedlinePlus Health Topics（Healthy Aging）]\n- 实施社会支持前，应先完成照护需求评估。 [KY-MIND-000224；需先评估；适用人群：独居老年人、空巢老年人、抑郁老年人；证据：MedlinePlus Health Topics（Healthy Aging）]"
+        },
+        {
+          "filename": "康养知识文档-心理与认知健康知识-02.md",
+          "seq": 90,
+          "score": 0.027271052146674038,
+          "bm25_rank": 7,
+          "vector_rank": 21,
+          "text": "# 康养知识文档 · 心理与认知健康知识（第2部分）\n\n## 支持性心理治疗（干预措施）\n\n- 支持性心理治疗推荐用于慢病老年人。 [KY-MIND-000160；推荐用于；适用人群：抑郁老年人、焦虑老年人、独居老年人；证据：MedlinePlus Health Topics（Healthy Aging）]\n- 支持性心理治疗推荐用于抑郁老年人。 [KY-MIND-000090；推荐用于；适用人群：抑郁老年人、焦虑老年人、独居老年人；证据：ClinicalTrials.gov（NCT05946109 · Effect of an Exercise Program for Frail Older Adults）]"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "S-14",
+      "kb": "康养轻量级知识图谱",
+      "kb_id": "01a27a6c-ac4c-74d0-b596-b364904a9729",
+      "query": "慢阻肺 肺康复 疫苗接种",
+      "search_url": "http://192.168.124.229:1516/kb/01a27a6c-ac4c-74d0-b596-b364904a9729/search?q=%E6%85%A2%E9%98%BB%E8%82%BA%20%E8%82%BA%E5%BA%B7%E5%A4%8D%20%E7%96%AB%E8%8B%97%E6%8E%A5%E7%A7%8D",
+      "vector_used": true,
+      "hits": [
+        {
+          "filename": "康养知识文档-疾病预防与健康教育知识-02.md",
+          "seq": 89,
+          "score": 0.03125763125763126,
+          "bm25_rank": 5,
+          "vector_rank": 3,
+          "text": "# 康养知识文档 · 疾病预防与健康教育知识（第2部分）\n\n## 肺炎球菌疫苗接种（干预措施）\n\n- 肺炎球菌疫苗接种有助于预防慢性阻塞性肺疾病。 [KY-PREVENT-000079；预防；适用人群：65岁及以上老年人、慢阻肺老年人、心力衰竭老年人；证据：ClinicalTrials.gov（NCT06722716 · Study of Pneumococcal Carriage in RSV Bronchiolitis in Infants Aged 6 to 18 Months）]\n- 肺炎球菌疫苗接种推荐用于65岁及以上老年人。 [KY-PREVENT-000181；推荐用于；适用人群：65岁及以上老年人、慢阻肺老年人、心力衰竭老年人；证据：MedlinePlus Health Topics（Pneumonia）]"
+        },
+        {
+          "filename": "康养知识文档-疾病预防与健康教育知识-02.md",
+          "seq": 43,
+          "score": 0.029906956136464335,
+          "bm25_rank": 14,
+          "vector_rank": 1,
+          "text": "# 康养知识文档 · 疾病预防与健康教育知识（第2部分）\n\n## 疫苗接种（干预措施）\n\n- 疫苗接种有助于改善局部疼痛。 [KY-PREVENT-000129；改善；适用人群：65岁及以上老年人、慢阻肺老年人、心力衰竭老年人；证据：MedlinePlus Health Topics（Vaccines）]\n- 疫苗接种有助于改善气短。 [KY-PREVENT-000127；改善；适用人群：65岁及以上老年人、慢阻肺老年人、心力衰竭老年人；证据：MedlinePlus Health Topics（COPD）]"
+        },
+        {
+          "filename": "康养知识文档-疾病预防与健康教育知识-02.md",
+          "seq": 48,
+          "score": 0.029051670471052088,
+          "bm25_rank": 1,
+          "vector_rank": 19,
+          "text": "# 康养知识文档 · 疾病预防与健康教育知识（第2部分）\n\n## 疫苗接种（干预措施）\n\n- 疫苗接种推荐用于慢阻肺老年人。 [KY-PREVENT-000134；推荐用于；适用人群：65岁及以上老年人、慢阻肺老年人、心力衰竭老年人；证据：MedlinePlus Health Topics（COPD）]\n- 疫苗接种推荐用于糖尿病老年人。 [KY-PREVENT-000136；推荐用于；适用人群：65岁及以上老年人、慢阻肺老年人、心力衰竭老年人；证据：MedlinePlus Health Topics（Diabetes Type 2）]"
+        },
+        {
+          "filename": "康养知识文档-疾病预防与健康教育知识-02.md",
+          "seq": 42,
+          "score": 0.028083267871170464,
+          "bm25_rank": 16,
+          "vector_rank": 7,
+          "text": "# 康养知识文档 · 疾病预防与健康教育知识（第2部分）\n\n## 疫苗接种（干预措施）\n\n- 疫苗接种有助于改善咳嗽。 [KY-PREVENT-000125；改善；适用人群：65岁及以上老年人、慢阻肺老年人、心力衰竭老年人；证据：MedlinePlus Health Topics（COPD）]\n- 疫苗接种有助于改善咳痰。 [KY-PREVENT-000126；改善；适用人群：65岁及以上老年人、慢阻肺老年人、心力衰竭老年人；证据：MedlinePlus Health Topics（COPD）]"
+        },
+        {
+          "filename": "康养知识文档-疾病预防与健康教育知识-02.md",
+          "seq": 31,
+          "score": 0.026881720430107527,
+          "bm25_rank": 2,
+          "vector_rank": 33,
+          "text": "# 康养知识文档 · 疾病预防与健康教育知识（第2部分）\n\n## 流感疫苗接种（干预措施）\n\n- 流感疫苗接种推荐用于慢阻肺老年人。 [KY-PREVENT-000160；推荐用于；适用人群：65岁及以上老年人、慢阻肺老年人、心力衰竭老年人；证据：MedlinePlus Health Topics（COPD）]\n- 流感疫苗接种推荐用于糖尿病老年人。 [KY-PREVENT-000162；推荐用于；适用人群：65岁及以上老年人、慢阻肺老年人、心力衰竭老年人；证据：MedlinePlus Health Topics（Diabetes Type 2）]"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "S-15",
+      "kb": "国家卫健委2026老年健康标准图谱",
+      "kb_id": "01a27c72-d382-7ed3-a2a2-9330a6b91ee9",
+      "query": "认知障碍 筛查 干预 WS/T 875",
+      "search_url": "http://192.168.124.229:1516/kb/01a27c72-d382-7ed3-a2a2-9330a6b91ee9/search?q=%E8%AE%A4%E7%9F%A5%E9%9A%9C%E7%A2%8D%20%E7%AD%9B%E6%9F%A5%20%E5%B9%B2%E9%A2%84%20WS/T%20875",
+      "vector_used": true,
+      "hits": [
+        {
+          "filename": "卫健委标准文档-WS-T-WS_T_875-2026-老年人认知障碍预防干预-03.md",
+          "seq": 137,
+          "score": 0.03128054740957967,
+          "bm25_rank": 2,
+          "vector_rank": 6,
+          "text": "# 卫健委标准文档 · WS-T-WS/T 875-2026-老年人认知障碍预防干预（第3部分）\n\n## 认知障碍风险筛查服务（服务项目）\n\n- 依据WS/T 875-2026《老年人认知障碍预防干预技术标准》，认知障碍风险筛查服务可用于认知障碍的辅助管理。 [NHC-875-000476；辅助管理；适用人群：65岁及以上老年人、社区老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 875-2026 老年人认知障碍预防干预技术标准 · 认知障碍风险筛查服务->认知障碍）]"
+        },
+        {
+          "filename": "卫健委标准文档-WS-T-WS_T_875-2026-老年人认知障碍预防干预-03.md",
+          "seq": 140,
+          "score": 0.031099324975891997,
+          "bm25_rank": 1,
+          "vector_rank": 8,
+          "text": "# 卫健委标准文档 · WS-T-WS/T 875-2026-老年人认知障碍预防干预（第3部分）\n\n## 认知障碍风险筛查服务（服务项目）\n\n- 依据WS/T 875-2026《老年人认知障碍预防干预技术标准》，实施认知障碍风险筛查服务前需先完成认知功能筛查。 [NHC-875-000472；需先评估；适用人群：65岁及以上老年人、社区老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 875-2026 老年人认知障碍预防干预技术标准 · 认知障碍风险筛查服务->认知功能筛查）]"
+        },
+        {
+          "filename": "卫健委标准文档-WS-T-WS_T_875-2026-老年人认知障碍预防干预-01.md",
+          "seq": 107,
+          "score": 0.03057889822595705,
+          "bm25_rank": 8,
+          "vector_rank": 3,
+          "text": "# 卫健委标准文档 · WS-T-WS/T 875-2026-老年人认知障碍预防干预（第1部分）\n\n## 认知功能筛查（评估方法）\n\n- 依据WS/T 875-2026《老年人认知障碍预防干预技术标准》，认知功能筛查可用于评估认知障碍。 [NHC-875-000062；用于评估；适用人群：认知障碍老年人、65岁及以上老年人、社区老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 875-2026 老年人认知障碍预防干预技术标准 · 认知功能筛查->认知障碍）]"
+        },
+        {
+          "filename": "卫健委标准文档-WS-T-WS_T_875-2026-老年人认知障碍预防干预-01.md",
+          "seq": 103,
+          "score": 0.030309988518943745,
+          "bm25_rank": 7,
+          "vector_rank": 5,
+          "text": "# 卫健委标准文档 · WS-T-WS/T 875-2026-老年人认知障碍预防干预（第1部分）\n\n## 认知功能筛查（评估方法）\n\n- 依据WS/T 875-2026《老年人认知障碍预防干预技术标准》，认知功能筛查适用于认知障碍老年人。 [NHC-875-000069；适用于；适用人群：认知障碍老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 875-2026 老年人认知障碍预防干预技术标准 · 认知功能筛查->认知障碍老年人）]"
+        },
+        {
+          "filename": "卫健委标准文档-WS-T-WS_T_875-2026-老年人认知障碍预防干预-03.md",
+          "seq": 138,
+          "score": 0.029827662395050816,
+          "bm25_rank": 13,
+          "vector_rank": 2,
+          "text": "# 卫健委标准文档 · WS-T-WS/T 875-2026-老年人认知障碍预防干预（第3部分）\n\n## 认知障碍风险筛查服务（服务项目）\n\n- 依据WS/T 875-2026《老年人认知障碍预防干预技术标准》，实施认知障碍风险筛查服务前需先完成简易精神状态检查。 [NHC-875-000473；需先评估；适用人群：65岁及以上老年人、社区老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 875-2026 老年人认知障碍预防干预技术标准 · 认知障碍风险筛查服务->简易精神状态检查）]"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "S-16",
+      "kb": "国家卫健委2026老年健康标准图谱",
+      "kb_id": "01a27c72-d382-7ed3-a2a2-9330a6b91ee9",
+      "query": "医养结合 健康教育 合理用药",
+      "search_url": "http://192.168.124.229:1516/kb/01a27c72-d382-7ed3-a2a2-9330a6b91ee9/search?q=%E5%8C%BB%E5%85%BB%E7%BB%93%E5%90%88%20%E5%81%A5%E5%BA%B7%E6%95%99%E8%82%B2%20%E5%90%88%E7%90%86%E7%94%A8%E8%8D%AF",
+      "vector_used": true,
+      "hits": [
+        {
+          "filename": "卫健委标准文档-WS-T-WS_T_876-2026-医养结合健康管理服务-02.md",
+          "seq": 20,
+          "score": 0.03278688524590164,
+          "bm25_rank": 1,
+          "vector_rank": 1,
+          "text": "# 卫健委标准文档 · WS-T-WS/T 876-2026-医养结合健康管理服务（第2部分）\n\n## 合理用药教育（健康教育主题）\n\n- 依据WS/T 876-2026《医养结合健康管理服务标准》，合理用药教育由医养结合机构提供。 [NHC-876-000655；由…提供；适用人群：多重用药老年人、65岁及以上老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 876-2026 医养结合健康管理服务标准 · 合理用药教育->医养结合机构）]"
+        },
+        {
+          "filename": "卫健委标准文档-WS-T-WS_T_876-2026-医养结合健康管理服务-02.md",
+          "seq": 18,
+          "score": 0.031746031746031744,
+          "bm25_rank": 3,
+          "vector_rank": 3,
+          "text": "# 卫健委标准文档 · WS-T-WS/T 876-2026-医养结合健康管理服务（第2部分）\n\n## 合理用药教育（健康教育主题）\n\n- 依据WS/T 876-2026《医养结合健康管理服务标准》，合理用药教育有助于实现提高用药依从性。 [NHC-876-000652；有助于实现；适用人群：多重用药老年人、65岁及以上老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 876-2026 医养结合健康管理服务标准 · 合理用药教育->提高用药依从性）]"
+        },
+        {
+          "filename": "卫健委标准文档-WS-T-WS_T_876-2026-医养结合健康管理服务-02.md",
+          "seq": 21,
+          "score": 0.03128054740957967,
+          "bm25_rank": 6,
+          "vector_rank": 2,
+          "text": "# 卫健委标准文档 · WS-T-WS/T 876-2026-医养结合健康管理服务（第2部分）\n\n## 合理用药教育（健康教育主题）\n\n- 依据WS/T 876-2026《医养结合健康管理服务标准》，合理用药教育由基层医疗卫生机构提供。 [NHC-876-000654；由…提供；适用人群：多重用药老年人、65岁及以上老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 876-2026 医养结合健康管理服务标准 · 合理用药教育->基层医疗卫生机构）]"
+        },
+        {
+          "filename": "卫健委标准文档-WS-T-WS_T_876-2026-医养结合健康管理服务-02.md",
+          "seq": 23,
+          "score": 0.031054405392392875,
+          "bm25_rank": 2,
+          "vector_rank": 7,
+          "text": "# 卫健委标准文档 · WS-T-WS/T 876-2026-医养结合健康管理服务（第2部分）\n\n## 合理用药教育（健康教育主题）\n\n- 依据WS/T 876-2026《医养结合健康管理服务标准》，合理用药教育面向多重用药老年人。 [NHC-876-000647；教育对象；适用人群：多重用药老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 876-2026 医养结合健康管理服务标准 · 合理用药教育->多重用药老年人）]"
+        },
+        {
+          "filename": "卫健委标准文档-WS-T-WS_T_876-2026-医养结合健康管理服务-02.md",
+          "seq": 19,
+          "score": 0.030776515151515152,
+          "bm25_rank": 4,
+          "vector_rank": 6,
+          "text": "# 卫健委标准文档 · WS-T-WS/T 876-2026-医养结合健康管理服务（第2部分）\n\n## 合理用药教育（健康教育主题）\n\n- 依据WS/T 876-2026《医养结合健康管理服务标准》，合理用药教育有助于实现降低多重用药风险。 [NHC-876-000653；有助于实现；适用人群：多重用药老年人、65岁及以上老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 876-2026 医养结合健康管理服务标准 · 合理用药教育->降低多重用药风险）]"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "S-17",
+      "kb": "国家卫健委2026老年健康标准图谱",
+      "kb_id": "01a27c72-d382-7ed3-a2a2-9330a6b91ee9",
+      "query": "社区老年人 跌倒预防 居家环境",
+      "search_url": "http://192.168.124.229:1516/kb/01a27c72-d382-7ed3-a2a2-9330a6b91ee9/search?q=%E7%A4%BE%E5%8C%BA%E8%80%81%E5%B9%B4%E4%BA%BA%20%E8%B7%8C%E5%80%92%E9%A2%84%E9%98%B2%20%E5%B1%85%E5%AE%B6%E7%8E%AF%E5%A2%83",
+      "vector_used": true,
+      "hits": [
+        {
+          "filename": "卫健委标准文档-WS-T-WS_T_887-2026-社区老年人跌倒预防控制-02.md",
+          "seq": 24,
+          "score": 0.031054405392392875,
+          "bm25_rank": 2,
+          "vector_rank": 7,
+          "text": "# 卫健委标准文档 · WS-T-WS/T 887-2026-社区老年人跌倒预防控制（第2部分）\n\n## 社区防跌倒支持环境建设服务（服务项目）\n\n- 依据WS/T 887-2026《社区老年人跌倒预防控制技术标准》，实施社区防跌倒支持环境建设服务前需先完成居家环境评估。 [NHC-887-000280；需先评估；适用人群：社区老年人、居家老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 887-2026 社区老年人跌倒预防控制技术标准 · 社区防跌倒支持环境建设服务->居家环境评估）]"
+        },
+        {
+          "filename": "卫健委标准文档-WS-T-WS_T_887-2026-社区老年人跌倒预防控制-02.md",
+          "seq": 8,
+          "score": 0.03057889822595705,
+          "bm25_rank": 3,
+          "vector_rank": 8,
+          "text": "# 卫健委标准文档 · WS-T-WS/T 887-2026-社区老年人跌倒预防控制（第2部分）\n\n## 居家环境安全评估与改造服务（服务项目）\n\n- 依据WS/T 887-2026《社区老年人跌倒预防控制技术标准》，居家环境安全评估与改造服务有助于实现预防跌倒相关骨折。 [NHC-887-000256；有助于实现；适用人群：居家老年人、独居老年人、跌倒高风险老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 887-2026 社区老年人跌倒预防控制技术标准 · 居家环境安全评估与改造服务->预防跌倒相关骨折）]"
+        },
+        {
+          "filename": "卫健委标准文档-WS-T-WS_T_887-2026-社区老年人跌倒预防控制-02.md",
+          "seq": 19,
+          "score": 0.0288981288981289,
+          "bm25_rank": 14,
+          "vector_rank": 5,
+          "text": "# 卫健委标准文档 · WS-T-WS/T 887-2026-社区老年人跌倒预防控制（第2部分）\n\n## 社区防跌倒支持环境建设服务（服务项目）\n\n- 依据WS/T 887-2026《社区老年人跌倒预防控制技术标准》，社区防跌倒支持环境建设服务适用于居家老年人。 [NHC-887-000279；适用于；适用人群：居家老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 887-2026 社区老年人跌倒预防控制技术标准 · 社区防跌倒支持环境建设服务->居家老年人）]"
+        },
+        {
+          "filename": "卫健委标准文档-WS-T-WS_T_887-2026-社区老年人跌倒预防控制-01.md",
+          "seq": 7,
+          "score": 0.02886002886002886,
+          "bm25_rank": 17,
+          "vector_rank": 3,
+          "text": "# 卫健委标准文档 · WS-T-WS/T 887-2026-社区老年人跌倒预防控制（第1部分）\n\n## 居家环境安全改造教育（健康教育主题）\n\n- 依据WS/T 887-2026《社区老年人跌倒预防控制技术标准》，居家环境安全改造教育有助于预防跌倒。 [NHC-887-000304；预防；适用人群：社区老年人、65岁及以上老年人、75岁及以上高龄老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 887-2026 社区老年人跌倒预防控制技术标准 · 居家环境安全改造教育->跌倒）]"
+        },
+        {
+          "filename": "卫健委标准文档-WS-T-WS_T_887-2026-社区老年人跌倒预防控制-01.md",
+          "seq": 1,
+          "score": 0.028782894736842105,
+          "bm25_rank": 16,
+          "vector_rank": 4,
+          "text": "# 卫健委标准文档 · WS-T-WS/T 887-2026-社区老年人跌倒预防控制（第1部分）\n\n## 居家环境安全改造教育（健康教育主题）\n\n- 依据WS/T 887-2026《社区老年人跌倒预防控制技术标准》，居家环境安全改造教育有助于实现预防跌倒相关骨折。 [NHC-887-000307；有助于实现；适用人群：社区老年人、65岁及以上老年人、75岁及以上高龄老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 887-2026 社区老年人跌倒预防控制技术标准 · 居家环境安全改造教育->预防跌倒相关骨折）]"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "S-18",
+      "kb": "国家卫健委2026老年健康标准图谱",
+      "kb_id": "01a27c72-d382-7ed3-a2a2-9330a6b91ee9",
+      "query": "老年综合评估 评估室 管理要求",
+      "search_url": "http://192.168.124.229:1516/kb/01a27c72-d382-7ed3-a2a2-9330a6b91ee9/search?q=%E8%80%81%E5%B9%B4%E7%BB%BC%E5%90%88%E8%AF%84%E4%BC%B0%20%E8%AF%84%E4%BC%B0%E5%AE%A4%20%E7%AE%A1%E7%90%86%E8%A6%81%E6%B1%82",
+      "vector_used": true,
+      "hits": [
+        {
+          "filename": "卫健委标准文档-WS-T-WS_T_888-2026-医疗机构老年综合评估-01.md",
+          "seq": 135,
+          "score": 0.032266458495966696,
+          "bm25_rank": 3,
+          "vector_rank": 1,
+          "text": "# 卫健委标准文档 · WS-T-WS/T 888-2026-医疗机构老年综合评估（第1部分）\n\n## 设置老年综合评估室（管理要求）\n\n- 依据WS/T 888-2026《医疗机构老年综合评估技术操作标准》，管理要求“设置老年综合评估室”适用于老年医学科。 [NHC-888-000298；要求适用机构；适用人群：65岁及以上老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 888-2026 医疗机构老年综合评估技术操作标准 · 设置老年综合评估室->老年医学科）]"
+        },
+        {
+          "filename": "卫健委标准文档-WS-T-WS_T_888-2026-医疗机构老年综合评估-01.md",
+          "seq": 132,
+          "score": 0.03225806451612903,
+          "bm25_rank": 2,
+          "vector_rank": 2,
+          "text": "# 卫健委标准文档 · WS-T-WS/T 888-2026-医疗机构老年综合评估（第1部分）\n\n## 设置老年综合评估室（管理要求）\n\n- 依据WS/T 888-2026《医疗机构老年综合评估技术操作标准》，管理要求“设置老年综合评估室”适用于二级及以上综合医院。 [NHC-888-000296；要求适用机构；适用人群：65岁及以上老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 888-2026 医疗机构老年综合评估技术操作标准 · 设置老年综合评估室->二级及以上综合医院）]"
+        },
+        {
+          "filename": "卫健委标准文档-WS-T-WS_T_888-2026-医疗机构老年综合评估-01.md",
+          "seq": 134,
+          "score": 0.032018442622950824,
+          "bm25_rank": 1,
+          "vector_rank": 4,
+          "text": "# 卫健委标准文档 · WS-T-WS/T 888-2026-医疗机构老年综合评估（第1部分）\n\n## 设置老年综合评估室（管理要求）\n\n- 依据WS/T 888-2026《医疗机构老年综合评估技术操作标准》，管理要求“设置老年综合评估室”适用于老年医学特色综合医院。 [NHC-888-000295；要求适用机构；适用人群：65岁及以上老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 888-2026 医疗机构老年综合评估技术操作标准 · 设置老年综合评估室->老年医学特色综合医院）]"
+        },
+        {
+          "filename": "卫健委标准文档-WS-T-WS_T_888-2026-医疗机构老年综合评估-01.md",
+          "seq": 133,
+          "score": 0.03149801587301587,
+          "bm25_rank": 4,
+          "vector_rank": 3,
+          "text": "# 卫健委标准文档 · WS-T-WS/T 888-2026-医疗机构老年综合评估（第1部分）\n\n## 设置老年综合评估室（管理要求）\n\n- 依据WS/T 888-2026《医疗机构老年综合评估技术操作标准》，管理要求“设置老年综合评估室”适用于医疗机构。 [NHC-888-000297；要求适用机构；适用人群：65岁及以上老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 888-2026 医疗机构老年综合评估技术操作标准 · 设置老年综合评估室->医疗机构）]"
+        },
+        {
+          "filename": "卫健委标准文档-WS-T-WS_T_888-2026-医疗机构老年综合评估-01.md",
+          "seq": 116,
+          "score": 0.02877846790890269,
+          "bm25_rank": 10,
+          "vector_rank": 9,
+          "text": "# 卫健委标准文档 · WS-T-WS/T 888-2026-医疗机构老年综合评估（第1部分）\n\n## 建立老年综合评估管理制度（管理要求）\n\n- 依据WS/T 888-2026《医疗机构老年综合评估技术操作标准》，管理要求“建立老年综合评估管理制度”适用于二级及以上综合医院。 [NHC-888-000300；要求适用机构；适用人群：65岁及以上老年人；证据：国家卫生健康委员会 2026 年老年健康卫生行业标准（WS/T 888-2026 医疗机构老年综合评估技术操作标准 · 建立老年综合评估管理制度->二级及以上综合医院）]"
+        }
+      ],
+      "passed": true
+    }
+  ]
+}

@@ -174,12 +174,34 @@ pub(crate) fn incomplete_reason(unextracted: &[(i32, String)], attempted: usize)
 /// `proposer`：这篇文档若是记忆日志，抽出的事实等人点头，据此记下「谁说的」
 /// ——人，以及经 MCP 时那个 agent（0014 的令牌）。批量摄入的文档传默认值：
 /// 那条路不经待确认队列，这两位都用不上
+pub async fn extract_import_document(
+    state: &AppState,
+    document_id: Uuid,
+    proposer: Proposer,
+) -> anyhow::Result<()> {
+    match run_mode(state, document_id, proposer, true).await {
+        Ok(()) => Ok(()),
+        Err(e) => {
+            let _ = ontonexus_store::documents::set_graph_failed(
+                &state.pool,
+                document_id,
+                &format!("{e:#}"),
+            )
+            .await;
+            if let Ok(doc) = ontonexus_store::documents::get(&state.pool, document_id).await {
+                state.emit_document(doc.kb_id, document_id);
+            }
+            Err(e)
+        }
+    }
+}
+
 pub async fn extract_document(
     state: &AppState,
     document_id: Uuid,
     proposer: Proposer,
 ) -> anyhow::Result<()> {
-    match run(state, document_id, proposer).await {
+    match run_mode(state, document_id, proposer, false).await {
         Ok(()) => Ok(()),
         Err(e) => {
             // 原因随状态落库：只进日志的错误等于没有错误
@@ -347,7 +369,12 @@ pub(crate) async fn resolve_handle(
 
 /// 每篇文档都走开放图谱（0044 决定 2）：只写文档自己的话，本体不进提示词。
 /// 记忆日志同样从这里进，只是它的陈述先进待确认表等人点头（0015），点头时才落成开放陈述
-async fn run(state: &AppState, document_id: Uuid, proposer: Proposer) -> anyhow::Result<()> {
+async fn run_mode(
+    state: &AppState,
+    document_id: Uuid,
+    proposer: Proposer,
+    import_mode: bool,
+) -> anyhow::Result<()> {
     let doc = ontonexus_store::documents::get(&state.pool, document_id).await?;
     // 排队之后被删了（#268）：墓碑不抽——抽出来的事实会活在一个已删除的出处上
     if doc.deleted_at.is_some() {
@@ -394,6 +421,7 @@ async fn run(state: &AppState, document_id: Uuid, proposer: Proposer) -> anyhow:
         await_nod,
         pushed,
         identity,
+        import_mode,
     )
     .await;
     // epoch 检查之后的多条写入之间仍可能发生重建；被接管的旧任务不应重试或报失败。

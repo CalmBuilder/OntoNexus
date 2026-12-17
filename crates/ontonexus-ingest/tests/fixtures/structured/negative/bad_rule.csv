@@ -1,0 +1,2 @@
+rule_key,name,subject_type_key,conditions,conclusion
+R1,坏规则,unknown,"[{""op"":""betweenish""}]","{}"

@@ -676,7 +676,7 @@ async fn imply_in_tx(
 /// 开放行关在次日（写入口「同起点、这次带了终点、那行还开着就关上」），那是一条错的结束。
 /// 没有精度的一刻不是桶，读不出时段，也返回 None
 #[allow(clippy::too_many_arguments)]
-fn span_of<'a>(
+pub fn span_of<'a>(
     attribute: bool,
     state: bool,
     marks: Option<&str>,

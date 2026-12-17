@@ -1,0 +1,574 @@
+{
+  "kb_id": "01a27a6c-ac4c-74d0-b596-b364904a9729",
+  "workspace_id": "01a27a6c-ac4a-73e2-b08e-89f362129d8c",
+  "source_id": "01a27c33-a3a8-75c1-8b89-6a1daf7568a1",
+  "atoms": 14443,
+  "db": {
+    "documents": "207",
+    "entities_total": "1389",
+    "entities_typed": "1389",
+    "open_facts": "14443",
+    "typed_facts": "15832",
+    "typed_knowledge_facts": "14443",
+    "type_bindings": "人群->bound, 健康指标->bound, 健康目标->bound, 干预措施->bound, 疾病->bound, 症状->bound, 禁忌条件->bound, 营养素->bound, 评估方法->bound, 运动方式->bound, 风险因素->bound, 食物->bound",
+    "phrase_bindings": "bound=75",
+    "entity_types": "食物=247\n症状=230\n评估方法=207\n干预措施=168\n健康目标=120\n风险因素=74\n人群=71\n禁忌条件=71\n疾病=67\n健康指标=54\n运动方式=50\n营养素=30",
+    "typed_predicates": "含有=3971\nknown as=1389\n有助于实现=1246\n用于评估=1068\n推荐用于=865\n辅助管理=768\n增加风险=753\n改善=732\n通过…评估=713\n适用于=586\n禁忌用于=585\n预防=539\n降低风险=514\n影响=434\n需先评估=413\n常见表现=362\n存在禁忌=320\n管理目标=154\n属于=113\n提示风险=112\n通过…测量=100\n与…相关=84\n促进或维持=11"
+  },
+  "graph_overview": {
+    "edges": [
+      {
+        "blocked": false,
+        "confidence": 1.0,
+        "contested": false,
+        "derived": false,
+        "holds_from": null,
+        "holds_to": null,
+        "id": "01a27c71-796e-79f0-b72c-41f4e2068728",
+        "inferred": false,
+        "label": "增加风险",
+        "predicate": "increases_risk_of",
+        "premises": [],
+        "qualifiers": [],
+        "rule": null,
+        "said_as": "增加风险",
+        "source": "01a27c71-670d-7903-9238-98329996ef0e",
+        "statement_qualifiers": [
+          {
+            "chunk_ids": [
+              "01a27c70-b4f2-73e2-bba4-99e0b7cd2bb0"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "关系类别",
+            "value": "causal"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-b4f2-73e2-bba4-99e0b7cd2bb0"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "审核状态",
+            "value": "pending"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-b4f2-73e2-bba4-99e0b7cd2bb0"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识域",
+            "value": "健康风险因素知识"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-b4f2-73e2-bba4-99e0b7cd2bb0"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识编号",
+            "value": "KY-RISK-000224"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-b4f2-73e2-bba4-99e0b7cd2bb0"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识陈述",
+            "value": "高血压会增加冠心病的发生风险。"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-b4f2-73e2-bba4-99e0b7cd2bb0"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据定位",
+            "value": "High Blood Pressure"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-b4f2-73e2-bba4-99e0b7cd2bb0"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据来源",
+            "value": "MedlinePlus Health Topics"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-b4f2-73e2-bba4-99e0b7cd2bb0"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据等级",
+            "value": "权威健康科普/患者教育专题"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-b4f2-73e2-bba4-99e0b7cd2bb0"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据链接",
+            "value": "https://medlineplus.gov/highbloodpressure.html"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-b4f2-73e2-bba4-99e0b7cd2bb0"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "适用人群",
+            "value": "冠心病老年人、65岁及以上老年人"
+          }
+        ],
+        "target": "01a27c71-6710-76c0-a3ab-6c76e5f495b4",
+        "valid_from": null,
+        "valid_to": null
+      },
+      {
+        "blocked": false,
+        "confidence": 1.0,
+        "contested": false,
+        "derived": false,
+        "holds_from": null,
+        "holds_to": null,
+        "id": "01a27c72-073a-75f3-ae33-301bbd50d183",
+        "inferred": false,
+        "label": "预防",
+        "predicate": "prevents",
+        "premises": [],
+        "qualifiers": [],
+        "rule": null,
+        "said_as": "预防",
+        "source": "01a27c71-67ee-7960-bd09-b37bdd16a59b",
+        "statement_qualifiers": [
+          {
+            "chunk_ids": [
+              "01a27c70-bfcb-7dd1-bb0d-79154ed711d8"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "关系类别",
+            "value": "recommendation"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-bfcb-7dd1-bb0d-79154ed711d8"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "审核状态",
+            "value": "pending"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-bfcb-7dd1-bb0d-79154ed711d8"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识域",
+            "value": "膳食与食物营养知识"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-bfcb-7dd1-bb0d-79154ed711d8"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识编号",
+            "value": "KY-DIET-001548"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-bfcb-7dd1-bb0d-79154ed711d8"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识陈述",
+            "value": "钾有助于预防高血压。"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-bfcb-7dd1-bb0d-79154ed711d8"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据定位",
+            "value": "High Blood Pressure"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-bfcb-7dd1-bb0d-79154ed711d8"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据来源",
+            "value": "MedlinePlus Health Topics"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-bfcb-7dd1-bb0d-79154ed711d8"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据等级",
+            "value": "权威健康科普/患者教育专题"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-bfcb-7dd1-bb0d-79154ed711d8"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据链接",
+            "value": "https://medlineplus.gov/highbloodpressure.html"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-bfcb-7dd1-bb0d-79154ed711d8"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "适用人群",
+            "value": "65岁及以上老年人、社区老年人"
+          }
+        ],
+        "target": "01a27c71-670d-7903-9238-98329996ef0e",
+        "valid_from": null,
+        "valid_to": null
+      },
+      {
+        "blocked": false,
+        "confidence": 1.0,
+        "contested": false,
+        "derived": false,
+        "holds_from": null,
+        "holds_to": null,
+        "id": "01a27c72-13f0-73d3-9259-71ae2ef72788",
+        "inferred": false,
+        "label": "降低风险",
+        "predicate": "reduces_risk_of",
+        "premises": [],
+        "qualifiers": [],
+        "rule": null,
+        "said_as": "降低风险",
+        "source": "01a27c71-6acb-75f2-b7d1-dc5692ca2f67",
+        "statement_qualifiers": [
+          {
+            "chunk_ids": [
+              "01a27c70-c828-78e0-914f-8ab8914fcbcc"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "关系类别",
+            "value": "causal"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-c828-78e0-914f-8ab8914fcbcc"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "审核状态",
+            "value": "pending"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-c828-78e0-914f-8ab8914fcbcc"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识域",
+            "value": "膳食与食物营养知识"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-c828-78e0-914f-8ab8914fcbcc"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识编号",
+            "value": "KY-DIET-003055"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-c828-78e0-914f-8ab8914fcbcc"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识陈述",
+            "value": "镁有助于降低2型糖尿病风险。"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-c828-78e0-914f-8ab8914fcbcc"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据定位",
+            "value": "Diabetes Type 2"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-c828-78e0-914f-8ab8914fcbcc"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据来源",
+            "value": "MedlinePlus Health Topics"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-c828-78e0-914f-8ab8914fcbcc"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据等级",
+            "value": "权威健康科普/患者教育专题"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-c828-78e0-914f-8ab8914fcbcc"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据链接",
+            "value": "https://medlineplus.gov/diabetestype2.html"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-c828-78e0-914f-8ab8914fcbcc"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "适用人群",
+            "value": "65岁及以上老年人、社区老年人"
+          }
+        ],
+        "target": "01a27c71-684d-75a0-91d8-4a8919067584",
+        "valid_from": null,
+        "valid_to": null
+      },
+      {
+        "blocked": false,
+        "confidence": 1.0,
+        "contested": false,
+        "derived": false,
+        "holds_from": null,
+        "holds_to": null,
+        "id": "01a27c72-142c-7aa2-80fa-fd8f0f19cd6e",
+        "inferred": false,
+        "label": "降低风险",
+        "predicate": "reduces_risk_of",
+        "premises": [],
+        "qualifiers": [],
+        "rule": null,
+        "said_as": "降低风险",
+        "source": "01a27c71-6acb-75f2-b7d1-dc5692ca2f67",
+        "statement_qualifiers": [
+          {
+            "chunk_ids": [
+              "01a27c70-c828-78e0-914f-8ab8914fcbcc"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "关系类别",
+            "value": "causal"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-c828-78e0-914f-8ab8914fcbcc"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "审核状态",
+            "value": "pending"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-c828-78e0-914f-8ab8914fcbcc"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识域",
+            "value": "膳食与食物营养知识"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-c828-78e0-914f-8ab8914fcbcc"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识编号",
+            "value": "KY-DIET-003056"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-c828-78e0-914f-8ab8914fcbcc"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识陈述",
+            "value": "镁有助于降低高血压风险。"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-c828-78e0-914f-8ab8914fcbcc"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据定位",
+            "value": "High Blood Pressure"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-c828-78e0-914f-8ab8914fcbcc"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据来源",
+            "value": "MedlinePlus Health Topics"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-c828-78e0-914f-8ab8914fcbcc"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据等级",
+            "value": "权威健康科普/患者教育专题"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-c828-78e0-914f-8ab8914fcbcc"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据链接",
+            "value": "https://medlineplus.gov/highbloodpressure.html"
+          },
+          {
+            "chunk_ids": [
+              "01a27c70-c828-78e0-914f-8ab8914fcbcc"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "适用人群",
+            "value": "65岁及以上老年人、社区老年人"
+          }
+        ],
+        "target": "01a27c71-670d-7903-9238-98329996ef0e",
+        "valid_from": null,
+        "valid_to": null
+      }
+    ],
+    "nodes": [
+      {
+        "color": "#ffd479",
+        "degree": 696,
+        "disambiguator": null,
+        "id": "01a27c71-670d-7903-9238-98329996ef0e",
+        "name": "高血压",
+        "shape": "circle",
+        "type_key": "disease",
+        "type_label": "疾病"
+      },
+      {
+        "color": "#ffd479",
+        "degree": 646,
+        "disambiguator": null,
+        "id": "01a27c71-684d-75a0-91d8-4a8919067584",
+        "name": "2型糖尿病",
+        "shape": "circle",
+        "type_key": "disease",
+        "type_label": "疾病"
+      },
+      {
+        "color": "#ffd479",
+        "degree": 606,
+        "disambiguator": null,
+        "id": "01a27c71-6710-76c0-a3ab-6c76e5f495b4",
+        "name": "冠心病",
+        "shape": "circle",
+        "type_key": "disease",
+        "type_label": "疾病"
+      },
+      {
+        "color": "#5fa8ff",
+        "degree": 518,
+        "disambiguator": null,
+        "id": "01a27c71-6849-7a52-9725-e159ab9ae1b7",
+        "name": "65岁及以上老年人",
+        "shape": "circle",
+        "type_key": "population",
+        "type_label": "人群"
+      },
+      {
+        "color": "#5fa8ff",
+        "degree": 492,
+        "disambiguator": null,
+        "id": "01a27c71-67bd-74c0-a4ba-d17e8c653353",
+        "name": "蛋白质",
+        "shape": "circle",
+        "type_key": "nutrient",
+        "type_label": "营养素"
+      },
+      {
+        "color": "#ffd479",
+        "degree": 488,
+        "disambiguator": null,
+        "id": "01a27c71-68a8-7b91-9a4b-d63eeea45619",
+        "name": "跌倒",
+        "shape": "circle",
+        "type_key": "disease",
+        "type_label": "疾病"
+      },
+      {
+        "color": "#5fa8ff",
+        "degree": 478,
+        "disambiguator": null,
+        "id": "01a27c71-6acb-75f2-b7d1-dc5692ca2f67",
+        "name": "镁",
+        "shape": "circle",
+        "type_key": "nutrient",
+        "type_label": "营养素"
+      },
+      {
+        "color": "#5fa8ff",
+        "degree": 476,
+        "disambiguator": null,
+        "id": "01a27c71-67e4-7270-824d-9ad71fe4258e",
+        "name": "钙",
+        "shape": "circle",
+        "type_key": "nutrient",
+        "type_label": "营养素"
+      },
+      {
+        "color": "#5fa8ff",
+        "degree": 476,
+        "disambiguator": null,
+        "id": "01a27c71-67ee-7960-bd09-b37bdd16a59b",
+        "name": "钾",
+        "shape": "circle",
+        "type_key": "nutrient",
+        "type_label": "营养素"
+      },
+      {
+        "color": "#5fa8ff",
+        "degree": 474,
+        "disambiguator": null,
+        "id": "01a27c71-682c-70e1-bebf-95706bf500e9",
+        "name": "锌",
+        "shape": "circle",
+        "type_key": "nutrient",
+        "type_label": "营养素"
+      }
+    ],
+    "total_edges": 28886,
+    "total_nodes": 1389
+  }
+}

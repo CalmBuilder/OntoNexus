@@ -447,4 +447,18 @@ SELECT edge, kind, COUNT(*) AS rows FROM (
       FROM name_vectors n
       LEFT JOIN entities e ON e.id = n.entity_id
      WHERE n.kb_id = $1
+    UNION ALL
+    -- @edge dataset_imports.source_id -> sources.id
+    -- 结构化导入的来源归属：同库由触发器挡写入，存量坏行在导出前拦下
+    SELECT 'import.source', 'cross_kb', s.kb_id IS DISTINCT FROM i.kb_id
+      FROM dataset_imports i
+      LEFT JOIN sources s ON s.id = i.source_id
+     WHERE i.kb_id = $1 AND i.source_id IS NOT NULL
+    UNION ALL
+    -- @edge dataset_import_record_map.import_id -> dataset_imports.id
+    -- 导入记录映射所属的 Import Run 必须同库（复合外键护写入）
+    SELECT 'import.record_map.import', 'cross_kb', i.kb_id IS DISTINCT FROM m.kb_id
+      FROM dataset_import_record_map m
+      LEFT JOIN dataset_imports i ON i.id = m.import_id
+     WHERE m.kb_id = $1
 ) refs WHERE bad GROUP BY edge, kind

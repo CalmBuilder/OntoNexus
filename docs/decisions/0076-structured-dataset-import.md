@@ -1,9 +1,11 @@
 # 0076 · A structured dataset import is a contract, not a document upload
 
-- **Status**: Proposed · 2026-12-16 · no migration yet · open: parser, preview/commit API,
-  import job, wizard, rule/attribute provenance, rollback
+- **Status**: Accepted and implemented on `feature/structured-dataset-import` (migration 0127, parser, preview/commit API, import job, wizard, rule/attribute provenance); rollback/replace remains deferred for a later cut
 - **Written**: 2026-12-16
-- **Reviewed**: [../design/structured-import-review.md](../design/structured-import-review.md) (multi-role code-fit review, 2026-12-16); [../design/structured-import-review-2.md](../design/structured-import-review-2.md) (execution-order, acceptance and consistency review, 2026-12-16)
+- **Reviewed**: [../design/structured-import-review.md](../design/structured-import-review.md) (multi-role code-fit review, 2026-12-16); [../design/structured-import-review-2.md](../design/structured-import-review-2.md) (execution-order, acceptance and consistency review, 2026-12-16); [../design/structured-import-contract-review.md](../design/structured-import-contract-review.md) (contract/plan/code-fit and implementation-guidance review, 2026-12-16); [../design/structured-import-contract-review-2.md](../design/structured-import-contract-review-2.md) (whole-project/end-to-end workflow review, 2026-12-16); [../design/structured-import-readiness-review.md](../design/structured-import-readiness-review.md) (multi-role readiness/go-no-go review: GO for Phase 0, 2026-12-16)
+- **Implementation contract**: [../design/structured-import-contract.md](../design/structured-import-contract.md)
+  (Dataset Import Package v1 JSON Schema/manifest, API JSON, migration 0127 DDL, transforms,
+  error codes, limits, Phase 0 fixture assertions; frozen before coding).
 - **Related**: [0054](0054-a-source-may-push-statements-in-the-open-contract.md) (a source may push
   statements; this record is the user-facing typed dataset path beside it),
   [0012](0012-the-ontology-is-a-contract-not-a-suggestion.md) (ontology as contract),
@@ -44,16 +46,36 @@ resolve/create entities and names through existing paths, and compile relation/a
 into open statements with evidence/qualifiers/time through the existing open-statement evidence
 model. Because the contract already names the property, explicit deterministic property bindings are
 written through `phrase_bindings` (including attributes and state relations, with honest binding
-provenance and marks: **v1 adds `decided_by = 'import'`** via migration CHECK update,
-`phrase_bindings::decide` and `phrase_alignment::settled` + tests, never recording a machine
-decision as `person` and never repurposing `ontology`). Existing `materialize` computes the typed
-view, and business rules use existing `business_rules` + `reasoning::materialize` with one shared
-evaluator for preview. No model, no Python/docker/psql, no second typed-fact path, and preview and
-commit share the same stored plan/hash (the `owl_import.rs` principle). Evidence carrier decision:
-each Import Run creates one normal `statements` source (config records `structured_import_id`) and
-batches reuse the existing internal statements validation/ingest/process/extract path, producing
-canonical document/single-chunk/`fact_evidence` rows; no parallel evidence document writer or
-evidence table.
+provenance and marks: **v1 adds `decided_by = 'import'`** to `phrase_bindings` and
+`type_bindings` via migration CHECK updates (`phrase_bindings_decided_by_check` from 0113 and the
+`type_bindings` generated check from 0065), conflict predicates `phrase_bindings::validate_decision`/
+`decide_on` and `type_bindings::decide_with_basis`/new `bind_import` (private write without
+`apply` entity projection; stage 3 owns entity typing), `phrase_bindings::stale`/
+`type_bindings::stale` (`<> 'import'`, preserving existing person stale behavior), both `b.decided_by != "person"` guards in
+`type_alignment.rs` (treating `Acceptance::KeptPerson` as rejected/not written), and
+`phrase_alignment::settled`; model aligners never re-ask/overwrite import bindings, human `person`
+still wins, never recording a machine decision as `person` and never repurposing `ontology`).
+Type/kind bindings are written `decided_by='import'` in stage 2 before statements extraction via
+new `type_bindings::bind_import` (no `apply` projection so out-of-plan entities are not silently
+retyped and preview/commit entity `retype`/`reused` actions stay identical; existing normal
+extraction still calls `apply_bound`; stage 3 owns entity typing). Existing `materialize` computes
+the typed view, and business rules use
+existing `business_rules` + `reasoning::materialize` with one shared evaluator for preview (preview
+uses a pure shape validator + staged ontology resolution, never `validate_conclusion`/`ensure_is_a`
+because typing validation INSERTs builtin `is_a`; commit creates/reuses it idempotently). No model,
+no Python/docker/psql, no second typed-fact path, and preview and commit share the same stored
+plan/hash (the `owl_import.rs` principle). Evidence carrier decision: each Import Run creates one
+normal `statements` source (config records `structured_import_id`) and batches reuse the existing
+internal statements validation/ingest/process/extract path, producing canonical
+document/single-chunk/`fact_evidence` rows; no parallel evidence document writer or evidence table.
+Import-mode extraction suppresses all side effects in `extraction_open::run_open` (auto jobs,
+`bind_declared`, `apply_bound`, governance, review/pending, name embeddings) and uses new no-model
+`time_resolution::resolve_import_document` based on shared `stated_reading` (ISO day+ only;
+unresolved grade C) so commit makes zero model calls even with a configured chat model. Open
+statement identity in `insert_open_statement` ignores time/qualifiers, so preview/commit block
+`open_statement_conflict`; entity assurance creates/reuses rows via existing `create_entity`/
+`adopt_type`/`names::record` (builtin `known_as` relation type and name facts are normal side
+effects; `is_a` likewise for typing rules).
 
 **3. The contract has three layers: package, physical table, graph mapping.**
 - **Package**: an import run contains one or more files; each file exposes resources. A standard
@@ -89,10 +111,14 @@ plan/hash in fixed stage order: (1) re-check plan, (2) ontology definitions and 
 `decided_by='import'` bindings + existing `materialize` (typed-count assertion), (5) existing
 business-rules creation + existing `reasoning::materialize` (assert rule counts equal preview).
 Each stage/resource batch stores a checkpoint; writes use explicit primary key or deterministic
-record key; retrying within the same run resumes without duplicates. Conflict handling is explicit:
-existing ontology keys/rules with incompatible definitions block by default; updates require an
-explicit option. Errors carry file, sheet, row, column, code and raw value; blockers prevent
-commit.
+record key; retrying within the same run resumes without duplicates. The worker handler's claim/
+resume guard accepts the current `job_id` with `status IN ('queued','running')` (transient retries
+leave the import `running`; `jobs::run_worker` startup orphan recovery requeues jobs only), and
+`jobs::requeue_failed`/`jobs::failed_count` exclude `dataset_import_run` so generic failed-job
+requeue/count UI never touches imports; failed import retry is only explicit `POST /commit`.
+Conflict handling is explicit: existing ontology keys/rules with incompatible definitions block by
+default; updates require an explicit option. Errors carry file, sheet, row, column, code and raw
+value; blockers prevent commit.
 
 **6. Provenance, history and rule participation are retained.**
 Each import run records files (sha256), resources, mapping, operator, summary and error report;
@@ -132,11 +158,14 @@ bounded-memory multi-sheet reading. Public vocabulary is fixed as **Import Run**
 **9. Implementation uses the existing crates, modules, API and UI conventions.**
 No new crate or user-visible `SourceKind`: parser/contract types live in
 `ontonexus-ingest::structured` (existing `parse()` document behavior untouched); server
-orchestration lives in `ontonexus-server::dataset_import`, routes in
-`api/dataset_import_routes.rs` registered in `api/mod.rs`; store access lives in flat
-`ontonexus-store/src/dataset_imports.rs`; migration follows `ontology_imports` naming/style and the
-next descriptive number; jobs dispatch from `main.rs::dispatch` with `Terminal` for permanent
-errors; tests follow adjacent `#[path]`/`test_db` conventions; uploads use `state.blob`. Handlers use
+orchestration lives in `ontonexus-server::dataset_import`, shared statements validation/ingest in
+`ontonexus-server::statements_push`, routes in `api/dataset_import_routes.rs` registered in
+`api/mod.rs`; store access lives in flat `ontonexus-store/src/dataset_imports.rs`; migration follows
+`ontology_imports` naming/style and the next descriptive number; jobs dispatch from
+`main.rs::dispatch` with `Terminal` for permanent errors; tests follow adjacent
+`#[path]`/`test_db` conventions; uploads use `state.blob`. The normative field/route/DDL/error/
+fixture shapes are in [../design/structured-import-contract.md](../design/structured-import-contract.md).
+Handlers use
 `AuthUser` + `require_kb` and `PATCH` for mapping updates (`SessionOrToken` + `require_write` only
 if PAT writes are required). Frontend follows `web/DESIGN.md` guard rules and existing i18n/query
 conventions; no new client spreadsheet library is added. Workbook metadata uses the verified
@@ -149,10 +178,10 @@ fixtures. The non-negotiable implementation guardrails in
 
 **10. Delivery order and acceptance gates are binding.**
 Implementation follows [../design/structured-import.md §10](../design/structured-import.md) in order:
-contract/fixtures → pure parser/validation (with limits/security tests) → migration/store/preview
-API (shared plan/reason evaluator, preview no-write tests) → commit job (no-model binding/
-materialize, provenance, retry/duplicate-skip tests, Kangyang acceptance) → UI wizard (guard/
-build/E2E) → hardening/regression/docs. No UI before API contract tests, no commit writer before
+contract + fixtures frozen (contract §8.4 gate) → pure parser/validation (with limits/security tests)
+→ migration/store/preview API (shared plan/reason evaluator, preview no-write tests) → commit job
+(no-model binding/materialize, provenance, retry/duplicate-skip tests, Kangyang acceptance) → UI
+wizard (guard/build/E2E) → hardening/regression/docs. No UI before API contract tests, no commit writer before
 preview plan types/shared evaluator, and no deferring security limits to the final phase. The
 frozen definitions and acceptance criteria in §9 of the design plan are pass/fail gates; changing a
 frozen decision requires updating this record and the plan first.
@@ -193,17 +222,28 @@ Resolved for v1 (also enforced by the implementation guardrails in
 
 - Evidence carrier = per-Import-Run normal `statements` source + existing document/single-chunk/
   `fact_evidence` pipeline; no parallel evidence path.
-- Binding provenance = `decided_by = 'import'` with migration CHECK/`decide`/`settled`/tests;
-  explicit state marks; never `person`/repurposed `ontology`.
+- Binding provenance = `decided_by = 'import'` in both `phrase_bindings` and `type_bindings` with
+  migration CHECK/`decide`/`settled`/`type_alignment` protection/tests; explicit state marks;
+  never `person`/repurposed `ontology`; human `person` overrides import.
 - Workbook metadata = locked `calamine 0.37.0` verified APIs; ODS merge gap handled by existing
   `zip` + `quick-xml` warning scan, no implicit fill; no hand-written XLSX parser; formulas use
   cached values + warnings, never evaluated.
 - Formula/merged/hidden defaults: hidden sheets ignored unless selected, merged cells not
   implicitly filled, explicit warnings/blocks as documented in the design plan.
+- Code-fit constraints verified against current source: `job_priority(kind)` priority-0 addition
+  + reindex; worker claim/resume/requeue exclusion; `run_open` import-mode side-effect suppression;
+  no-model `resolve_import_document`/shared `stated_reading`; public `span_of`; preview rule shape
+  validation without `ensure_is_a` and staged full enabled-rule fixpoint; `insert_open_statement`
+  identity collision blocker; entity normalization/`known_as`/`is_a` builtin side effects and
+  fixture counts; failed `dataset_import_run` retry only via explicit commit.
 
 Remaining product choices (do not change frozen architecture decisions without updating this ADR):
 
 - Whether zip bundles should be accepted (multi-file upload is in scope; zip is deferred).
 - Replace/upsert semantics and rollback depth: first cut is strict, idempotent append/duplicate-skip
   + explicit conflict gates; a later cut can add replace and undo of an import run.
-- Multi-row stacked headers beyond `header_rows` and CSV rules table layout besides JSON cells.
+- Multi-row stacked headers beyond `header_rows` (v1 `header_rows=1`) and CSV rules table layout
+  besides JSON cells.
+- Rule import beyond `typing`/`attribute` single-entity conclusions (computed/relation conclusions
+  and joined conditions are explicitly blocked in v1) and a standard workbook template download
+  endpoint (omitted from the v1 contract).

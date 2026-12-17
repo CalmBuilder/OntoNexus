@@ -249,6 +249,116 @@ async fn create_with_version_and_processing_on(
     Ok(document)
 }
 
+/// Structured-import variant: same SQL/versioning as
+/// `create_with_version_and_processing` but does not enqueue `process_document`;
+/// the import worker processes/extracts inline.
+#[allow(clippy::too_many_arguments)]
+pub async fn create_with_version_and_processing_for_import(
+    pool: &PgPool,
+    kb_id: Uuid,
+    filename: &str,
+    mime: &str,
+    size_bytes: i64,
+    sha256: &str,
+    source_id: Option<Uuid>,
+    doc_time: Option<chrono::DateTime<chrono::Utc>>,
+    external_key: Option<&str>,
+) -> AppResult<Document> {
+    let mut tx = pool.begin().await?;
+    let document: Document = sqlx::query_as(
+        "INSERT INTO documents (id, kb_id, filename, mime, size_bytes, sha256, source_id,
+                                doc_time, doc_time_source, external_key)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING *",
+    )
+    .bind(Uuid::now_v7())
+    .bind(kb_id)
+    .bind(filename)
+    .bind(mime)
+    .bind(size_bytes)
+    .bind(sha256)
+    .bind(source_id)
+    .bind(doc_time)
+    .bind(if doc_time.is_some() { "source" } else { "none" })
+    .bind(external_key)
+    .fetch_one(&mut *tx)
+    .await
+    .map_err(|e| match &e {
+        sqlx::Error::Database(db) if db.is_unique_violation() => AppError::Conflict(format!(
+            "File already exists (identical content): {filename}"
+        )),
+        _ => AppError::Db(e),
+    })?;
+    sqlx::query(
+        "INSERT INTO document_versions (id, document_id, version, sha256, size_bytes, doc_time)
+         VALUES ($1, $2, 1, $3, $4, (SELECT doc_time FROM documents WHERE id = $2))",
+    )
+    .bind(Uuid::now_v7())
+    .bind(document.id)
+    .bind(sha256)
+    .bind(size_bytes)
+    .execute(&mut *tx)
+    .await?;
+    tx.commit().await?;
+    Ok(document)
+}
+
+/// Structured-import variant of replace_content: same versioning, no processing job.
+pub async fn replace_content_for_import(
+    pool: &PgPool,
+    id: Uuid,
+    filename: &str,
+    mime: &str,
+    size_bytes: i64,
+    sha256: &str,
+    doc_time: Option<chrono::DateTime<chrono::Utc>>,
+) -> AppResult<()> {
+    let mut tx = pool.begin().await?;
+    let exists: Option<(Uuid,)> =
+        sqlx::query_as("SELECT id FROM documents WHERE id = $1 AND deleted_at IS NULL FOR UPDATE")
+            .bind(id)
+            .fetch_optional(&mut *tx)
+            .await?;
+    if exists.is_none() {
+        return Err(AppError::NotFound);
+    }
+    sqlx::query(
+        "UPDATE documents SET filename = $2, mime = $3, size_bytes = $4, sha256 = $5,
+                doc_time = COALESCE($6, doc_time),
+                doc_time_source = CASE WHEN $6 IS NULL THEN doc_time_source ELSE 'source' END,
+                status = 'pending', graph_status = 'none', error = NULL,
+                missing_since = NULL, updated_at = now()
+         WHERE id = $1",
+    )
+    .bind(id)
+    .bind(filename)
+    .bind(mime)
+    .bind(size_bytes)
+    .bind(sha256)
+    .bind(doc_time)
+    .execute(&mut *tx)
+    .await
+    .map_err(|e| match &e {
+        sqlx::Error::Database(db) if db.is_unique_violation() => AppError::Conflict(format!(
+            "File already exists (identical content): {filename}"
+        )),
+        _ => AppError::Db(e),
+    })?;
+    sqlx::query(
+        "INSERT INTO document_versions (id, document_id, version, sha256, size_bytes, doc_time)
+         VALUES ($1, $2,
+                 (SELECT coalesce(max(version), 0) + 1 FROM document_versions WHERE document_id = $2),
+                 $3, $4, (SELECT doc_time FROM documents WHERE id = $2))",
+    )
+    .bind(Uuid::now_v7())
+    .bind(id)
+    .bind(sha256)
+    .bind(size_bytes)
+    .execute(&mut *tx)
+    .await?;
+    tx.commit().await?;
+    Ok(())
+}
+
 pub async fn replace_content_and_enqueue_processing(
     pool: &PgPool,
     id: Uuid,
@@ -1103,6 +1213,36 @@ pub async fn finish_processing_if_current(
         )
         .await?;
     }
+    tx.commit().await?;
+    Ok(true)
+}
+
+/// Structured-import variant of `finish_processing_if_current`: same ready/chunk
+/// update but never enqueues `extract_document` (commit extracts inline).
+pub async fn finish_processing_if_current_for_import(
+    pool: &PgPool,
+    input: &ProcessingInput,
+    text_len: i32,
+    chunk_count: i32,
+    graph_status: Option<&str>,
+) -> AppResult<bool> {
+    let mut tx = pool.begin().await?;
+    if !lock_processing_input_tx(&mut tx, input).await? {
+        return Ok(false);
+    }
+    sqlx::query(
+        "UPDATE documents SET status = 'ready', error = NULL, reader_needed = NULL, reader_task = NULL,
+                text_len = $2, chunk_count = $3,
+                graph_status = coalesce($4, graph_status),
+                graph_error = CASE WHEN $4 IS NULL THEN graph_error ELSE NULL END,
+                updated_at = now() WHERE id = $1",
+    )
+    .bind(input.document.id)
+    .bind(text_len)
+    .bind(chunk_count)
+    .bind(graph_status)
+    .execute(&mut *tx)
+    .await?;
     tx.commit().await?;
     Ok(true)
 }

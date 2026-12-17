@@ -4,6 +4,9 @@ mod api;
 mod auth;
 mod blob;
 mod client_ctx;
+mod dataset_import;
+#[cfg(test)]
+mod dataset_import_tests;
 mod docs_corpus;
 mod errata;
 mod error;
@@ -43,6 +46,7 @@ mod rss_full_content;
 mod scenario_packs;
 mod search_recovery;
 mod state;
+mod statements_push;
 mod ticket;
 #[cfg(test)]
 mod ticket_golden_tests;
@@ -598,6 +602,21 @@ async fn dispatch(st: &state::AppState, job: &ontonexus_store::jobs::Job) -> any
                 .and_then(|n| u32::try_from(n).ok())
                 .unwrap_or(0);
             phrase_alignment::align_phrases_reasking(st, kb_id, reask).await
+        }
+        "dataset_import_run" => {
+            let kb_id: Uuid = job
+                .payload
+                .get("kb_id")
+                .and_then(|v| v.as_str())
+                .and_then(|s| s.parse().ok())
+                .ok_or_else(|| anyhow::anyhow!("payload 缺少 kb_id"))?;
+            let import_id: Uuid = job
+                .payload
+                .get("import_id")
+                .and_then(|v| v.as_str())
+                .and_then(|s| s.parse().ok())
+                .ok_or_else(|| anyhow::anyhow!("payload 缺少 import_id"))?;
+            dataset_import::run_commit_job(st, job, kb_id, import_id).await
         }
         "resolve_time" => {
             let id = payload_document_id(&job.payload)?;

@@ -213,7 +213,7 @@ async fn align_types_locked(
         .filter(|s| match existing.get(&s.kind_word) {
             None => true,
             Some(b) => {
-                b.decided_by != "person"
+                !matches!(b.decided_by.as_str(), "person" | "import")
                     && b.basis.as_deref() != Some(considered[&s.kind_word].1.as_str())
             }
         })
@@ -441,7 +441,7 @@ async fn align_types_locked(
             .any(|s| match decided.get(&s.kind_word) {
                 None => !attempted.contains(&s.kind_word),
                 Some(b) => {
-                    b.decided_by != "person"
+                    !matches!(b.decided_by.as_str(), "person" | "import")
                         && (settled.contains(&s.kind_word) || !attempted.contains(&s.kind_word))
                         && considered.get(&s.kind_word).is_some_and(|(candidates, _)| {
                             b.basis.as_deref() != Some(now.basis(candidates).as_str())

@@ -231,6 +231,7 @@ pub async fn stale(pool: &PgPool, kb_id: Uuid) -> AppResult<Vec<String>> {
          FROM type_bindings b
          LEFT JOIN entity_types t ON t.id = b.type_id
          WHERE b.kb_id = $1
+           AND b.decided_by <> 'import'
            AND ((b.status = 'bound' AND t.updated_at > b.decided_at)
                 OR (b.status IN ('none', 'undecided')
                     AND b.decided_at < (SELECT max(updated_at) FROM entity_types
@@ -286,7 +287,7 @@ async fn decide_with_basis<'e>(
             "a bound kind word needs a class and an unbound one must not have one".into(),
         ));
     }
-    if !matches!(decided_by, "agent" | "person") {
+    if !matches!(decided_by, "agent" | "person" | "import") {
         return Err(AppError::Validation(format!(
             "unknown decider {decided_by:?}"
         )));
@@ -310,7 +311,8 @@ async fn decide_with_basis<'e>(
                 decided_at = now(),
                 decided_by = EXCLUDED.decided_by,
                 basis = EXCLUDED.basis
-          WHERE NOT (type_bindings.decided_by = 'person' AND EXCLUDED.decided_by = 'agent')",
+          WHERE (type_bindings.decided_by <> 'person' OR EXCLUDED.decided_by = 'person')
+            AND NOT (type_bindings.decided_by = 'import' AND EXCLUDED.decided_by = 'agent')",
     )
     .bind(Uuid::now_v7())
     .bind(kb_id)
@@ -324,6 +326,28 @@ async fn decide_with_basis<'e>(
     .execute(pool)
     .await?;
     Ok(res.rows_affected() > 0)
+}
+
+/// Deterministic import binding write: same validation/conflict predicate as
+/// `decide_with_basis`, in its own transaction, WITHOUT the `apply` entity projection.
+/// Stage 3 entity assurance owns entity typing so preview and commit agree.
+#[allow(clippy::too_many_arguments)]
+pub async fn bind_import(
+    pool: &PgPool,
+    kb_id: Uuid,
+    kind_word: &str,
+    words: &[String],
+    type_id: Option<Uuid>,
+    status: &str,
+    votes: &serde_json::Value,
+) -> AppResult<bool> {
+    let mut tx = pool.begin().await?;
+    let written = decide_with_basis(
+        &mut *tx, kb_id, kind_word, words, type_id, status, votes, "import", None,
+    )
+    .await?;
+    tx.commit().await?;
+    Ok(written)
 }
 
 /// Store a decision and its entity projection in one transaction.

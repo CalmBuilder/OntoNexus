@@ -1577,6 +1577,8 @@ type LiveRow = (
 /// 一条业务规则连同它的条件，已经解析成求值器的形状。
 struct LoadedRule {
     rule: ontonexus_reason::rules::BusinessRule,
+    /// Root subject class (used to recompute descendants when preview overlays classes).
+    subject_type_id: Uuid,
     /// 规则只看这个类**及其子类**的实体
     subject_types: Vec<Uuid>,
     /// 上面那几个类的名字（IRI，没有才 key）。派生归类记的是名字，主类范围记的
@@ -1778,6 +1780,7 @@ async fn attribute_rules(conn: &mut PgConnection, kb_id: Uuid) -> AppResult<Load
                 join_predicate,
                 conditions,
             },
+            subject_type_id: subject_type,
             subject_types,
             subject_classes,
             conclude_predicate: predicate,
@@ -2113,6 +2116,300 @@ struct Resolved {
     rule_rounds_capped: bool,
 }
 
+#[allow(clippy::too_many_arguments)]
+fn run_business_rules_fixpoint(
+    loaded: &LoadedRules,
+    edges: &[TimedEdge],
+    axioms: &HashMap<Uuid, Axioms>,
+    accepted: &HashSet<(Uuid, Uuid, Uuid, Uuid)>,
+    spans: &mut HashMap<Uuid, (Option<i64>, Option<i64>)>,
+    meta: &mut HashMap<Uuid, PremiseMeta>,
+    relation: &mut Vec<RelationCandidate>,
+    wanted: &mut HashMap<DerivedKey, Wanted>,
+    provisional: &mut HashMap<DerivedKey, Uuid>,
+    checked: &mut Checked,
+    fact_pool: &mut Vec<ontonexus_reason::rules::AttrFact>,
+    type_of: &HashMap<Uuid, Uuid>,
+    capped_by_rule: &mut HashMap<Uuid, usize>,
+    rounds: &mut usize,
+) {
+    // 断言边上公理已经推出的键：规则再推出同一条关系时不另立一行——与属性结论
+    // 「上一轮已经推出过同一条」同一条规矩
+    let axiom_keys: HashSet<DerivedKey> = checked
+        .candidates
+        .facts
+        .iter()
+        .filter_map(|d| {
+            let (from, to) = ontonexus_reason::derive::validity(&d.premises, spans)?;
+            Some((d.subject, d.predicate, Some(d.object), None, from, to))
+        })
+        .collect();
+    let edge_pool: Vec<ontonexus_reason::rules::RuleEdge> = edges
+        .iter()
+        .map(|e| ontonexus_reason::rules::RuleEdge {
+            id: e.edge.fact,
+            predicate: e.edge.predicate,
+            subject: e.edge.subject,
+            object: e.edge.object,
+        })
+        .collect();
+    let asserted_edges: AssertedEdges = edges
+        .iter()
+        .map(|e| {
+            (
+                (e.edge.subject, e.edge.predicate, e.edge.object),
+                (e.from, e.to),
+            )
+        })
+        .fold(HashMap::new(), |mut acc, (key, span)| {
+            acc.entry(key).or_default().push(span);
+            acc
+        });
+
+    // ---- 不动点：这一轮的结论进下一轮的输入（0030）
+    //
+    // **全量重跑而不是半朴素**：链通常只有一两环，收敛靠「这一轮没产出新键」
+    // 那一下，真实代价是单趟的两三倍。半朴素要维护每条规则读哪些谓词，
+    // 为一个两三轮的循环换一份索引，不划算。
+    //
+    // 输入侧一行 `derived_facts` 都不读：反馈全在这个内存池子里，一次物化
+    // 仍然是 (facts, rules, axioms) 的纯函数——0013 那条反对意见守的是这个
+
+    // 每个实体被**推**出来的类。断言的类在 `type_of` 里，两者进规则的方式
+    // 不一样：断言的类没有区间，是个筛子；推出来的类有区间，得当条件
+    let mut derived_types: HashMap<Uuid, Vec<Uuid>> = HashMap::new();
+    // 上一轮加了关系边，池子还没过检查
+    let mut dirty = false;
+    for _ in 0..ontonexus_reason::MAX_DEPTH {
+        *rounds += 1;
+        // 规则推出的关系边先过公理与矛盾检查（0047 决定 3）：站得住的这一轮起
+        // 当一条普通的边，被拦下的退出池子。退了池子就变了，再查一遍，直到稳住
+        let mut refused_now = false;
+        while dirty {
+            *checked = check(edges, relation, axioms, spans, accepted);
+            dirty = refuse_blocked(checked, relation, wanted, provisional, fact_pool);
+            refused_now |= dirty;
+        }
+        let mut evaluation_edges = edge_pool.clone();
+        evaluation_edges.extend(
+            relation
+                .iter()
+                .filter(|r| !r.refused)
+                .map(|r| r.edge.clone()),
+        );
+        // 一轮之内先算完再入池：同一轮里规则读到的是上一轮结束时的池子，
+        // 谁先谁后就不影响结果
+        let mut fresh: Vec<(usize, ontonexus_reason::rules::RuleHit)> = Vec::new();
+        capped_by_rule.clear();
+        for (ri, lr) in loaded.rules.iter().enumerate() {
+            let matches_asserted_scope = |subject: &Uuid| {
+                type_of
+                    .get(subject)
+                    .is_some_and(|t| lr.subject_types.contains(t))
+            };
+            // 主类是断言的：范围是个筛子，不带区间、不进前提
+            let mut by_assertion: Vec<ontonexus_reason::rules::AttrFact> = Vec::new();
+            // 只靠派生归类够得着的：范围变成一个条件（下面那段）
+            let mut by_conclusion: Vec<ontonexus_reason::rules::AttrFact> = Vec::new();
+            for f in fact_pool.iter() {
+                if matches_asserted_scope(&f.subject) {
+                    by_assertion.push(f.clone());
+                } else if derived_types
+                    .get(&f.subject)
+                    .is_some_and(|ts| ts.iter().any(|t| lr.subject_types.contains(t)))
+                {
+                    by_conclusion.push(f.clone());
+                }
+            }
+            // X 从连接边枚举，只筛属性挡不住一组全部读取 Y 的条件。
+            let assertion_edges: Vec<_> = if let Some(join_predicate) = lr.rule.join_predicate {
+                evaluation_edges
+                    .iter()
+                    .filter(|e| e.predicate == join_predicate && matches_asserted_scope(&e.subject))
+                    .cloned()
+                    .collect()
+            } else {
+                Vec::new()
+            };
+            let (hits, rr) = ontonexus_reason::rules::evaluate_with_pool(
+                std::slice::from_ref(&lr.rule),
+                &by_assertion,
+                fact_pool,
+                spans,
+                &assertion_edges,
+            );
+            let mut capped = rr.capped;
+            fresh.extend(hits.into_iter().map(|h| (ri, h)));
+
+            // 主类是推出来的那一份：**范围写成一条条件**，而不是再当筛子。
+            // 归类那条派生事实因此进了前提，区间跟着它收窄（一个实体
+            // 2019–2022 是 B，就不该拿 2024 的读数满足一条 B 上的规则），
+            // 它作废时这条结论也就跟着退场——这一条不用另写代码
+            if !by_conclusion.is_empty() {
+                if let (Some(is_a), false) = (loaded.is_a, lr.subject_classes.is_empty()) {
+                    let scoped = scoped_by_conclusion(&lr.rule, is_a, &lr.subject_classes);
+                    let (h2, rr2) = ontonexus_reason::rules::evaluate_with_pool(
+                        std::slice::from_ref(&scoped),
+                        &by_conclusion,
+                        fact_pool,
+                        spans,
+                        &evaluation_edges,
+                    );
+                    capped += rr2.capped;
+                    fresh.extend(h2.into_iter().map(|h| (ri, h)));
+                }
+            }
+            *capped_by_rule.entry(lr.rule.id).or_default() += capped;
+        }
+
+        let before = provisional.len();
+        for (ri, h) in fresh {
+            let lr = &loaded.rules[ri];
+            if matches!(
+                lr.rule.conclusion,
+                ontonexus_reason::rules::Conclusion::Relation { .. }
+            ) {
+                let Some(object) = h.object else { continue };
+                let key = (
+                    h.subject,
+                    lr.conclude_predicate,
+                    Some(object),
+                    None,
+                    h.from,
+                    h.to,
+                );
+                // 上一轮已经推出过同一条（站得住的、被拦下的都算——被拦下的
+                // 不再试第二次，不然它每轮进一次退一次，不动点就到不了）
+                if wanted.contains_key(&key)
+                    || axiom_keys.contains(&key)
+                    || relation.iter().any(|r| r.key == key)
+                {
+                    continue;
+                }
+                // 同一条边已经断言在案、区间还交：asserted > derived，不另立一行
+                let overlaps_assertion = asserted_edges
+                    .get(&(h.subject, lr.conclude_predicate, object))
+                    .is_some_and(|spans| {
+                        spans.iter().any(|&(from, to)| {
+                            ontonexus_reason::derive::overlap((h.from, h.to), (from, to)).is_some()
+                        })
+                    });
+                if overlaps_assertion {
+                    continue;
+                }
+                let prov = Uuid::now_v7();
+                let pm = premise_meta(&h.premises, h.from, h.to, spans, meta);
+                spans.insert(prov, (h.from, h.to));
+                meta.insert(prov, pm);
+                relation.push(RelationCandidate {
+                    edge: ontonexus_reason::rules::RuleEdge {
+                        id: prov,
+                        predicate: lr.conclude_predicate,
+                        subject: h.subject,
+                        object,
+                    },
+                    key: key.clone(),
+                    premises: h.premises.clone(),
+                    rule_id: lr.rule.id,
+                    refused: false,
+                });
+                provisional.insert(key.clone(), prov);
+                wanted.insert(
+                    key,
+                    Wanted {
+                        subject: h.subject,
+                        predicate: lr.conclude_predicate,
+                        object_id: Some(object),
+                        object_value: None,
+                        from: h.from,
+                        to: h.to,
+                        premises: h.premises,
+                        rule_id: None,
+                        attribute_rule_id: Some(lr.rule.id),
+                        attribute_rule_version_id: lr.version,
+                    },
+                );
+                dirty = true;
+                continue;
+            }
+            let (value, inner) = match &lr.rule.conclusion {
+                ontonexus_reason::rules::Conclusion::Typing { class } => (
+                    serde_json::json!({ "class": class }),
+                    serde_json::Value::String(class.clone()),
+                ),
+                ontonexus_reason::rules::Conclusion::Attribute { value, .. } => {
+                    (serde_json::json!({ "value": value }), value.clone())
+                }
+                // The evaluator has already rejected failed conversions.
+                // Preserve its scalar type when this result feeds another rule.
+                ontonexus_reason::rules::Conclusion::Computed { .. } => {
+                    let Some(ref result) = h.value else { continue };
+                    let v = result.to_json();
+                    (serde_json::json!({ "value": v }), v)
+                }
+                // The relation arm above stores an entity edge and returns
+                // before this value-shaping match.
+                ontonexus_reason::rules::Conclusion::Relation { .. } => unreachable!(),
+            };
+            let key = (
+                h.subject,
+                lr.conclude_predicate,
+                None,
+                value_key(Some(&value)),
+                h.from,
+                h.to,
+            );
+            // 上一轮已经推出过同一条：不再进池子，也就不会再进 frontier。
+            // 自反馈的环正是在这里停下的——它推出的是同一个键
+            if wanted.contains_key(&key) {
+                continue;
+            }
+            // 临时 id：这一条现在就要当事实用，可它落在哪一行要等对账之后
+            // 才知道（不变的结论保留原来那一行）。落库前统一换过来
+            let prov = Uuid::now_v7();
+            let pm = premise_meta(&h.premises, h.from, h.to, spans, meta);
+            spans.insert(prov, (h.from, h.to));
+            meta.insert(prov, pm);
+            fact_pool.push(ontonexus_reason::rules::AttrFact {
+                id: prov,
+                subject: h.subject,
+                predicate: lr.conclude_predicate,
+                value: inner,
+            });
+            if let ontonexus_reason::rules::Conclusion::Typing { class } = &lr.rule.conclusion {
+                if let Some(&t) = loaded.class_ids.get(class) {
+                    derived_types.entry(h.subject).or_default().push(t);
+                }
+            }
+            provisional.insert(key.clone(), prov);
+            wanted.insert(
+                key,
+                Wanted {
+                    subject: h.subject,
+                    predicate: lr.conclude_predicate,
+                    object_id: None,
+                    object_value: Some(value),
+                    from: h.from,
+                    to: h.to,
+                    premises: h.premises,
+                    rule_id: None,
+                    attribute_rule_id: Some(lr.rule.id),
+                    attribute_rule_version_id: lr.version,
+                },
+            );
+        }
+        // 这一轮什么新东西都没推出来、也没退出去什么：不动点到了
+        if provisional.len() == before && !refused_now {
+            break;
+        }
+    }
+    // 最后一轮加的关系边还没过检查：查到稳住为止，只是不再跑规则
+    while dirty {
+        *checked = check(edges, relation, axioms, spans, accepted);
+        dirty = refuse_blocked(checked, relation, wanted, provisional, fact_pool);
+    }
+}
+
 async fn resolve(conn: &mut PgConnection, kb_id: Uuid) -> AppResult<Resolved> {
     let axioms = axioms(&mut *conn, kb_id).await?;
     let rules = compile_rules(&mut *conn, kb_id, &axioms).await?;
@@ -2147,296 +2444,23 @@ async fn resolve(conn: &mut PgConnection, kb_id: Uuid) -> AppResult<Resolved> {
         // 区间也要——认出派生的哪一端是被前提的锚点顶上来的，靠的就是它
         meta.extend(attr_meta);
         spans.extend(attr_spans);
-        // 断言边上公理已经推出的键：规则再推出同一条关系时不另立一行——与属性结论
-        // 「上一轮已经推出过同一条」同一条规矩
-        let axiom_keys: HashSet<DerivedKey> = checked
-            .candidates
-            .facts
-            .iter()
-            .filter_map(|d| {
-                let (from, to) = ontonexus_reason::derive::validity(&d.premises, &spans)?;
-                Some((d.subject, d.predicate, Some(d.object), None, from, to))
-            })
-            .collect();
-        let edge_pool: Vec<ontonexus_reason::rules::RuleEdge> = edges
-            .iter()
-            .map(|e| ontonexus_reason::rules::RuleEdge {
-                id: e.edge.fact,
-                predicate: e.edge.predicate,
-                subject: e.edge.subject,
-                object: e.edge.object,
-            })
-            .collect();
-        let asserted_edges: AssertedEdges = edges
-            .iter()
-            .map(|e| {
-                (
-                    (e.edge.subject, e.edge.predicate, e.edge.object),
-                    (e.from, e.to),
-                )
-            })
-            .fold(HashMap::new(), |mut acc, (key, span)| {
-                acc.entry(key).or_default().push(span);
-                acc
-            });
-
-        // ---- 不动点：这一轮的结论进下一轮的输入（0030）
-        //
-        // **全量重跑而不是半朴素**：链通常只有一两环，收敛靠「这一轮没产出新键」
-        // 那一下，真实代价是单趟的两三倍。半朴素要维护每条规则读哪些谓词，
-        // 为一个两三轮的循环换一份索引，不划算。
-        //
-        // 输入侧一行 `derived_facts` 都不读：反馈全在这个内存池子里，一次物化
-        // 仍然是 (facts, rules, axioms) 的纯函数——0013 那条反对意见守的是这个
         let mut fact_pool = asserted;
-        // 每个实体被**推**出来的类。断言的类在 `type_of` 里，两者进规则的方式
-        // 不一样：断言的类没有区间，是个筛子；推出来的类有区间，得当条件
-        let mut derived_types: HashMap<Uuid, Vec<Uuid>> = HashMap::new();
-        // 上一轮加了关系边，池子还没过检查
-        let mut dirty = false;
-        for _ in 0..ontonexus_reason::MAX_DEPTH {
-            rounds += 1;
-            // 规则推出的关系边先过公理与矛盾检查（0047 决定 3）：站得住的这一轮起
-            // 当一条普通的边，被拦下的退出池子。退了池子就变了，再查一遍，直到稳住
-            let mut refused_now = false;
-            while dirty {
-                checked = check(&edges, &relation, &axioms, &spans, &accepted);
-                dirty = refuse_blocked(
-                    &checked,
-                    &mut relation,
-                    &mut wanted,
-                    &mut provisional,
-                    &mut fact_pool,
-                );
-                refused_now |= dirty;
-            }
-            let mut evaluation_edges = edge_pool.clone();
-            evaluation_edges.extend(
-                relation
-                    .iter()
-                    .filter(|r| !r.refused)
-                    .map(|r| r.edge.clone()),
-            );
-            // 一轮之内先算完再入池：同一轮里规则读到的是上一轮结束时的池子，
-            // 谁先谁后就不影响结果
-            let mut fresh: Vec<(usize, ontonexus_reason::rules::RuleHit)> = Vec::new();
-            capped_by_rule.clear();
-            for (ri, lr) in loaded.rules.iter().enumerate() {
-                let matches_asserted_scope = |subject: &Uuid| {
-                    type_of
-                        .get(subject)
-                        .is_some_and(|t| lr.subject_types.contains(t))
-                };
-                // 主类是断言的：范围是个筛子，不带区间、不进前提
-                let mut by_assertion: Vec<ontonexus_reason::rules::AttrFact> = Vec::new();
-                // 只靠派生归类够得着的：范围变成一个条件（下面那段）
-                let mut by_conclusion: Vec<ontonexus_reason::rules::AttrFact> = Vec::new();
-                for f in &fact_pool {
-                    if matches_asserted_scope(&f.subject) {
-                        by_assertion.push(f.clone());
-                    } else if derived_types
-                        .get(&f.subject)
-                        .is_some_and(|ts| ts.iter().any(|t| lr.subject_types.contains(t)))
-                    {
-                        by_conclusion.push(f.clone());
-                    }
-                }
-                // X 从连接边枚举，只筛属性挡不住一组全部读取 Y 的条件。
-                let assertion_edges: Vec<_> = if let Some(join_predicate) = lr.rule.join_predicate {
-                    evaluation_edges
-                        .iter()
-                        .filter(|e| {
-                            e.predicate == join_predicate && matches_asserted_scope(&e.subject)
-                        })
-                        .cloned()
-                        .collect()
-                } else {
-                    Vec::new()
-                };
-                let (hits, rr) = ontonexus_reason::rules::evaluate_with_pool(
-                    std::slice::from_ref(&lr.rule),
-                    &by_assertion,
-                    &fact_pool,
-                    &spans,
-                    &assertion_edges,
-                );
-                let mut capped = rr.capped;
-                fresh.extend(hits.into_iter().map(|h| (ri, h)));
-
-                // 主类是推出来的那一份：**范围写成一条条件**，而不是再当筛子。
-                // 归类那条派生事实因此进了前提，区间跟着它收窄（一个实体
-                // 2019–2022 是 B，就不该拿 2024 的读数满足一条 B 上的规则），
-                // 它作废时这条结论也就跟着退场——这一条不用另写代码
-                if !by_conclusion.is_empty() {
-                    if let (Some(is_a), false) = (loaded.is_a, lr.subject_classes.is_empty()) {
-                        let scoped = scoped_by_conclusion(&lr.rule, is_a, &lr.subject_classes);
-                        let (h2, rr2) = ontonexus_reason::rules::evaluate_with_pool(
-                            std::slice::from_ref(&scoped),
-                            &by_conclusion,
-                            &fact_pool,
-                            &spans,
-                            &evaluation_edges,
-                        );
-                        capped += rr2.capped;
-                        fresh.extend(h2.into_iter().map(|h| (ri, h)));
-                    }
-                }
-                *capped_by_rule.entry(lr.rule.id).or_default() += capped;
-            }
-
-            let before = provisional.len();
-            for (ri, h) in fresh {
-                let lr = &loaded.rules[ri];
-                if matches!(
-                    lr.rule.conclusion,
-                    ontonexus_reason::rules::Conclusion::Relation { .. }
-                ) {
-                    let Some(object) = h.object else { continue };
-                    let key = (
-                        h.subject,
-                        lr.conclude_predicate,
-                        Some(object),
-                        None,
-                        h.from,
-                        h.to,
-                    );
-                    // 上一轮已经推出过同一条（站得住的、被拦下的都算——被拦下的
-                    // 不再试第二次，不然它每轮进一次退一次，不动点就到不了）
-                    if wanted.contains_key(&key)
-                        || axiom_keys.contains(&key)
-                        || relation.iter().any(|r| r.key == key)
-                    {
-                        continue;
-                    }
-                    // 同一条边已经断言在案、区间还交：asserted > derived，不另立一行
-                    let overlaps_assertion = asserted_edges
-                        .get(&(h.subject, lr.conclude_predicate, object))
-                        .is_some_and(|spans| {
-                            spans.iter().any(|&(from, to)| {
-                                ontonexus_reason::derive::overlap((h.from, h.to), (from, to))
-                                    .is_some()
-                            })
-                        });
-                    if overlaps_assertion {
-                        continue;
-                    }
-                    let prov = Uuid::now_v7();
-                    let pm = premise_meta(&h.premises, h.from, h.to, &spans, &meta);
-                    spans.insert(prov, (h.from, h.to));
-                    meta.insert(prov, pm);
-                    relation.push(RelationCandidate {
-                        edge: ontonexus_reason::rules::RuleEdge {
-                            id: prov,
-                            predicate: lr.conclude_predicate,
-                            subject: h.subject,
-                            object,
-                        },
-                        key: key.clone(),
-                        premises: h.premises.clone(),
-                        rule_id: lr.rule.id,
-                        refused: false,
-                    });
-                    provisional.insert(key.clone(), prov);
-                    wanted.insert(
-                        key,
-                        Wanted {
-                            subject: h.subject,
-                            predicate: lr.conclude_predicate,
-                            object_id: Some(object),
-                            object_value: None,
-                            from: h.from,
-                            to: h.to,
-                            premises: h.premises,
-                            rule_id: None,
-                            attribute_rule_id: Some(lr.rule.id),
-                            attribute_rule_version_id: lr.version,
-                        },
-                    );
-                    dirty = true;
-                    continue;
-                }
-                let (value, inner) = match &lr.rule.conclusion {
-                    ontonexus_reason::rules::Conclusion::Typing { class } => (
-                        serde_json::json!({ "class": class }),
-                        serde_json::Value::String(class.clone()),
-                    ),
-                    ontonexus_reason::rules::Conclusion::Attribute { value, .. } => {
-                        (serde_json::json!({ "value": value }), value.clone())
-                    }
-                    // The evaluator has already rejected failed conversions.
-                    // Preserve its scalar type when this result feeds another rule.
-                    ontonexus_reason::rules::Conclusion::Computed { .. } => {
-                        let Some(ref result) = h.value else { continue };
-                        let v = result.to_json();
-                        (serde_json::json!({ "value": v }), v)
-                    }
-                    // The relation arm above stores an entity edge and returns
-                    // before this value-shaping match.
-                    ontonexus_reason::rules::Conclusion::Relation { .. } => unreachable!(),
-                };
-                let key = (
-                    h.subject,
-                    lr.conclude_predicate,
-                    None,
-                    value_key(Some(&value)),
-                    h.from,
-                    h.to,
-                );
-                // 上一轮已经推出过同一条：不再进池子，也就不会再进 frontier。
-                // 自反馈的环正是在这里停下的——它推出的是同一个键
-                if wanted.contains_key(&key) {
-                    continue;
-                }
-                // 临时 id：这一条现在就要当事实用，可它落在哪一行要等对账之后
-                // 才知道（不变的结论保留原来那一行）。落库前统一换过来
-                let prov = Uuid::now_v7();
-                let pm = premise_meta(&h.premises, h.from, h.to, &spans, &meta);
-                spans.insert(prov, (h.from, h.to));
-                meta.insert(prov, pm);
-                fact_pool.push(ontonexus_reason::rules::AttrFact {
-                    id: prov,
-                    subject: h.subject,
-                    predicate: lr.conclude_predicate,
-                    value: inner,
-                });
-                if let ontonexus_reason::rules::Conclusion::Typing { class } = &lr.rule.conclusion {
-                    if let Some(&t) = loaded.class_ids.get(class) {
-                        derived_types.entry(h.subject).or_default().push(t);
-                    }
-                }
-                provisional.insert(key.clone(), prov);
-                wanted.insert(
-                    key,
-                    Wanted {
-                        subject: h.subject,
-                        predicate: lr.conclude_predicate,
-                        object_id: None,
-                        object_value: Some(value),
-                        from: h.from,
-                        to: h.to,
-                        premises: h.premises,
-                        rule_id: None,
-                        attribute_rule_id: Some(lr.rule.id),
-                        attribute_rule_version_id: lr.version,
-                    },
-                );
-            }
-            // 这一轮什么新东西都没推出来、也没退出去什么：不动点到了
-            if provisional.len() == before && !refused_now {
-                break;
-            }
-        }
-        // 最后一轮加的关系边还没过检查：查到稳住为止，只是不再跑规则
-        while dirty {
-            checked = check(&edges, &relation, &axioms, &spans, &accepted);
-            dirty = refuse_blocked(
-                &checked,
-                &mut relation,
-                &mut wanted,
-                &mut provisional,
-                &mut fact_pool,
-            );
-        }
+        run_business_rules_fixpoint(
+            &loaded,
+            &edges,
+            &axioms,
+            &accepted,
+            &mut spans,
+            &mut meta,
+            &mut relation,
+            &mut wanted,
+            &mut provisional,
+            &mut checked,
+            &mut fact_pool,
+            &type_of,
+            &mut capped_by_rule,
+            &mut rounds,
+        );
     }
 
     Ok(Resolved {
@@ -3284,4 +3308,444 @@ pub async fn derived_for_entity(
     .bind(as_of)
     .fetch_all(pool)
     .await?)
+}
+
+// ===================== 结构化导入预览：共享规则求值 =====================
+//
+// 预览与 `materialize` 共用 [run_business_rules_fixpoint]：预览把“计划中的本体/实体/
+// 事实/规则”叠加在库内现状之上，在同一张求值器上跑完整不动点，只取每条计划规则的
+// 最终 `wanted` 归因数；不写任何表（不编译公理规则行、不落 derived_facts）。
+
+#[derive(Debug, Clone)]
+pub struct PreviewClassInput {
+    pub id: Uuid,
+    pub key: String,
+    pub iri: Option<String>,
+    pub parents: Vec<Uuid>,
+}
+
+#[derive(Debug, Clone)]
+pub struct PreviewFactInput {
+    pub id: Uuid,
+    pub subject_id: Uuid,
+    pub predicate_id: Uuid,
+    /// Relation facts: object entity id. Attribute facts: None.
+    pub object_id: Option<Uuid>,
+    /// Attribute facts: inner canonical value (from `attribute_value`). Relation: None.
+    pub value: Option<serde_json::Value>,
+    /// Relation property temporal (`state|event|eternal`); ignored for attributes (state).
+    pub temporal: String,
+    pub valid_from: Option<chrono::DateTime<chrono::Utc>>,
+    pub valid_to: Option<chrono::DateTime<chrono::Utc>>,
+    pub valid_from_precision: Option<String>,
+    pub valid_to_precision: Option<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct PreviewRuleCondition {
+    pub group: i32,
+    pub side: String,
+    pub predicate_id: Uuid,
+    pub op: String,
+    pub operand: Option<serde_json::Value>,
+}
+
+#[derive(Debug, Clone)]
+pub struct PreviewRuleInput {
+    /// Existing rule id for an update; deterministic placeholder for a new rule.
+    pub id: Uuid,
+    /// Some(existing id) = replace that rule definition in memory; None = new rule.
+    pub existing_id: Option<Uuid>,
+    pub subject_type_id: Uuid,
+    pub conclusion: String,
+    pub conclude_type_id: Option<Uuid>,
+    pub conclude_predicate_id: Option<Uuid>,
+    pub conclude_value: Option<serde_json::Value>,
+    pub conclude_expr: Option<serde_json::Value>,
+    pub join_predicate_id: Option<Uuid>,
+    pub conditions: Vec<PreviewRuleCondition>,
+    pub enabled: bool,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct PreviewOverlay {
+    pub classes: Vec<PreviewClassInput>,
+    /// (entity_id, type_id) overrides/additions for staged entities and retypes.
+    pub entity_types: Vec<(Uuid, Uuid)>,
+    pub facts: Vec<PreviewFactInput>,
+    /// Existing id updates and new rules (order preserved for new rules).
+    pub rules: Vec<PreviewRuleInput>,
+    /// Synthetic `is_a` predicate id used only when no stored `is_a` exists.
+    pub pseudo_is_a: Option<Uuid>,
+}
+
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct PreviewRuleOutcome {
+    pub rule_id: Uuid,
+    pub expected_matches: usize,
+    pub capped: usize,
+}
+
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct PreviewRunOutcome {
+    pub rules: Vec<PreviewRuleOutcome>,
+    pub rounds: usize,
+    pub rule_rounds_capped: bool,
+}
+
+fn descendants_in_memory(
+    root: Uuid,
+    children: &HashMap<Uuid, Vec<Uuid>>,
+    live: &HashSet<Uuid>,
+) -> Vec<Uuid> {
+    let mut out = Vec::new();
+    let mut seen = HashSet::new();
+    let mut stack = vec![root];
+    while let Some(id) = stack.pop() {
+        if !live.contains(&id) || !seen.insert(id) {
+            continue;
+        }
+        out.push(id);
+        if let Some(kids) = children.get(&id) {
+            stack.extend(kids.iter().copied());
+        }
+    }
+    out
+}
+
+/// Preview-only rule materialization on a staged overlay. Read-only: no writes,
+/// no `ensure_is_a`, no compiled axiom rule rows. Uses the same fixpoint and
+/// attribution as `materialize`.
+pub async fn preview_materialize(
+    pool: &PgPool,
+    kb_id: Uuid,
+    overlay: &PreviewOverlay,
+) -> AppResult<PreviewRunOutcome> {
+    use ontonexus_reason::rules::{BusinessRule, Conclusion, Condition, Op, Side};
+
+    let mut conn = pool.acquire().await?;
+    let axioms_map = axioms(&mut conn, kb_id).await?;
+    let (mut edges, mut spans, mut meta) = timed_edges(&mut conn, kb_id).await?;
+    let accepted = accepted_clashes(&mut conn, kb_id).await?;
+    let mut loaded = attribute_rules(&mut conn, kb_id).await?;
+
+    // Class hierarchy overlay: load existing classes and parents, then apply planned
+    // new classes / parent updates in memory.
+    let existing_types: Vec<(Uuid, Option<String>, Option<String>)> =
+        sqlx::query_as("SELECT id, iri, key FROM entity_types WHERE kb_id = $1")
+            .bind(kb_id)
+            .fetch_all(&mut *conn)
+            .await?;
+    let existing_parents: Vec<(Uuid, Uuid)> = sqlx::query_as(
+        "SELECT p.child_id, p.parent_id
+           FROM entity_type_parents p
+           JOIN entity_types t ON t.id = p.child_id
+          WHERE t.kb_id = $1",
+    )
+    .bind(kb_id)
+    .fetch_all(&mut *conn)
+    .await?;
+    let mut type_meta: HashMap<Uuid, (Option<String>, String)> = HashMap::new();
+    for (id, iri, key) in existing_types {
+        type_meta.insert(id, (iri, key.unwrap_or_default()));
+    }
+    let mut parent_map: HashMap<Uuid, Vec<Uuid>> = HashMap::new();
+    for (child, parent) in existing_parents {
+        parent_map.entry(child).or_default().push(parent);
+    }
+    for class in &overlay.classes {
+        type_meta.insert(
+            class.id,
+            (
+                class.iri.clone(),
+                if class.key.is_empty() {
+                    type_meta
+                        .get(&class.id)
+                        .map(|(_, k)| k.clone())
+                        .unwrap_or_default()
+                } else {
+                    class.key.clone()
+                },
+            ),
+        );
+        parent_map.insert(class.id, class.parents.clone());
+    }
+    let live_types: HashSet<Uuid> = type_meta.keys().copied().collect();
+    let mut children: HashMap<Uuid, Vec<Uuid>> = HashMap::new();
+    for (child, parents) in &parent_map {
+        if !live_types.contains(child) {
+            continue;
+        }
+        for parent in parents {
+            children.entry(*parent).or_default().push(*child);
+        }
+    }
+    let mut class_ids: HashMap<String, Uuid> = HashMap::new();
+    let mut class_name: HashMap<Uuid, String> = HashMap::new();
+    for (id, (iri, key)) in &type_meta {
+        let Some(name) = iri
+            .clone()
+            .or_else(|| (!key.is_empty()).then(|| key.clone()))
+        else {
+            continue;
+        };
+        class_ids.insert(name.clone(), *id);
+        class_name.insert(*id, name);
+    }
+    if loaded.is_a.is_none() {
+        loaded.is_a = overlay.pseudo_is_a;
+    }
+    loaded.class_ids = class_ids.clone();
+
+    // Recompute existing rules' subject scopes against the overlay hierarchy.
+    for lr in &mut loaded.rules {
+        let types = descendants_in_memory(lr.subject_type_id, &children, &live_types);
+        lr.subject_classes = types
+            .iter()
+            .filter_map(|t| class_name.get(t).cloned())
+            .collect();
+        lr.subject_types = types;
+    }
+
+    // Apply rule updates in place and append new rules in plan order.
+    for input in &overlay.rules {
+        let conditions: Option<Vec<Condition>> = input
+            .conditions
+            .iter()
+            .map(|c| {
+                let op = Op::parse(&c.op)?;
+                let operand = match (&c.operand, op) {
+                    (None, Op::Present) => ontonexus_reason::rules::Operand::None,
+                    (Some(v), _) => parse_operand(op, Some(v))?,
+                    (None, _) => parse_operand(op, None)?,
+                };
+                Some(Condition {
+                    group: c.group,
+                    side: Side::parse(&c.side).unwrap_or(Side::X),
+                    predicate: c.predicate_id,
+                    op,
+                    operand,
+                })
+            })
+            .collect();
+        let Some(conditions) = conditions else {
+            // Malformed staged rule: behaves like a skipped stored rule (never hits).
+            continue;
+        };
+        let conclusion = if !input.enabled {
+            None
+        } else {
+            match input.conclusion.as_str() {
+                "typing" => {
+                    let (Some(_), Some(class_id)) =
+                        (input.conclude_type_id, input.conclude_type_id)
+                    else {
+                        continue;
+                    };
+                    let Some(class) = class_name.get(&class_id).cloned() else {
+                        continue;
+                    };
+                    let Some(is_a) = loaded.is_a else {
+                        continue;
+                    };
+                    Some((Conclusion::Typing { class }, is_a))
+                }
+                "attribute" => {
+                    let (Some(p), Some(v)) =
+                        (input.conclude_predicate_id, input.conclude_value.clone())
+                    else {
+                        continue;
+                    };
+                    Some((
+                        Conclusion::Attribute {
+                            predicate: p,
+                            value: v,
+                        },
+                        p,
+                    ))
+                }
+                "computed" => {
+                    let (Some(p), Some(e)) =
+                        (input.conclude_predicate_id, input.conclude_expr.clone())
+                    else {
+                        continue;
+                    };
+                    let Ok(expr) = ontonexus_reason::rules::Expr::from_json(&e) else {
+                        continue;
+                    };
+                    Some((Conclusion::Computed { predicate: p, expr }, p))
+                }
+                "relation" => {
+                    let (Some(p), Some(_)) = (input.conclude_predicate_id, input.join_predicate_id)
+                    else {
+                        continue;
+                    };
+                    Some((Conclusion::Relation { predicate: p }, p))
+                }
+                _ => continue,
+            }
+        };
+        let Some((conclusion, conclude_predicate)) = conclusion else {
+            continue;
+        };
+        let subject_types = descendants_in_memory(input.subject_type_id, &children, &live_types);
+        let subject_classes = subject_types
+            .iter()
+            .filter_map(|t| class_name.get(t).cloned())
+            .collect();
+        let new_rule = LoadedRule {
+            rule: BusinessRule {
+                id: input.id,
+                conclusion,
+                join_predicate: input.join_predicate_id,
+                conditions,
+            },
+            subject_type_id: input.subject_type_id,
+            subject_types,
+            subject_classes,
+            conclude_predicate,
+            version: None,
+        };
+        if let Some(existing) = input.existing_id {
+            if let Some(slot) = loaded.rules.iter_mut().find(|r| r.rule.id == existing) {
+                let keep_version = slot.version;
+                *slot = LoadedRule {
+                    version: keep_version,
+                    ..new_rule
+                };
+            }
+        } else {
+            loaded.rules.push(new_rule);
+        }
+    }
+
+    // Apply entity type overlay + staged facts.
+    let mut entity_types: Vec<(Uuid, Uuid)> = sqlx::query_as(
+        "SELECT id, type_id FROM entities
+          WHERE kb_id = $1 AND merged_into IS NULL AND type_id IS NOT NULL",
+    )
+    .bind(kb_id)
+    .fetch_all(&mut *conn)
+    .await?;
+    let mut type_of: HashMap<Uuid, Uuid> = entity_types.drain(..).collect();
+    for (entity, ty) in &overlay.entity_types {
+        type_of.insert(*entity, *ty);
+    }
+    let mut asserted_ids: HashSet<Uuid> = edges.iter().map(|e| e.edge.fact).collect();
+    for fact in &overlay.facts {
+        if let Some(object_id) = fact.object_id {
+            let temporal = crate::graph::Temporal::parse(&fact.temporal);
+            let (f, t, fa, ta) = read_span(
+                temporal,
+                fact.valid_from,
+                fact.valid_from_precision.as_deref(),
+                fact.valid_to,
+                fact.valid_to_precision.as_deref(),
+                None,
+                None,
+            );
+            edges.push(TimedEdge {
+                edge: Edge {
+                    fact: fact.id,
+                    predicate: fact.predicate_id,
+                    subject: fact.subject_id,
+                    object: object_id,
+                },
+                from: f,
+                to: t,
+            });
+            spans.insert(fact.id, (f, t));
+            meta.insert(
+                fact.id,
+                (
+                    fact.valid_from_precision.clone(),
+                    fact.valid_to_precision.clone(),
+                    1.0,
+                    fa,
+                    ta,
+                ),
+            );
+        }
+    }
+
+    let mut wanted: HashMap<DerivedKey, Wanted> = HashMap::new();
+    let mut provisional: HashMap<DerivedKey, Uuid> = HashMap::new();
+    let mut relation: Vec<RelationCandidate> = Vec::new();
+    let mut capped_by_rule: HashMap<Uuid, usize> = HashMap::new();
+    let mut rounds = 0usize;
+    let mut checked = check(&edges, &relation, &axioms_map, &spans, &accepted);
+
+    if !loaded.rules.is_empty() {
+        let (mut asserted, attr_spans, attr_meta) = attribute_facts(&mut conn, kb_id).await?;
+        meta.extend(attr_meta);
+        spans.extend(attr_spans);
+        for fact in &overlay.facts {
+            let Some(value) = fact.value.clone() else {
+                continue;
+            };
+            let (f, t, fa, ta) = read_span(
+                crate::graph::Temporal::State,
+                fact.valid_from,
+                fact.valid_from_precision.as_deref(),
+                fact.valid_to,
+                fact.valid_to_precision.as_deref(),
+                None,
+                None,
+            );
+            asserted.push(ontonexus_reason::rules::AttrFact {
+                id: fact.id,
+                subject: fact.subject_id,
+                predicate: fact.predicate_id,
+                value,
+            });
+            spans.insert(fact.id, (f, t));
+            meta.insert(
+                fact.id,
+                (
+                    fact.valid_from_precision.clone(),
+                    fact.valid_to_precision.clone(),
+                    1.0,
+                    fa,
+                    ta,
+                ),
+            );
+            asserted_ids.insert(fact.id);
+        }
+        let mut fact_pool = asserted;
+        run_business_rules_fixpoint(
+            &loaded,
+            &edges,
+            &axioms_map,
+            &accepted,
+            &mut spans,
+            &mut meta,
+            &mut relation,
+            &mut wanted,
+            &mut provisional,
+            &mut checked,
+            &mut fact_pool,
+            &type_of,
+            &mut capped_by_rule,
+            &mut rounds,
+        );
+    }
+    let _ = asserted_ids;
+
+    let rules = loaded
+        .rules
+        .iter()
+        .map(|lr| PreviewRuleOutcome {
+            rule_id: lr.rule.id,
+            expected_matches: wanted
+                .values()
+                .filter(|w| w.attribute_rule_id == Some(lr.rule.id))
+                .count(),
+            capped: capped_by_rule.get(&lr.rule.id).copied().unwrap_or(0),
+        })
+        .collect();
+    Ok(PreviewRunOutcome {
+        rules,
+        rounds,
+        rule_rounds_capped: rounds == ontonexus_reason::MAX_DEPTH,
+    })
 }

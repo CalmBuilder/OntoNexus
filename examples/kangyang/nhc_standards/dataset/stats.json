@@ -1,0 +1,109 @@
+{
+  "total_atoms": 3280,
+  "standards": {
+    "875": {
+      "code": "WS/T 875-2026",
+      "name": "老年人认知障碍预防干预技术标准",
+      "atoms": 582
+    },
+    "876": {
+      "code": "WS/T 876-2026",
+      "name": "医养结合健康管理服务标准",
+      "atoms": 773
+    },
+    "877": {
+      "code": "WS/T 877-2026",
+      "name": "医养结合健康教育服务标准",
+      "atoms": 361
+    },
+    "878": {
+      "code": "WS/T 878-2026",
+      "name": "老年人失能预防服务标准",
+      "atoms": 597
+    },
+    "887": {
+      "code": "WS/T 887-2026",
+      "name": "社区老年人跌倒预防控制技术标准",
+      "atoms": 377
+    },
+    "888": {
+      "code": "WS/T 888-2026",
+      "name": "医疗机构老年综合评估技术操作标准",
+      "atoms": 326
+    },
+    "889": {
+      "code": "WS/T 889-2026",
+      "name": "老年医学特色综合医院基本标准",
+      "atoms": 264
+    }
+  },
+  "domain_counts": {
+    "老年人认知障碍预防干预": 582,
+    "医养结合健康管理服务": 773,
+    "医养结合健康教育服务": 361,
+    "老年人失能预防服务": 597,
+    "社区老年人跌倒预防控制": 377,
+    "医疗机构老年综合评估": 326,
+    "老年医学特色综合医院建设": 264
+  },
+  "relation_counts": {
+    "SETS_POPULATION": 69,
+    "SETS_ASSESSMENT": 135,
+    "SETS_INTERVENTION": 152,
+    "SETS_SERVICE": 59,
+    "SETS_EDUCATION": 72,
+    "SETS_REQUIREMENT": 58,
+    "SETS_GOAL": 60,
+    "APPLIES_TO_ORGANIZATION": 56,
+    "USED_TO_ASSESS": 183,
+    "APPLICABLE_TO": 290,
+    "ACHIEVES": 429,
+    "RECOMMENDED_FOR": 251,
+    "REDUCES_RISK_OF": 204,
+    "IMPROVES": 211,
+    "REQUIRES_ASSESSMENT": 250,
+    "HAS_CONTRAINDICATION": 108,
+    "MANAGES": 120,
+    "DELIVERED_BY": 188,
+    "EDUCATION_FOR": 81,
+    "PREVENTS": 84,
+    "APPLIES_TO_ORG": 220
+  },
+  "relation_category_counts": {
+    "fact": 1159,
+    "recommendation": 1277,
+    "causal": 844
+  },
+  "entity_counts_by_class": {
+    "assessment_method": 58,
+    "contraindication": 27,
+    "disease": 44,
+    "exercise": 20,
+    "health_education": 37,
+    "health_goal": 54,
+    "health_indicator": 12,
+    "intervention": 42,
+    "management_requirement": 55,
+    "organization": 15,
+    "population": 50,
+    "risk_factor": 2,
+    "service": 55,
+    "standard": 7,
+    "symptom": 63
+  },
+  "distinct_entities": 541,
+  "duplicate_atoms": 0,
+  "range_violations": 0,
+  "network": {
+    "connected_components": 1,
+    "largest_component_entities": 541,
+    "min_degree": 2,
+    "average_degree": 11.996,
+    "median_degree": 9,
+    "max_degree": 112,
+    "isolated_entities": 0,
+    "degree1_entities": 0
+  },
+  "review_status": "pending",
+  "note": "标准目录与标准号已核验；下载站点当前网络受限，条文知识待正式标准文本逐条复核。"
+}

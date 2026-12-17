@@ -13,6 +13,7 @@ import { Chat } from "./pages/Chat";
 import { DocViewer } from "./pages/DocViewer";
 import { DocsPage } from "./pages/Docs";
 import { Graph } from "./pages/Graph";
+import { DatasetImport } from "./pages/DatasetImport";
 import { Library } from "./pages/Library";
 import { Login } from "./pages/Login";
 import { Privacy, Terms } from "./pages/Legal";
@@ -124,6 +125,12 @@ const docRoute = createRoute({
   component: DocViewer,
 });
 
+const importRoute = createRoute({
+  getParentRoute: () => kbRoute,
+  path: "import",
+  component: DatasetImport,
+});
+
 const libraryRoute = createRoute({
   getParentRoute: () => kbRoute,
   path: "library",
@@ -143,6 +150,9 @@ const expressionDraftRoute = createRoute({
 const ontologyRoute = createRoute({
   getParentRoute: () => kbRoute,
   path: "ontology",
+  validateSearch: (search: Record<string, unknown>): { panel?: string } => ({
+    panel: typeof search.panel === "string" ? search.panel : undefined,
+  }),
   component: Ontology,
 });
 
@@ -314,6 +324,7 @@ const routeTree = rootRoute.addChildren([
       graphRoute,
       docRoute,
       libraryRoute,
+      importRoute,
       reviewRoute,
       ontologyRoute,
       expressionDraftRoute,

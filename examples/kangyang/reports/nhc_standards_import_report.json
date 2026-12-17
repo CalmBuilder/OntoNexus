@@ -1,0 +1,2986 @@
+{
+  "kb_id": "01a27c72-d382-7ed3-a2a2-9330a6b91ee9",
+  "workspace_id": "01a27a6c-ac4a-73e2-b08e-89f362129d8c",
+  "source_id": "01a27c72-d498-74e0-93cb-3d4ddbf41e24",
+  "atoms": 3280,
+  "db": {
+    "documents": "68",
+    "entities_total": "541",
+    "entities_typed": "541",
+    "open_facts": "3280",
+    "typed_facts": "3821",
+    "typed_knowledge_facts": "3280",
+    "type_bindings": "人群->bound, 健康指标->bound, 健康教育主题->bound, 健康目标->bound, 干预措施->bound, 服务项目->bound, 机构与团队->bound, 标准->bound, 疾病->bound, 症状->bound, 禁忌条件->bound, 管理要求->bound, 评估方法->bound, 运动方式->bound, 风险因素->bound",
+    "phrase_bindings": "bound=55",
+    "entity_types": "症状=63\n评估方法=58\n管理要求=55\n服务项目=55\n健康目标=54\n人群=50\n疾病=44\n干预措施=42\n健康教育主题=37\n禁忌条件=27\n运动方式=20\n机构与团队=15\n健康指标=12\n标准=7\n风险因素=2",
+    "typed_predicates": "known as=541\n有助于实现=429\n适用于=290\n推荐用于=251\n需先评估=250\n要求适用机构=220\n改善=211\n降低风险=204\n由…提供=188\n用于评估=183\n规定干预措施=152\n规定评估方法=135\n辅助管理=120\n存在禁忌=108\n预防=84\n教育对象=81\n规定健康教育内容=72\n适用人群=69\n规定健康目标=60\n规定服务项目=59\n规定管理要求=58\n适用机构=56"
+  },
+  "graph_overview": {
+    "edges": [
+      {
+        "blocked": false,
+        "confidence": 1.0,
+        "contested": false,
+        "derived": false,
+        "holds_from": null,
+        "holds_to": null,
+        "id": "01a27c73-3538-76f2-9416-a4f15b213681",
+        "inferred": false,
+        "label": "适用人群",
+        "predicate": "sets_population",
+        "premises": [],
+        "qualifiers": [],
+        "rule": null,
+        "said_as": "适用人群",
+        "source": "01a27c73-0c59-7f10-92eb-391dc757f5b8",
+        "statement_qualifiers": [
+          {
+            "chunk_ids": [
+              "01a27c72-d8d5-76c3-b5f9-364344c85114"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "关系类别",
+            "value": "fact"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d8d5-76c3-b5f9-364344c85114"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "审核状态",
+            "value": "pending"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d8d5-76c3-b5f9-364344c85114"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准名称",
+            "value": "社区老年人跌倒预防控制技术标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d8d5-76c3-b5f9-364344c85114"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准编号",
+            "value": "WS/T 887-2026"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d8d5-76c3-b5f9-364344c85114"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识域",
+            "value": "社区老年人跌倒预防控制"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d8d5-76c3-b5f9-364344c85114"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识编号",
+            "value": "NHC-887-000002"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d8d5-76c3-b5f9-364344c85114"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识陈述",
+            "value": "依据WS/T 887-2026《社区老年人跌倒预防控制技术标准》，本标准适用于65岁及以上老年人。"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d8d5-76c3-b5f9-364344c85114"
+            ],
+            "entity_id": "01a27c73-0c59-7f10-92eb-391dc757f5b8",
+            "entity_name": "WS/T 887-2026 社区老年人跌倒预防控制技术标准",
+            "role": "证据定位",
+            "value": null
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d8d5-76c3-b5f9-364344c85114"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据来源",
+            "value": "国家卫生健康委员会 2026 年老年健康卫生行业标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d8d5-76c3-b5f9-364344c85114"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据等级",
+            "value": "推荐性卫生行业标准（WS/T）"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d8d5-76c3-b5f9-364344c85114"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据链接",
+            "value": "https://wsbz.nhc.gov.cn/wsbzw/article/7/2026/3/409002819b90d7ad019d04d301a60065.html"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d8d5-76c3-b5f9-364344c85114"
+            ],
+            "entity_id": "01a27c73-0bba-75d0-95f1-ced44fa76bc4",
+            "entity_name": "65岁及以上老年人",
+            "role": "适用人群",
+            "value": null
+          }
+        ],
+        "target": "01a27c73-0bba-75d0-95f1-ced44fa76bc4",
+        "valid_from": null,
+        "valid_to": null
+      },
+      {
+        "blocked": false,
+        "confidence": 1.0,
+        "contested": false,
+        "derived": false,
+        "holds_from": null,
+        "holds_to": null,
+        "id": "01a27c73-3610-7711-b08e-e6e864d2c7ed",
+        "inferred": false,
+        "label": "适用人群",
+        "predicate": "sets_population",
+        "premises": [],
+        "qualifiers": [],
+        "rule": null,
+        "said_as": "适用人群",
+        "source": "01a27c73-1183-7672-9740-ce01a138f6cb",
+        "statement_qualifiers": [
+          {
+            "chunk_ids": [
+              "01a27c72-dc01-7223-bfab-57b34e632a4a"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "关系类别",
+            "value": "fact"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dc01-7223-bfab-57b34e632a4a"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "审核状态",
+            "value": "pending"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dc01-7223-bfab-57b34e632a4a"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准名称",
+            "value": "老年医学特色综合医院基本标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dc01-7223-bfab-57b34e632a4a"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准编号",
+            "value": "WS/T 889-2026"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dc01-7223-bfab-57b34e632a4a"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识域",
+            "value": "老年医学特色综合医院建设"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dc01-7223-bfab-57b34e632a4a"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识编号",
+            "value": "NHC-889-000001"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dc01-7223-bfab-57b34e632a4a"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识陈述",
+            "value": "依据WS/T 889-2026《老年医学特色综合医院基本标准》，本标准适用于65岁及以上老年人。"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dc01-7223-bfab-57b34e632a4a"
+            ],
+            "entity_id": "01a27c73-1183-7672-9740-ce01a138f6cb",
+            "entity_name": "WS/T 889-2026 老年医学特色综合医院基本标准",
+            "role": "证据定位",
+            "value": null
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dc01-7223-bfab-57b34e632a4a"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据来源",
+            "value": "国家卫生健康委员会 2026 年老年健康卫生行业标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dc01-7223-bfab-57b34e632a4a"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据等级",
+            "value": "推荐性卫生行业标准（WS/T）"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dc01-7223-bfab-57b34e632a4a"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据链接",
+            "value": "https://wsbz.nhc.gov.cn/wsbzw/article/7/2026/3/409002819b90d7ad019d04d301a60065.html"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dc01-7223-bfab-57b34e632a4a"
+            ],
+            "entity_id": "01a27c73-0bba-75d0-95f1-ced44fa76bc4",
+            "entity_name": "65岁及以上老年人",
+            "role": "适用人群",
+            "value": null
+          }
+        ],
+        "target": "01a27c73-0bba-75d0-95f1-ced44fa76bc4",
+        "valid_from": null,
+        "valid_to": null
+      },
+      {
+        "blocked": false,
+        "confidence": 1.0,
+        "contested": false,
+        "derived": false,
+        "holds_from": null,
+        "holds_to": null,
+        "id": "01a27c73-41c6-7440-a866-4290df4f5e82",
+        "inferred": false,
+        "label": "适用人群",
+        "predicate": "sets_population",
+        "premises": [],
+        "qualifiers": [],
+        "rule": null,
+        "said_as": "适用人群",
+        "source": "01a27c73-0ce5-79f2-82c2-171db29a453c",
+        "statement_qualifiers": [
+          {
+            "chunk_ids": [
+              "01a27c72-da08-7380-bc7f-fefb548504e8"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "关系类别",
+            "value": "fact"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-da08-7380-bc7f-fefb548504e8"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "审核状态",
+            "value": "pending"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-da08-7380-bc7f-fefb548504e8"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准名称",
+            "value": "医疗机构老年综合评估技术操作标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-da08-7380-bc7f-fefb548504e8"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准编号",
+            "value": "WS/T 888-2026"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-da08-7380-bc7f-fefb548504e8"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识域",
+            "value": "医疗机构老年综合评估"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-da08-7380-bc7f-fefb548504e8"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识编号",
+            "value": "NHC-888-000001"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-da08-7380-bc7f-fefb548504e8"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识陈述",
+            "value": "依据WS/T 888-2026《医疗机构老年综合评估技术操作标准》，本标准适用于65岁及以上老年人。"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-da08-7380-bc7f-fefb548504e8"
+            ],
+            "entity_id": "01a27c73-0ce5-79f2-82c2-171db29a453c",
+            "entity_name": "WS/T 888-2026 医疗机构老年综合评估技术操作标准",
+            "role": "证据定位",
+            "value": null
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-da08-7380-bc7f-fefb548504e8"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据来源",
+            "value": "国家卫生健康委员会 2026 年老年健康卫生行业标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-da08-7380-bc7f-fefb548504e8"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据等级",
+            "value": "推荐性卫生行业标准（WS/T）"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-da08-7380-bc7f-fefb548504e8"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据链接",
+            "value": "https://wsbz.nhc.gov.cn/wsbzw/article/7/2026/3/409002819b90d7ad019d04d301a60065.html"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-da08-7380-bc7f-fefb548504e8"
+            ],
+            "entity_id": "01a27c73-0bba-75d0-95f1-ced44fa76bc4",
+            "entity_name": "65岁及以上老年人",
+            "role": "适用人群",
+            "value": null
+          }
+        ],
+        "target": "01a27c73-0bba-75d0-95f1-ced44fa76bc4",
+        "valid_from": null,
+        "valid_to": null
+      },
+      {
+        "blocked": false,
+        "confidence": 1.0,
+        "contested": false,
+        "derived": false,
+        "holds_from": null,
+        "holds_to": null,
+        "id": "01a27c73-451d-7183-bf59-d04210b160d3",
+        "inferred": false,
+        "label": "适用人群",
+        "predicate": "sets_population",
+        "premises": [],
+        "qualifiers": [],
+        "rule": null,
+        "said_as": "适用人群",
+        "source": "01a27c73-0bb3-7981-bfe6-1c5a9567b22d",
+        "statement_qualifiers": [
+          {
+            "chunk_ids": [
+              "01a27c72-d590-7000-877a-06cc06a89cac"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "关系类别",
+            "value": "fact"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d590-7000-877a-06cc06a89cac"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "审核状态",
+            "value": "pending"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d590-7000-877a-06cc06a89cac"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准名称",
+            "value": "医养结合健康管理服务标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d590-7000-877a-06cc06a89cac"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准编号",
+            "value": "WS/T 876-2026"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d590-7000-877a-06cc06a89cac"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识域",
+            "value": "医养结合健康管理服务"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d590-7000-877a-06cc06a89cac"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识编号",
+            "value": "NHC-876-000001"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d590-7000-877a-06cc06a89cac"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识陈述",
+            "value": "依据WS/T 876-2026《医养结合健康管理服务标准》，本标准适用于65岁及以上老年人。"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d590-7000-877a-06cc06a89cac"
+            ],
+            "entity_id": "01a27c73-0bb3-7981-bfe6-1c5a9567b22d",
+            "entity_name": "WS/T 876-2026 医养结合健康管理服务标准",
+            "role": "证据定位",
+            "value": null
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d590-7000-877a-06cc06a89cac"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据来源",
+            "value": "国家卫生健康委员会 2026 年老年健康卫生行业标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d590-7000-877a-06cc06a89cac"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据等级",
+            "value": "推荐性卫生行业标准（WS/T）"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d590-7000-877a-06cc06a89cac"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据链接",
+            "value": "https://wsbz.nhc.gov.cn/wsbzw/article/7/2026/3/409002819b90d7ad019d04d301a60065.html"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d590-7000-877a-06cc06a89cac"
+            ],
+            "entity_id": "01a27c73-0bba-75d0-95f1-ced44fa76bc4",
+            "entity_name": "65岁及以上老年人",
+            "role": "适用人群",
+            "value": null
+          }
+        ],
+        "target": "01a27c73-0bba-75d0-95f1-ced44fa76bc4",
+        "valid_from": null,
+        "valid_to": null
+      },
+      {
+        "blocked": false,
+        "confidence": 1.0,
+        "contested": false,
+        "derived": false,
+        "holds_from": null,
+        "holds_to": null,
+        "id": "01a27c73-4789-7e73-a833-833711b4a19f",
+        "inferred": false,
+        "label": "适用人群",
+        "predicate": "sets_population",
+        "premises": [],
+        "qualifiers": [],
+        "rule": null,
+        "said_as": "适用人群",
+        "source": "01a27c73-0bfd-74e3-9995-3ff812b45b9a",
+        "statement_qualifiers": [
+          {
+            "chunk_ids": [
+              "01a27c72-d6f9-7c50-b91b-8e57256472ca"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "关系类别",
+            "value": "fact"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d6f9-7c50-b91b-8e57256472ca"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "审核状态",
+            "value": "pending"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d6f9-7c50-b91b-8e57256472ca"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准名称",
+            "value": "医养结合健康教育服务标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d6f9-7c50-b91b-8e57256472ca"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准编号",
+            "value": "WS/T 877-2026"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d6f9-7c50-b91b-8e57256472ca"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识域",
+            "value": "医养结合健康教育服务"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d6f9-7c50-b91b-8e57256472ca"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识编号",
+            "value": "NHC-877-000001"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d6f9-7c50-b91b-8e57256472ca"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识陈述",
+            "value": "依据WS/T 877-2026《医养结合健康教育服务标准》，本标准适用于65岁及以上老年人。"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d6f9-7c50-b91b-8e57256472ca"
+            ],
+            "entity_id": "01a27c73-0bfd-74e3-9995-3ff812b45b9a",
+            "entity_name": "WS/T 877-2026 医养结合健康教育服务标准",
+            "role": "证据定位",
+            "value": null
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d6f9-7c50-b91b-8e57256472ca"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据来源",
+            "value": "国家卫生健康委员会 2026 年老年健康卫生行业标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d6f9-7c50-b91b-8e57256472ca"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据等级",
+            "value": "推荐性卫生行业标准（WS/T）"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d6f9-7c50-b91b-8e57256472ca"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据链接",
+            "value": "https://wsbz.nhc.gov.cn/wsbzw/article/7/2026/3/409002819b90d7ad019d04d301a60065.html"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d6f9-7c50-b91b-8e57256472ca"
+            ],
+            "entity_id": "01a27c73-0bba-75d0-95f1-ced44fa76bc4",
+            "entity_name": "65岁及以上老年人",
+            "role": "适用人群",
+            "value": null
+          }
+        ],
+        "target": "01a27c73-0bba-75d0-95f1-ced44fa76bc4",
+        "valid_from": null,
+        "valid_to": null
+      },
+      {
+        "blocked": false,
+        "confidence": 1.0,
+        "contested": false,
+        "derived": false,
+        "holds_from": null,
+        "holds_to": null,
+        "id": "01a27c73-5b84-7e10-bb24-b811f3dd7423",
+        "inferred": false,
+        "label": "适用人群",
+        "predicate": "sets_population",
+        "premises": [],
+        "qualifiers": [],
+        "rule": null,
+        "said_as": "适用人群",
+        "source": "01a27c73-0c16-7e53-af53-b073a5feff68",
+        "statement_qualifiers": [
+          {
+            "chunk_ids": [
+              "01a27c72-d796-7b83-979e-93b27b992848"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "关系类别",
+            "value": "fact"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d796-7b83-979e-93b27b992848"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "审核状态",
+            "value": "pending"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d796-7b83-979e-93b27b992848"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准名称",
+            "value": "老年人失能预防服务标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d796-7b83-979e-93b27b992848"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准编号",
+            "value": "WS/T 878-2026"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d796-7b83-979e-93b27b992848"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识域",
+            "value": "老年人失能预防服务"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d796-7b83-979e-93b27b992848"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识编号",
+            "value": "NHC-878-000001"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d796-7b83-979e-93b27b992848"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识陈述",
+            "value": "依据WS/T 878-2026《老年人失能预防服务标准》，本标准适用于65岁及以上老年人。"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d796-7b83-979e-93b27b992848"
+            ],
+            "entity_id": "01a27c73-0c16-7e53-af53-b073a5feff68",
+            "entity_name": "WS/T 878-2026 老年人失能预防服务标准",
+            "role": "证据定位",
+            "value": null
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d796-7b83-979e-93b27b992848"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据来源",
+            "value": "国家卫生健康委员会 2026 年老年健康卫生行业标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d796-7b83-979e-93b27b992848"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据等级",
+            "value": "推荐性卫生行业标准（WS/T）"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d796-7b83-979e-93b27b992848"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据链接",
+            "value": "https://wsbz.nhc.gov.cn/wsbzw/article/7/2026/3/409002819b90d7ad019d04d301a60065.html"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d796-7b83-979e-93b27b992848"
+            ],
+            "entity_id": "01a27c73-0bba-75d0-95f1-ced44fa76bc4",
+            "entity_name": "65岁及以上老年人",
+            "role": "适用人群",
+            "value": null
+          }
+        ],
+        "target": "01a27c73-0bba-75d0-95f1-ced44fa76bc4",
+        "valid_from": null,
+        "valid_to": null
+      },
+      {
+        "blocked": false,
+        "confidence": 1.0,
+        "contested": false,
+        "derived": false,
+        "holds_from": null,
+        "holds_to": null,
+        "id": "01a27c73-32bb-7783-8400-2d7532c6321e",
+        "inferred": false,
+        "label": "适用人群",
+        "predicate": "sets_population",
+        "premises": [],
+        "qualifiers": [],
+        "rule": null,
+        "said_as": "适用人群",
+        "source": "01a27c73-0ce5-79f2-82c2-171db29a453c",
+        "statement_qualifiers": [
+          {
+            "chunk_ids": [
+              "01a27c72-da3f-7be3-bb53-8109b5b14a40"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "关系类别",
+            "value": "fact"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-da3f-7be3-bb53-8109b5b14a40"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "审核状态",
+            "value": "pending"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-da3f-7be3-bb53-8109b5b14a40"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准名称",
+            "value": "医疗机构老年综合评估技术操作标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-da3f-7be3-bb53-8109b5b14a40"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准编号",
+            "value": "WS/T 888-2026"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-da3f-7be3-bb53-8109b5b14a40"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识域",
+            "value": "医疗机构老年综合评估"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-da3f-7be3-bb53-8109b5b14a40"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识编号",
+            "value": "NHC-888-000009"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-da3f-7be3-bb53-8109b5b14a40"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识陈述",
+            "value": "依据WS/T 888-2026《医疗机构老年综合评估技术操作标准》，本标准适用于社区老年人。"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-da3f-7be3-bb53-8109b5b14a40"
+            ],
+            "entity_id": "01a27c73-0ce5-79f2-82c2-171db29a453c",
+            "entity_name": "WS/T 888-2026 医疗机构老年综合评估技术操作标准",
+            "role": "证据定位",
+            "value": null
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-da3f-7be3-bb53-8109b5b14a40"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据来源",
+            "value": "国家卫生健康委员会 2026 年老年健康卫生行业标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-da3f-7be3-bb53-8109b5b14a40"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据等级",
+            "value": "推荐性卫生行业标准（WS/T）"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-da3f-7be3-bb53-8109b5b14a40"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据链接",
+            "value": "https://wsbz.nhc.gov.cn/wsbzw/article/7/2026/3/409002819b90d7ad019d04d301a60065.html"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-da3f-7be3-bb53-8109b5b14a40"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "适用人群",
+            "value": "65岁及以上老年人"
+          }
+        ],
+        "target": "01a27c73-0bc0-7f62-b7d6-93750842050f",
+        "valid_from": null,
+        "valid_to": null
+      },
+      {
+        "blocked": false,
+        "confidence": 1.0,
+        "contested": false,
+        "derived": false,
+        "holds_from": null,
+        "holds_to": null,
+        "id": "01a27c73-345b-72e0-8437-a8548e26fc65",
+        "inferred": false,
+        "label": "适用人群",
+        "predicate": "sets_population",
+        "premises": [],
+        "qualifiers": [],
+        "rule": null,
+        "said_as": "适用人群",
+        "source": "01a27c73-0c59-7f10-92eb-391dc757f5b8",
+        "statement_qualifiers": [
+          {
+            "chunk_ids": [
+              "01a27c72-d8d5-76c3-b5f9-364344c85114"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "关系类别",
+            "value": "fact"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d8d5-76c3-b5f9-364344c85114"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "审核状态",
+            "value": "pending"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d8d5-76c3-b5f9-364344c85114"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准名称",
+            "value": "社区老年人跌倒预防控制技术标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d8d5-76c3-b5f9-364344c85114"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准编号",
+            "value": "WS/T 887-2026"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d8d5-76c3-b5f9-364344c85114"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识域",
+            "value": "社区老年人跌倒预防控制"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d8d5-76c3-b5f9-364344c85114"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识编号",
+            "value": "NHC-887-000001"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d8d5-76c3-b5f9-364344c85114"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识陈述",
+            "value": "依据WS/T 887-2026《社区老年人跌倒预防控制技术标准》，本标准适用于社区老年人。"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d8d5-76c3-b5f9-364344c85114"
+            ],
+            "entity_id": "01a27c73-0c59-7f10-92eb-391dc757f5b8",
+            "entity_name": "WS/T 887-2026 社区老年人跌倒预防控制技术标准",
+            "role": "证据定位",
+            "value": null
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d8d5-76c3-b5f9-364344c85114"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据来源",
+            "value": "国家卫生健康委员会 2026 年老年健康卫生行业标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d8d5-76c3-b5f9-364344c85114"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据等级",
+            "value": "推荐性卫生行业标准（WS/T）"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d8d5-76c3-b5f9-364344c85114"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据链接",
+            "value": "https://wsbz.nhc.gov.cn/wsbzw/article/7/2026/3/409002819b90d7ad019d04d301a60065.html"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d8d5-76c3-b5f9-364344c85114"
+            ],
+            "entity_id": "01a27c73-0bba-75d0-95f1-ced44fa76bc4",
+            "entity_name": "65岁及以上老年人",
+            "role": "适用人群",
+            "value": null
+          }
+        ],
+        "target": "01a27c73-0bc0-7f62-b7d6-93750842050f",
+        "valid_from": null,
+        "valid_to": null
+      },
+      {
+        "blocked": false,
+        "confidence": 1.0,
+        "contested": false,
+        "derived": false,
+        "holds_from": null,
+        "holds_to": null,
+        "id": "01a27c73-5965-7692-acf7-b899b0ad6dcd",
+        "inferred": false,
+        "label": "适用人群",
+        "predicate": "sets_population",
+        "premises": [],
+        "qualifiers": [],
+        "rule": null,
+        "said_as": "适用人群",
+        "source": "01a27c73-0bfd-74e3-9995-3ff812b45b9a",
+        "statement_qualifiers": [
+          {
+            "chunk_ids": [
+              "01a27c72-d6f9-7c50-b91b-8e57256472ca"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "关系类别",
+            "value": "fact"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d6f9-7c50-b91b-8e57256472ca"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "审核状态",
+            "value": "pending"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d6f9-7c50-b91b-8e57256472ca"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准名称",
+            "value": "医养结合健康教育服务标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d6f9-7c50-b91b-8e57256472ca"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准编号",
+            "value": "WS/T 877-2026"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d6f9-7c50-b91b-8e57256472ca"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识域",
+            "value": "医养结合健康教育服务"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d6f9-7c50-b91b-8e57256472ca"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识编号",
+            "value": "NHC-877-000002"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d6f9-7c50-b91b-8e57256472ca"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识陈述",
+            "value": "依据WS/T 877-2026《医养结合健康教育服务标准》，本标准适用于社区老年人。"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d6f9-7c50-b91b-8e57256472ca"
+            ],
+            "entity_id": "01a27c73-0bfd-74e3-9995-3ff812b45b9a",
+            "entity_name": "WS/T 877-2026 医养结合健康教育服务标准",
+            "role": "证据定位",
+            "value": null
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d6f9-7c50-b91b-8e57256472ca"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据来源",
+            "value": "国家卫生健康委员会 2026 年老年健康卫生行业标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d6f9-7c50-b91b-8e57256472ca"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据等级",
+            "value": "推荐性卫生行业标准（WS/T）"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d6f9-7c50-b91b-8e57256472ca"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据链接",
+            "value": "https://wsbz.nhc.gov.cn/wsbzw/article/7/2026/3/409002819b90d7ad019d04d301a60065.html"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d6f9-7c50-b91b-8e57256472ca"
+            ],
+            "entity_id": "01a27c73-0bba-75d0-95f1-ced44fa76bc4",
+            "entity_name": "65岁及以上老年人",
+            "role": "适用人群",
+            "value": null
+          }
+        ],
+        "target": "01a27c73-0bc0-7f62-b7d6-93750842050f",
+        "valid_from": null,
+        "valid_to": null
+      },
+      {
+        "blocked": false,
+        "confidence": 1.0,
+        "contested": false,
+        "derived": false,
+        "holds_from": null,
+        "holds_to": null,
+        "id": "01a27c73-5cf3-7c00-8bb7-57030c57e6fb",
+        "inferred": false,
+        "label": "适用人群",
+        "predicate": "sets_population",
+        "premises": [],
+        "qualifiers": [],
+        "rule": null,
+        "said_as": "适用人群",
+        "source": "01a27c73-0c16-7e53-af53-b073a5feff68",
+        "statement_qualifiers": [
+          {
+            "chunk_ids": [
+              "01a27c72-d796-7b83-979e-93b27b992848"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "关系类别",
+            "value": "fact"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d796-7b83-979e-93b27b992848"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "审核状态",
+            "value": "pending"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d796-7b83-979e-93b27b992848"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准名称",
+            "value": "老年人失能预防服务标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d796-7b83-979e-93b27b992848"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准编号",
+            "value": "WS/T 878-2026"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d796-7b83-979e-93b27b992848"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识域",
+            "value": "老年人失能预防服务"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d796-7b83-979e-93b27b992848"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识编号",
+            "value": "NHC-878-000008"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d796-7b83-979e-93b27b992848"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识陈述",
+            "value": "依据WS/T 878-2026《老年人失能预防服务标准》，本标准适用于社区老年人。"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d796-7b83-979e-93b27b992848"
+            ],
+            "entity_id": "01a27c73-0c16-7e53-af53-b073a5feff68",
+            "entity_name": "WS/T 878-2026 老年人失能预防服务标准",
+            "role": "证据定位",
+            "value": null
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d796-7b83-979e-93b27b992848"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据来源",
+            "value": "国家卫生健康委员会 2026 年老年健康卫生行业标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d796-7b83-979e-93b27b992848"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据等级",
+            "value": "推荐性卫生行业标准（WS/T）"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d796-7b83-979e-93b27b992848"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据链接",
+            "value": "https://wsbz.nhc.gov.cn/wsbzw/article/7/2026/3/409002819b90d7ad019d04d301a60065.html"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d796-7b83-979e-93b27b992848"
+            ],
+            "entity_id": "01a27c73-0bba-75d0-95f1-ced44fa76bc4",
+            "entity_name": "65岁及以上老年人",
+            "role": "适用人群",
+            "value": null
+          }
+        ],
+        "target": "01a27c73-0bc0-7f62-b7d6-93750842050f",
+        "valid_from": null,
+        "valid_to": null
+      },
+      {
+        "blocked": false,
+        "confidence": 1.0,
+        "contested": false,
+        "derived": false,
+        "holds_from": null,
+        "holds_to": null,
+        "id": "01a27c73-30e3-7f22-a224-f99aaf1bebb4",
+        "inferred": false,
+        "label": "适用机构",
+        "predicate": "applies_to_organization",
+        "premises": [],
+        "qualifiers": [],
+        "rule": null,
+        "said_as": "适用机构",
+        "source": "01a27c73-0bb3-7981-bfe6-1c5a9567b22d",
+        "statement_qualifiers": [
+          {
+            "chunk_ids": [
+              "01a27c72-d5b2-7031-b105-9e3ef21082be"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "关系类别",
+            "value": "fact"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d5b2-7031-b105-9e3ef21082be"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "审核状态",
+            "value": "pending"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d5b2-7031-b105-9e3ef21082be"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准名称",
+            "value": "医养结合健康管理服务标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d5b2-7031-b105-9e3ef21082be"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准编号",
+            "value": "WS/T 876-2026"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d5b2-7031-b105-9e3ef21082be"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识域",
+            "value": "医养结合健康管理服务"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d5b2-7031-b105-9e3ef21082be"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识编号",
+            "value": "NHC-876-000084"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d5b2-7031-b105-9e3ef21082be"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识陈述",
+            "value": "依据WS/T 876-2026《医养结合健康管理服务标准》，标准适用于社区卫生服务中心。"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d5b2-7031-b105-9e3ef21082be"
+            ],
+            "entity_id": "01a27c73-0bb3-7981-bfe6-1c5a9567b22d",
+            "entity_name": "WS/T 876-2026 医养结合健康管理服务标准",
+            "role": "证据定位",
+            "value": null
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d5b2-7031-b105-9e3ef21082be"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据来源",
+            "value": "国家卫生健康委员会 2026 年老年健康卫生行业标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d5b2-7031-b105-9e3ef21082be"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据等级",
+            "value": "推荐性卫生行业标准（WS/T）"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d5b2-7031-b105-9e3ef21082be"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据链接",
+            "value": "https://wsbz.nhc.gov.cn/wsbzw/article/7/2026/3/409002819b90d7ad019d04d301a60065.html"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d5b2-7031-b105-9e3ef21082be"
+            ],
+            "entity_id": "01a27c73-0bba-75d0-95f1-ced44fa76bc4",
+            "entity_name": "65岁及以上老年人",
+            "role": "适用人群",
+            "value": null
+          }
+        ],
+        "target": "01a27c73-0bf4-7a31-9ad6-04b671166c76",
+        "valid_from": null,
+        "valid_to": null
+      },
+      {
+        "blocked": false,
+        "confidence": 1.0,
+        "contested": false,
+        "derived": false,
+        "holds_from": null,
+        "holds_to": null,
+        "id": "01a27c73-4571-7400-abea-a2cdb4ddd86c",
+        "inferred": false,
+        "label": "适用机构",
+        "predicate": "applies_to_organization",
+        "premises": [],
+        "qualifiers": [],
+        "rule": null,
+        "said_as": "适用机构",
+        "source": "01a27c73-0c59-7f10-92eb-391dc757f5b8",
+        "statement_qualifiers": [
+          {
+            "chunk_ids": [
+              "01a27c72-d91a-7552-a8bf-eb35463e96eb"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "关系类别",
+            "value": "fact"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d91a-7552-a8bf-eb35463e96eb"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "审核状态",
+            "value": "pending"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d91a-7552-a8bf-eb35463e96eb"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准名称",
+            "value": "社区老年人跌倒预防控制技术标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d91a-7552-a8bf-eb35463e96eb"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准编号",
+            "value": "WS/T 887-2026"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d91a-7552-a8bf-eb35463e96eb"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识域",
+            "value": "社区老年人跌倒预防控制"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d91a-7552-a8bf-eb35463e96eb"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识编号",
+            "value": "NHC-887-000097"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d91a-7552-a8bf-eb35463e96eb"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识陈述",
+            "value": "依据WS/T 887-2026《社区老年人跌倒预防控制技术标准》，标准适用于社区卫生服务中心。"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d91a-7552-a8bf-eb35463e96eb"
+            ],
+            "entity_id": "01a27c73-0c59-7f10-92eb-391dc757f5b8",
+            "entity_name": "WS/T 887-2026 社区老年人跌倒预防控制技术标准",
+            "role": "证据定位",
+            "value": null
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d91a-7552-a8bf-eb35463e96eb"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据来源",
+            "value": "国家卫生健康委员会 2026 年老年健康卫生行业标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d91a-7552-a8bf-eb35463e96eb"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据等级",
+            "value": "推荐性卫生行业标准（WS/T）"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d91a-7552-a8bf-eb35463e96eb"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据链接",
+            "value": "https://wsbz.nhc.gov.cn/wsbzw/article/7/2026/3/409002819b90d7ad019d04d301a60065.html"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d91a-7552-a8bf-eb35463e96eb"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "适用人群",
+            "value": "65岁及以上老年人"
+          }
+        ],
+        "target": "01a27c73-0bf4-7a31-9ad6-04b671166c76",
+        "valid_from": null,
+        "valid_to": null
+      },
+      {
+        "blocked": false,
+        "confidence": 1.0,
+        "contested": false,
+        "derived": false,
+        "holds_from": null,
+        "holds_to": null,
+        "id": "01a27c73-462f-7b51-af6b-d0f2974f4385",
+        "inferred": false,
+        "label": "适用机构",
+        "predicate": "applies_to_organization",
+        "premises": [],
+        "qualifiers": [],
+        "rule": null,
+        "said_as": "适用机构",
+        "source": "01a27c73-0ce5-79f2-82c2-171db29a453c",
+        "statement_qualifiers": [
+          {
+            "chunk_ids": [
+              "01a27c72-daa2-72e3-bffa-203033f1e285"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "关系类别",
+            "value": "fact"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-daa2-72e3-bffa-203033f1e285"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "审核状态",
+            "value": "pending"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-daa2-72e3-bffa-203033f1e285"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准名称",
+            "value": "医疗机构老年综合评估技术操作标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-daa2-72e3-bffa-203033f1e285"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准编号",
+            "value": "WS/T 888-2026"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-daa2-72e3-bffa-203033f1e285"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识域",
+            "value": "医疗机构老年综合评估"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-daa2-72e3-bffa-203033f1e285"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识编号",
+            "value": "NHC-888-000109"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-daa2-72e3-bffa-203033f1e285"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识陈述",
+            "value": "依据WS/T 888-2026《医疗机构老年综合评估技术操作标准》，标准适用于社区卫生服务中心。"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-daa2-72e3-bffa-203033f1e285"
+            ],
+            "entity_id": "01a27c73-0ce5-79f2-82c2-171db29a453c",
+            "entity_name": "WS/T 888-2026 医疗机构老年综合评估技术操作标准",
+            "role": "证据定位",
+            "value": null
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-daa2-72e3-bffa-203033f1e285"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据来源",
+            "value": "国家卫生健康委员会 2026 年老年健康卫生行业标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-daa2-72e3-bffa-203033f1e285"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据等级",
+            "value": "推荐性卫生行业标准（WS/T）"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-daa2-72e3-bffa-203033f1e285"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据链接",
+            "value": "https://wsbz.nhc.gov.cn/wsbzw/article/7/2026/3/409002819b90d7ad019d04d301a60065.html"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-daa2-72e3-bffa-203033f1e285"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "适用人群",
+            "value": "65岁及以上老年人"
+          }
+        ],
+        "target": "01a27c73-0bf4-7a31-9ad6-04b671166c76",
+        "valid_from": null,
+        "valid_to": null
+      },
+      {
+        "blocked": false,
+        "confidence": 1.0,
+        "contested": false,
+        "derived": false,
+        "holds_from": null,
+        "holds_to": null,
+        "id": "01a27c73-5afc-7b80-aeb2-140a8d38002c",
+        "inferred": false,
+        "label": "适用机构",
+        "predicate": "applies_to_organization",
+        "premises": [],
+        "qualifiers": [],
+        "rule": null,
+        "said_as": "适用机构",
+        "source": "01a27c73-0bfd-74e3-9995-3ff812b45b9a",
+        "statement_qualifiers": [
+          {
+            "chunk_ids": [
+              "01a27c72-d723-76c3-b77f-e596fe8a93e5"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "关系类别",
+            "value": "fact"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d723-76c3-b77f-e596fe8a93e5"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "审核状态",
+            "value": "pending"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d723-76c3-b77f-e596fe8a93e5"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准名称",
+            "value": "医养结合健康教育服务标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d723-76c3-b77f-e596fe8a93e5"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准编号",
+            "value": "WS/T 877-2026"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d723-76c3-b77f-e596fe8a93e5"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识域",
+            "value": "医养结合健康教育服务"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d723-76c3-b77f-e596fe8a93e5"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识编号",
+            "value": "NHC-877-000079"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d723-76c3-b77f-e596fe8a93e5"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识陈述",
+            "value": "依据WS/T 877-2026《医养结合健康教育服务标准》，标准适用于社区卫生服务中心。"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d723-76c3-b77f-e596fe8a93e5"
+            ],
+            "entity_id": "01a27c73-0bfd-74e3-9995-3ff812b45b9a",
+            "entity_name": "WS/T 877-2026 医养结合健康教育服务标准",
+            "role": "证据定位",
+            "value": null
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d723-76c3-b77f-e596fe8a93e5"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据来源",
+            "value": "国家卫生健康委员会 2026 年老年健康卫生行业标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d723-76c3-b77f-e596fe8a93e5"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据等级",
+            "value": "推荐性卫生行业标准（WS/T）"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d723-76c3-b77f-e596fe8a93e5"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据链接",
+            "value": "https://wsbz.nhc.gov.cn/wsbzw/article/7/2026/3/409002819b90d7ad019d04d301a60065.html"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d723-76c3-b77f-e596fe8a93e5"
+            ],
+            "entity_id": "01a27c73-0bba-75d0-95f1-ced44fa76bc4",
+            "entity_name": "65岁及以上老年人",
+            "role": "适用人群",
+            "value": null
+          }
+        ],
+        "target": "01a27c73-0bf4-7a31-9ad6-04b671166c76",
+        "valid_from": null,
+        "valid_to": null
+      },
+      {
+        "blocked": false,
+        "confidence": 1.0,
+        "contested": false,
+        "derived": false,
+        "holds_from": null,
+        "holds_to": null,
+        "id": "01a27c73-5efb-7613-bf09-1313ff68a602",
+        "inferred": false,
+        "label": "适用机构",
+        "predicate": "applies_to_organization",
+        "premises": [],
+        "qualifiers": [],
+        "rule": null,
+        "said_as": "适用机构",
+        "source": "01a27c73-1183-7672-9740-ce01a138f6cb",
+        "statement_qualifiers": [
+          {
+            "chunk_ids": [
+              "01a27c72-dd11-7783-8753-841f406b97af"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "关系类别",
+            "value": "fact"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dd11-7783-8753-841f406b97af"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "审核状态",
+            "value": "pending"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dd11-7783-8753-841f406b97af"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准名称",
+            "value": "老年医学特色综合医院基本标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dd11-7783-8753-841f406b97af"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准编号",
+            "value": "WS/T 889-2026"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dd11-7783-8753-841f406b97af"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识域",
+            "value": "老年医学特色综合医院建设"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dd11-7783-8753-841f406b97af"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识编号",
+            "value": "NHC-889-000107"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dd11-7783-8753-841f406b97af"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识陈述",
+            "value": "依据WS/T 889-2026《老年医学特色综合医院基本标准》，标准适用于社区卫生服务中心。"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dd11-7783-8753-841f406b97af"
+            ],
+            "entity_id": "01a27c73-1183-7672-9740-ce01a138f6cb",
+            "entity_name": "WS/T 889-2026 老年医学特色综合医院基本标准",
+            "role": "证据定位",
+            "value": null
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dd11-7783-8753-841f406b97af"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据来源",
+            "value": "国家卫生健康委员会 2026 年老年健康卫生行业标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dd11-7783-8753-841f406b97af"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据等级",
+            "value": "推荐性卫生行业标准（WS/T）"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dd11-7783-8753-841f406b97af"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据链接",
+            "value": "https://wsbz.nhc.gov.cn/wsbzw/article/7/2026/3/409002819b90d7ad019d04d301a60065.html"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dd11-7783-8753-841f406b97af"
+            ],
+            "entity_id": "01a27c73-0bba-75d0-95f1-ced44fa76bc4",
+            "entity_name": "65岁及以上老年人",
+            "role": "适用人群",
+            "value": null
+          }
+        ],
+        "target": "01a27c73-0bf4-7a31-9ad6-04b671166c76",
+        "valid_from": null,
+        "valid_to": null
+      },
+      {
+        "blocked": false,
+        "confidence": 1.0,
+        "contested": false,
+        "derived": false,
+        "holds_from": null,
+        "holds_to": null,
+        "id": "01a27c73-627d-7130-befc-feadf8b7d050",
+        "inferred": false,
+        "label": "适用机构",
+        "predicate": "applies_to_organization",
+        "premises": [],
+        "qualifiers": [],
+        "rule": null,
+        "said_as": "适用机构",
+        "source": "01a27c73-0c16-7e53-af53-b073a5feff68",
+        "statement_qualifiers": [
+          {
+            "chunk_ids": [
+              "01a27c72-d7bb-7cc1-a769-2eadb1036504"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "关系类别",
+            "value": "fact"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d7bb-7cc1-a769-2eadb1036504"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "审核状态",
+            "value": "pending"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d7bb-7cc1-a769-2eadb1036504"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准名称",
+            "value": "老年人失能预防服务标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d7bb-7cc1-a769-2eadb1036504"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准编号",
+            "value": "WS/T 878-2026"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d7bb-7cc1-a769-2eadb1036504"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识域",
+            "value": "老年人失能预防服务"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d7bb-7cc1-a769-2eadb1036504"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识编号",
+            "value": "NHC-878-000100"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d7bb-7cc1-a769-2eadb1036504"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识陈述",
+            "value": "依据WS/T 878-2026《老年人失能预防服务标准》，标准适用于社区卫生服务中心。"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d7bb-7cc1-a769-2eadb1036504"
+            ],
+            "entity_id": "01a27c73-0c16-7e53-af53-b073a5feff68",
+            "entity_name": "WS/T 878-2026 老年人失能预防服务标准",
+            "role": "证据定位",
+            "value": null
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d7bb-7cc1-a769-2eadb1036504"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据来源",
+            "value": "国家卫生健康委员会 2026 年老年健康卫生行业标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d7bb-7cc1-a769-2eadb1036504"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据等级",
+            "value": "推荐性卫生行业标准（WS/T）"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d7bb-7cc1-a769-2eadb1036504"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据链接",
+            "value": "https://wsbz.nhc.gov.cn/wsbzw/article/7/2026/3/409002819b90d7ad019d04d301a60065.html"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d7bb-7cc1-a769-2eadb1036504"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "适用人群",
+            "value": "65岁及以上老年人"
+          }
+        ],
+        "target": "01a27c73-0bf4-7a31-9ad6-04b671166c76",
+        "valid_from": null,
+        "valid_to": null
+      },
+      {
+        "blocked": false,
+        "confidence": 1.0,
+        "contested": false,
+        "derived": false,
+        "holds_from": null,
+        "holds_to": null,
+        "id": "01a27c73-33b4-7a83-bcb0-4a362a573501",
+        "inferred": false,
+        "label": "适用机构",
+        "predicate": "applies_to_organization",
+        "premises": [],
+        "qualifiers": [],
+        "rule": null,
+        "said_as": "适用机构",
+        "source": "01a27c73-0c16-7e53-af53-b073a5feff68",
+        "statement_qualifiers": [
+          {
+            "chunk_ids": [
+              "01a27c72-d7d0-78c3-ba7a-37bb55dad306"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "关系类别",
+            "value": "fact"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d7d0-78c3-ba7a-37bb55dad306"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "审核状态",
+            "value": "pending"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d7d0-78c3-ba7a-37bb55dad306"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准名称",
+            "value": "老年人失能预防服务标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d7d0-78c3-ba7a-37bb55dad306"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准编号",
+            "value": "WS/T 878-2026"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d7d0-78c3-ba7a-37bb55dad306"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识域",
+            "value": "老年人失能预防服务"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d7d0-78c3-ba7a-37bb55dad306"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识编号",
+            "value": "NHC-878-000105"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d7d0-78c3-ba7a-37bb55dad306"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识陈述",
+            "value": "依据WS/T 878-2026《老年人失能预防服务标准》，标准适用于医疗机构。"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d7d0-78c3-ba7a-37bb55dad306"
+            ],
+            "entity_id": "01a27c73-0c16-7e53-af53-b073a5feff68",
+            "entity_name": "WS/T 878-2026 老年人失能预防服务标准",
+            "role": "证据定位",
+            "value": null
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d7d0-78c3-ba7a-37bb55dad306"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据来源",
+            "value": "国家卫生健康委员会 2026 年老年健康卫生行业标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d7d0-78c3-ba7a-37bb55dad306"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据等级",
+            "value": "推荐性卫生行业标准（WS/T）"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d7d0-78c3-ba7a-37bb55dad306"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据链接",
+            "value": "https://wsbz.nhc.gov.cn/wsbzw/article/7/2026/3/409002819b90d7ad019d04d301a60065.html"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d7d0-78c3-ba7a-37bb55dad306"
+            ],
+            "entity_id": "01a27c73-0bba-75d0-95f1-ced44fa76bc4",
+            "entity_name": "65岁及以上老年人",
+            "role": "适用人群",
+            "value": null
+          }
+        ],
+        "target": "01a27c73-0c67-7ca1-b319-3a75625eb8eb",
+        "valid_from": null,
+        "valid_to": null
+      },
+      {
+        "blocked": false,
+        "confidence": 1.0,
+        "contested": false,
+        "derived": false,
+        "holds_from": null,
+        "holds_to": null,
+        "id": "01a27c73-43e8-79c3-9832-9317f5d41385",
+        "inferred": false,
+        "label": "适用机构",
+        "predicate": "applies_to_organization",
+        "premises": [],
+        "qualifiers": [],
+        "rule": null,
+        "said_as": "适用机构",
+        "source": "01a27c73-0ce5-79f2-82c2-171db29a453c",
+        "statement_qualifiers": [
+          {
+            "chunk_ids": [
+              "01a27c72-daa2-72e3-bffa-203033f1e285"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "关系类别",
+            "value": "fact"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-daa2-72e3-bffa-203033f1e285"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "审核状态",
+            "value": "pending"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-daa2-72e3-bffa-203033f1e285"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准名称",
+            "value": "医疗机构老年综合评估技术操作标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-daa2-72e3-bffa-203033f1e285"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准编号",
+            "value": "WS/T 888-2026"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-daa2-72e3-bffa-203033f1e285"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识域",
+            "value": "医疗机构老年综合评估"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-daa2-72e3-bffa-203033f1e285"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识编号",
+            "value": "NHC-888-000104"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-daa2-72e3-bffa-203033f1e285"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识陈述",
+            "value": "依据WS/T 888-2026《医疗机构老年综合评估技术操作标准》，标准适用于医疗机构。"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-daa2-72e3-bffa-203033f1e285"
+            ],
+            "entity_id": "01a27c73-0ce5-79f2-82c2-171db29a453c",
+            "entity_name": "WS/T 888-2026 医疗机构老年综合评估技术操作标准",
+            "role": "证据定位",
+            "value": null
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-daa2-72e3-bffa-203033f1e285"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据来源",
+            "value": "国家卫生健康委员会 2026 年老年健康卫生行业标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-daa2-72e3-bffa-203033f1e285"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据等级",
+            "value": "推荐性卫生行业标准（WS/T）"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-daa2-72e3-bffa-203033f1e285"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据链接",
+            "value": "https://wsbz.nhc.gov.cn/wsbzw/article/7/2026/3/409002819b90d7ad019d04d301a60065.html"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-daa2-72e3-bffa-203033f1e285"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "适用人群",
+            "value": "65岁及以上老年人"
+          }
+        ],
+        "target": "01a27c73-0c67-7ca1-b319-3a75625eb8eb",
+        "valid_from": null,
+        "valid_to": null
+      },
+      {
+        "blocked": false,
+        "confidence": 1.0,
+        "contested": false,
+        "derived": false,
+        "holds_from": null,
+        "holds_to": null,
+        "id": "01a27c73-45f6-73a2-8038-194ca236f425",
+        "inferred": false,
+        "label": "适用机构",
+        "predicate": "applies_to_organization",
+        "premises": [],
+        "qualifiers": [],
+        "rule": null,
+        "said_as": "适用机构",
+        "source": "01a27c73-0bb3-7981-bfe6-1c5a9567b22d",
+        "statement_qualifiers": [
+          {
+            "chunk_ids": [
+              "01a27c72-d5a2-7573-ae1e-b791f7f35eb4"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "关系类别",
+            "value": "fact"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d5a2-7573-ae1e-b791f7f35eb4"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "审核状态",
+            "value": "pending"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d5a2-7573-ae1e-b791f7f35eb4"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准名称",
+            "value": "医养结合健康管理服务标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d5a2-7573-ae1e-b791f7f35eb4"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准编号",
+            "value": "WS/T 876-2026"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d5a2-7573-ae1e-b791f7f35eb4"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识域",
+            "value": "医养结合健康管理服务"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d5a2-7573-ae1e-b791f7f35eb4"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识编号",
+            "value": "NHC-876-000083"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d5a2-7573-ae1e-b791f7f35eb4"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识陈述",
+            "value": "依据WS/T 876-2026《医养结合健康管理服务标准》，标准适用于医疗机构。"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d5a2-7573-ae1e-b791f7f35eb4"
+            ],
+            "entity_id": "01a27c73-0bb3-7981-bfe6-1c5a9567b22d",
+            "entity_name": "WS/T 876-2026 医养结合健康管理服务标准",
+            "role": "证据定位",
+            "value": null
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d5a2-7573-ae1e-b791f7f35eb4"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据来源",
+            "value": "国家卫生健康委员会 2026 年老年健康卫生行业标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d5a2-7573-ae1e-b791f7f35eb4"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据等级",
+            "value": "推荐性卫生行业标准（WS/T）"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d5a2-7573-ae1e-b791f7f35eb4"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据链接",
+            "value": "https://wsbz.nhc.gov.cn/wsbzw/article/7/2026/3/409002819b90d7ad019d04d301a60065.html"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d5a2-7573-ae1e-b791f7f35eb4"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "适用人群",
+            "value": "65岁及以上老年人"
+          }
+        ],
+        "target": "01a27c73-0c67-7ca1-b319-3a75625eb8eb",
+        "valid_from": null,
+        "valid_to": null
+      },
+      {
+        "blocked": false,
+        "confidence": 1.0,
+        "contested": false,
+        "derived": false,
+        "holds_from": null,
+        "holds_to": null,
+        "id": "01a27c73-4711-7590-9d0e-a8472b46dc72",
+        "inferred": false,
+        "label": "适用机构",
+        "predicate": "applies_to_organization",
+        "premises": [],
+        "qualifiers": [],
+        "rule": null,
+        "said_as": "适用机构",
+        "source": "01a27c73-0c59-7f10-92eb-391dc757f5b8",
+        "statement_qualifiers": [
+          {
+            "chunk_ids": [
+              "01a27c72-d91a-7552-a8bf-eb35463e96eb"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "关系类别",
+            "value": "fact"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d91a-7552-a8bf-eb35463e96eb"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "审核状态",
+            "value": "pending"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d91a-7552-a8bf-eb35463e96eb"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准名称",
+            "value": "社区老年人跌倒预防控制技术标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d91a-7552-a8bf-eb35463e96eb"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准编号",
+            "value": "WS/T 887-2026"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d91a-7552-a8bf-eb35463e96eb"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识域",
+            "value": "社区老年人跌倒预防控制"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d91a-7552-a8bf-eb35463e96eb"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识编号",
+            "value": "NHC-887-000102"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d91a-7552-a8bf-eb35463e96eb"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识陈述",
+            "value": "依据WS/T 887-2026《社区老年人跌倒预防控制技术标准》，标准适用于医疗机构。"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d91a-7552-a8bf-eb35463e96eb"
+            ],
+            "entity_id": "01a27c73-0c59-7f10-92eb-391dc757f5b8",
+            "entity_name": "WS/T 887-2026 社区老年人跌倒预防控制技术标准",
+            "role": "证据定位",
+            "value": null
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d91a-7552-a8bf-eb35463e96eb"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据来源",
+            "value": "国家卫生健康委员会 2026 年老年健康卫生行业标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d91a-7552-a8bf-eb35463e96eb"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据等级",
+            "value": "推荐性卫生行业标准（WS/T）"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d91a-7552-a8bf-eb35463e96eb"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据链接",
+            "value": "https://wsbz.nhc.gov.cn/wsbzw/article/7/2026/3/409002819b90d7ad019d04d301a60065.html"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d91a-7552-a8bf-eb35463e96eb"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "适用人群",
+            "value": "65岁及以上老年人"
+          }
+        ],
+        "target": "01a27c73-0c67-7ca1-b319-3a75625eb8eb",
+        "valid_from": null,
+        "valid_to": null
+      },
+      {
+        "blocked": false,
+        "confidence": 1.0,
+        "contested": false,
+        "derived": false,
+        "holds_from": null,
+        "holds_to": null,
+        "id": "01a27c73-5ac2-7633-adf1-24cd98849f6b",
+        "inferred": false,
+        "label": "适用机构",
+        "predicate": "applies_to_organization",
+        "premises": [],
+        "qualifiers": [],
+        "rule": null,
+        "said_as": "适用机构",
+        "source": "01a27c73-0bfd-74e3-9995-3ff812b45b9a",
+        "statement_qualifiers": [
+          {
+            "chunk_ids": [
+              "01a27c72-d723-76c3-b77f-e596fe8a93e5"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "关系类别",
+            "value": "fact"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d723-76c3-b77f-e596fe8a93e5"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "审核状态",
+            "value": "pending"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d723-76c3-b77f-e596fe8a93e5"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准名称",
+            "value": "医养结合健康教育服务标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d723-76c3-b77f-e596fe8a93e5"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准编号",
+            "value": "WS/T 877-2026"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d723-76c3-b77f-e596fe8a93e5"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识域",
+            "value": "医养结合健康教育服务"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d723-76c3-b77f-e596fe8a93e5"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识编号",
+            "value": "NHC-877-000078"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d723-76c3-b77f-e596fe8a93e5"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识陈述",
+            "value": "依据WS/T 877-2026《医养结合健康教育服务标准》，标准适用于医疗机构。"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d723-76c3-b77f-e596fe8a93e5"
+            ],
+            "entity_id": "01a27c73-0bfd-74e3-9995-3ff812b45b9a",
+            "entity_name": "WS/T 877-2026 医养结合健康教育服务标准",
+            "role": "证据定位",
+            "value": null
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d723-76c3-b77f-e596fe8a93e5"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据来源",
+            "value": "国家卫生健康委员会 2026 年老年健康卫生行业标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d723-76c3-b77f-e596fe8a93e5"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据等级",
+            "value": "推荐性卫生行业标准（WS/T）"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d723-76c3-b77f-e596fe8a93e5"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据链接",
+            "value": "https://wsbz.nhc.gov.cn/wsbzw/article/7/2026/3/409002819b90d7ad019d04d301a60065.html"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-d723-76c3-b77f-e596fe8a93e5"
+            ],
+            "entity_id": "01a27c73-0bba-75d0-95f1-ced44fa76bc4",
+            "entity_name": "65岁及以上老年人",
+            "role": "适用人群",
+            "value": null
+          }
+        ],
+        "target": "01a27c73-0c67-7ca1-b319-3a75625eb8eb",
+        "valid_from": null,
+        "valid_to": null
+      },
+      {
+        "blocked": false,
+        "confidence": 1.0,
+        "contested": false,
+        "derived": false,
+        "holds_from": null,
+        "holds_to": null,
+        "id": "01a27c73-5d79-7660-b2f6-5af8a1b30f7b",
+        "inferred": false,
+        "label": "适用机构",
+        "predicate": "applies_to_organization",
+        "premises": [],
+        "qualifiers": [],
+        "rule": null,
+        "said_as": "适用机构",
+        "source": "01a27c73-1183-7672-9740-ce01a138f6cb",
+        "statement_qualifiers": [
+          {
+            "chunk_ids": [
+              "01a27c72-dd11-7783-8753-841f406b97af"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "关系类别",
+            "value": "fact"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dd11-7783-8753-841f406b97af"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "审核状态",
+            "value": "pending"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dd11-7783-8753-841f406b97af"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准名称",
+            "value": "老年医学特色综合医院基本标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dd11-7783-8753-841f406b97af"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "标准编号",
+            "value": "WS/T 889-2026"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dd11-7783-8753-841f406b97af"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识域",
+            "value": "老年医学特色综合医院建设"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dd11-7783-8753-841f406b97af"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识编号",
+            "value": "NHC-889-000100"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dd11-7783-8753-841f406b97af"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "知识陈述",
+            "value": "依据WS/T 889-2026《老年医学特色综合医院基本标准》，标准适用于医疗机构。"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dd11-7783-8753-841f406b97af"
+            ],
+            "entity_id": "01a27c73-1183-7672-9740-ce01a138f6cb",
+            "entity_name": "WS/T 889-2026 老年医学特色综合医院基本标准",
+            "role": "证据定位",
+            "value": null
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dd11-7783-8753-841f406b97af"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据来源",
+            "value": "国家卫生健康委员会 2026 年老年健康卫生行业标准"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dd11-7783-8753-841f406b97af"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据等级",
+            "value": "推荐性卫生行业标准（WS/T）"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dd11-7783-8753-841f406b97af"
+            ],
+            "entity_id": null,
+            "entity_name": null,
+            "role": "证据链接",
+            "value": "https://wsbz.nhc.gov.cn/wsbzw/article/7/2026/3/409002819b90d7ad019d04d301a60065.html"
+          },
+          {
+            "chunk_ids": [
+              "01a27c72-dd11-7783-8753-841f406b97af"
+            ],
+            "entity_id": "01a27c73-0bba-75d0-95f1-ced44fa76bc4",
+            "entity_name": "65岁及以上老年人",
+            "role": "适用人群",
+            "value": null
+          }
+        ],
+        "target": "01a27c73-0c67-7ca1-b319-3a75625eb8eb",
+        "valid_from": null,
+        "valid_to": null
+      }
+    ],
+    "nodes": [
+      {
+        "color": "#9fa8ff",
+        "degree": 224,
+        "disambiguator": null,
+        "id": "01a27c73-0ce5-79f2-82c2-171db29a453c",
+        "name": "WS/T 888-2026 医疗机构老年综合评估技术操作标准",
+        "shape": "circle",
+        "type_key": "standard",
+        "type_label": "标准"
+      },
+      {
+        "color": "#9fa8ff",
+        "degree": 214,
+        "disambiguator": null,
+        "id": "01a27c73-0c16-7e53-af53-b073a5feff68",
+        "name": "WS/T 878-2026 老年人失能预防服务标准",
+        "shape": "circle",
+        "type_key": "standard",
+        "type_label": "标准"
+      },
+      {
+        "color": "#9fa8ff",
+        "degree": 214,
+        "disambiguator": null,
+        "id": "01a27c73-1183-7672-9740-ce01a138f6cb",
+        "name": "WS/T 889-2026 老年医学特色综合医院基本标准",
+        "shape": "circle",
+        "type_key": "standard",
+        "type_label": "标准"
+      },
+      {
+        "color": "#9fa8ff",
+        "degree": 210,
+        "disambiguator": null,
+        "id": "01a27c73-0c59-7f10-92eb-391dc757f5b8",
+        "name": "WS/T 887-2026 社区老年人跌倒预防控制技术标准",
+        "shape": "circle",
+        "type_key": "standard",
+        "type_label": "标准"
+      },
+      {
+        "color": "#9fa8ff",
+        "degree": 176,
+        "disambiguator": null,
+        "id": "01a27c73-0bb3-7981-bfe6-1c5a9567b22d",
+        "name": "WS/T 876-2026 医养结合健康管理服务标准",
+        "shape": "circle",
+        "type_key": "standard",
+        "type_label": "标准"
+      },
+      {
+        "color": "#e797d8",
+        "degree": 164,
+        "disambiguator": null,
+        "id": "01a27c73-0bf4-7a31-9ad6-04b671166c76",
+        "name": "社区卫生服务中心",
+        "shape": "circle",
+        "type_key": "organization",
+        "type_label": "机构与团队"
+      },
+      {
+        "color": "#9fa8ff",
+        "degree": 162,
+        "disambiguator": null,
+        "id": "01a27c73-0bfd-74e3-9995-3ff812b45b9a",
+        "name": "WS/T 877-2026 医养结合健康教育服务标准",
+        "shape": "circle",
+        "type_key": "standard",
+        "type_label": "标准"
+      },
+      {
+        "color": "#5fa8ff",
+        "degree": 158,
+        "disambiguator": null,
+        "id": "01a27c73-0bc0-7f62-b7d6-93750842050f",
+        "name": "社区老年人",
+        "shape": "circle",
+        "type_key": "population",
+        "type_label": "人群"
+      },
+      {
+        "color": "#5fa8ff",
+        "degree": 148,
+        "disambiguator": null,
+        "id": "01a27c73-0bba-75d0-95f1-ced44fa76bc4",
+        "name": "65岁及以上老年人",
+        "shape": "circle",
+        "type_key": "population",
+        "type_label": "人群"
+      },
+      {
+        "color": "#e797d8",
+        "degree": 142,
+        "disambiguator": null,
+        "id": "01a27c73-0c67-7ca1-b319-3a75625eb8eb",
+        "name": "医疗机构",
+        "shape": "circle",
+        "type_key": "organization",
+        "type_label": "机构与团队"
+      }
+    ],
+    "total_edges": 6560,
+    "total_nodes": 541
+  }
+}

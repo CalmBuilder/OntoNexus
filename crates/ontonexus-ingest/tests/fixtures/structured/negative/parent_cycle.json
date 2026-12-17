@@ -1,0 +1,20 @@
+{
+  "classes": [
+    {
+      "key": "a",
+      "label": "A",
+      "parents": [
+        "b"
+      ]
+    },
+    {
+      "key": "b",
+      "label": "B",
+      "parents": [
+        "a"
+      ]
+    }
+  ],
+  "relations": [],
+  "attributes": []
+}

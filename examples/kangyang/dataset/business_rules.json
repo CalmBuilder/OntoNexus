@@ -1,0 +1,186 @@
+{
+  "name": "康养轻量级知识图谱业务属性与业务规则",
+  "version": "v1.0",
+  "generated_at": "2026-12-16",
+  "kb_name": "康养轻量级知识图谱",
+  "kb_id": "01a27a6c-ac4c-74d0-b596-b364904a9729",
+  "review_status": "pending",
+  "note": "属性值源自 USDA 食物营养知识原子；规则为演示用业务规则，阈值需营养/临床专业人员复核。",
+  "attribute_defs": [
+    {
+      "key": "potassium_mg",
+      "label": "钾含量（mg/100g）",
+      "datatype": "number",
+      "unit": "mg/100g",
+      "subject_type": "food",
+      "description": "每100克食物钾含量（mg/100g），源自 USDA 食物营养知识原子。"
+    },
+    {
+      "key": "sodium_mg",
+      "label": "钠含量（mg/100g）",
+      "datatype": "number",
+      "unit": "mg/100g",
+      "subject_type": "food",
+      "description": "每100克食物钠含量（mg/100g），源自 USDA 食物营养知识原子。"
+    },
+    {
+      "key": "protein_g",
+      "label": "蛋白质含量（g/100g）",
+      "datatype": "number",
+      "unit": "g/100g",
+      "subject_type": "food",
+      "description": "每100克食物蛋白质含量（g/100g），源自 USDA 食物营养知识原子。"
+    },
+    {
+      "key": "fiber_g",
+      "label": "膳食纤维含量（g/100g）",
+      "datatype": "number",
+      "unit": "g/100g",
+      "subject_type": "food",
+      "description": "每100克食物膳食纤维含量（g/100g），源自 USDA 食物营养知识原子。"
+    },
+    {
+      "key": "calcium_mg",
+      "label": "钙含量（mg/100g）",
+      "datatype": "number",
+      "unit": "mg/100g",
+      "subject_type": "food",
+      "description": "每100克食物钙含量（mg/100g），源自 USDA 食物营养知识原子。"
+    },
+    {
+      "key": "dietary_caution",
+      "label": "基于规则的饮食提示",
+      "datatype": "text",
+      "unit": null,
+      "subject_type": "food",
+      "description": "由业务规则根据食物营养属性推导出的饮食注意事项（待专业复核）。"
+    },
+    {
+      "key": "nutrition_tag",
+      "label": "基于规则的营养标签",
+      "datatype": "text",
+      "unit": null,
+      "subject_type": "food",
+      "description": "由业务规则根据食物营养属性推导出的营养标签（待专业复核）。"
+    }
+  ],
+  "rule_defs": [
+    {
+      "rule_key": "high_potassium_advice",
+      "name": "高钾食物提示",
+      "description": "每100克钾含量 ≥ 300 mg 的食物标记为高钾食物，提示高钾血症或慢性肾脏病老年人限制钾摄入并遵医嘱。",
+      "subject_type_key": "food",
+      "conditions": [
+        {
+          "group": 0,
+          "attribute_key": "potassium_mg",
+          "op": "gte",
+          "operand": 300
+        }
+      ],
+      "conclusion": {
+        "kind": "attribute",
+        "attribute_key": "dietary_caution",
+        "value": "高钾食物：高钾血症或慢性肾脏病老年人应限制钾摄入并遵医嘱"
+      },
+      "threshold_basis": "演示规则阈值；用于知识图谱规则推理展示，需营养/临床专业人员复核",
+      "expected_matches": 86,
+      "review_status": "pending"
+    },
+    {
+      "rule_key": "high_sodium_advice",
+      "name": "高钠食物提示",
+      "description": "每100克钠含量 ≥ 400 mg 的食物标记为高钠食物，提示高血压老年人限制钠摄入。",
+      "subject_type_key": "food",
+      "conditions": [
+        {
+          "group": 0,
+          "attribute_key": "sodium_mg",
+          "op": "gte",
+          "operand": 400
+        }
+      ],
+      "conclusion": {
+        "kind": "attribute",
+        "attribute_key": "dietary_caution",
+        "value": "高钠食物：高血压老年人应限制钠摄入"
+      },
+      "threshold_basis": "演示规则阈值；用于知识图谱规则推理展示，需营养/临床专业人员复核",
+      "expected_matches": 16,
+      "review_status": "pending"
+    },
+    {
+      "rule_key": "high_protein_tag",
+      "name": "高蛋白食物标识",
+      "description": "每100克蛋白质含量 ≥ 10 g 的食物标记为高蛋白食物；肾功能异常老年人需个体化评估。",
+      "subject_type_key": "food",
+      "conditions": [
+        {
+          "group": 0,
+          "attribute_key": "protein_g",
+          "op": "gte",
+          "operand": 10
+        }
+      ],
+      "conclusion": {
+        "kind": "attribute",
+        "attribute_key": "nutrition_tag",
+        "value": "高蛋白食物：适合需增加蛋白质摄入的老年人，肾功能异常者需个体化评估"
+      },
+      "threshold_basis": "演示规则阈值；用于知识图谱规则推理展示，需营养/临床专业人员复核",
+      "expected_matches": 89,
+      "review_status": "pending"
+    },
+    {
+      "rule_key": "high_fiber_tag",
+      "name": "高膳食纤维食物标识",
+      "description": "每100克膳食纤维含量 ≥ 3 g 的食物标记为高膳食纤维食物，有助于改善排便功能。",
+      "subject_type_key": "food",
+      "conditions": [
+        {
+          "group": 0,
+          "attribute_key": "fiber_g",
+          "op": "gte",
+          "operand": 3
+        }
+      ],
+      "conclusion": {
+        "kind": "attribute",
+        "attribute_key": "nutrition_tag",
+        "value": "高膳食纤维食物：有助于改善排便功能"
+      },
+      "threshold_basis": "演示规则阈值；用于知识图谱规则推理展示，需营养/临床专业人员复核",
+      "expected_matches": 60,
+      "review_status": "pending"
+    },
+    {
+      "rule_key": "high_calcium_tag",
+      "name": "高钙食物标识",
+      "description": "每100克钙含量 ≥ 120 mg 的食物标记为高钙食物；骨质疏松老年人可优先选择并注意个体化膳食。",
+      "subject_type_key": "food",
+      "conditions": [
+        {
+          "group": 0,
+          "attribute_key": "calcium_mg",
+          "op": "gte",
+          "operand": 120
+        }
+      ],
+      "conclusion": {
+        "kind": "attribute",
+        "attribute_key": "nutrition_tag",
+        "value": "高钙食物：有助于骨骼健康，骨质疏松老年人可优先选择"
+      },
+      "threshold_basis": "演示规则阈值；用于知识图谱规则推理展示，需营养/临床专业人员复核",
+      "expected_matches": 29,
+      "review_status": "pending"
+    }
+  ],
+  "counts": {
+    "entity_attributes": 983,
+    "foods_with_attributes": 239,
+    "attributes": 7,
+    "business_rules": 5,
+    "expected_rule_matches_total": 280
+  }
+}

@@ -1,0 +1,2707 @@
+[
+  {
+    "name": "25-羟维生素D检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "2型糖尿病",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "65岁及以上老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "75岁及以上高龄老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "80岁及以上高龄老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "WS/T 875-2026 老年人认知障碍预防干预技术标准",
+    "type_key": "standard",
+    "type": "标准"
+  },
+  {
+    "name": "WS/T 876-2026 医养结合健康管理服务标准",
+    "type_key": "standard",
+    "type": "标准"
+  },
+  {
+    "name": "WS/T 877-2026 医养结合健康教育服务标准",
+    "type_key": "standard",
+    "type": "标准"
+  },
+  {
+    "name": "WS/T 878-2026 老年人失能预防服务标准",
+    "type_key": "standard",
+    "type": "标准"
+  },
+  {
+    "name": "WS/T 887-2026 社区老年人跌倒预防控制技术标准",
+    "type_key": "standard",
+    "type": "标准"
+  },
+  {
+    "name": "WS/T 888-2026 医疗机构老年综合评估技术操作标准",
+    "type_key": "standard",
+    "type": "标准"
+  },
+  {
+    "name": "WS/T 889-2026 老年医学特色综合医院基本标准",
+    "type_key": "standard",
+    "type": "标准"
+  },
+  {
+    "name": "不稳定型心绞痛发作期避免剧烈运动",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "严重免疫缺陷者避免接种减毒活疫苗",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "严重吞咽障碍患者避免经口进食未评估食物",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "严重心功能不全者慎用高强度运动",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "严重认知障碍患者需在照护下运动",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "严重认知障碍患者需照护者协助",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "严重骨质疏松患者避免脊柱屈曲负重",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "个体化健康教育服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "个案管理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "个案管理服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "中医养生教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "中医药健康教育服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "乏力",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "乡镇卫生院",
+    "type_key": "organization",
+    "type": "机构与团队"
+  },
+  {
+    "name": "二级及以上综合医院",
+    "type_key": "organization",
+    "type": "机构与团队"
+  },
+  {
+    "name": "五次起坐测试",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "伤口愈合缓慢",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "住院",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "住院老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "体位性低血压",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "体温测量",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "体重下降",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "体重增加",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "体重管理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "作业治疗",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "佩戴助听器",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "使用胰岛素或促泌剂者运动时防低血糖",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "便秘",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "便秘老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "便秘评分",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "促进伤口愈合",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "促进社会参与",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "保护视力",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "保持口腔健康",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "健康咨询与指导服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "健康教育",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "健康教育处方服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "健康教育效果评价服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "健康教育需求评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "健康档案建立服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "健康管理计划制定服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "健康素养教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "健康素养评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "健康风险评估服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "入睡困难",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "八段锦",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "关节僵硬",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "关节活动度评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "关节疼痛",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "关节疼痛急性期避免过度负重",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "兴趣减退",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "养老机构",
+    "type_key": "organization",
+    "type": "机构与团队"
+  },
+  {
+    "name": "养老机构老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "冠心病",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "冠心病老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "减少住院",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "减少再住院",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "减少夜间觉醒",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "减少孤独感",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "减轻体重",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "减轻照护者负担",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "出院准备服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "出院后延续照护服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "匹兹堡睡眠质量指数",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "医养结合服务",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "医养结合机构",
+    "type_key": "organization",
+    "type": "机构与团队"
+  },
+  {
+    "name": "医养结合签约服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "医养结合转介服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "医养结合转诊服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "医疗机构",
+    "type_key": "organization",
+    "type": "机构与团队"
+  },
+  {
+    "name": "半失能老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "卒中后老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "单腿站立",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "压力性损伤",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "压疮风险评估Braden",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "双向转诊服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "发热",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "口服营养补充",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "口腔健康教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "口腔卫生教育",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "口腔卫生评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "口腔护理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "口腔检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "口腔溃疡",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "合理用药教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "吞咽功能筛查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "吞咽困难",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "吞咽康复训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "吞咽障碍",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "吞咽障碍老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "吞咽障碍进食安全教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "听不清对话",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "听力下降",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "听力下降老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "听力下降者避免噪声暴露",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "听力保护教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "听力康复",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "听力筛查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "吸入性肺炎",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "咳嗽",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "咳痰",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "园艺疗法",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "地中海饮食",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "坐站训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "基层医疗卫生机构",
+    "type_key": "organization",
+    "type": "机构与团队"
+  },
+  {
+    "name": "增加优质蛋白",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "增加体重",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "增加肌肉量",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "增加饮水",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "增加骨密度",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "多学科团队",
+    "type_key": "organization",
+    "type": "机构与团队"
+  },
+  {
+    "name": "多学科团队会诊服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "多学科团队评估服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "多部门协作防跌倒服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "多重用药",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "多重用药安全教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "多重用药数量",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "多重用药老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "多重用药评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "太极拳",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "失眠老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "失眠障碍",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "失能",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "失能老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "失能老年人照护服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "失能预防综合干预服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "失能风险筛查服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "失能高风险老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "头晕",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "头痛",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "孤独感",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "安全居家环境教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "安宁疗护与生命教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "安宁疗护服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "家庭",
+    "type_key": "organization",
+    "type": "机构与团队"
+  },
+  {
+    "name": "家庭照护者支持服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "家庭病床服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "家庭血压监测",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "容易跌倒",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "对疫苗成分过敏者禁忌接种相应疫苗",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "尿失禁",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "居家康复服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "居家环境安全改造教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "居家环境安全评估与改造服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "居家环境改造",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "居家环境评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "居家老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "工具性日常生活能力评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "工具性日常生活能力评分",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "帕金森病老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "带状疱疹",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "带状疱疹后神经痛",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "带状疱疹疫苗接种",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "平衡与步态训练教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "平衡功能评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "平衡训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "平衡障碍",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "平衡障碍者避免无保护独处运动",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "年龄相关性黄斑变性",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "广泛性焦虑障碍",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "康复医学科",
+    "type_key": "organization",
+    "type": "机构与团队"
+  },
+  {
+    "name": "康复训练教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "延缓疾病进展",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "延缓认知衰退",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "建立信息安全与隐私保护制度",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立健康教育工作制度",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立健康教育效果评价制度",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立健康教育资料与信息管理制度",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立健康教育需求评估制度",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立健康档案管理制度",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立医养结合签约服务机制",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立双向转诊协作机制",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立双向转诊机制",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立多学科健康教育协作机制",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立多学科协作机制",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立多学科团队协作机制",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立多学科团队评估机制",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立多部门协作机制",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立失能预防综合干预流程",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立失能预防随访管理制度",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立失能风险筛查与评估制度",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立家庭照护者支持机制",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立居家环境安全评估与改造流程",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立感染防控与管理制度",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立服务质量持续改进制度",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立照护者支持机制",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立社区老年人跌倒风险筛查制度",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立老年健康风险评估制度",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立老年医学信息化管理制度",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立老年医学质量管理制度",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立老年患者安全保障制度",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立老年综合评估信息记录与管理制度",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立老年综合评估管理制度",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立老年综合评估质量控制制度",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立老年综合评估转介流程",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立认知障碍筛查与干预流程",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立认知障碍随访管理制度",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立评估结果反馈与随访制度",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立跌倒事件报告与评估制度",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立跌倒高风险人群随访管理制度",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立辅助器具与居家环境评估机制",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立防跌倒健康教育与宣传机制",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "建立随访与动态评估制度",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "微型营养评定MNA-SF",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "心力衰竭",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "心力衰竭再住院",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "心力衰竭老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "心悸",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "心房颤动",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "心理健康教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "心理治疗",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "心理疏导",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "心电图",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "心脏超声",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "心血管病高风险老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "心血管风险评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "快走",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "急性传染病患者避免参加集体活动",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "急性传染病患者需隔离管理",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "急性发热期暂缓接种",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "急性感染发热期暂停运动",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "情绪低落",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "感染风险筛查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "慢性疼痛",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "慢性疼痛老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "慢性肾脏病",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "慢性肾脏病老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "慢性阻塞性肺疾病",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "慢病管理教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "慢病随访",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "慢阻肺老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "戒烟",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "戒烟限酒教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "执行功能下降",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "抑郁老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "抗阻训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "护理院",
+    "type_key": "organization",
+    "type": "机构与团队"
+  },
+  {
+    "name": "排便费力",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "排尿日记",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "控制血糖",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "提踵训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "提高健康素养",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "提高平衡能力",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "提高日常生活能力",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "提高生活质量",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "提高用药依从性",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "提高运动耐力",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "握力",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "握力测量",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "支持性心理治疗",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "改善关节功能",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善吞咽功能",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善听力",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善咀嚼功能",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善心肺功能",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善抑郁情绪",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善步态",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善沟通能力",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善活动能力",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善照护质量",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善睡眠质量",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善肌力",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善自我管理能力",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善营养状况",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善血脂",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善衰弱状态",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善认知功能",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "日常生活能力评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "日常生活能力评分",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "日照疗法",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "日间嗜睡",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "早醒",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "有氧运动",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "有自伤自杀风险者需立即转介精神科",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "未控制的高血压患者避免憋气用力",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "术后康复老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "村卫生室",
+    "type_key": "organization",
+    "type": "机构与团队"
+  },
+  {
+    "name": "柔韧性训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "椎体压缩性骨折",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "正念冥想",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "步态不稳",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "步态分析",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "步态训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "步态障碍",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "步行",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "步速",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "步速测试",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "气短",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "注意力不集中",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "活动受限",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "活动后气促",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "流感疫苗接种",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "流行性感冒",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "消瘦",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "焦虑",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "焦虑筛查GAD-7",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "焦虑老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "照护者",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "照护者培训",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "照护者培训教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "照护者支持",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "照护者教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "照护者照护技能教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "照护者自身健康问题需及时就医",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "照护者负担评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "照护者防跌倒技能教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "照护需求评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "牙周病",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "牙周病老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "牙齿缺失",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "牙龈出血",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "牙龈红肿",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "物理治疗",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "独居老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "用药审查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "疫苗接种",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "疫苗接种教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "疫苗接种评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "疼痛管理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "疼痛评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "痛风老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "痴呆",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "痴呆照护技能教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "痴呆照护者支持服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "痴呆老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "白内障",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "白内障老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "皮肤护理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "皮肤破损",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "皮肤红斑",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "睡眠卫生教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "睡眠评估PSQI",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "社交退缩",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "社会参与",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "社会支持",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "社会支持评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "社区",
+    "type_key": "organization",
+    "type": "机构与团队"
+  },
+  {
+    "name": "社区卫生服务中心",
+    "type_key": "organization",
+    "type": "机构与团队"
+  },
+  {
+    "name": "社区失能预防服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "社区老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "社区获得性肺炎",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "社区认知健康促进服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "社区防跌倒支持环境建设服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "空巢老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "简易体能状况量表",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "简易精神状态检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "简易精神状态评分",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "精神疾病急性期需专业机构处理",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "精神疾病急性期需专业照护",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "糖化血红蛋白检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "糖尿病周围神经病变",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "糖尿病并发症",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "糖尿病老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "糖尿病足",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "糖尿病足高风险老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "紧张不安",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "纯音测听",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "终末期肾病患者限制蛋白质摄入",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "绝经后女性",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "维生素D缺乏老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "维生素D补充",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "缓解焦虑情绪",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "缓解疼痛",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "老年人防跌倒自我管理教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "老年功能评估服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "老年医学人才培养服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "老年医学健康教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "老年医学多学科门诊服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "老年医学特色综合医院",
+    "type_key": "organization",
+    "type": "机构与团队"
+  },
+  {
+    "name": "老年医学科",
+    "type_key": "organization",
+    "type": "机构与团队"
+  },
+  {
+    "name": "老年医学科门诊服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "老年医学质量控制服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "老年康复服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "老年性耳聋",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "老年抑郁症",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "老年抑郁量表GDS-15",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "老年抑郁量表评分",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "老年护理服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "老年综合评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "老年综合评估会诊服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "老年综合评估健康教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "老年综合评估服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "老年综合评估质量管理服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "老年综合评估门诊服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "老年综合评估随访服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "老年长期照护服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "耳部急性感染期需先控制感染",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "耳鸣",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "肌力下降",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "肌力训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "肌力评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "肌少症",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "肌少症老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "肌少症预防教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "肌肉痉挛",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "肌肉萎缩",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "肌肉量减少",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "肺功能检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "肺炎球菌疫苗接种",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "肾功能检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "脑卒中",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "脑卒中复发",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "自我管理教育",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "自杀",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "营养不良",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "营养不良老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "营养支持",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "营养膳食教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "营养风险筛查NRS-2002",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "营养风险评分",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "蒙特利尔认知评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "蒙特利尔认知评分",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "血压升高",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "血压测量",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "血清白蛋白检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "血管性痴呆",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "血糖升高",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "血糖检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "血糖监测",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "血脂异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "血脂检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "补充钙和维生素D",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "衰弱筛查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "衰弱综合征",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "衰弱老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "规律有氧运动",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "视力下降",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "视力下降老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "视力保护教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "视力检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "视力矫正",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "视物模糊",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "言语测听",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "认知功能筛查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "认知友好环境教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "认知行为疗法",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "认知训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "认知障碍",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "认知障碍患者需照护者陪同",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "认知障碍早期识别教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "认知障碍早期识别服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "认知障碍综合干预服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "认知障碍老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "认知障碍随访管理服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "认知障碍预防教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "认知障碍风险筛查服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "记忆力下降",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "记忆力维护教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "设置康复治疗区",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "设置老年医学科",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "设置老年综合评估室",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "误吸",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "谵妄",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "谵妄风险评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "起立-行走计时",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "起立-行走计时测试",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "足部护理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "足部护理教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "足部检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "足部溃疡",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "跌倒",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "跌倒预防教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "跌倒预防综合干预服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "跌倒风险筛查服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "跌倒风险评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "跌倒风险评估服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "跌倒风险评分",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "跌倒高危老年人随访管理服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "跌倒高风险老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "辅助器具使用",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "辅助器具使用教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "运动康复教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "远程健康监测服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "配备临床药师",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "配备健康教育专兼职人员",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "配备康复治疗师",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "配备心理治疗师",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "配备护理人员",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "配备社会工作者",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "配备老年医学专业医师",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "配备老年综合评估专业人员",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "配备营养师",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "配备认知评估与干预人员",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "配备防跌倒干预专业人员",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "配置康复训练设备",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "配置老年综合评估设备",
+    "type_key": "management_requirement",
+    "type": "管理要求"
+  },
+  {
+    "name": "重症肺炎",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "长期卧床老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "长期照护服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "防跌倒健康教育服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "防跌倒教育",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "阿尔茨海默病",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "降低多重用药风险",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "降低血压",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "降低跌倒风险",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "降低重症风险",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "限制饮酒",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "集体健康教育服务",
+    "type_key": "service",
+    "type": "服务项目"
+  },
+  {
+    "name": "青光眼",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "青光眼老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "音乐疗法",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "预防压力性损伤",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防失能",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防流感",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防糖尿病足",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防脑卒中",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防误吸",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防跌倒",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防跌倒相关骨折",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防骨质疏松性骨折",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "食欲减退",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "饮水呛咳",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "骨关节炎",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "骨关节炎老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "骨密度检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "骨痛",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "骨质疏松性骨折",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "骨质疏松症",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "骨质疏松老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "骨质疏松预防教育",
+    "type_key": "health_education",
+    "type": "健康教育主题"
+  },
+  {
+    "name": "髋部骨折",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "髋部骨折急性期避免患肢负重",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "髋部骨折老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "高血压",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "高血压老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "高钾血症患者避免高钾食物",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "高龄老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "高龄衰弱老年人避免高强度抗阻训练",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "龋齿",
+    "type_key": "disease",
+    "type": "疾病"
+  }
+]

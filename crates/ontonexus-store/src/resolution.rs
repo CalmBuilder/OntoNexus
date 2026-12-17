@@ -3389,6 +3389,141 @@ pub async fn approve_refinement(
     Ok(())
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ImportEntityAction {
+    Create,
+    Reuse,
+    Retype,
+    Ambiguous,
+}
+
+#[derive(Debug, Clone)]
+pub struct ImportEntityMatch {
+    pub action: ImportEntityAction,
+    pub entity_id: Option<Uuid>,
+    pub candidates: Vec<Uuid>,
+}
+
+/// Read-only deterministic entity match used by both preview and commit.
+/// Matches live canonical_name or known_as names, same target type or untyped
+/// non-human candidates. Human-owned untyped entities are never retyped.
+pub async fn match_import_entity(
+    pool: &PgPool,
+    kb_id: Uuid,
+    type_id: Uuid,
+    name: &str,
+) -> AppResult<ImportEntityMatch> {
+    let normalized = normalize_name(name);
+    let canonical = fold_markdown_markers(&normalized).to_string();
+    let spellings = vec![normalized.to_lowercase(), canonical.to_lowercase()];
+    let rows: Vec<(Uuid, Option<Uuid>, String)> = sqlx::query_as(&format!(
+        "SELECT e.id, e.type_id, e.type_source
+           FROM entities e
+          WHERE e.kb_id = $1 AND e.merged_into IS NULL AND e.description IS NULL
+            AND (lower(e.canonical_name) = ANY($2) OR {})
+            AND (e.type_id = $4 OR e.type_id IS NULL)
+          ORDER BY e.id",
+        crate::names::has_name_in("e", 1, 3)
+    ))
+    .bind(kb_id)
+    .bind(&spellings)
+    .bind(&spellings)
+    .bind(type_id)
+    .fetch_all(pool)
+    .await?;
+    let typed: Vec<Uuid> = rows
+        .iter()
+        .filter(|(_, t, _)| *t == Some(type_id))
+        .map(|(id, _, _)| *id)
+        .collect();
+    let untyped_nonhuman: Vec<Uuid> = rows
+        .iter()
+        .filter(|(_, t, src)| t.is_none() && src != "human")
+        .map(|(id, _, _)| *id)
+        .collect();
+    let candidates: Vec<Uuid> = typed
+        .iter()
+        .chain(untyped_nonhuman.iter())
+        .copied()
+        .collect();
+    let action = if typed.len() > 1
+        || (!typed.is_empty() && !untyped_nonhuman.is_empty())
+        || untyped_nonhuman.len() > 1
+    {
+        ImportEntityAction::Ambiguous
+    } else if let Some(id) = typed.first() {
+        return Ok(ImportEntityMatch {
+            action: ImportEntityAction::Reuse,
+            entity_id: Some(*id),
+            candidates,
+        });
+    } else if let Some(id) = untyped_nonhuman.first() {
+        return Ok(ImportEntityMatch {
+            action: ImportEntityAction::Retype,
+            entity_id: Some(*id),
+            candidates,
+        });
+    } else {
+        ImportEntityAction::Create
+    };
+    Ok(ImportEntityMatch {
+        action,
+        entity_id: if action == ImportEntityAction::Ambiguous {
+            None
+        } else {
+            None
+        },
+        candidates,
+    })
+}
+
+/// Deterministic entity assurance for structured import (stage 3). No model/drift
+/// heuristics and no resolution review rows.
+pub async fn ensure_import_entity(
+    pool: &PgPool,
+    kb_id: Uuid,
+    type_id: Uuid,
+    type_key: &str,
+    name: &str,
+    aliases: &[String],
+) -> AppResult<(Uuid, ImportEntityAction)> {
+    let normalized = normalize_name(name);
+    let canonical = fold_markdown_markers(&normalized).to_string();
+    let matched = match_import_entity(pool, kb_id, type_id, &canonical).await?;
+    let (id, action) = match matched.action {
+        ImportEntityAction::Ambiguous => {
+            return Err(AppError::invalid(
+                "ambiguous_entity_match",
+                "multiple live entities match this name/type",
+            ));
+        }
+        ImportEntityAction::Reuse => {
+            let id = matched.entity_id.expect("reuse has id");
+            (id, ImportEntityAction::Reuse)
+        }
+        ImportEntityAction::Retype => {
+            let id = matched.entity_id.expect("retype has id");
+            adopt_type(pool, kb_id, id, &canonical, Some(type_id)).await?;
+            (id, ImportEntityAction::Retype)
+        }
+        ImportEntityAction::Create => {
+            let (id, _created) =
+                create_entity(pool, kb_id, Some(type_id), &canonical, None, &[]).await?;
+            (id, ImportEntityAction::Create)
+        }
+    };
+    set_specific_type(pool, id, type_key).await?;
+    for alias in aliases {
+        let alias_norm = normalize_name(alias);
+        let alias_canonical = fold_markdown_markers(&alias_norm).to_string();
+        if !alias_canonical.is_empty() {
+            let _ = crate::names::record(pool, kb_id, id, &alias_canonical, None, None).await?;
+        }
+    }
+    Ok((id, action))
+}
+
 #[cfg(test)]
 mod same_type_tests {
     use super::{classify_type_drift, TypeDrift};

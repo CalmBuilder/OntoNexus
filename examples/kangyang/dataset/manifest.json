@@ -1,0 +1,134 @@
+{
+  "name": "康养轻量级知识图谱",
+  "version": "v2.0",
+  "generated_at": "2026-12-16",
+  "schema_version": "knowledge_atom/v2",
+  "record_counts": {
+    "knowledge_atoms": 14079,
+    "entities": 1378
+  },
+  "stats": {
+    "total_atoms": 14079,
+    "domain_counts": {
+      "老年慢性疾病知识": 828,
+      "疾病症状及异常表型知识": 789,
+      "健康风险因素知识": 837,
+      "健康指标及评估知识": 507,
+      "膳食与食物营养知识": 5747,
+      "运动与康复知识": 998,
+      "睡眠与生活方式知识": 429,
+      "心理与认知健康知识": 670,
+      "老年护理与失能预防知识": 952,
+      "疾病预防与健康教育知识": 420,
+      "健康干预禁忌及注意事项": 319,
+      "康养评估及服务管理知识": 1583
+    },
+    "source_counts": {
+      "hpo": 1361,
+      "medlineplus": 6624,
+      "research": 764,
+      "nhc": 1359,
+      "usda": 3971
+    },
+    "relation_category_counts": {
+      "fact": 6657,
+      "recommendation": 3547,
+      "causal": 3679,
+      "statistical_association": 196
+    },
+    "distinct_entities": 1378,
+    "duplicate_rate": 0.0,
+    "traceability_rate": 1.0,
+    "network": {
+      "connected_components": 1,
+      "largest_component_entities": 1378,
+      "entity_nodes": 1378,
+      "min_degree": 2,
+      "average_degree": 19.451,
+      "median_degree": 10,
+      "max_degree": 332,
+      "atoms_in_largest_component": 14079,
+      "low_degree_entities": 0
+    }
+  },
+  "validation": {
+    "checks": 44,
+    "passed": 44,
+    "failed": 0
+  },
+  "files": [
+    {
+      "name": "business_rule_conclusions.jsonl",
+      "bytes": 136716,
+      "sha256": "d17fb4a70221d73434edc6227fac568497d8a122d3e720b78e0fe7d44e109bd8"
+    },
+    {
+      "name": "business_rules.json",
+      "bytes": 6564,
+      "sha256": "4f6f6de804aff75a67f897d7e2ce3494d80203737a5982cb738cc80568d29aaf"
+    },
+    {
+      "name": "business_rules.md",
+      "bytes": 2855,
+      "sha256": "401bc8d0cffa887f0af4e69ec60c29a3f585896957acc456688b76804804b910"
+    },
+    {
+      "name": "causal_edges.jsonl",
+      "bytes": 5969472,
+      "sha256": "511d9f198b727f8629188d856b0d5f2742bc7afebcab0c481f31c8396f4f2ef5"
+    },
+    {
+      "name": "entities.json",
+      "bytes": 131034,
+      "sha256": "32572282c2d6b2bd5c36faf66005522aa0b31ec623338a283e60b4749a66fbff"
+    },
+    {
+      "name": "entity_attributes.jsonl",
+      "bytes": 635324,
+      "sha256": "d2cdbff1a39c064b15c61add07e6021fab3073d58b197d2d812fb53bd699d45b"
+    },
+    {
+      "name": "gnn_edges.csv",
+      "bytes": 3014165,
+      "sha256": "d2ddac0d0195f0d33f524bf0c79fbbda1778b3dd1024212bdd76f6a534240b8a"
+    },
+    {
+      "name": "gnn_nodes.csv",
+      "bytes": 63541,
+      "sha256": "c193b06dab87f9cfacafa784fe9ac73a0a24fca2d123a7f0521929c89f1682f2"
+    },
+    {
+      "name": "knowledge_atoms.csv",
+      "bytes": 6346139,
+      "sha256": "cd214a7c0673818b712a63bbcdaea22292a771bce2f6c6bdeae4af33112f94c5"
+    },
+    {
+      "name": "knowledge_atoms.jsonl",
+      "bytes": 22993083,
+      "sha256": "656e4dadd14ee44a8c755d4486c44d5c5723380cb0ad2eadb41ac8b89f608be2"
+    },
+    {
+      "name": "ontology.json",
+      "bytes": 14836,
+      "sha256": "69dec78442d3fdc8334f5fd19feec5ffa92e0e282290227c0e857efcdc689fa2"
+    },
+    {
+      "name": "stats.json",
+      "bytes": 2238,
+      "sha256": "ce8282ef58dae1af442a75a813d2416dc2e54bbcb5718e0d302844005a7007aa"
+    },
+    {
+      "name": "utopia_export.ttl",
+      "bytes": 22085308,
+      "sha256": "9a29c7e77e71681fb09691d09da829a79ad1e0f552d94e5cfeafaac4e68ff842"
+    }
+  ],
+  "source_versions": {
+    "MedlinePlus": "XML 2026-12-15",
+    "HPO": "v2026-12-09 (hp.obo)",
+    "USDA FoodData Central": "Foundation Foods 2026-10 (CSV 2026-10-29)",
+    "国家卫健委标准": "国卫通〔2026〕2号（WS/T 875/876/877/878/887/888/889-2026，2026-09-01 实施）",
+    "ClinicalTrials.gov": "API v2 快照 2026-12-15"
+  },
+  "license_note": "来源许可各不相同，详见 DATASET_CARD.md；所有知识原子 review_status=pending，正式临床使用前需专业复核。"
+}

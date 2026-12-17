@@ -363,6 +363,7 @@ export function Dropdown({
   icon,
   menuLabel,
   footer,
+  disabled,
 }: {
   value: string;
   options: DropdownOption[];
@@ -376,6 +377,7 @@ export function Dropdown({
   menuLabel?: string;
   /** 弹层底部固定操作区（点击后弹层关闭） */
   footer?: ReactNode;
+  disabled?: boolean;
 }) {
   const current = options.find((o) => o.value === value);
   return (
@@ -384,6 +386,7 @@ export function Dropdown({
         <button
           type="button"
           title={menuLabel}
+          disabled={disabled}
           className={cn(
             FIELD_SHELL,
             /* **调用方给了宽度就不塞 `w-full`**：这里的 `cn` 只是把类拼起来，
@@ -391,6 +394,7 @@ export function Dropdown({
                不看写的顺序——`className="w-40"` 曾经完全不起作用 */
             className?.includes("w-") ? null : "w-full",
             "justify-between gap-2 text-left",
+            "disabled:cursor-not-allowed disabled:opacity-50",
             size === "sm" ? "h-7 px-2.5 text-small" : "h-8 px-3 text-body",
             className,
           )}
@@ -978,7 +982,10 @@ export function Status({
 }) {
   return (
     <span
-      className={cn("inline-flex items-center gap-1.5 text-small text-ink-2", className)}
+      className={cn(
+        "inline-flex items-center gap-1.5 whitespace-nowrap text-small text-ink-2",
+        className,
+      )}
       title={title}
     >
       <span

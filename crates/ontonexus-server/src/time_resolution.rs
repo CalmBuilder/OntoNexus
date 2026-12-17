@@ -36,7 +36,7 @@ const BATCH: usize = 40;
 
 /// 一次解析的结果：世界轴上的位置与等级。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct Resolved {
+pub(crate) struct Resolved {
     from: Option<DateTime<Utc>>,
     from_p: Option<&'static str>,
     to: Option<DateTime<Utc>>,
@@ -411,7 +411,7 @@ fn context_at(context: &DocumentDating, now: Option<usize>) -> DocumentDating {
 /// 只收 `parse_time` 读到「日」或更细的：`YYYY-MM-DD` 与带 `Z` 或偏移的
 /// `YYYY-MM-DDTHH[:MM[:SS]]`。光杆的年、年月、以及任何读不动的字都回 `None`，
 /// 照旧走模型那条路——这一刀不替代码认时间词。
-fn stated_reading(text: &str, id: i64) -> Option<Interpretation> {
+pub(crate) fn stated_reading(text: &str, id: i64) -> Option<Interpretation> {
     let (t, precision) = ontonexus_extract::parse_time(text)?;
     use chrono::{Datelike, Timelike};
     let (granularity, hour, minute, second) = match precision {
@@ -447,7 +447,7 @@ fn stated_reading(text: &str, id: i64) -> Option<Interpretation> {
 }
 
 /// 一条陈述的起与止：`when` 给起（点与区间也给止），`ended` 给止。
-fn combine(when: Option<Resolved>, ended: Option<Resolved>) -> Resolved {
+pub(crate) fn combine(when: Option<Resolved>, ended: Option<Resolved>) -> Resolved {
     let mut r = when.unwrap_or(UNRESOLVED);
     if let Some(e) = ended {
         let to = e.to.or(e.from);
@@ -463,9 +463,100 @@ fn combine(when: Option<Resolved>, ended: Option<Resolved>) -> Resolved {
     r
 }
 
+/// 预览用的时间有效期：与导入提交时 `resolve_import_document` 对推送陈述的
+/// 无模型读法逐项一致（stated_reading + combine + 写入规则）。
+#[derive(Debug, Clone, Default)]
+pub(crate) struct PreviewTimeValidity {
+    pub from: Option<DateTime<Utc>>,
+    pub from_precision: Option<String>,
+    pub from_grade: Option<String>,
+    pub to: Option<DateTime<Utc>>,
+    pub to_precision: Option<String>,
+}
+
+pub(crate) struct PreviewTimeResult {
+    pub validity: PreviewTimeValidity,
+    pub when_unresolved: bool,
+    pub ended_unresolved: bool,
+}
+
+pub(crate) fn preview_time_validity(when: Option<&str>, ended: Option<&str>) -> PreviewTimeResult {
+    let clean = |s: Option<&str>| -> Option<String> {
+        s.map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_string)
+    };
+    let when_text = clean(when);
+    let ended_text = clean(ended);
+    let mut inters: Vec<Interpretation> = Vec::new();
+    let mut when_unresolved = false;
+    let mut ended_unresolved = false;
+    let when_id = when_text.as_ref().and_then(|text| {
+        if let Some(i) = stated_reading(text, 0) {
+            inters.push(i);
+            Some(0)
+        } else {
+            when_unresolved = true;
+            None
+        }
+    });
+    let ended_id = ended_text.as_ref().and_then(|text| {
+        if let Some(i) = stated_reading(text, 1) {
+            inters.push(i);
+            Some(1)
+        } else {
+            ended_unresolved = true;
+            None
+        }
+    });
+    let computed = resolve_interpretations(&inters, |_| DocumentDating::default());
+    let when_res = when_text.as_ref().map(|_| {
+        when_id
+            .and_then(|id| computed.get(&id).copied())
+            .unwrap_or(UNRESOLVED)
+    });
+    let ended_res = ended_text.as_ref().map(|_| {
+        ended_id
+            .and_then(|id| computed.get(&id).copied())
+            .unwrap_or(UNRESOLVED)
+    });
+    let r = combine(when_res, ended_res);
+    let grade = when_res.map(|w| w.grade);
+    let placed = r.from.is_some() || r.to.is_some() || r.to_p.is_some();
+    let validity = if !placed && grade != Some("C") {
+        PreviewTimeValidity::default()
+    } else {
+        PreviewTimeValidity {
+            from: r.from,
+            from_precision: r.from_p.map(str::to_string),
+            from_grade: grade.map(str::to_string),
+            to: r.to,
+            to_precision: r.to_p.map(str::to_string),
+        }
+    };
+    PreviewTimeResult {
+        validity,
+        when_unresolved,
+        ended_unresolved,
+    }
+}
+
 /// 解析一篇文档的全部时间提及（任务 `resolve_time`）。幂等：再跑一次覆盖上一次的结果，
 /// 所以锚点晚到（改了文档日期、后一块给了期间）时重排一次即可（决定 4 的第一步）
 pub async fn resolve_document(state: &AppState, document_id: Uuid) -> anyhow::Result<()> {
+    resolve_document_inner(state, document_id, false).await
+}
+
+/// Import-mode time resolution: forced no-model path for statements documents.
+pub async fn resolve_import_document(state: &AppState, document_id: Uuid) -> anyhow::Result<()> {
+    resolve_document_inner(state, document_id, true).await
+}
+
+async fn resolve_document_inner(
+    state: &AppState,
+    document_id: Uuid,
+    import_mode: bool,
+) -> anyhow::Result<()> {
     let pool = &state.pool;
     let doc = ontonexus_store::documents::get(pool, document_id).await?;
     if doc.deleted_at.is_some() {
@@ -473,13 +564,18 @@ pub async fn resolve_document(state: &AppState, document_id: Uuid) -> anyhow::Re
     }
     let kb = ontonexus_store::kbs::get(pool, doc.kb_id).await?;
     let settings = ontonexus_store::settings::get(pool, kb.workspace_id).await?;
-    let client = settings.as_ref().and_then(llm_util::chat_client);
+    let client = if import_mode {
+        None
+    } else {
+        settings.as_ref().and_then(llm_util::chat_client)
+    };
     // 推送来的陈述（0054）：`when` / `ended` 写的完整日期或带区时刻由代码直接读（#1089），
     // 没有对话模型也照常解；别的文档照旧——没有对话模型，这一步就没有替它读字的人
-    let pushed = crate::pipeline::source_kind(state, doc.source_id)
-        .await?
-        .as_deref()
-        == Some("statements");
+    let pushed = import_mode
+        || crate::pipeline::source_kind(state, doc.source_id)
+            .await?
+            .as_deref()
+            == Some("statements");
     if !pushed && client.is_none() {
         anyhow::bail!("Chat model not configured; cannot resolve time");
     }

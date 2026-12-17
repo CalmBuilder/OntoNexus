@@ -1,0 +1,293 @@
+@prefix : <https://utopia.bi/kangyang/ontology#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://utopia.bi/kangyang/ontology> a owl:Ontology ;
+  rdfs:label "康养轻量级知识图谱本体"@zh ;
+  rdfs:comment "面向老年健康风险评估与个性化康养方案生成的轻量级领域本体。"@zh .
+
+:disease a owl:Class ;
+  rdfs:label "疾病"@zh ;
+  rdfs:comment "老年常见慢性疾病、老年综合征及不良健康结局。"@zh .
+
+:symptom a owl:Class ;
+  rdfs:label "症状"@zh ;
+  rdfs:comment "症状、体征及 HPO 标准异常表型术语。"@zh .
+
+:risk_factor a owl:Class ;
+  rdfs:label "风险因素"@zh ;
+  rdfs:comment "使疾病或不良健康结局风险升高的行为、环境、生理与社会因素。"@zh .
+
+:health_indicator a owl:Class ;
+  rdfs:label "健康指标"@zh ;
+  rdfs:comment "用于健康风险评估的生理、生化、功能与量表指标。"@zh .
+
+:food a owl:Class ;
+  rdfs:label "食物"@zh ;
+  rdfs:comment "常见食物实体（对应 USDA FoodData Central FDC 编号）。"@zh .
+
+:nutrient a owl:Class ;
+  rdfs:label "营养素"@zh ;
+  rdfs:comment "食物营养素实体。"@zh .
+
+:exercise a owl:Class ;
+  rdfs:label "运动方式"@zh ;
+  rdfs:comment "运动、康复训练与物理活动方式。"@zh .
+
+:intervention a owl:Class ;
+  rdfs:label "干预措施"@zh ;
+  rdfs:comment "膳食、生活方式、护理、心理、用药与健康教育干预措施。"@zh .
+
+:population a owl:Class ;
+  rdfs:label "人群"@zh ;
+  rdfs:comment "老年人群及特定健康风险/慢病亚人群。"@zh .
+
+:contraindication a owl:Class ;
+  rdfs:label "禁忌条件"@zh ;
+  rdfs:comment "干预、运动、食物或评估方法的禁忌条件。"@zh .
+
+:health_goal a owl:Class ;
+  rdfs:label "健康目标"@zh ;
+  rdfs:comment "个性化康养方案的健康管理目标。"@zh .
+
+:assessment_method a owl:Class ;
+  rdfs:label "评估方法"@zh ;
+  rdfs:comment "老年综合评估、筛查、量表与检查方法。"@zh .
+
+:knowledge_atom a owl:Class ;
+  rdfs:label "知识原子"@zh ;
+  rdfs:comment "具有独立业务语义、可检索可推理的康养知识原子（逻辑类）。"@zh .
+
+:evidence a owl:Class ;
+  rdfs:label "证据来源"@zh ;
+  rdfs:comment "指南、标准、文献、数据库与临床试验等证据来源（逻辑类）。"@zh .
+
+:HAS_SYMPTOM a owl:ObjectProperty ;
+  rdfs:label "常见表现"@zh ;
+  rdfs:domain :disease ;
+  rdfs:range :symptom ;
+  rdfs:comment "某种老年慢性疾病或健康问题常见的症状、体征或异常表型。"@zh .
+
+:IS_A a owl:ObjectProperty, owl:TransitiveProperty ;
+  rdfs:label "属于"@zh ;
+  rdfs:domain :symptom ;
+  rdfs:range :symptom ;
+  rdfs:comment "HPO 表型术语之间的上下位层级关系。"@zh .
+
+:ASSOCIATED_WITH a owl:ObjectProperty ;
+  rdfs:label "与…相关"@zh ;
+  rdfs:domain :risk_factor ;
+  rdfs:domain :symptom ;
+  rdfs:domain :health_indicator ;
+  rdfs:domain :disease ;
+  rdfs:domain :population ;
+  rdfs:range :disease ;
+  rdfs:range :symptom ;
+  rdfs:comment "流行病学或临床观察中的统计关联，不等同于因果。"@zh .
+
+:INCREASES_RISK_OF a owl:ObjectProperty ;
+  rdfs:label "增加风险"@zh ;
+  rdfs:domain :risk_factor ;
+  rdfs:domain :symptom ;
+  rdfs:domain :health_indicator ;
+  rdfs:domain :disease ;
+  rdfs:domain :population ;
+  rdfs:range :disease ;
+  rdfs:range :symptom ;
+  rdfs:comment "有证据支持的风险因素使不良健康结局发生风险升高。"@zh .
+
+:CAUSES a owl:ObjectProperty ;
+  rdfs:label "可导致"@zh ;
+  rdfs:domain :risk_factor ;
+  rdfs:domain :disease ;
+  rdfs:range :disease ;
+  rdfs:range :symptom ;
+  rdfs:comment "有证据支持的因果作用，须与单纯统计关联区分。"@zh .
+
+:PREDICTS a owl:ObjectProperty ;
+  rdfs:label "提示风险"@zh ;
+  rdfs:domain :health_indicator ;
+  rdfs:domain :symptom ;
+  rdfs:range :disease ;
+  rdfs:range :symptom ;
+  rdfs:comment "健康指标异常或特定表型提示某种疾病风险，用于风险评估。"@zh .
+
+:MEASURED_BY a owl:ObjectProperty ;
+  rdfs:label "通过…测量"@zh ;
+  rdfs:domain :health_indicator ;
+  rdfs:range :assessment_method ;
+  rdfs:comment "健康指标的测量或检查方法。"@zh .
+
+:ASSESSED_BY a owl:ObjectProperty ;
+  rdfs:label "通过…评估"@zh ;
+  rdfs:domain :disease ;
+  rdfs:domain :symptom ;
+  rdfs:domain :risk_factor ;
+  rdfs:range :assessment_method ;
+  rdfs:comment "疾病、症状或风险因素的标准评估方法。"@zh .
+
+:USED_TO_ASSESS a owl:ObjectProperty ;
+  rdfs:label "用于评估"@zh ;
+  rdfs:domain :assessment_method ;
+  rdfs:range :disease ;
+  rdfs:range :symptom ;
+  rdfs:range :risk_factor ;
+  rdfs:range :health_indicator ;
+  rdfs:range :population ;
+  rdfs:comment "评估方法或量表用于评估的对象。"@zh .
+
+:CONTAINS a owl:ObjectProperty ;
+  rdfs:label "含有"@zh ;
+  rdfs:domain :food ;
+  rdfs:range :nutrient ;
+  rdfs:comment "食物中营养素含量，含量与单位以限定属性记录（每100克）。"@zh .
+
+:SUPPORTS a owl:ObjectProperty ;
+  rdfs:label "促进或维持"@zh ;
+  rdfs:domain :nutrient ;
+  rdfs:domain :food ;
+  rdfs:range :health_goal ;
+  rdfs:range :health_indicator ;
+  rdfs:range :disease ;
+  rdfs:comment "营养素或食物对生理功能、健康目标或疾病预防的支持作用。"@zh .
+
+:AFFECTS a owl:ObjectProperty ;
+  rdfs:label "影响"@zh ;
+  rdfs:domain :food ;
+  rdfs:domain :nutrient ;
+  rdfs:domain :risk_factor ;
+  rdfs:domain :intervention ;
+  rdfs:domain :exercise ;
+  rdfs:range :health_indicator ;
+  rdfs:comment "膳食、营养、风险因素或干预对健康指标的影响，方向记在限定属性中。"@zh .
+
+:REDUCES_RISK_OF a owl:ObjectProperty ;
+  rdfs:label "降低风险"@zh ;
+  rdfs:domain :intervention ;
+  rdfs:domain :exercise ;
+  rdfs:domain :food ;
+  rdfs:domain :nutrient ;
+  rdfs:range :disease ;
+  rdfs:range :symptom ;
+  rdfs:range :risk_factor ;
+  rdfs:comment "有证据支持的干预措施、运动或营养因素降低疾病或不良结局风险。"@zh .
+
+:PREVENTS a owl:ObjectProperty ;
+  rdfs:label "预防"@zh ;
+  rdfs:domain :intervention ;
+  rdfs:domain :exercise ;
+  rdfs:domain :food ;
+  rdfs:domain :nutrient ;
+  rdfs:domain :assessment_method ;
+  rdfs:range :disease ;
+  rdfs:range :symptom ;
+  rdfs:range :risk_factor ;
+  rdfs:comment "指南、标准或研究证据推荐的疾病与风险预防措施。"@zh .
+
+:IMPROVES a owl:ObjectProperty ;
+  rdfs:label "改善"@zh ;
+  rdfs:domain :exercise ;
+  rdfs:domain :intervention ;
+  rdfs:domain :nutrient ;
+  rdfs:domain :food ;
+  rdfs:range :symptom ;
+  rdfs:range :health_indicator ;
+  rdfs:range :health_goal ;
+  rdfs:range :disease ;
+  rdfs:range :risk_factor ;
+  rdfs:comment "干预、运动或营养措施改善症状、指标、功能状态或疾病结局。"@zh .
+
+:DELAYS_PROGRESSION a owl:ObjectProperty ;
+  rdfs:label "延缓进展"@zh ;
+  rdfs:domain :intervention ;
+  rdfs:domain :exercise ;
+  rdfs:range :disease ;
+  rdfs:range :symptom ;
+  rdfs:comment "干预或运动延缓慢性疾病或功能衰退的进展。"@zh .
+
+:MANAGES a owl:ObjectProperty ;
+  rdfs:label "辅助管理"@zh ;
+  rdfs:domain :intervention ;
+  rdfs:domain :exercise ;
+  rdfs:domain :food ;
+  rdfs:domain :assessment_method ;
+  rdfs:range :disease ;
+  rdfs:range :symptom ;
+  rdfs:range :risk_factor ;
+  rdfs:comment "用于慢病管理、症状管理或风险因素管理的措施。"@zh .
+
+:ACHIEVES a owl:ObjectProperty ;
+  rdfs:label "有助于实现"@zh ;
+  rdfs:domain :intervention ;
+  rdfs:domain :exercise ;
+  rdfs:domain :nutrient ;
+  rdfs:domain :food ;
+  rdfs:domain :assessment_method ;
+  rdfs:range :health_goal ;
+  rdfs:comment "措施或营养素对健康目标的促进作用。"@zh .
+
+:RECOMMENDED_FOR a owl:ObjectProperty ;
+  rdfs:label "推荐用于"@zh ;
+  rdfs:domain :intervention ;
+  rdfs:domain :exercise ;
+  rdfs:domain :food ;
+  rdfs:domain :nutrient ;
+  rdfs:domain :assessment_method ;
+  rdfs:range :population ;
+  rdfs:comment "指南、标准或专业知识推荐适用的人群。"@zh .
+
+:APPLICABLE_TO a owl:ObjectProperty ;
+  rdfs:label "适用于"@zh ;
+  rdfs:domain :intervention ;
+  rdfs:domain :exercise ;
+  rdfs:domain :food ;
+  rdfs:domain :assessment_method ;
+  rdfs:range :population ;
+  rdfs:comment "干预、运动或评估方法适用的人群范围。"@zh .
+
+:REQUIRES_ASSESSMENT a owl:ObjectProperty ;
+  rdfs:label "需先评估"@zh ;
+  rdfs:domain :intervention ;
+  rdfs:domain :exercise ;
+  rdfs:range :assessment_method ;
+  rdfs:comment "实施干预或运动前应先完成的评估。"@zh .
+
+:HAS_CONTRAINDICATION a owl:ObjectProperty ;
+  rdfs:label "存在禁忌"@zh ;
+  rdfs:domain :intervention ;
+  rdfs:domain :exercise ;
+  rdfs:domain :food ;
+  rdfs:domain :nutrient ;
+  rdfs:domain :assessment_method ;
+  rdfs:range :contraindication ;
+  rdfs:comment "干预、运动、食物或营养素存在明确禁忌条件。"@zh .
+
+:CONTRAINDICATED_FOR a owl:ObjectProperty ;
+  rdfs:label "禁忌用于"@zh ;
+  rdfs:domain :intervention ;
+  rdfs:domain :exercise ;
+  rdfs:domain :food ;
+  rdfs:domain :nutrient ;
+  rdfs:domain :assessment_method ;
+  rdfs:range :population ;
+  rdfs:comment "特定人群不宜使用该干预、运动、食物或评估方法。"@zh .
+
+:HAS_HEALTH_GOAL a owl:ObjectProperty ;
+  rdfs:label "管理目标"@zh ;
+  rdfs:domain :disease ;
+  rdfs:range :health_goal ;
+  rdfs:comment "慢性疾病或老年健康问题的健康管理目标。"@zh .
+
+:knowledge_id a owl:DatatypeProperty ;
+  rdfs:label "知识编号"@zh ;
+  rdfs:range xsd:string ;
+  rdfs:domain :knowledge_atom ;
+  rdfs:comment "知识原子唯一编号"@zh .
+
+:evidence_locator a owl:DatatypeProperty ;
+  rdfs:label "证据位置"@zh ;
+  rdfs:range xsd:string ;
+  rdfs:domain :knowledge_atom ;
+  rdfs:comment "来源中的定位信息"@zh .

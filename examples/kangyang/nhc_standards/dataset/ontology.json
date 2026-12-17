@@ -1,0 +1,420 @@
+{
+  "classes": [
+    {
+      "key": "standard",
+      "label": "标准",
+      "description": "国家卫生健康委员会发布的老年健康卫生行业标准。"
+    },
+    {
+      "key": "organization",
+      "label": "机构与团队",
+      "description": "标准适用或服务提供的医疗机构、基层机构、养老/医养结合机构及多学科团队。"
+    },
+    {
+      "key": "service",
+      "label": "服务项目",
+      "description": "标准规定的老年健康管理、评估、照护与支持服务项目。"
+    },
+    {
+      "key": "health_education",
+      "label": "健康教育主题",
+      "description": "标准规定的健康教育内容主题。"
+    },
+    {
+      "key": "management_requirement",
+      "label": "管理要求",
+      "description": "标准规定的机构、人员、设备、流程与质量安全管理要求。"
+    },
+    {
+      "key": "disease",
+      "label": "疾病",
+      "description": "老年常见慢性疾病与健康问题。"
+    },
+    {
+      "key": "symptom",
+      "label": "症状",
+      "description": "症状与异常表现。"
+    },
+    {
+      "key": "risk_factor",
+      "label": "风险因素",
+      "description": "健康风险因素。"
+    },
+    {
+      "key": "health_indicator",
+      "label": "健康指标",
+      "description": "健康评估指标。"
+    },
+    {
+      "key": "population",
+      "label": "人群",
+      "description": "老年人群及重点人群。"
+    },
+    {
+      "key": "assessment_method",
+      "label": "评估方法",
+      "description": "老年综合评估、筛查、量表与检查方法。"
+    },
+    {
+      "key": "intervention",
+      "label": "干预措施",
+      "description": "干预、健康教育、服务与管理措施。"
+    },
+    {
+      "key": "exercise",
+      "label": "运动方式",
+      "description": "运动与康复训练方式。"
+    },
+    {
+      "key": "health_goal",
+      "label": "健康目标",
+      "description": "健康管理与服务目标。"
+    },
+    {
+      "key": "contraindication",
+      "label": "禁忌条件",
+      "description": "干预/运动的禁忌与注意事项。"
+    }
+  ],
+  "relations": [
+    {
+      "key": "SETS_POPULATION",
+      "label": "适用人群",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "fact",
+      "domains": [
+        "standard"
+      ],
+      "ranges": [
+        "population"
+      ],
+      "description": "标准适用或重点覆盖的老年人群。"
+    },
+    {
+      "key": "SETS_ASSESSMENT",
+      "label": "规定评估方法",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "fact",
+      "domains": [
+        "standard"
+      ],
+      "ranges": [
+        "assessment_method"
+      ],
+      "description": "标准规定的老年健康评估、筛查与检查方法。"
+    },
+    {
+      "key": "SETS_INTERVENTION",
+      "label": "规定干预措施",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "recommendation",
+      "domains": [
+        "standard"
+      ],
+      "ranges": [
+        "intervention",
+        "exercise"
+      ],
+      "description": "标准规定的干预、康复与健康管理措施。"
+    },
+    {
+      "key": "SETS_SERVICE",
+      "label": "规定服务项目",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "fact",
+      "domains": [
+        "standard"
+      ],
+      "ranges": [
+        "service"
+      ],
+      "description": "标准规定的服务项目。"
+    },
+    {
+      "key": "SETS_EDUCATION",
+      "label": "规定健康教育内容",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "recommendation",
+      "domains": [
+        "standard"
+      ],
+      "ranges": [
+        "health_education"
+      ],
+      "description": "标准规定的健康教育内容主题。"
+    },
+    {
+      "key": "SETS_REQUIREMENT",
+      "label": "规定管理要求",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "recommendation",
+      "domains": [
+        "standard"
+      ],
+      "ranges": [
+        "management_requirement"
+      ],
+      "description": "标准规定的机构、人员、设备、流程与质量管理要求。"
+    },
+    {
+      "key": "SETS_GOAL",
+      "label": "规定健康目标",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "fact",
+      "domains": [
+        "standard"
+      ],
+      "ranges": [
+        "health_goal"
+      ],
+      "description": "标准指向的健康管理目标。"
+    },
+    {
+      "key": "APPLIES_TO_ORGANIZATION",
+      "label": "适用机构",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "fact",
+      "domains": [
+        "standard"
+      ],
+      "ranges": [
+        "organization"
+      ],
+      "description": "标准适用的服务提供机构或团队。"
+    },
+    {
+      "key": "USED_TO_ASSESS",
+      "label": "用于评估",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "fact",
+      "domains": [
+        "assessment_method"
+      ],
+      "ranges": [
+        "disease",
+        "symptom",
+        "risk_factor",
+        "health_indicator",
+        "population"
+      ],
+      "description": "评估方法用于评估的疾病、症状、指标或人群。"
+    },
+    {
+      "key": "APPLICABLE_TO",
+      "label": "适用于",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "recommendation",
+      "domains": [
+        "assessment_method",
+        "service",
+        "health_education",
+        "intervention",
+        "exercise"
+      ],
+      "ranges": [
+        "population"
+      ],
+      "description": "评估、服务或干预适用的人群。"
+    },
+    {
+      "key": "RECOMMENDED_FOR",
+      "label": "推荐用于",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "recommendation",
+      "domains": [
+        "intervention",
+        "exercise",
+        "assessment_method",
+        "service",
+        "health_education"
+      ],
+      "ranges": [
+        "population"
+      ],
+      "description": "推荐用于的人群。"
+    },
+    {
+      "key": "REDUCES_RISK_OF",
+      "label": "降低风险",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "causal",
+      "domains": [
+        "intervention",
+        "exercise",
+        "service",
+        "health_education"
+      ],
+      "ranges": [
+        "disease",
+        "symptom",
+        "risk_factor"
+      ],
+      "description": "有证据支持的干预/服务降低疾病或不良结局风险。"
+    },
+    {
+      "key": "PREVENTS",
+      "label": "预防",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "recommendation",
+      "domains": [
+        "intervention",
+        "exercise",
+        "health_education",
+        "service"
+      ],
+      "ranges": [
+        "disease",
+        "symptom",
+        "risk_factor"
+      ],
+      "description": "预防疾病、症状或风险因素。"
+    },
+    {
+      "key": "IMPROVES",
+      "label": "改善",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "causal",
+      "domains": [
+        "intervention",
+        "exercise",
+        "service",
+        "health_education"
+      ],
+      "ranges": [
+        "symptom",
+        "health_indicator",
+        "health_goal",
+        "disease",
+        "risk_factor"
+      ],
+      "description": "改善症状、指标、功能或疾病结局。"
+    },
+    {
+      "key": "ACHIEVES",
+      "label": "有助于实现",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "causal",
+      "domains": [
+        "intervention",
+        "exercise",
+        "assessment_method",
+        "service",
+        "health_education"
+      ],
+      "ranges": [
+        "health_goal"
+      ],
+      "description": "有助于实现健康目标。"
+    },
+    {
+      "key": "REQUIRES_ASSESSMENT",
+      "label": "需先评估",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "recommendation",
+      "domains": [
+        "intervention",
+        "exercise",
+        "service"
+      ],
+      "ranges": [
+        "assessment_method"
+      ],
+      "description": "实施干预或服务前需完成的评估。"
+    },
+    {
+      "key": "HAS_CONTRAINDICATION",
+      "label": "存在禁忌",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "fact",
+      "domains": [
+        "intervention",
+        "exercise",
+        "service"
+      ],
+      "ranges": [
+        "contraindication"
+      ],
+      "description": "存在明确禁忌或注意事项。"
+    },
+    {
+      "key": "MANAGES",
+      "label": "辅助管理",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "recommendation",
+      "domains": [
+        "intervention",
+        "exercise",
+        "service",
+        "health_education"
+      ],
+      "ranges": [
+        "disease",
+        "symptom",
+        "risk_factor"
+      ],
+      "description": "用于疾病、症状或风险因素管理。"
+    },
+    {
+      "key": "DELIVERED_BY",
+      "label": "由…提供",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "fact",
+      "domains": [
+        "service",
+        "health_education"
+      ],
+      "ranges": [
+        "organization"
+      ],
+      "description": "服务或健康教育的提供机构/团队。"
+    },
+    {
+      "key": "EDUCATION_FOR",
+      "label": "教育对象",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "fact",
+      "domains": [
+        "health_education"
+      ],
+      "ranges": [
+        "population"
+      ],
+      "description": "健康教育的对象人群。"
+    },
+    {
+      "key": "APPLIES_TO_ORG",
+      "label": "要求适用机构",
+      "kind": "relation",
+      "temporal": "eternal",
+      "relation_category": "fact",
+      "domains": [
+        "management_requirement"
+      ],
+      "ranges": [
+        "organization"
+      ],
+      "description": "管理要求适用的机构。"
+    }
+  ],
+  "attributes": []
+}

@@ -1,0 +1,27 @@
+{
+  "classes": [
+    {
+      "key": "food",
+      "label": "食物"
+    },
+    {
+      "key": "symptom",
+      "label": "症状"
+    }
+  ],
+  "relations": [
+    {
+      "key": "has_symptom",
+      "label": "常见表现",
+      "kind": "relation",
+      "temporal": "eternal",
+      "domains": [
+        "food"
+      ],
+      "ranges": [
+        "symptom"
+      ]
+    }
+  ],
+  "attributes": []
+}

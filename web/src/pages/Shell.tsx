@@ -14,6 +14,7 @@ import {
   Search as SearchIcon,
   Settings as SettingsIcon,
   Shapes,
+  Upload,
   Waypoints,
 } from "lucide-react";
 import { api, ApiError } from "../api";
@@ -34,6 +35,7 @@ const TABS = [
   { to: "/kb/$kbId/search", label: S.nav.search, Icon: SearchIcon },
   { to: "/kb/$kbId/chat", label: S.nav.ask, Icon: MessagesSquare },
   { to: "/kb/$kbId/library", label: S.nav.library, Icon: LibraryIcon },
+  { to: "/kb/$kbId/import", label: S.nav.import, Icon: Upload },
   { to: "/kb/$kbId/review", label: S.review.title, Icon: ListChecks },
   { to: "/kb/$kbId/ontology", label: S.ontology.title, Icon: Shapes },
   // 本体说「世界上有什么」，数据映射说「这个数在库里怎么算」——挨着放

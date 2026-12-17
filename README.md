@@ -57,6 +57,7 @@ Ontology-driven. Evidence-backed.
 ### 知识与数据接入
 
 - **多格式文档**：上传 PDF、DOCX、PPTX、XLSX、XLS、ODS、CSV、TSV、Markdown、HTML 或纯文本，自动识别历史编码。
+- **结构化数据集导入**：通过导入向导上传 JSON、JSONL、CSV、TSV、XLSX、XLS 或 ODS 多文件/多工作表，映射并预览校验后提交，无需模型即可写入本体、实体、关系/属性事实与业务规则；示例数据见 [`examples/kangyang/`](examples/kangyang/)。
 - **扫描件、图片与录音**：扫描件与图片可由 MinerU 服务或火山方舟视觉模型识别；录音由支持 `diarized_json` 的转写模型读取并标注说话人（视频文件暂不支持，请先提取音轨）。
 - **定时数据源**：网页、RSS、GitHub、Jira、Notion、WebDAV 与 S3 兼容存储按计划同步；其余来源通过 API 接入。
 - **混合检索与问答**：Tantivy 全文检索 + pgvector 向量检索，经 RRF 融合；回答流式输出并带可回到原文的引用。
@@ -180,7 +181,7 @@ flowchart LR
 ## 文档
 
 - [MCP 指南](web/src/docs/mcp.md) · [数据接入契约](web/src/docs/ingest.md)
-- [设计文档](docs/design/README.md) · [架构决策记录（ADR）](docs/decisions/README.md)
+- [设计文档](docs/design/README.md) · [架构决策记录（ADR）](docs/decisions/README.md) · [康养示例数据集](examples/kangyang/README.md)
 - [评测与基准说明](scripts/bench/README.md) · [公开测评语料](scripts/bench/corpora/README.md)
 - [品牌与商标资产](assets/brand/README.md)
 - [安全策略](SECURITY.zh-CN.md) · [贡献指南](CONTRIBUTING.zh-CN.md)

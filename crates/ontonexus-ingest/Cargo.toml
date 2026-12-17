@@ -5,6 +5,8 @@ edition.workspace = true
 
 [dependencies]
 anyhow.workspace = true
+serde.workspace = true
+sha2.workspace = true
 text-splitter.workspace = true
 tiktoken-rs.workspace = true
 pulldown-cmark.workspace = true

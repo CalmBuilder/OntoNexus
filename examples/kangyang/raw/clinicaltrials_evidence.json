@@ -1,0 +1,3501 @@
+{
+  "exercise_frailty": {
+    "query": "older adults frailty exercise",
+    "studies": [
+      {
+        "nct": "NCT05946109",
+        "title": "Effect of an Exercise Program for Frail Older Adults",
+        "status": "RECRUITING",
+        "conditions": [
+          "Frailty"
+        ],
+        "interventions": [
+          "ACTIVE-AGE@home"
+        ]
+      },
+      {
+        "nct": "NCT07002333",
+        "title": "Investigation of Respiratory Muscle Sarcopenia in Adults Diagnosed With Diabetes",
+        "status": "NOT_YET_RECRUITING",
+        "conditions": [
+          "Diabetes",
+          "Diabetes Mellitus",
+          "Sarcopenia",
+          "Atrophy"
+        ],
+        "interventions": []
+      },
+      {
+        "nct": "NCT07663955",
+        "title": "The SHAPE Project (Hospital System for Physical Activity and Active Participation) After Hospitalized Decompensation of Respiratory Chronic Diseases",
+        "status": "NOT_YET_RECRUITING",
+        "conditions": [
+          "Frailty",
+          "Sarcopenia",
+          "Hospital Discharge",
+          "Physical Activity",
+          "Acute Exacerbation Chronic Pulmonary Disease"
+        ],
+        "interventions": [
+          "Hospital System for Physical Activity and Active Participation"
+        ]
+      },
+      {
+        "nct": "NCT02141126",
+        "title": "Lower Limb Resistance Training in Older Inpatients",
+        "status": "COMPLETED",
+        "conditions": [
+          "Muscle Weakness"
+        ],
+        "interventions": [
+          "Resistance training",
+          "Usual care"
+        ]
+      },
+      {
+        "nct": "NCT05192408",
+        "title": "Multi-component Intervention for Reducing Fear of Falling in Community-dwelling Older Adults",
+        "status": "UNKNOWN",
+        "conditions": [
+          "Fear of Falling"
+        ],
+        "interventions": [
+          "Multi-component intervention",
+          "Usual Care"
+        ]
+      },
+      {
+        "nct": "NCT07740031",
+        "title": "Development of a Frailty Risk Prediction Model and Preliminary Evaluation of a Risk-stratified Social Robot-assisted Intervention in Middle-aged and Older Spousal Caregivers",
+        "status": "NOT_YET_RECRUITING",
+        "conditions": [
+          "Frailty"
+        ],
+        "interventions": [
+          "Virtual social robot-assisted intervention",
+          "Wait-list control group"
+        ]
+      },
+      {
+        "nct": "NCT06654206",
+        "title": "Effects of a Strength Physical Exercise Program in Chronic Lymphocytic Leukemia Patients",
+        "status": "NOT_YET_RECRUITING",
+        "conditions": [
+          "Chronic Lymphocytic Leukemia",
+          "Exercise"
+        ],
+        "interventions": [
+          "Exercise",
+          "Home exercise"
+        ]
+      },
+      {
+        "nct": "NCT07421648",
+        "title": "BandPass: A Remote Monitoring System for Sarcopenia and Functional Decline Phase II Aim 4",
+        "status": "RECRUITING",
+        "conditions": [
+          "Sarcopenia",
+          "Frailty"
+        ],
+        "interventions": [
+          "BandPass System"
+        ]
+      }
+    ]
+  },
+  "tai_chi_falls": {
+    "query": "tai chi falls older adults balance",
+    "studies": [
+      {
+        "nct": "NCT01961037",
+        "title": "Translation of an Evidence-Based Fall-Prevention Program Into Rural West Virginia Churches",
+        "status": "COMPLETED",
+        "conditions": [
+          "Accidental Falls"
+        ],
+        "interventions": [
+          "Tai Chi: Moving for Better Balance"
+        ]
+      },
+      {
+        "nct": "NCT06918678",
+        "title": "Feasibility and Efficacy of A Remote Tai Chi Program in Older Adults",
+        "status": "COMPLETED",
+        "conditions": [
+          "Aging"
+        ],
+        "interventions": [
+          "Tai Chi intervention",
+          "Usual care condiition"
+        ]
+      },
+      {
+        "nct": "NCT07078565",
+        "title": "Tai Chi vs. Modified-Otago Exercises for Pain, Balance, and Motor Function in Diabetic Peripheral Neuropathy",
+        "status": "RECRUITING",
+        "conditions": [
+          "Diabetic Peripheral Neuropathy (DPN)",
+          "Type 2 Diabetes Mellitus (T2DM)"
+        ],
+        "interventions": [
+          "Modified-Otago Exercises",
+          "Tai Chi"
+        ]
+      },
+      {
+        "nct": "NCT06046911",
+        "title": "Effects of Tai Chi on Postural Balance and Quality of Life in the Elderly With Gait Disorder",
+        "status": "UNKNOWN",
+        "conditions": [
+          "Gait Disorder",
+          "Postural Balance"
+        ],
+        "interventions": [
+          "Tai Chi",
+          "Daily activity group"
+        ]
+      },
+      {
+        "nct": "NCT03807180",
+        "title": "Effects of Tai Chi in Patients With Ankylosing Spondylitis Receiving Anti-tumor Necrosis Factor Alpha Therapy",
+        "status": "COMPLETED",
+        "conditions": [
+          "Spondylitis, Ankylosing"
+        ],
+        "interventions": [
+          "Tai Chi (exercise)"
+        ]
+      },
+      {
+        "nct": "NCT07369440",
+        "title": "COMMUNITY-BASED POWER TRAINING IN FALLER AND NON-FALLER OLDER ADULTS: A FEASIBILITY AND FALL RISK STUDY.",
+        "status": "RECRUITING",
+        "conditions": [
+          "Fall Prevention",
+          "Muscle Power Performance",
+          "Functional Mobility",
+          "Balance Control in Elderly"
+        ],
+        "interventions": [
+          "Multi-component exercise program focused on muscle power",
+          "Multi-component exercise program focused on traditional resistance training"
+        ]
+      },
+      {
+        "nct": "NCT03843333",
+        "title": "A Community Health Worker Program to Support Rural Older Adults",
+        "status": "COMPLETED",
+        "conditions": [
+          "Frail Elderly",
+          "Cognitive Impairment",
+          "Mobility Limitation",
+          "Depressive Symptoms"
+        ],
+        "interventions": [
+          "Tai Ji Quan: Moving for Better Balance",
+          "Behavioral Activation",
+          "Resource Navigation",
+          "Enhanced Usual Care"
+        ]
+      },
+      {
+        "nct": "NCT01635413",
+        "title": "Group Exercise Training for Functional Improvement After Treatment (The GET FIT Trial)",
+        "status": "COMPLETED",
+        "conditions": [
+          "Malignant Neoplasm",
+          "Postmenopausal"
+        ],
+        "interventions": [
+          "Exercise Intervention",
+          "Exercise Intervention",
+          "Exercise Intervention",
+          "Questionnaire Administration"
+        ]
+      }
+    ]
+  },
+  "resistance_sarcopenia": {
+    "query": "resistance training sarcopenia older adults",
+    "studies": [
+      {
+        "nct": "NCT06596304",
+        "title": "Comparing Vascular Responses to Resistance Exercise with and Without Blood Flow Restriction in Young and Older Adults",
+        "status": "UNKNOWN",
+        "conditions": [
+          "Ageing",
+          "Blood Flow Restriction"
+        ],
+        "interventions": [
+          "Low intensity-resistance training with lower limb blood flow restriction",
+          "High Intensity Resistance Training"
+        ]
+      },
+      {
+        "nct": "NCT03688932",
+        "title": "Effects of WBV Associated With IMT on Functionality",
+        "status": "COMPLETED",
+        "conditions": [
+          "Frail Elderly Syndrome"
+        ],
+        "interventions": [
+          "WBV + IMT",
+          "WBV + IMTsham",
+          "WBVsham + IMTsham"
+        ]
+      },
+      {
+        "nct": "NCT06100198",
+        "title": "The Effect of Nutrition and Exercise Program on the Health of Community-dwelling Older Adults",
+        "status": "UNKNOWN",
+        "conditions": [
+          "Healthy Aging",
+          "Nutrition, Healthy",
+          "Knowledge, Attitudes, Practice"
+        ],
+        "interventions": [
+          "nutrition and exercise program"
+        ]
+      },
+      {
+        "nct": "NCT03978572",
+        "title": "Dual-benefits of Aerobic and Resistance Training",
+        "status": "SUSPENDED",
+        "conditions": [
+          "Sarcopenia",
+          "Aging",
+          "Disability Physical"
+        ],
+        "interventions": [
+          "Resistance Training",
+          "Moderate-Intensity Continuous Cycling",
+          "High-Intensity Interval Cycling"
+        ]
+      },
+      {
+        "nct": "NCT06173271",
+        "title": "The Effect of a Multi-intervention Program and Protein Food Sources on Preventing and Mitigating Sarcopenia",
+        "status": "COMPLETED",
+        "conditions": [
+          "Sarcopenia",
+          "Dietary Exposure",
+          "Nutrition, Healthy",
+          "Bone Health",
+          "Muscle Function",
+          "Muscle Performance"
+        ],
+        "interventions": [
+          "multi-intervention program and protein foods supplementation"
+        ]
+      },
+      {
+        "nct": "NCT07394790",
+        "title": "Effectiveness of a Physical Exercise Prescription Program in Primary Care for Adults Aged 65 and Older: PREFIS-AP",
+        "status": "RECRUITING",
+        "conditions": [
+          "Older Adults (65 Years and Older)"
+        ],
+        "interventions": [
+          "Physical Exercise Prescription Program"
+        ]
+      },
+      {
+        "nct": "NCT05964920",
+        "title": "Does Human Skeletal Muscle Possess an Epigenetic Memory of Testosterone?",
+        "status": "COMPLETED",
+        "conditions": [
+          "Healthy Aging",
+          "Age-Related Sarcopenia",
+          "Testosterone Deficiency"
+        ],
+        "interventions": [
+          "Saline",
+          "Testosterone Undecanoate",
+          "Saline + Resistance exercise training",
+          "Testosterone Undecanoate + Resistance exercise training"
+        ]
+      },
+      {
+        "nct": "NCT02529917",
+        "title": "The Benefits of Hemp Protein Supplementation During Resistance Training",
+        "status": "COMPLETED",
+        "conditions": [
+          "Sarcopenia"
+        ],
+        "interventions": [
+          "Hemp powder",
+          "Soy Powder"
+        ]
+      }
+    ]
+  },
+  "protein_nutrition": {
+    "query": "protein supplementation malnutrition older adults",
+    "studies": [
+      {
+        "nct": "NCT07037498",
+        "title": "Effect of Moringa Royal Jelly on the Nutritional Status and Cognitive Level of Adolescent Girls",
+        "status": "ACTIVE_NOT_RECRUITING",
+        "conditions": [
+          "Undernutrition",
+          "Anemia",
+          "Stunting",
+          "Cognitive Function 1, Social"
+        ],
+        "interventions": [
+          "Moringa Oleifera"
+        ]
+      },
+      {
+        "nct": "NCT02656186",
+        "title": "Supplementation With Nutrients Modulating IGF-1 and Cytokines in Elderly People at Risk of Undernutrition",
+        "status": "COMPLETED",
+        "conditions": [
+          "Undernutrition"
+        ],
+        "interventions": [
+          "Pre-intervention",
+          "Liquid nutritional supplement"
+        ]
+      },
+      {
+        "nct": "NCT04038294",
+        "title": "PROTein to Enhance outComes of (Pre)Frail paTients Undergoing Cardiac Surgery",
+        "status": "UNKNOWN",
+        "conditions": [
+          "Frail Older Adult Syndrome",
+          "Nutrition Poor",
+          "Cardiovascular Morbidity"
+        ],
+        "interventions": [
+          "ISOlution protein supplement",
+          "Placebo Supplement"
+        ]
+      },
+      {
+        "nct": "NCT01937884",
+        "title": "Supplemental Parenteral Nutrition in Pediatric Respiratory Failure",
+        "status": "TERMINATED",
+        "conditions": [
+          "Acute Respiratory Failure With Hypoxia",
+          "Malnutrition"
+        ],
+        "interventions": [
+          "Parenteral Nutrition"
+        ]
+      },
+      {
+        "nct": "NCT06570174",
+        "title": "Oral Protein Supplements for Nutritional and Quality of Life Improvement After Pancreatic Resection in Elderly Patients",
+        "status": "COMPLETED",
+        "conditions": [
+          "Pancreatic Cancer",
+          "Cholangiocarcinoma",
+          "Intraductal Papillary Mucinous Neoplasm",
+          "Neuroendocrine Tumor",
+          "Solid Pseudopapillary Tumor"
+        ],
+        "interventions": [
+          "oral protein supplements",
+          "placebo"
+        ]
+      },
+      {
+        "nct": "NCT07027241",
+        "title": "Frailty Intervention in Postoperative Hip Fracture Inpatients",
+        "status": "NOT_YET_RECRUITING",
+        "conditions": [
+          "Hip Fractures (ICD-10 72.01-72.2)",
+          "Frailty at Older Adults",
+          "Strength Training",
+          "Resistance Training",
+          "Exercise Training",
+          "Protein Supplementation"
+        ],
+        "interventions": [
+          "Exercise Intervention",
+          "Usual Care",
+          "Nutritional Intervention"
+        ]
+      },
+      {
+        "nct": "NCT07284095",
+        "title": "Nutritional Intervention With Tenebrio Molitor Powder in Children With Chronic Malnutrition in the Democratic Republic of the Congo",
+        "status": "NOT_YET_RECRUITING",
+        "conditions": [
+          "Chronic Malnutrition",
+          "Stunting of Growth"
+        ],
+        "interventions": [
+          "Tenebrio Molitor powder",
+          "Control Group (Maize-Soy supplement)"
+        ]
+      },
+      {
+        "nct": "NCT05862363",
+        "title": "The Maternal EED Study",
+        "status": "RECRUITING",
+        "conditions": [
+          "Environmental Enteric Dysfunction (EED)",
+          "Malnutrition",
+          "Women of Reproductive Age",
+          "Gut Microbiota",
+          "Balanced Energy Protein (BEP)"
+        ],
+        "interventions": [
+          "Microbiota-directed balanced energy protein (MD-BEP)",
+          "Ready-to-use supplementary food-balanced energy protein (RUSF-BEP)",
+          "Esophagogastroduodenoscopy (EGD)",
+          "Counselling and follow-up"
+        ]
+      }
+    ]
+  },
+  "vitamin_d_fracture": {
+    "query": "vitamin D calcium fracture older adults",
+    "studies": [
+      {
+        "nct": "NCT07935915",
+        "title": "Bone Deterioration After Kidney Transplantation Assessed by DXA and HR-pQCT",
+        "status": "RECRUITING",
+        "conditions": [
+          "Kidney Transplantation",
+          "Bone Loss",
+          "Osteoporosis",
+          "Chronic Kidney Disease-Mineral and Bone Disorder (CKD-MBD)"
+        ],
+        "interventions": [
+          "DXA and HR-pQCT",
+          "Blood and urine sampling"
+        ]
+      },
+      {
+        "nct": "NCT04399291",
+        "title": "Vitamin D Status and Bone Health of Older Adults in Care Facilities",
+        "status": "SUSPENDED",
+        "conditions": [
+          "Vitamin D Status",
+          "Osteoporosis",
+          "Sarcopenia"
+        ],
+        "interventions": []
+      },
+      {
+        "nct": "NCT07486076",
+        "title": "OSTEOPOROSIS EDUCATION AND ITS IMPACT ON OSTEOPOROSIS HEALTH BELIEFS AND AWARENESS IN WOMEN AT RISK OF OSTEOPOROSIS",
+        "status": "ENROLLING_BY_INVITATION",
+        "conditions": [
+          "Health Belief Model-Based Osteoporosis Education Programme"
+        ],
+        "interventions": [
+          "Osteoporosis Education Based on the Health Belief Model"
+        ]
+      },
+      {
+        "nct": "NCT06643650",
+        "title": "Study to Document the Phenomenon of Vitamin D Deficiency and Its Added Value in Patients with Low-energy Osteoporotic Hip Fracture, in Daily Practice in Greece.",
+        "status": "UNKNOWN",
+        "conditions": [
+          "Vitamin D Deficiency",
+          "Osteoporosis",
+          "Bone Loss, Age-Related",
+          "Fracture of Hip"
+        ],
+        "interventions": [
+          "CHOLECALCIFEROL ORAL.SOL 25000 IU/2,5ML"
+        ]
+      },
+      {
+        "nct": "NCT05927623",
+        "title": "Multifaceted Intervention Using Telehealth to Reduce the Risk of Falls and Fractures in Older Men",
+        "status": "COMPLETED",
+        "conditions": [
+          "Osteoporosis",
+          "Osteoporotic Fractures",
+          "Osteoporosis, Age-Related",
+          "Muscle Loss",
+          "Men",
+          "Aging"
+        ],
+        "interventions": [
+          "Multifaceted Virtual Fracture Prevention Program",
+          "Attention Control"
+        ]
+      },
+      {
+        "nct": "NCT02007460",
+        "title": "The Influence of High Impact Exercise on Musculoskeletal Health in Older Men",
+        "status": "COMPLETED",
+        "conditions": [
+          "Bone Strength",
+          "Neuromuscular Function"
+        ],
+        "interventions": [
+          "Exercise"
+        ]
+      },
+      {
+        "nct": "NCT03747107",
+        "title": "Pharmacist and Data Driven Quality Improvement in Primary Care",
+        "status": "COMPLETED",
+        "conditions": [
+          "Medication Safety"
+        ],
+        "interventions": [
+          "P-DQIP"
+        ]
+      },
+      {
+        "nct": "NCT01807845",
+        "title": "Bioavailability of Vitamin D Encapsulated in Casein Micelles, Compared to Its Bioavailability in a Synthetic Emulsifier Currently Used for Supplementation and Enrichment.",
+        "status": "UNKNOWN",
+        "conditions": [
+          "Vitamin D Deficiency"
+        ],
+        "interventions": [
+          "enriched skimmilk with VD",
+          "Skimmilk enriched with VD wherein the VD will be emulsified using Tween 80",
+          "Placebo: un-enriched skimmilk."
+        ]
+      }
+    ]
+  },
+  "mediterranean_diet": {
+    "query": "Mediterranean diet cardiovascular older adults",
+    "studies": [
+      {
+        "nct": "NCT06988904",
+        "title": "ENERGY2MOB STUDY: OBESITY MANAGEMENT IN BERGUEDÀ",
+        "status": "NOT_YET_RECRUITING",
+        "conditions": [
+          "Mediterranean Diet",
+          "Overweight or Obese Adults",
+          "Exercise Therapy",
+          "Cardiovascular Diseases",
+          "Psychological Well Being"
+        ],
+        "interventions": [
+          "Energy2MOB"
+        ]
+      },
+      {
+        "nct": "NCT00405197",
+        "title": "MARIS Study; Mediterranean Approach to Reduce Insulin-Resistance Study",
+        "status": "COMPLETED",
+        "conditions": [
+          "Insulin Resistance",
+          "Metabolic Syndrome X",
+          "Dyslipidemia",
+          "Hypertension",
+          "Overweight"
+        ],
+        "interventions": [
+          "Isocaloric diet high in MUFA or Mediterranean diet"
+        ]
+      },
+      {
+        "nct": "NCT06361550",
+        "title": "Nutritional Status Assessment and Dietary Recommendations Program (VENREDI)",
+        "status": "RECRUITING",
+        "conditions": [
+          "Adherence to the Mediterranean Diet"
+        ],
+        "interventions": [
+          "VENREDI group",
+          "Health education"
+        ]
+      },
+      {
+        "nct": "NCT03129048",
+        "title": "Mediterranean Diet, Weight Loss, and Cognition in Obese Older Adults",
+        "status": "COMPLETED",
+        "conditions": [
+          "Cognition",
+          "Obese Older Adults",
+          "Mediterranean Diet"
+        ],
+        "interventions": [
+          "MedDiet"
+        ]
+      },
+      {
+        "nct": "NCT06287489",
+        "title": "Effects of Mediterranean Diet on Subjective Cognitive Decline",
+        "status": "COMPLETED",
+        "conditions": [
+          "Subjective Cognitive Decline"
+        ],
+        "interventions": [
+          "Mediterranean diet",
+          "Regular diet"
+        ]
+      },
+      {
+        "nct": "NCT07729007",
+        "title": "A Multicomponent Physical Activity Intervention for Older Adults",
+        "status": "COMPLETED",
+        "conditions": [
+          "Older Adults (65 Years and Older)",
+          "Inactive People",
+          "Fitness",
+          "Physical Activity"
+        ],
+        "interventions": [
+          "Exercise toolkit",
+          "Exercise toolkit plus specialist support"
+        ]
+      },
+      {
+        "nct": "NCT03136211",
+        "title": "Complex Multiple Risk Behavior Intervention in People Between 45 to 75 Years (EIRA Study)",
+        "status": "COMPLETED",
+        "conditions": [
+          "Health Behavior",
+          "Health Promotion",
+          "Primary Health Care",
+          "Implementation Research",
+          "Smoking Cessation",
+          "Mediterranean Diet",
+          "Physical Activity"
+        ],
+        "interventions": [
+          "EIRA intervention"
+        ]
+      },
+      {
+        "nct": "NCT03167489",
+        "title": "Lifestyle Intervention Plus Emotion Regulation Group Intervention Impact on Women's Cardiovascular Risk Reduction",
+        "status": "UNKNOWN",
+        "conditions": [
+          "Cardiovascular Diseases",
+          "Lifestyle Risk Reduction"
+        ],
+        "interventions": [
+          "Lifestyle Plus Emotional Regulation"
+        ]
+      }
+    ]
+  },
+  "dash_hypertension": {
+    "query": "DASH diet hypertension",
+    "studies": [
+      {
+        "nct": "NCT03256890",
+        "title": "Mindfulness-Based Blood Pressure Reduction: Stage 2a RCT",
+        "status": "COMPLETED",
+        "conditions": [
+          "Hypertension",
+          "Prehypertension"
+        ],
+        "interventions": [
+          "MB-BP Intervention",
+          "Enhanced Usual Care Control"
+        ]
+      },
+      {
+        "nct": "NCT01696097",
+        "title": "The Effects of Pork vs. Chicken/Fish in a DASH Diet on Blood Pressure Regulation in Middle Aged and Older Adults",
+        "status": "COMPLETED",
+        "conditions": [
+          "Hypertension",
+          "Dyslipidemias"
+        ],
+        "interventions": [
+          "DASH diet counseling"
+        ]
+      },
+      {
+        "nct": "NCT00939640",
+        "title": "Effects of the Dietary Approaches to Stop Hypertension(DASH) Sodium-restricted Diet in Diastolic Heart Failure",
+        "status": "COMPLETED",
+        "conditions": [
+          "Diastolic Heart Failure",
+          "Hypertensive Heart Disease"
+        ],
+        "interventions": [
+          "DASH/sodium-restricted diet (SRD)"
+        ]
+      },
+      {
+        "nct": "NCT02918513",
+        "title": "WILD 5 Wellness: A 90-Day Intervention (WILD = Wellness Interventions for Life's Demands)",
+        "status": "COMPLETED",
+        "conditions": [
+          "Chronic Pain",
+          "Stress, Psychological",
+          "Healthy"
+        ],
+        "interventions": [
+          "Wellness Element 1 - Exercise",
+          "Wellness Element 2 - Mindfulness",
+          "Wellness Element 3 - Sleep Hygiene",
+          "Wellness Element 4 - Social Connectedness",
+          "Wellness Element 5 - Nutrition",
+          "Wellness Element 6 - Wellness Exercises",
+          "Wellness Element 7 - Motivational Messages"
+        ]
+      },
+      {
+        "nct": "NCT04000971",
+        "title": "Coordinated, Collaborative, Comprehensive, Family-based, Integrated, Technology-enabled Stroke Care",
+        "status": "COMPLETED",
+        "conditions": [
+          "Stroke",
+          "Stroke, Ischemic",
+          "Stroke, Acute",
+          "Stroke Sequelae",
+          "Engagement, Patient",
+          "Stroke Hemorrhagic"
+        ],
+        "interventions": [
+          "Integrated Stroke Practice Unit",
+          "Comprehensive or Primary Stroke Center"
+        ]
+      },
+      {
+        "nct": "NCT03811197",
+        "title": "Efficacy of Diet and Hypnotic Suggestions or Telemedicine in Obesity Management",
+        "status": "COMPLETED",
+        "conditions": [
+          "Obesity",
+          "Weight Loss"
+        ],
+        "interventions": [
+          "Dietary counseling via face to face meeting",
+          "Telemedicine",
+          "Hypnotic Suggestions"
+        ]
+      },
+      {
+        "nct": "NCT05818423",
+        "title": "Brain Health Together: A Live-Streaming Group-Based Digital Program",
+        "status": "COMPLETED",
+        "conditions": [
+          "Mild Cognitive Impairment",
+          "Cognitive Decline",
+          "Cognitive Deterioration",
+          "Cognitive Deficits, Mild",
+          "Cognitive Impairment, Mild"
+        ],
+        "interventions": [
+          "Brain Health Academy",
+          "Brain Health Together",
+          "Maintain Brain Health Together"
+        ]
+      },
+      {
+        "nct": "NCT03774277",
+        "title": "Chickasaw Healthy Eating Environments Research Study",
+        "status": "COMPLETED",
+        "conditions": [
+          "Blood Pressure",
+          "Body Weight"
+        ],
+        "interventions": [
+          "Packed Promise for a Healthy Heart"
+        ]
+      }
+    ]
+  },
+  "cbt_insomnia": {
+    "query": "cognitive behavioral therapy insomnia older adults",
+    "studies": [
+      {
+        "nct": "NCT06119308",
+        "title": "Brief Cognitive Behavioral Therapy to Enhance Benzodiazepine Deprescribing",
+        "status": "COMPLETED",
+        "conditions": [
+          "Benzodiazepine Use",
+          "Insomnia",
+          "Anxiety"
+        ],
+        "interventions": [
+          "Benzodiazepine Medication Taper with Cognitive Behavioral Therapy"
+        ]
+      },
+      {
+        "nct": "NCT06301685",
+        "title": "Effectiveness of Lidocaine Injection on Stellate Ganglion in Pediatric Patients With Autism Spectrum Disorder",
+        "status": "UNKNOWN",
+        "conditions": [
+          "Autistic Disorder"
+        ],
+        "interventions": [
+          "Routine therapy",
+          "Injection",
+          "Lidocaine Hydrochloride"
+        ]
+      },
+      {
+        "nct": "NCT07222930",
+        "title": "Learning Amyloid and Tau Results",
+        "status": "ENROLLING_BY_INVITATION",
+        "conditions": [
+          "Alzheimer Disease"
+        ],
+        "interventions": [
+          "Disclose amyloid, tau results",
+          "Follow-up Assessments"
+        ]
+      },
+      {
+        "nct": "NCT06654206",
+        "title": "Effects of a Strength Physical Exercise Program in Chronic Lymphocytic Leukemia Patients",
+        "status": "NOT_YET_RECRUITING",
+        "conditions": [
+          "Chronic Lymphocytic Leukemia",
+          "Exercise"
+        ],
+        "interventions": [
+          "Exercise",
+          "Home exercise"
+        ]
+      },
+      {
+        "nct": "NCT03677726",
+        "title": "Improving Sleep Continuity Through Mindfulness Training for Better Cognitive Ageing.",
+        "status": "COMPLETED",
+        "conditions": [
+          "Sleep Initiation and Maintenance Disorders",
+          "Cognitive Aging"
+        ],
+        "interventions": [
+          "Mindfulness Based Therapy for Insomnia",
+          "Sleep Hygiene Education Exercise Program"
+        ]
+      },
+      {
+        "nct": "NCT03768544",
+        "title": "Self-help Guided by Lay Providers for Anxiety in Older Adults",
+        "status": "COMPLETED",
+        "conditions": [
+          "Generalized Anxiety Disorder"
+        ],
+        "interventions": [
+          "Self-help guided by a lay provider",
+          "Waiting list where participants wait for delayed treatment"
+        ]
+      },
+      {
+        "nct": "NCT05315986",
+        "title": "Exploration of Relationships Between Sleep, Gut Health and Cognition",
+        "status": "UNKNOWN",
+        "conditions": [
+          "Insomnia",
+          "Sleep Disturbance"
+        ],
+        "interventions": [
+          "Saffr'Inside; 30mg",
+          "Enhanced Sleep Education",
+          "Placebo food supplement"
+        ]
+      },
+      {
+        "nct": "NCT07036705",
+        "title": "Optimizing an Integrated Mind and Body Treatment for Insomnia: The SLEEPS Study 2",
+        "status": "RECRUITING",
+        "conditions": [
+          "Insomnia Disorder"
+        ],
+        "interventions": [
+          "Cognitive Behavioral Therapy for Insomnia (CBT-I)",
+          "Passive Body Heating (PBH)"
+        ]
+      }
+    ]
+  },
+  "cognitive_training": {
+    "query": "cognitive training mild cognitive impairment older adults",
+    "studies": [
+      {
+        "nct": "NCT06582316",
+        "title": "Digital Solution for Salutogenic Brain Health (DiSaB): A Pilot Protocol for Clinical Implementation",
+        "status": "UNKNOWN",
+        "conditions": [
+          "Chronic Condition"
+        ],
+        "interventions": [
+          "Brain Health Training Programme"
+        ]
+      },
+      {
+        "nct": "NCT06578325",
+        "title": "Effects of Thai Dance Meditation Exercise on Renal and Cerebrovascular Function in Elderly With Diabetic Kidney Disease",
+        "status": "COMPLETED",
+        "conditions": [
+          "Diabetic Kidney Disease"
+        ],
+        "interventions": [
+          "Thai dance meditation",
+          "No intervention"
+        ]
+      },
+      {
+        "nct": "NCT05856604",
+        "title": "Music Therapy for Older Adults With Cognitive Decline Living in Care Homes",
+        "status": "COMPLETED",
+        "conditions": [
+          "Cognitive Impairment",
+          "Cognitive Decline"
+        ],
+        "interventions": [
+          "Music Therapy",
+          "Storytelling"
+        ]
+      },
+      {
+        "nct": "NCT07441122",
+        "title": "Enhancing Attention in Elderly Using a Brain-Computer-Interface",
+        "status": "RECRUITING",
+        "conditions": [
+          "Mild Cognitive Impairment (MCI)"
+        ],
+        "interventions": [
+          "transcranial electrical stimulation",
+          "Mindfulness Meditation"
+        ]
+      },
+      {
+        "nct": "NCT05503641",
+        "title": "Cognitive and Psychomotor Stimulation in the Physical and Cognitive Function in the Functional Capacity of Older Adults",
+        "status": "COMPLETED",
+        "conditions": [
+          "Mild Cognitive Impairment"
+        ],
+        "interventions": [
+          "Cognitive and psychomotor stimulation"
+        ]
+      },
+      {
+        "nct": "NCT04724954",
+        "title": "Arm Motor Rehabilitation, Entertainment and Cognition System for the Elderly (Clinical Trial)",
+        "status": "COMPLETED",
+        "conditions": [
+          "Acute Stroke"
+        ],
+        "interventions": [
+          "Rehabilitation Therapy on Experimental Robotic Table and standard of care",
+          "Rehabilitation Therapy as part of Standard of Care (Control)"
+        ]
+      },
+      {
+        "nct": "NCT02681354",
+        "title": "Dual Task Training in Elderly Using the BioRescue",
+        "status": "COMPLETED",
+        "conditions": [
+          "Mild Cognitive Impairment"
+        ],
+        "interventions": [
+          "Biorescue training"
+        ]
+      },
+      {
+        "nct": "NCT06791720",
+        "title": "Effects of Music-with-Movement on Cognitive and Physical Performance of People With Potentially Reversible Cognitive Frailty: a Randomised Controlled Trial",
+        "status": "NOT_YET_RECRUITING",
+        "conditions": [
+          "Physical Frailty",
+          "Mild Cognitive Impairment (MCI)",
+          "Cognitive Frailty"
+        ],
+        "interventions": [
+          "music-based cognitive-motor dual-task training/exercise",
+          "Social Gatherings"
+        ]
+      }
+    ]
+  },
+  "social_isolation": {
+    "query": "loneliness social isolation older adults intervention",
+    "studies": [
+      {
+        "nct": "NCT03538158",
+        "title": "A Personalized Health Behavior System",
+        "status": "COMPLETED",
+        "conditions": [
+          "Social Isolation",
+          "Aging",
+          "Physical Activity"
+        ],
+        "interventions": [
+          "Intervention Condition",
+          "Control Condition"
+        ]
+      },
+      {
+        "nct": "NCT05745493",
+        "title": "Study 1: Social Engage Coaching R61 Phase",
+        "status": "COMPLETED",
+        "conditions": [
+          "Social Isolation",
+          "Loneliness",
+          "Suicide Ideation",
+          "Quality of Life"
+        ],
+        "interventions": [
+          "Social Engage Coaching (S-ENG)"
+        ]
+      },
+      {
+        "nct": "NCT05426837",
+        "title": "Combatting Social Isolation in Older Adults",
+        "status": "COMPLETED",
+        "conditions": [
+          "Loneliness",
+          "Social Isolation"
+        ],
+        "interventions": [
+          "Combatting Social Isolation",
+          "Health Education Training"
+        ]
+      },
+      {
+        "nct": "NCT06560970",
+        "title": "A Technology-based Psychosocial Intervention to Support Social Engagement and Well-being in Older Adults With HIV",
+        "status": "COMPLETED",
+        "conditions": [
+          "HIV Diagnosis"
+        ],
+        "interventions": [
+          "COPPEhR Intervention",
+          "Device-only Control Condition"
+        ]
+      },
+      {
+        "nct": "NCT07340099",
+        "title": "Church Implementation of a Social Support Intervention to Increase Physical Activity in Older African American Adults",
+        "status": "RECRUITING",
+        "conditions": [
+          "Healthy Participants",
+          "Chronic Diseases in Older Adults",
+          "Chronic Disease Prevention"
+        ],
+        "interventions": [
+          "Walk Your Heart to Health"
+        ]
+      },
+      {
+        "nct": "NCT01842984",
+        "title": "Decreasing Loneliness in Older Adults",
+        "status": "COMPLETED",
+        "conditions": [
+          "Loneliness",
+          "Social Isolation"
+        ],
+        "interventions": [
+          "I-SOCIAL intervention"
+        ]
+      },
+      {
+        "nct": "NCT05818423",
+        "title": "Brain Health Together: A Live-Streaming Group-Based Digital Program",
+        "status": "COMPLETED",
+        "conditions": [
+          "Mild Cognitive Impairment",
+          "Cognitive Decline",
+          "Cognitive Deterioration",
+          "Cognitive Deficits, Mild",
+          "Cognitive Impairment, Mild"
+        ],
+        "interventions": [
+          "Brain Health Academy",
+          "Brain Health Together",
+          "Maintain Brain Health Together"
+        ]
+      },
+      {
+        "nct": "NCT04862312",
+        "title": "Video Chat During Meals to Improve Nutritional Intake in Older Adults",
+        "status": "COMPLETED",
+        "conditions": [
+          "Malnutrition",
+          "Loneliness"
+        ],
+        "interventions": [
+          "VideoDine"
+        ]
+      }
+    ]
+  },
+  "depression_elderly": {
+    "query": "depression psychotherapy older adults",
+    "studies": [
+      {
+        "nct": "NCT05290714",
+        "title": "The Effectiveness and Change Mechanisms of Mentalization Based Therapy for Children (MBT-C)",
+        "status": "COMPLETED",
+        "conditions": [
+          "Mental Disorder, Child"
+        ],
+        "interventions": [
+          "Mentalization-Based Treatment for Children (MBT-C)",
+          "Parenting and Social Skills Group"
+        ]
+      },
+      {
+        "nct": "NCT06687278",
+        "title": "Effectiveness of Interpersonal Relationship Psychotherapy Intervention for Female Victims of Intimate Partner Violence",
+        "status": "RECRUITING",
+        "conditions": [
+          "Intimate Partner Violence (IPV)",
+          "Interpersonal Psychotherapy",
+          "Interpersonal Relations"
+        ],
+        "interventions": [
+          "Interpersonal Relationship Psychotherapy-Based Intervention Program"
+        ]
+      },
+      {
+        "nct": "NCT03768544",
+        "title": "Self-help Guided by Lay Providers for Anxiety in Older Adults",
+        "status": "COMPLETED",
+        "conditions": [
+          "Generalized Anxiety Disorder"
+        ],
+        "interventions": [
+          "Self-help guided by a lay provider",
+          "Waiting list where participants wait for delayed treatment"
+        ]
+      },
+      {
+        "nct": "NCT05856604",
+        "title": "Music Therapy for Older Adults With Cognitive Decline Living in Care Homes",
+        "status": "COMPLETED",
+        "conditions": [
+          "Cognitive Impairment",
+          "Cognitive Decline"
+        ],
+        "interventions": [
+          "Music Therapy",
+          "Storytelling"
+        ]
+      },
+      {
+        "nct": "NCT01275742",
+        "title": "Helping Others Toward Positive Emotions in People With Heart Failure",
+        "status": "COMPLETED",
+        "conditions": [
+          "Heart Failure"
+        ],
+        "interventions": [
+          "Brief Cognitive Therapy Intervention"
+        ]
+      },
+      {
+        "nct": "NCT01507753",
+        "title": "Omega-3 and Therapy Study for Childhood Bipolar Disorder- Not Otherwise Specified",
+        "status": "COMPLETED",
+        "conditions": [
+          "Bipolar Disorder"
+        ],
+        "interventions": [
+          "Omega-3 Supplementation",
+          "Psychoeducational Psychotherapy (PEP)",
+          "Placebo"
+        ]
+      },
+      {
+        "nct": "NCT02777905",
+        "title": "Mindfulness-Based Cognitive Therapy for Depression and Anxiety",
+        "status": "COMPLETED",
+        "conditions": [
+          "Symptoms of Depression",
+          "Symptoms of Anxiety"
+        ],
+        "interventions": [
+          "Mindfulness Based Cognitive Therapy"
+        ]
+      },
+      {
+        "nct": "NCT07968285",
+        "title": "EXercise, Nutrition, Sleep Optimisation and Cognitive bEhaviouraL Therapy (EXCEL): A Feasibility Study of an Integrative Lifestyle Intervention to Improve Mental Health and Wellbeing of Women Affected by Menopause",
+        "status": "NOT_YET_RECRUITING",
+        "conditions": [
+          "Anxiety",
+          "Depressed Mood",
+          "Hot Flashes",
+          "Night Sweats",
+          "Menopausal Depression",
+          "Menopausal Complaints",
+          "Menopausal"
+        ],
+        "interventions": [
+          "EXercise, nutrition, sleep optimisation and Cognitive bEhaviouraL therapy (EXCEL)",
+          "Intervention as Usual"
+        ]
+      }
+    ]
+  },
+  "hearing_aids": {
+    "query": "hearing aids cognitive decline older adults",
+    "studies": [
+      {
+        "nct": "NCT03243422",
+        "title": "Aging and Cognitive Health Evaluation in Elders (ACHIEVE)",
+        "status": "COMPLETED",
+        "conditions": [
+          "Aging",
+          "Cognitive Decline"
+        ],
+        "interventions": [
+          "Successful aging health education intervention",
+          "Hearing intervention"
+        ]
+      },
+      {
+        "nct": "NCT05418998",
+        "title": "Cognitive Training to Improve Mobility in Middle-aged and Older Adults",
+        "status": "COMPLETED",
+        "conditions": [
+          "Aging",
+          "Age Related Hearing Loss"
+        ],
+        "interventions": [
+          "Executive function (EF) training"
+        ]
+      },
+      {
+        "nct": "NCT07355413",
+        "title": "Frailty, Geriatric Syndromes and Care Pathways of Older Adults Living With HIV in West Africa",
+        "status": "RECRUITING",
+        "conditions": [
+          "Older Adults"
+        ],
+        "interventions": []
+      },
+      {
+        "nct": "NCT03941119",
+        "title": "Evaluating the Impact of VR-therapy on BPSD and QoL of Individuals With Dementia Admitted to Hospital",
+        "status": "TERMINATED",
+        "conditions": [
+          "Dementia",
+          "Delirium Superimposed on Dementia"
+        ],
+        "interventions": [
+          "VR-therapy"
+        ]
+      },
+      {
+        "nct": "NCT03112850",
+        "title": "Cognition Effects of Hearing Aids and Auditory Training in Older Age",
+        "status": "COMPLETED",
+        "conditions": [
+          "Hearing Loss, Sensorineural"
+        ],
+        "interventions": [
+          "Hearing aid",
+          "Auditory Training"
+        ]
+      },
+      {
+        "nct": "NCT07707297",
+        "title": "BIOANCIENT: Cohort of Centenarians in Navarra (1926-1927)",
+        "status": "RECRUITING",
+        "conditions": [
+          "Aging",
+          "Cellular Senescence",
+          "Biomarkers / Blood",
+          "Age-Related Diseases",
+          "Frailty"
+        ],
+        "interventions": []
+      },
+      {
+        "nct": "NCT06486285",
+        "title": "Auditory-Cognitive Dual-Task Intervention for Older Adults With Hearing Loss",
+        "status": "COMPLETED",
+        "conditions": [
+          "Age-related Hearing Loss",
+          "Cognitive Decline",
+          "Loneliness",
+          "Social Isolation"
+        ],
+        "interventions": [
+          "Auditory-cognitive dual-task training (ACDT)"
+        ]
+      },
+      {
+        "nct": "NCT03674086",
+        "title": "Evaluation of the eAdjust Application",
+        "status": "COMPLETED",
+        "conditions": [
+          "Hearing Loss, Bilateral",
+          "Hearing Loss, Sensorineural"
+        ],
+        "interventions": [
+          "eAdjust 0.2 hearing aid smartphone application (or app)"
+        ]
+      }
+    ]
+  },
+  "vision_falls": {
+    "query": "vision impairment falls older adults",
+    "studies": [
+      {
+        "nct": "NCT06177626",
+        "title": "Use of a New Smartphone Application to Determine Changes in Eyeblink Conditioning From Home Training in Individuals With Spinocerebellar Ataxia",
+        "status": "WITHDRAWN",
+        "conditions": [
+          "Spinocerebellar Ataxias"
+        ],
+        "interventions": [
+          "Aerobic Training",
+          "Balance Training"
+        ]
+      },
+      {
+        "nct": "NCT05122156",
+        "title": "Correlation of Berg Balance Scale, Time up and Go and Dynamic Gait Index Scale in Elderly",
+        "status": "COMPLETED",
+        "conditions": [
+          "Old Age; Debility"
+        ],
+        "interventions": []
+      },
+      {
+        "nct": "NCT07241598",
+        "title": "Cognitive-motor Training in Community-dwelling Older People With Mild Cognitive Impairment",
+        "status": "NOT_YET_RECRUITING",
+        "conditions": [
+          "Mild Cognitive Impairment (MCI)"
+        ],
+        "interventions": [
+          "Smart±step cognitive-motor training"
+        ]
+      },
+      {
+        "nct": "NCT07904052",
+        "title": "Specific Immunotherapy With Mannan-Conjugated Allergoids for HDM-Allergic Rhinitis/Rhinoconjunctivitis. MM09-SIT-063.",
+        "status": "RECRUITING",
+        "conditions": [
+          "Allergic Rhinitis",
+          "Allergic Rhinoconjunctivitis",
+          "Allergic Asthma"
+        ],
+        "interventions": [
+          "EP-088_MM09",
+          "Placebo"
+        ]
+      },
+      {
+        "nct": "NCT07672834",
+        "title": "Muscle Function Response to Resistance Band Training in Older Adults With Impaired Muscle Power",
+        "status": "RECRUITING",
+        "conditions": [
+          "Ageing"
+        ],
+        "interventions": [
+          "Resistance band exercise",
+          "Fitness advice"
+        ]
+      },
+      {
+        "nct": "NCT03600324",
+        "title": "Randomized Controlled Trial for Vestibular Treatment in Concussion",
+        "status": "COMPLETED",
+        "conditions": [
+          "Vestibular Disorder",
+          "Mild Traumatic Brain Injury"
+        ],
+        "interventions": [
+          "T-REV"
+        ]
+      },
+      {
+        "nct": "NCT05394064",
+        "title": "A Study to Evaluate Administration of SBT101 Gene Therapy in Adult Patients With Adrenomyeloneuropathy (AMN)",
+        "status": "TERMINATED",
+        "conditions": [
+          "AMN",
+          "AMN Gene Mutation",
+          "X-ALD"
+        ],
+        "interventions": [
+          "SBT101 Treatment"
+        ]
+      },
+      {
+        "nct": "NCT01837017",
+        "title": "Project FARMS: Fall Risk Reduction in Multiple Sclerosis",
+        "status": "COMPLETED",
+        "conditions": [
+          "Multiple Sclerosis"
+        ],
+        "interventions": [
+          "Home-based Exercise"
+        ]
+      }
+    ]
+  },
+  "medication_review": {
+    "query": "deprescribing older adults medication review",
+    "studies": [
+      {
+        "nct": "NCT06119308",
+        "title": "Brief Cognitive Behavioral Therapy to Enhance Benzodiazepine Deprescribing",
+        "status": "COMPLETED",
+        "conditions": [
+          "Benzodiazepine Use",
+          "Insomnia",
+          "Anxiety"
+        ],
+        "interventions": [
+          "Benzodiazepine Medication Taper with Cognitive Behavioral Therapy"
+        ]
+      },
+      {
+        "nct": "NCT05899114",
+        "title": "Less Is More: Optimized Pharmacotherapy With Improved coNtinuity of CarE in hospitaLized oLder peOple",
+        "status": "COMPLETED",
+        "conditions": [
+          "Polypharmacy",
+          "Medication Review"
+        ],
+        "interventions": [
+          "Transitional Multidisciplinary Pharmacotherapeutic Care"
+        ]
+      },
+      {
+        "nct": "NCT07849491",
+        "title": "Impact of Pharmacist Led Multidisciplinary Deprescribing Strategy in Patients With Respiratory Tract Infections",
+        "status": "ENROLLING_BY_INVITATION",
+        "conditions": [
+          "Respiratory Tract Diseases"
+        ],
+        "interventions": [
+          "Pharmacist-Led Azithromycin Deprescribing Intervention"
+        ]
+      },
+      {
+        "nct": "NCT05842928",
+        "title": "Patient-centred Deprescribing of Psychotropic, Sedative and Anticholinergic Medication in Elderly Patients With Polypharmacy",
+        "status": "RECRUITING",
+        "conditions": [
+          "Deprescriptions",
+          "Antidepressive Agents",
+          "Antipsychotic Agents",
+          "Analgesics, Opioid",
+          "Hypnotics and Sedatives",
+          "Cholinergic Antagonists"
+        ],
+        "interventions": [
+          "PARTNER intervention",
+          "Control intervention"
+        ]
+      },
+      {
+        "nct": "NCT05046171",
+        "title": "Decreasing Polypharmacy in Older Adults With Curable Cancers Trial",
+        "status": "COMPLETED",
+        "conditions": [
+          "Cancer"
+        ],
+        "interventions": [
+          "Pharmacist-led deprescribing",
+          "Patient education"
+        ]
+      },
+      {
+        "nct": "NCT03557944",
+        "title": "Team Approach to Polypharmacy Evaluation and Reduction (Pharmacy)",
+        "status": "UNKNOWN",
+        "conditions": [
+          "Multi-morbidity",
+          "Medication Therapy Management",
+          "Polypharmacy"
+        ],
+        "interventions": [
+          "Medication reduction"
+        ]
+      },
+      {
+        "nct": "NCT05297461",
+        "title": "Impact of Medication Review by Community Pharmacists",
+        "status": "COMPLETED",
+        "conditions": [
+          "Aging"
+        ],
+        "interventions": [
+          "Medication review"
+        ]
+      },
+      {
+        "nct": "NCT05630144",
+        "title": "Deprescribing for Older Adults After Hospital Discharge in Home Health Care",
+        "status": "COMPLETED",
+        "conditions": [
+          "Polypharmacy"
+        ],
+        "interventions": [
+          "HomeMed"
+        ]
+      }
+    ]
+  },
+  "home_hazard": {
+    "query": "home modification falls older adults",
+    "studies": [
+      {
+        "nct": "NCT05946109",
+        "title": "Effect of an Exercise Program for Frail Older Adults",
+        "status": "RECRUITING",
+        "conditions": [
+          "Frailty"
+        ],
+        "interventions": [
+          "ACTIVE-AGE@home"
+        ]
+      },
+      {
+        "nct": "NCT03952858",
+        "title": "Telerehabilitation in Geriatric Patients at Aarhus University Hospital, Denmark",
+        "status": "WITHDRAWN",
+        "conditions": [
+          "Frail Elderly Syndrome"
+        ],
+        "interventions": [
+          "Telerehabilitation Group"
+        ]
+      },
+      {
+        "nct": "NCT07663955",
+        "title": "The SHAPE Project (Hospital System for Physical Activity and Active Participation) After Hospitalized Decompensation of Respiratory Chronic Diseases",
+        "status": "NOT_YET_RECRUITING",
+        "conditions": [
+          "Frailty",
+          "Sarcopenia",
+          "Hospital Discharge",
+          "Physical Activity",
+          "Acute Exacerbation Chronic Pulmonary Disease"
+        ],
+        "interventions": [
+          "Hospital System for Physical Activity and Active Participation"
+        ]
+      },
+      {
+        "nct": "NCT06164847",
+        "title": "Effectiveness of the Adherence for Exercise Rehabilitation in Older People (AERO) Program in People with Osteoporosis",
+        "status": "COMPLETED",
+        "conditions": [
+          "Osteoporosis",
+          "Osteopenia",
+          "Bone Loss"
+        ],
+        "interventions": [
+          "AERO Program",
+          "Standard Care"
+        ]
+      },
+      {
+        "nct": "NCT04117126",
+        "title": "Efficacy of Prompted Voiding Therapy in Elderly Hospitalized.",
+        "status": "COMPLETED",
+        "conditions": [
+          "Urinary Incontinence"
+        ],
+        "interventions": [
+          "Prompted voiding"
+        ]
+      },
+      {
+        "nct": "NCT03538158",
+        "title": "A Personalized Health Behavior System",
+        "status": "COMPLETED",
+        "conditions": [
+          "Social Isolation",
+          "Aging",
+          "Physical Activity"
+        ],
+        "interventions": [
+          "Intervention Condition",
+          "Control Condition"
+        ]
+      },
+      {
+        "nct": "NCT07421648",
+        "title": "BandPass: A Remote Monitoring System for Sarcopenia and Functional Decline Phase II Aim 4",
+        "status": "RECRUITING",
+        "conditions": [
+          "Sarcopenia",
+          "Frailty"
+        ],
+        "interventions": [
+          "BandPass System"
+        ]
+      },
+      {
+        "nct": "NCT07011784",
+        "title": "Dance and Blood Flow Restriction as Balance Training for Older Women",
+        "status": "ACTIVE_NOT_RECRUITING",
+        "conditions": [
+          "Older Adults, Balance",
+          "Dance",
+          "Blood Flow Restriction (BFR) Training Effects",
+          "Telehealth",
+          "Postural Stability",
+          "Older Adults at Risk of Falling",
+          "Older Adults (65 Years and Older)",
+          "Balance Training Group",
+          "Online Physical Exercise"
+        ],
+        "interventions": [
+          "Blood flow restriction in combination with dance classes",
+          "Dance classes alone"
+        ]
+      }
+    ]
+  },
+  "pelvic_floor": {
+    "query": "pelvic floor muscle training urinary incontinence older women",
+    "studies": [
+      {
+        "nct": "NCT06638489",
+        "title": "Effects of High Intensity Focused Electromagnetic Therapy With Pelvic Floor Muscle Training on Urine Leakage and Quality of Life in Primipara or Multipara Women With Stress Urinary Incontinence",
+        "status": "COMPLETED",
+        "conditions": [
+          "Stress Urinary Incontinence"
+        ],
+        "interventions": [
+          "High-Intensity-Focused-Electromagnetic-Therapy (HIFEM)",
+          "Pelvic-Floor-Muscle-Training (PFMT)"
+        ]
+      },
+      {
+        "nct": "NCT07427693",
+        "title": "Usability, Acceptability and Effect of a Mobile Application and Connected Object for Older Women With UI",
+        "status": "ACTIVE_NOT_RECRUITING",
+        "conditions": [
+          "Urinary Incontinence (UI)",
+          "Urinary Stress Incontinence",
+          "Telehealth"
+        ],
+        "interventions": [
+          "Physiotherapy through mobile app and connected device"
+        ]
+      },
+      {
+        "nct": "NCT04631926",
+        "title": "The Impact of Hip Exercises on Pelvic Floor Muscle Strength and Function in Older Women With Urinary Incontinence",
+        "status": "COMPLETED",
+        "conditions": [
+          "Urinary Incontinence",
+          "Geriatric Syndrome"
+        ],
+        "interventions": [
+          "Hip Muscle Exercise"
+        ]
+      },
+      {
+        "nct": "NCT02001714",
+        "title": "Group Learning Achieves Decreased Incidents of Lower Urinary Symptoms",
+        "status": "COMPLETED",
+        "conditions": [
+          "Urinary Incontinence, Stress",
+          "Urinary Incontinence, Urge"
+        ],
+        "interventions": [
+          "Group Behavioral Treatment"
+        ]
+      },
+      {
+        "nct": "NCT06539897",
+        "title": "Effectiveness of Pelvic Floor Exercises and Sexual Education in Women Over 60",
+        "status": "COMPLETED",
+        "conditions": [
+          "Sexual Dysfunction",
+          "Menopause",
+          "Pelvic Floor Disorders"
+        ],
+        "interventions": [
+          "Sexual education"
+        ]
+      },
+      {
+        "nct": "NCT00222248",
+        "title": "Pelvic Floor Muscle Training for Incontinence in Older Women.",
+        "status": "COMPLETED",
+        "conditions": [
+          "Stress Urinary Incontinence"
+        ],
+        "interventions": [
+          "Pelvic floor muscle training and bladder training"
+        ]
+      },
+      {
+        "nct": "NCT07603388",
+        "title": "Effects of Pelvic Floor Rehab Protocol on Urinary Incontinence",
+        "status": "ACTIVE_NOT_RECRUITING",
+        "conditions": [
+          "Urinary Incontinence"
+        ],
+        "interventions": [
+          "Pregnancy Specific Pelvic floor rehab protocol (PSPFR) Group",
+          "Standard Protocol for Pelvic floor strengthening"
+        ]
+      },
+      {
+        "nct": "NCT04587895",
+        "title": "Feasibility Study of an Individualized Exergame Training for Older Adults With MI and/or UI (VITAAL)",
+        "status": "UNKNOWN",
+        "conditions": [
+          "Urinary Incontinence",
+          "Mobility Impairment",
+          "Older Adults"
+        ],
+        "interventions": [
+          "VITAAL Exergame",
+          "Conventional Training UI",
+          "Conventional Training MI"
+        ]
+      }
+    ]
+  },
+  "oral_care": {
+    "query": "oral care pneumonia older adults",
+    "studies": [
+      {
+        "nct": "NCT05474755",
+        "title": "To Assess the Efficacy of GP681 Tablet Versus Placebo in Patients With Acute Uncomplicated Influenza Virus Infection",
+        "status": "COMPLETED",
+        "conditions": [
+          "Influenza"
+        ],
+        "interventions": [
+          "GP681 40mg",
+          "Placebo"
+        ]
+      },
+      {
+        "nct": "NCT00656058",
+        "title": "Montelukast to Treat Bronchiolitis Obliterans",
+        "status": "COMPLETED",
+        "conditions": [
+          "Bronchiolitis Obliterans",
+          "Chronic Graft Versus Host Disease",
+          "Leukotriene",
+          "Montelukast",
+          "Stem Cell Transplant"
+        ],
+        "interventions": [
+          "Singulair (Montelukast Sodium)"
+        ]
+      },
+      {
+        "nct": "NCT02878031",
+        "title": "Community Case Management of Chest Indrawing Pneumonia",
+        "status": "COMPLETED",
+        "conditions": [
+          "Pneumonia"
+        ],
+        "interventions": [
+          "Oral amoxicillin for CI pneumonia"
+        ]
+      },
+      {
+        "nct": "NCT05971810",
+        "title": "Perioperative Oral Decontamination and ImmunoNuTrition (POINT) in Elderly",
+        "status": "UNKNOWN",
+        "conditions": [
+          "Postoperative Complications",
+          "Pulmonary Complication"
+        ],
+        "interventions": [
+          "immunonutrition supplement of ORAL IMPACT™",
+          "oral chlorhexidine decontamination"
+        ]
+      },
+      {
+        "nct": "NCT02663674",
+        "title": "Efficacy Study of Fluconazole to Treat Coccidioidomycosis Pneumonia (Valley Fever)",
+        "status": "TERMINATED",
+        "conditions": [
+          "Coccidioidomycosis"
+        ],
+        "interventions": [
+          "Fluconazole",
+          "Placebo"
+        ]
+      },
+      {
+        "nct": "NCT04935476",
+        "title": "Dapsone Coronavirus SARS-CoV-2 Trial (DAP-CORONA) COVID-19",
+        "status": "UNKNOWN",
+        "conditions": [
+          "COVID-19"
+        ],
+        "interventions": [
+          "Dapsone 85 mg PO BID",
+          "Placebo 85 mg PO BID"
+        ]
+      },
+      {
+        "nct": "NCT06890676",
+        "title": "Extending Dental Care to Nursing Home Residents to Reduce Mouth Infections and Incidence of Pneumonia and Improve Diabetic Glucose Control",
+        "status": "RECRUITING",
+        "conditions": [
+          "Periodontitis",
+          "Gingivitis",
+          "Periodontal Disease",
+          "Periodontal Infections",
+          "Oral Infections",
+          "Periapical Infections",
+          "Pneumonia",
+          "Diabetes"
+        ],
+        "interventions": [
+          "Comprehensive Oral Evaluation",
+          "Intraoral Complete Radiographic Series",
+          "• Teledentistry-synchronous and asynchronous",
+          "Periodontal Therapy",
+          "Periodontal Maintenance Procedure",
+          "Application of Caries Arresting Medicament",
+          "Oral Hygiene Assistance",
+          "Referral for Treatment of Acute Oral Infection"
+        ]
+      },
+      {
+        "nct": "NCT05760092",
+        "title": "The Use of Photobiomodulation in the Treatment of Oral Complaints of Long COVID-19.A Randomized Controlled Trial.",
+        "status": "COMPLETED",
+        "conditions": [
+          "Xerostomia",
+          "COVID-19",
+          "Long COVID",
+          "Persistent COVID-19"
+        ],
+        "interventions": [
+          "Institutional standard treatment for xerostomia and Long Covid",
+          "Photobiomodulation Therapy",
+          "Placebo Photobiomodulation Therapy"
+        ]
+      }
+    ]
+  },
+  "influenza_vaccine": {
+    "query": "influenza vaccine older adults",
+    "studies": [
+      {
+        "nct": "NCT04871932",
+        "title": "COVID-2019 Vaccine Immune Response Base on Single Cell Multi-Omics",
+        "status": "UNKNOWN",
+        "conditions": [
+          "Immune System and Related Disorders"
+        ],
+        "interventions": [
+          "Recently Vaccination"
+        ]
+      },
+      {
+        "nct": "NCT04984408",
+        "title": "Efficacy, Immunogenicity and Safety of BBIBP-CorV Vaccine Against Severe Acute Respiratory Syndrome Coronavirus 2 (SARS-CoV-2) Infection.",
+        "status": "UNKNOWN",
+        "conditions": [
+          "COVID-19 Disease"
+        ],
+        "interventions": [
+          "BBIBP-CorV - Inactivated SARS-CoV-2 vaccine (Vero cell)",
+          "influenza season quadrivalent Influenza Vaccine (Flu Quadrivalent)"
+        ]
+      },
+      {
+        "nct": "NCT01428908",
+        "title": "Immunogenicity and Safety of A Group A, C Polysaccharide Meningococcal and Type b Haemophilus Influenzal Conjugate Vaccine in Infants and Children",
+        "status": "COMPLETED",
+        "conditions": [
+          "Group A, C Polysaccharide Meningitis",
+          "Type b Haemophilus Influenza"
+        ],
+        "interventions": [
+          "A+C+hib Conjugate Vaccine",
+          "Placebo",
+          "A+C Vaccine",
+          "Hib vaccine"
+        ]
+      },
+      {
+        "nct": "NCT07119333",
+        "title": "Classroom Air Purifiers for Reducing School Absence",
+        "status": "ACTIVE_NOT_RECRUITING",
+        "conditions": [
+          "Asenteeism"
+        ],
+        "interventions": [
+          "Air purifiers",
+          "Sham air purifiers"
+        ]
+      },
+      {
+        "nct": "NCT07991698",
+        "title": "Multi-strain Probiotic Supplementation in Adults With Influenza-like Illness",
+        "status": "NOT_YET_RECRUITING",
+        "conditions": [
+          "Influenza-like Illness",
+          "Acute Respiratory Tract Infection",
+          "Respiratory Viral Infection"
+        ],
+        "interventions": [
+          "Probiotic",
+          "Placebo"
+        ]
+      },
+      {
+        "nct": "NCT05474755",
+        "title": "To Assess the Efficacy of GP681 Tablet Versus Placebo in Patients With Acute Uncomplicated Influenza Virus Infection",
+        "status": "COMPLETED",
+        "conditions": [
+          "Influenza"
+        ],
+        "interventions": [
+          "GP681 40mg",
+          "Placebo"
+        ]
+      },
+      {
+        "nct": "NCT02198638",
+        "title": "Effect of Influenza Vaccination of Healthcare Workers (HCW) on the Risk of Influenza in Patients Hospitalized in Short Stays Units",
+        "status": "COMPLETED",
+        "conditions": [
+          "Patient With Influenza Like Illness"
+        ],
+        "interventions": [
+          "A nasal swab"
+        ]
+      },
+      {
+        "nct": "NCT01045564",
+        "title": "Safety and Immunogenicity of Vaccine in Adults at Occupational Risk for Influenza A (H5N1) Exposure",
+        "status": "WITHDRAWN",
+        "conditions": [
+          "Influenza"
+        ],
+        "interventions": [
+          "GSK influenza virus H5N1 vaccine 1557484A"
+        ]
+      }
+    ]
+  },
+  "pneumococcal_vaccine": {
+    "query": "pneumococcal vaccine older adults",
+    "studies": [
+      {
+        "nct": "NCT05815264",
+        "title": "Clinical Trial of 23-valent Pneumococcal Polysaccharide Vaccine in Healthy Chinese Population Aged 2 Years and Above",
+        "status": "COMPLETED",
+        "conditions": [
+          "Pneumonia"
+        ],
+        "interventions": [
+          "23-valent pneumococcal polysaccharide vaccine",
+          "pneumococcal vaccine polyvalent"
+        ]
+      },
+      {
+        "nct": "NCT06722716",
+        "title": "Study of Pneumococcal Carriage in RSV Bronchiolitis in Infants Aged 6 to 18 Months",
+        "status": "UNKNOWN",
+        "conditions": [
+          "Bronchiolitis"
+        ],
+        "interventions": [
+          "Swab collection"
+        ]
+      },
+      {
+        "nct": "NCT02096848",
+        "title": "Microbiology of Otitis Media in Costarrican Children After PCV13 Introduction",
+        "status": "COMPLETED",
+        "conditions": [
+          "Otitis Media in Children"
+        ],
+        "interventions": []
+      },
+      {
+        "nct": "NCT01411241",
+        "title": "Study of a Booster Injection of Pentaxim™ Vaccine Administered With Dengue Vaccine in Healthy Toddlers",
+        "status": "COMPLETED",
+        "conditions": [
+          "Dengue",
+          "Dengue Hemorrhagic Fever"
+        ],
+        "interventions": [
+          "Live, attenuated, recombinant dengue serotype 1, 2, 3, and 4 virus",
+          "DTaP IPV//Hib vaccine",
+          "Placebo",
+          "Measles, mumps, and rubella vaccine",
+          "Pneumococcal vaccine",
+          "Live, attenuated, recombinant dengue serotype 1, 2, 3, and 4 virus",
+          "DTaP IPV//Hib vaccine",
+          "Placebo",
+          "Measles, mumps, and rubella vaccine",
+          "Pneumococcal vaccine"
+        ]
+      },
+      {
+        "nct": "NCT06970756",
+        "title": "A Phase I Clinical Study to Evaluate the Safety of PCV26 in Individuals ≥60",
+        "status": "NOT_YET_RECRUITING",
+        "conditions": [
+          "Pneumococcal Diseases"
+        ],
+        "interventions": [
+          "26-valent Pneumococcal Conjugate Vaccine",
+          "13-valent Pneumococcal Conjugate Vaccine"
+        ]
+      },
+      {
+        "nct": "NCT00761631",
+        "title": "Study Evaluating 13-valent Pneumococcal Conjugate Vaccine (13vPnC) in Healthy Children Aged 15 Months to 17 Years",
+        "status": "COMPLETED",
+        "conditions": [
+          "Healthy Subjects"
+        ],
+        "interventions": [
+          "13 valent pneumococcal conjugate vaccine"
+        ]
+      },
+      {
+        "nct": "NCT06678620",
+        "title": "Phase II Clinical Trial of 24-valent Pneumococcal Polysaccharide Conjugate Vaccine",
+        "status": "COMPLETED",
+        "conditions": [
+          "Pneumococcal Infectious Disease"
+        ],
+        "interventions": [
+          "Reinovax PCV24 formulation 1",
+          "Reinovax PCV24 formulation 2",
+          "Reinovax PCV24 formulation 3",
+          "PPSV23"
+        ]
+      },
+      {
+        "nct": "NCT02535052",
+        "title": "Investigating the Immune System in chrONIC Kidney Disease.",
+        "status": "UNKNOWN",
+        "conditions": [
+          "Immune System Diseases",
+          "Chronic Kidney Disease"
+        ],
+        "interventions": [
+          "Seasonal influenza and pneumococcal polysaccharide vaccines"
+        ]
+      }
+    ]
+  },
+  "shingles_vaccine": {
+    "query": "herpes zoster vaccine older adults",
+    "studies": [
+      {
+        "nct": "NCT06088745",
+        "title": "A Phase Ⅲ Clinical Study to Evaluate Protective Efficacy and Safety of a Recombinant Herpes Zoster Vaccine",
+        "status": "RECRUITING",
+        "conditions": [
+          "Vaccine-Preventable Diseases",
+          "Herpes Zoster"
+        ],
+        "interventions": [
+          "Recombinant Herpes Zoster Vaccine",
+          "Recombinant Herpes Zoster Vaccine Placebo"
+        ]
+      },
+      {
+        "nct": "NCT06334861",
+        "title": "Multidisciplinary Hospital-Territory Vaccine Center: a Model for Achieving the Herpes Zoster Vaccine Coverage",
+        "status": "COMPLETED",
+        "conditions": [
+          "Herpes Zoster"
+        ],
+        "interventions": [
+          "Herpes Zoster adjuvanted recombinant vaccine"
+        ]
+      },
+      {
+        "nct": "NCT07311148",
+        "title": "A Immunogenicity and Safety Trial of the Recombinant Zoster Vaccine （CHO Cell）, LYB004 in Adults Aged 40 Years and Older",
+        "status": "ACTIVE_NOT_RECRUITING",
+        "conditions": [
+          "Herpes Zoster (HZ)",
+          "Shingles",
+          "VZV",
+          "Recombinant Zoster Vaccine"
+        ],
+        "interventions": [
+          "Low dose antigen and low dose adjuvant of LYB004",
+          "Low dose antigen and high dose adjuvant of LYB004",
+          "High dose antigen and low dose adjuvant of LYB004",
+          "High dose antigen and high dose adjuvant of LYB004",
+          "Placebo",
+          "Positive control"
+        ]
+      },
+      {
+        "nct": "NCT04006808",
+        "title": "A Study to Test GlaxoSmithKline's (GSK) Candidate Vaccine-GSK1437173A for Prevention of Shingles in Children With Kidney Transplant",
+        "status": "RECRUITING",
+        "conditions": [
+          "Herpes Zoster"
+        ],
+        "interventions": [
+          "PED-HZ/su"
+        ]
+      },
+      {
+        "nct": "NCT02712177",
+        "title": "Bexsero™and Routine Infant Vaccines: Effect of Coadministration on the Safety of Immunization",
+        "status": "COMPLETED",
+        "conditions": [
+          "Meningococcal Infections"
+        ],
+        "interventions": [
+          "4CMenb",
+          "diphtheria,tetanus,pertussis+polio+Hepatitis B+HiB",
+          "conjugated pneumococcal vaccine",
+          "MMRV"
+        ]
+      },
+      {
+        "nct": "NCT01777321",
+        "title": "Safety and Immunogenicity Study of GSK Biologicals' Herpes Zoster Subunit (HZ/su) Vaccine GSK1437173A When Administered Subcutaneously Intramuscularly in Adults Aged ≥50 Years",
+        "status": "COMPLETED",
+        "conditions": [
+          "Herpes Zoster"
+        ],
+        "interventions": [
+          "Herpes zoster vaccine GSK1437173A"
+        ]
+      },
+      {
+        "nct": "NCT01049035",
+        "title": "A Study of a Quadrivalent Meningococcal Tetanus Protein Conjugate Vaccine in Infants and Toddlers",
+        "status": "COMPLETED",
+        "conditions": [
+          "Meningitis",
+          "Meningococcal Infection"
+        ],
+        "interventions": [
+          "Quadrivalent Meningococcal Polysaccharide (A, C, Y, and W-135) Tetanus Protein Conjugate",
+          "Diphtheria and Tetanus Toxoids and Acellular Pertussis Adsorbed, Inactivated Poliovirus and Haemophilus B Conjugate (Tetanus Toxoid Conjugate) Vaccine Combined (DTaP-IPV/Hib combined)",
+          "M-M-RII-Measles, Mumps, and Rubella Virus Vaccine Live",
+          "Varicella Virus Vaccine Live",
+          "Pneumococcal 7-valent Conjugate Vaccine (Diphtheria CRM197 Protein)",
+          "Pneumococcal 13-valent Conjugate Vaccine (Diphtheria CRM197 Protein)",
+          "Rotavirus Vaccine",
+          "Hepatitis B Vaccine"
+        ]
+      },
+      {
+        "nct": "NCT07938151",
+        "title": "Same-Day Co-Administration of Varicella and Inactivated Hepatitis A Vaccines in Children Aged 12 to 23 Months in Shandong, China",
+        "status": "NOT_YET_RECRUITING",
+        "conditions": [
+          "Hepatitis A Vaccine",
+          "Varicella Immunisation"
+        ],
+        "interventions": [
+          "Live Attenuated Varicella Vaccine",
+          "Inactivated Hepatitis A Vaccine"
+        ]
+      }
+    ]
+  },
+  "self_management": {
+    "query": "chronic disease self management older adults",
+    "studies": [
+      {
+        "nct": "NCT05946109",
+        "title": "Effect of an Exercise Program for Frail Older Adults",
+        "status": "RECRUITING",
+        "conditions": [
+          "Frailty"
+        ],
+        "interventions": [
+          "ACTIVE-AGE@home"
+        ]
+      },
+      {
+        "nct": "NCT07146932",
+        "title": "Evaluating the Bambini Teens Exoskeleton for Pediatric Cerebral Palsy",
+        "status": "NOT_YET_RECRUITING",
+        "conditions": [
+          "Cerebral Palsy (CP)"
+        ],
+        "interventions": [
+          "Pediatric Lower Limb Exoskeleton (Bambini Teens)"
+        ]
+      },
+      {
+        "nct": "NCT07400133",
+        "title": "Assessing Feasibility of a Digital Health Intervention for Multiple Long-Term Condition Care in Primary Health Settings in India and Nepal",
+        "status": "COMPLETED",
+        "conditions": [
+          "Diseases of the Circulatory System",
+          "Diseases of the Respiratory System",
+          "Endocrine, Nutritional and Metabolic Diseases",
+          "Mental, Behavioral and Neurodevelopmental Disorders",
+          "Diseases of the Musculoskeletal System and Connective Tissue",
+          "Diseases of the Eye and Adnexa",
+          "Diseases of the Ear and Mastoid Process"
+        ],
+        "interventions": [
+          "Electronic Decision Support System (EDSS)",
+          "Assisted telemedicine",
+          "Patient facing mobile app and Community champions (Care coordinators)"
+        ]
+      },
+      {
+        "nct": "NCT07663955",
+        "title": "The SHAPE Project (Hospital System for Physical Activity and Active Participation) After Hospitalized Decompensation of Respiratory Chronic Diseases",
+        "status": "NOT_YET_RECRUITING",
+        "conditions": [
+          "Frailty",
+          "Sarcopenia",
+          "Hospital Discharge",
+          "Physical Activity",
+          "Acute Exacerbation Chronic Pulmonary Disease"
+        ],
+        "interventions": [
+          "Hospital System for Physical Activity and Active Participation"
+        ]
+      },
+      {
+        "nct": "NCT07666516",
+        "title": "Cardiorenal Syndrome: Characteristics and Prognostic Impact in Advanced Heart Failure",
+        "status": "NOT_YET_RECRUITING",
+        "conditions": [
+          "Advanced Heart Failure",
+          "Cardiorenal Syndrome"
+        ],
+        "interventions": [
+          "Cardiorenal syndrome follow-up"
+        ]
+      },
+      {
+        "nct": "NCT03924115",
+        "title": "Evaluation of a Transmedial Psychoeducational Program to Improve Pharmacological Adherence",
+        "status": "COMPLETED",
+        "conditions": [
+          "Essential Hypertension"
+        ],
+        "interventions": [
+          "Transmedial Psychoeducational Program to improve adherence full or partial (PS)"
+        ]
+      },
+      {
+        "nct": "NCT07016672",
+        "title": "Efficacy of Therapy With PRP Injections Versus HA in Patients With Advanced Grade of GONArthrosis",
+        "status": "RECRUITING",
+        "conditions": [
+          "Knee Osteoarthritis"
+        ],
+        "interventions": [
+          "intra-articular injection of HA",
+          "intra-articular injection of PRP"
+        ]
+      },
+      {
+        "nct": "NCT05197777",
+        "title": "Pain Evaluation and Treatment in Clinical Settings",
+        "status": "UNKNOWN",
+        "conditions": [
+          "Chronic Pain",
+          "Functional Limitations",
+          "Musculoskeletal Disorders"
+        ],
+        "interventions": [
+          "tDCS associated to functional activities",
+          "Conservative physiotherapy"
+        ]
+      }
+    ]
+  },
+  "transitional_care": {
+    "query": "transitional care older adults readmission",
+    "studies": [
+      {
+        "nct": "NCT05899114",
+        "title": "Less Is More: Optimized Pharmacotherapy With Improved coNtinuity of CarE in hospitaLized oLder peOple",
+        "status": "COMPLETED",
+        "conditions": [
+          "Polypharmacy",
+          "Medication Review"
+        ],
+        "interventions": [
+          "Transitional Multidisciplinary Pharmacotherapeutic Care"
+        ]
+      },
+      {
+        "nct": "NCT02421133",
+        "title": "Impact of a Transitional Care Program on 30-Day Hospital Readmissions for Elderly Patients Discharged From a Short Stay Geriatric Ward",
+        "status": "COMPLETED",
+        "conditions": [
+          "Geriatrics"
+        ],
+        "interventions": [
+          "Transitional care program.",
+          "standard care program"
+        ]
+      },
+      {
+        "nct": "NCT04212962",
+        "title": "Transitional Care Model Evaluation 2020",
+        "status": "ACTIVE_NOT_RECRUITING",
+        "conditions": [
+          "CHF - Congestive Heart Failure",
+          "COPD",
+          "Pneumonia"
+        ],
+        "interventions": [
+          "Transitional care model (TCM)",
+          "Usual care"
+        ]
+      },
+      {
+        "nct": "NCT00611091",
+        "title": "Improving Posthospital Medication Management of Older Adults Through Health IT",
+        "status": "COMPLETED",
+        "conditions": [
+          "Adverse Outcomes Post-hospital Discharge"
+        ],
+        "interventions": [
+          "Electronic delivery of enhanced discharge information to the ambulatory physician",
+          "Electronic delivery of enhanced discharge information to the ambulatory physician",
+          "Electronic delivery of enhanced discharge information to the ambulatory physician"
+        ]
+      },
+      {
+        "nct": "NCT02657642",
+        "title": "The OMAGE (Optimization of Medication in AGEd) Transitional Care-Pathway: Impact on Readmissions",
+        "status": "UNKNOWN",
+        "conditions": [
+          "Ageing"
+        ],
+        "interventions": []
+      },
+      {
+        "nct": "NCT07157982",
+        "title": "Living With Multimorbidity: Care Coordination and Symptom Management Program (COORDINATE)",
+        "status": "ENROLLING_BY_INVITATION",
+        "conditions": [
+          "Multimorbidity"
+        ],
+        "interventions": [
+          "COORDINATE Program",
+          "Enhanced Usual Care"
+        ]
+      },
+      {
+        "nct": "NCT07727876",
+        "title": "Ready for Safe Cancer Treatment (RESET): A Comprehensive Perioperative Program for Surgical Oncology",
+        "status": "RECRUITING",
+        "conditions": [
+          "Neoplasms",
+          "Frailty",
+          "Surgical Procedures, Operative"
+        ],
+        "interventions": [
+          "RESET multimodal perioperative care pathway",
+          "Standard perioperative care"
+        ]
+      },
+      {
+        "nct": "NCT04071951",
+        "title": "Pharmacist Intervention to Reduce Post-Hospitalization Utilization",
+        "status": "ACTIVE_NOT_RECRUITING",
+        "conditions": [
+          "Nonadherence, Patient",
+          "Polypharmacy",
+          "Readmission"
+        ],
+        "interventions": [
+          "Pharmacist-led Hospital Discharge Care Intervention"
+        ]
+      }
+    ]
+  },
+  "advance_care": {
+    "query": "advance care planning older adults",
+    "studies": [
+      {
+        "nct": "NCT04779684",
+        "title": "Promoting Self-determination for Institutionalized Older People Without Decision-making Capacity: Advance Care Planning by Proxy",
+        "status": "COMPLETED",
+        "conditions": [
+          "Advanced Dementia",
+          "Loss of Medical Decision Making Capacity"
+        ],
+        "interventions": [
+          "Advance care planning by proxy for health care proxies of people without medical decision making capacity"
+        ]
+      },
+      {
+        "nct": "NCT03577002",
+        "title": "Team-based Versus Primary Care Clinician-led Advance Care Planning in Practice-based Research Networks",
+        "status": "UNKNOWN",
+        "conditions": [
+          "Congestive Heart Failure",
+          "Cancer",
+          "Chronic Obstructive Pulmonary Disease",
+          "Cerebrovascular Accident",
+          "Frail Elderly Syndrome",
+          "Cardiovascular Diseases"
+        ],
+        "interventions": [
+          "Serious Illness Care Program (SICP)"
+        ]
+      },
+      {
+        "nct": "NCT05240664",
+        "title": "Effects of An ACP Programme for Older People With Early Dementia",
+        "status": "COMPLETED",
+        "conditions": [
+          "Dementia, Mild"
+        ],
+        "interventions": [
+          "Have A Say Programme",
+          "Attention-control health talks"
+        ]
+      },
+      {
+        "nct": "NCT06481917",
+        "title": "Home-based Nurse Intervention in the Care of High Risk of Death Patients After Discharge From Geriatric Department",
+        "status": "RECRUITING",
+        "conditions": [
+          "Health Services for the Aged",
+          "Advance Care Planning"
+        ],
+        "interventions": [
+          "Advance care plan",
+          "Ergonomic analysis",
+          "Evaluation of intervention acceptability"
+        ]
+      },
+      {
+        "nct": "NCT06243068",
+        "title": "Expanding and Promoting Alternative Care and kNowledge in Decision-making Trial",
+        "status": "ENROLLING_BY_INVITATION",
+        "conditions": [
+          "Chronic Kidney Disease"
+        ],
+        "interventions": [
+          "Educate and Engage",
+          "Educate and Engage Plus Kidney Supportive Care Program"
+        ]
+      },
+      {
+        "nct": "NCT05302310",
+        "title": "INSPIRE: Feasibility of a Community-based Integrated Care Model for Older Adults Living at Home",
+        "status": "COMPLETED",
+        "conditions": [
+          "Frailty"
+        ],
+        "interventions": [
+          "integrated care"
+        ]
+      },
+      {
+        "nct": "NCT06671353",
+        "title": "Video Decision Support for Advance Care Planning in Geriatric Patients With Frailty",
+        "status": "RECRUITING",
+        "conditions": [
+          "Frail Elderly"
+        ],
+        "interventions": [
+          "video decision aid"
+        ]
+      },
+      {
+        "nct": "NCT07446075",
+        "title": "Bridging Opportunities for Substance Use Screening and Treatment for Teens With Chronic Illness",
+        "status": "NOT_YET_RECRUITING",
+        "conditions": [
+          "Alcohol Misuse"
+        ],
+        "interventions": [
+          "Screening, Brief Intervention, and Referral to Treatment (SBIRT)"
+        ]
+      }
+    ]
+  },
+  "multicomponent_exercise": {
+    "query": "multicomponent exercise older adults",
+    "studies": [
+      {
+        "nct": "NCT06988904",
+        "title": "ENERGY2MOB STUDY: OBESITY MANAGEMENT IN BERGUEDÀ",
+        "status": "NOT_YET_RECRUITING",
+        "conditions": [
+          "Mediterranean Diet",
+          "Overweight or Obese Adults",
+          "Exercise Therapy",
+          "Cardiovascular Diseases",
+          "Psychological Well Being"
+        ],
+        "interventions": [
+          "Energy2MOB"
+        ]
+      },
+      {
+        "nct": "NCT05153447",
+        "title": "A Multicomponent Technology Supported Care Delivery for Older Patients With Hematologic Malignancies (The M-Tech Study)",
+        "status": "WITHDRAWN",
+        "conditions": [
+          "Cancer"
+        ],
+        "interventions": [
+          "M-Tech",
+          "Usual Care"
+        ]
+      },
+      {
+        "nct": "NCT07702227",
+        "title": "Functional and Physiological Responses to Multicomponent Exercise in Older Adults",
+        "status": "COMPLETED",
+        "conditions": [
+          "Older Adults (60 - 85 Years Old)",
+          "Aging",
+          "Functional Capacity",
+          "Heart Rate Variability (HRV)",
+          "Exercise Response"
+        ],
+        "interventions": [
+          "Multicomponent Exercise Program"
+        ]
+      },
+      {
+        "nct": "NCT06802484",
+        "title": "Comparing the Effects of Multicomponent Exercise on Cardiovascular Health and Lipid Profiles in Premenopausal and Postmenopausal Women",
+        "status": "COMPLETED",
+        "conditions": [
+          "Menopause",
+          "Cardiovascular"
+        ],
+        "interventions": [
+          "Experimental: Pre-Menopausic",
+          "Experimental: Post- Menopausic"
+        ]
+      },
+      {
+        "nct": "NCT07394790",
+        "title": "Effectiveness of a Physical Exercise Prescription Program in Primary Care for Adults Aged 65 and Older: PREFIS-AP",
+        "status": "RECRUITING",
+        "conditions": [
+          "Older Adults (65 Years and Older)"
+        ],
+        "interventions": [
+          "Physical Exercise Prescription Program"
+        ]
+      },
+      {
+        "nct": "NCT06722976",
+        "title": "Digital Health and Exercise for Autonomous Longevity Program",
+        "status": "UNKNOWN",
+        "conditions": [
+          "Mild Cognitive Impairment (MCI)",
+          "Older People"
+        ],
+        "interventions": [
+          "Multicomponent exercise programs"
+        ]
+      },
+      {
+        "nct": "NCT01983397",
+        "title": "Effects of Two Physical Exercise Protocols on Cognition and Physical Performances in Elderly Over 80 Years",
+        "status": "COMPLETED",
+        "conditions": [
+          "Sedentary"
+        ],
+        "interventions": [
+          "Multicomponent training",
+          "Resistance training"
+        ]
+      },
+      {
+        "nct": "NCT04221724",
+        "title": "Effects of Function-focused Multicomponent Physical Exercise Program. Interventional Single Group Study",
+        "status": "COMPLETED",
+        "conditions": [
+          "Activities of Daily Living",
+          "Frailty",
+          "Older Adults",
+          "Long Term Care"
+        ],
+        "interventions": [
+          "Multicomponent physical exercise program"
+        ]
+      }
+    ]
+  },
+  "sleep_hygiene": {
+    "query": "sleep hygiene older adults insomnia",
+    "studies": [
+      {
+        "nct": "NCT05276635",
+        "title": "Sleep Disorder Manage in Emotional Freedom Techniques vs Sleep Hygiene Education Group Therapy",
+        "status": "COMPLETED",
+        "conditions": [
+          "Sleep Disorder",
+          "Sleep Disorder in Elderly",
+          "Sleep Disorder, Mental Health",
+          "Sleep Disorders, Physical Health",
+          "Sleep Disorder; Insomnia Type",
+          "Sleep Hygiene"
+        ],
+        "interventions": [
+          "The Sleep Hygiene Education (SHE)",
+          "Emotional Freedom Techniques (EFT)"
+        ]
+      },
+      {
+        "nct": "NCT03677726",
+        "title": "Improving Sleep Continuity Through Mindfulness Training for Better Cognitive Ageing.",
+        "status": "COMPLETED",
+        "conditions": [
+          "Sleep Initiation and Maintenance Disorders",
+          "Cognitive Aging"
+        ],
+        "interventions": [
+          "Mindfulness Based Therapy for Insomnia",
+          "Sleep Hygiene Education Exercise Program"
+        ]
+      },
+      {
+        "nct": "NCT07880054",
+        "title": "Sleep Quality and Frailty Among People Living With HIV",
+        "status": "COMPLETED",
+        "conditions": [
+          "HIV Infections",
+          "Frailty",
+          "Sleep Quality",
+          "Oral Frailty"
+        ],
+        "interventions": [
+          "No intervention (observational assessments)"
+        ]
+      },
+      {
+        "nct": "NCT05315986",
+        "title": "Exploration of Relationships Between Sleep, Gut Health and Cognition",
+        "status": "UNKNOWN",
+        "conditions": [
+          "Insomnia",
+          "Sleep Disturbance"
+        ],
+        "interventions": [
+          "Saffr'Inside; 30mg",
+          "Enhanced Sleep Education",
+          "Placebo food supplement"
+        ]
+      },
+      {
+        "nct": "NCT06250725",
+        "title": "Sleep Enhancement for Older Adults Living With Memory Loss And Their Care Partners",
+        "status": "COMPLETED",
+        "conditions": [
+          "Sleep Disturbance",
+          "Dementia"
+        ],
+        "interventions": [
+          "Cognitive Behavioral Therapy for Insomnia"
+        ]
+      },
+      {
+        "nct": "NCT07555834",
+        "title": "The Impact of Digital Detox Training on Screen Use, Sleep Quality, and Healthy Lifestyle Behaviors in Adolescents",
+        "status": "COMPLETED",
+        "conditions": [
+          "Digital Screen Addiction and Sleep Quality in Adolescents"
+        ],
+        "interventions": [
+          "Digital Detox Intervention"
+        ]
+      },
+      {
+        "nct": "NCT03538574",
+        "title": "Mindfulness Meditation and Insomnia in Alzheimer Disease Caregivers",
+        "status": "COMPLETED",
+        "conditions": [
+          "Insomnia Chronic"
+        ],
+        "interventions": [
+          "CBT-I",
+          "MAP-I"
+        ]
+      },
+      {
+        "nct": "NCT05071989",
+        "title": "The Influence of Sleep Education With Social Media Reminders on the Sleep Quality in Adolescents",
+        "status": "COMPLETED",
+        "conditions": [
+          "Adolescent Behavior"
+        ],
+        "interventions": [
+          "Sleep Education"
+        ]
+      }
+    ]
+  },
+  "diabetes_exercise": {
+    "query": "exercise type 2 diabetes older adults",
+    "studies": [
+      {
+        "nct": "NCT07002333",
+        "title": "Investigation of Respiratory Muscle Sarcopenia in Adults Diagnosed With Diabetes",
+        "status": "NOT_YET_RECRUITING",
+        "conditions": [
+          "Diabetes",
+          "Diabetes Mellitus",
+          "Sarcopenia",
+          "Atrophy"
+        ],
+        "interventions": []
+      },
+      {
+        "nct": "NCT02294955",
+        "title": "Catheter Ablation Compared With Pharmacological Therapy for Atrial Fibrillation (CAPTAF Trial)",
+        "status": "UNKNOWN",
+        "conditions": [
+          "Atrial Fibrillation",
+          "Quality of Life"
+        ],
+        "interventions": [
+          "Catheterablation",
+          "Amiodarone",
+          "Sotalol",
+          "Flecainide",
+          "Propafenone",
+          "Disopyramide",
+          "Dronedarone"
+        ]
+      },
+      {
+        "nct": "NCT06578325",
+        "title": "Effects of Thai Dance Meditation Exercise on Renal and Cerebrovascular Function in Elderly With Diabetic Kidney Disease",
+        "status": "COMPLETED",
+        "conditions": [
+          "Diabetic Kidney Disease"
+        ],
+        "interventions": [
+          "Thai dance meditation",
+          "No intervention"
+        ]
+      },
+      {
+        "nct": "NCT06988904",
+        "title": "ENERGY2MOB STUDY: OBESITY MANAGEMENT IN BERGUEDÀ",
+        "status": "NOT_YET_RECRUITING",
+        "conditions": [
+          "Mediterranean Diet",
+          "Overweight or Obese Adults",
+          "Exercise Therapy",
+          "Cardiovascular Diseases",
+          "Psychological Well Being"
+        ],
+        "interventions": [
+          "Energy2MOB"
+        ]
+      },
+      {
+        "nct": "NCT02131701",
+        "title": "PPP-Botnia Exercise Intervention Study",
+        "status": "COMPLETED",
+        "conditions": [
+          "Family History of Type 2 Diabetes"
+        ],
+        "interventions": [
+          "Physical activity"
+        ]
+      },
+      {
+        "nct": "NCT07463209",
+        "title": "Integrating New Skills Into Diabetes Education With CGM",
+        "status": "RECRUITING",
+        "conditions": [
+          "Insulin Dependent Diabetes",
+          "Diabetes (DM)",
+          "Diabetes (Insulin-requiring, Type 1 or Type 2)",
+          "Diabetes Education",
+          "Diabetes Care",
+          "Type 1 Diabetes (T1D)",
+          "Type 2 Diabetes Mellitus (T2DM)"
+        ],
+        "interventions": [
+          "Three-stage CGM integration program",
+          "One-time clinic-based CGM training",
+          "Self-directed CGM training"
+        ]
+      },
+      {
+        "nct": "NCT05226806",
+        "title": "Connect2Move: Valorization of Natural Cardio Trekking Hiking Trails",
+        "status": "COMPLETED",
+        "conditions": [
+          "Cardiovascular Prevention",
+          "Healthy",
+          "Healthy Lifestyle"
+        ],
+        "interventions": [
+          "Measurement of cardiorespiratory performance in 3 different settings",
+          "GENERAL CARDIO HIKES AS PART OF GENERAL TOURIST OFFER OF MUNICIPALITIES"
+        ]
+      },
+      {
+        "nct": "NCT04734015",
+        "title": "Together Overcoming Diabetes",
+        "status": "COMPLETED",
+        "conditions": [
+          "Type 2 Diabetes"
+        ],
+        "interventions": [
+          "Together Overcoming Diabetes (TOD)"
+        ]
+      }
+    ]
+  },
+  "copd_rehab": {
+    "query": "pulmonary rehabilitation COPD older adults",
+    "studies": [
+      {
+        "nct": "NCT06776731",
+        "title": "Hyperoxia During Outpatient Pulmonary Rehabilitation in Chronic Lung Disease - Does it Matter?",
+        "status": "RECRUITING",
+        "conditions": [
+          "Chronic Obstructive Pulmonary Disease (COPD)"
+        ],
+        "interventions": [
+          "Oxygen",
+          "Room Air (placebo)"
+        ]
+      },
+      {
+        "nct": "NCT01387178",
+        "title": "Outcomes From Initial Maintenance Therapy With Fluticasone Propionate 250/Salmeterol 50 (FSC) or Tiotropium in Chronic Obstructive Pulmonary Disease",
+        "status": "COMPLETED",
+        "conditions": [
+          "Pulmonary Disease, Chronic Obstructive"
+        ],
+        "interventions": [
+          "fluticasone propionate/salmeterol 250µg/50µg (FSC)",
+          "tiotropium bromide (TIO)"
+        ]
+      },
+      {
+        "nct": "NCT04731532",
+        "title": "Comparison of Thoracic Vibration With Classical Respiratory Physiotherapy in Patients With Mechanical Ventilation",
+        "status": "UNKNOWN",
+        "conditions": [
+          "Pulmonary Medicine",
+          "Ventilators, Mechanical"
+        ],
+        "interventions": [
+          "classical respiratory physiotherapy with thoracic vibration"
+        ]
+      },
+      {
+        "nct": "NCT04345211",
+        "title": "Manual Therapy, Thera-band Exercise and Walking",
+        "status": "COMPLETED",
+        "conditions": [
+          "Aging"
+        ],
+        "interventions": [
+          "Group1, walking group",
+          "Group 2, Walking plus manual therapy",
+          "Group 3; Walking plus exercises with Theraband"
+        ]
+      },
+      {
+        "nct": "NCT05575102",
+        "title": "Walking Football for People With Chronic Breathlessness",
+        "status": "COMPLETED",
+        "conditions": [
+          "Dyspnea"
+        ],
+        "interventions": [
+          "Walking Football"
+        ]
+      },
+      {
+        "nct": "NCT07605117",
+        "title": "Isoinertial Training in Patients With COPD",
+        "status": "COMPLETED",
+        "conditions": [
+          "COPD (Chronic Obstructive Pulmonary Disease)"
+        ],
+        "interventions": [
+          "Isoinertial training",
+          "Traditional rehabilitation (control group)"
+        ]
+      },
+      {
+        "nct": "NCT04121741",
+        "title": "Singing and Cardiovascular Health in Older Adults",
+        "status": "COMPLETED",
+        "conditions": [
+          "Cardiovascular Diseases",
+          "Cardiovascular Risk Factor",
+          "Cardiovascular Health"
+        ],
+        "interventions": [
+          "Singing with Music Therapist",
+          "Singing with Guided Video",
+          "Control Arm"
+        ]
+      },
+      {
+        "nct": "NCT05452226",
+        "title": "Neuromuscular Electrical Stimulation in COPD/Community Acquired Pneumonia",
+        "status": "COMPLETED",
+        "conditions": [
+          "Community-acquired Pneumonia",
+          "COPD Exacerbation Acute"
+        ],
+        "interventions": [
+          "neuromuscular electrical stimulation (NMES)"
+        ]
+      }
+    ]
+  },
+  "stroke_rehab": {
+    "query": "stroke rehabilitation older adults",
+    "studies": [
+      {
+        "nct": "NCT04154514",
+        "title": "A Potential Wearable for Post-stroke Rehabilitation",
+        "status": "COMPLETED",
+        "conditions": [
+          "Chronic Stroke"
+        ],
+        "interventions": [
+          "A functional electrical stimulation device for post-stroke rehabilitation"
+        ]
+      },
+      {
+        "nct": "NCT06544421",
+        "title": "The Impact of Chatbot-Assisted Nursing Education on Perceived Burden of Care and Caregiver Stress",
+        "status": "UNKNOWN",
+        "conditions": [
+          "Chatbot",
+          "Anxiety",
+          "Depression",
+          "Stress",
+          "Caregivers"
+        ],
+        "interventions": [
+          "Assigned Interventions"
+        ]
+      },
+      {
+        "nct": "NCT04117126",
+        "title": "Efficacy of Prompted Voiding Therapy in Elderly Hospitalized.",
+        "status": "COMPLETED",
+        "conditions": [
+          "Urinary Incontinence"
+        ],
+        "interventions": [
+          "Prompted voiding"
+        ]
+      },
+      {
+        "nct": "NCT04492644",
+        "title": "The Correlation Among Nutrition, Muscle Strength, Masticatory and Swallow Ability of Inpatient Elders",
+        "status": "COMPLETED",
+        "conditions": [
+          "Malnutrition; Moderate"
+        ],
+        "interventions": [
+          "No intervention"
+        ]
+      },
+      {
+        "nct": "NCT03149458",
+        "title": "Dance Workshop on Balance of Hemiparetic Patients",
+        "status": "COMPLETED",
+        "conditions": [
+          "Hemiparesis"
+        ],
+        "interventions": [
+          "dance",
+          "control"
+        ]
+      },
+      {
+        "nct": "NCT06849102",
+        "title": "NeuroReAlign Therapy for Balance and Gait Rehabilitation in Stroke Survivors",
+        "status": "NOT_YET_RECRUITING",
+        "conditions": [
+          "Stroke"
+        ],
+        "interventions": [
+          "NeuroReAlign Therapy",
+          "conventional physiotherapy interventions"
+        ]
+      },
+      {
+        "nct": "NCT03104127",
+        "title": "Effect of Using a Lower Limb Robotic Device for Patients With Chronic Stroke",
+        "status": "COMPLETED",
+        "conditions": [
+          "Gait, Hemiplegic",
+          "Quality of Life",
+          "Vascular Stiffness",
+          "Stroke"
+        ],
+        "interventions": [
+          "Alter G Bionic Leg",
+          "Normal therapy (physiotherapy)"
+        ]
+      },
+      {
+        "nct": "NCT04724954",
+        "title": "Arm Motor Rehabilitation, Entertainment and Cognition System for the Elderly (Clinical Trial)",
+        "status": "COMPLETED",
+        "conditions": [
+          "Acute Stroke"
+        ],
+        "interventions": [
+          "Rehabilitation Therapy on Experimental Robotic Table and standard of care",
+          "Rehabilitation Therapy as part of Standard of Care (Control)"
+        ]
+      }
+    ]
+  },
+  "constipation_fiber": {
+    "query": "dietary fiber constipation older adults",
+    "studies": [
+      {
+        "nct": "NCT04028258",
+        "title": "Effect of a Mixture of Fibers and Carbohydrates on Intestinal Transit in Children Diagnosed With Functional Constipation",
+        "status": "UNKNOWN",
+        "conditions": [
+          "Constipation - Functional"
+        ],
+        "interventions": [
+          "Mixture of fibers + Placebo",
+          "Placebo + Mixture of fibers"
+        ]
+      },
+      {
+        "nct": "NCT04759833",
+        "title": "A Study of Prucalopride For Functional Constipation in Children and Teenagers",
+        "status": "TERMINATED",
+        "conditions": [
+          "Constipation"
+        ],
+        "interventions": [
+          "Prucalopride",
+          "Placebo"
+        ]
+      },
+      {
+        "nct": "NCT07950176",
+        "title": "Pilates Exercises for Postpartum Constipation",
+        "status": "NOT_YET_RECRUITING",
+        "conditions": [
+          "Postpartum Constipation"
+        ],
+        "interventions": [
+          "Pilates Exercise Program",
+          "Standard Postpartum Care"
+        ]
+      },
+      {
+        "nct": "NCT06963125",
+        "title": "The Effects of Prune Juice on Bowel Movement Patterns, Constipation Symptoms, and Quality of Life",
+        "status": "RECRUITING",
+        "conditions": [
+          "Constipation in Older Adults",
+          "Functional Constipation in Elderly"
+        ],
+        "interventions": [
+          "Low-Dose Prune Juice",
+          "Medium-Dose Prune Juice",
+          "High-Dose Prune Juice"
+        ]
+      },
+      {
+        "nct": "NCT02073006",
+        "title": "A Study to Evaluate the Effects of a Natural Supplement in Adults With Chronic Functional Constipation",
+        "status": "COMPLETED",
+        "conditions": [
+          "Constipation"
+        ],
+        "interventions": [
+          "Natural Fibre Supplement"
+        ]
+      },
+      {
+        "nct": "NCT01864460",
+        "title": "Improving Autonomic Function and Balance in Diabetic Neuropathy",
+        "status": "COMPLETED",
+        "conditions": [
+          "Diabetes",
+          "Neuropathy",
+          "Impaired Glucose Tolerance"
+        ],
+        "interventions": [
+          "lifestyle modification"
+        ]
+      },
+      {
+        "nct": "NCT03108170",
+        "title": "Digital Perineal Massage and Pelvic Floor Muscle Exercise During Pregnancy for Prevention of Perineal Laceration",
+        "status": "COMPLETED",
+        "conditions": [
+          "Delivery; Injury, Maternal"
+        ],
+        "interventions": [
+          "perineal massage program",
+          "Pelvic floor muscle exercise program",
+          "Educational pelvic floor dysfunction prevention program"
+        ]
+      },
+      {
+        "nct": "NCT03336385",
+        "title": "Prebiotic Supplementation and Intestinal Barrier Function in Elderly: a RCT",
+        "status": "COMPLETED",
+        "conditions": [
+          "Prebiotics",
+          "Aged"
+        ],
+        "interventions": [
+          "Naxus",
+          "Oatwell",
+          "Placebo"
+        ]
+      }
+    ]
+  },
+  "caregiver_support": {
+    "query": "caregiver support dementia",
+    "studies": [
+      {
+        "nct": "NCT03384043",
+        "title": "Comparing Smartphone Technology and a Memory Strategy on Improving Prospective Memory in Alzheimer's Disease",
+        "status": "COMPLETED",
+        "conditions": [
+          "Alzheimer Disease",
+          "Cognitive Impairment, Mild",
+          "Dementia, Mild"
+        ],
+        "interventions": [
+          "Smartphone Personal Assistant",
+          "Implementation Intention"
+        ]
+      },
+      {
+        "nct": "NCT02007785",
+        "title": "Study of the Effect of the Cognitive Orientation to Daily Occupational Performance (CO-OP) on Cognitive Impairment in Parkinson's Disease",
+        "status": "COMPLETED",
+        "conditions": [
+          "Parkinson's Disease",
+          "Cognitive Impairment"
+        ],
+        "interventions": [
+          "CO-OP treatment protocol"
+        ]
+      },
+      {
+        "nct": "NCT03092050",
+        "title": "Group Therapy for Depressed Dementia Caregivers",
+        "status": "COMPLETED",
+        "conditions": [
+          "Depression"
+        ],
+        "interventions": [
+          "Guided Imagery and Mindfulness",
+          "Facilitated Discussion"
+        ]
+      },
+      {
+        "nct": "NCT02709629",
+        "title": "CCT for Older Diabetic Adults",
+        "status": "COMPLETED",
+        "conditions": [
+          "Diabetes",
+          "Older Diabetic Persons Without Dementia"
+        ],
+        "interventions": [
+          "Individualized and adaptive computerized cognitive training",
+          "Active control"
+        ]
+      },
+      {
+        "nct": "NCT02733939",
+        "title": "Technologies to Reduce Caregiver Burden for Informal Caregivers of People With Dementia",
+        "status": "COMPLETED",
+        "conditions": [
+          "Dementia"
+        ],
+        "interventions": [
+          "Home monitoring kit"
+        ]
+      },
+      {
+        "nct": "NCT06896201",
+        "title": "Comfortage - AD Prevention Strategies",
+        "status": "ACTIVE_NOT_RECRUITING",
+        "conditions": [
+          "Alzheimer Disease",
+          "Subjective Cognitive Impairment",
+          "Mild Cognitive Impairment"
+        ],
+        "interventions": [
+          "Neuropsychological Assessments and Other Questionnaires",
+          "Blood Exams, Fluid Biomarkers, Genetics",
+          "Connectivity Analysis",
+          "Physical Activity",
+          "Healthentia",
+          "Eligence",
+          "Nutrition"
+        ]
+      },
+      {
+        "nct": "NCT03590327",
+        "title": "Transcranial Magnetic Stimulation for Apathy in Mild Cognitive Impairment",
+        "status": "COMPLETED",
+        "conditions": [
+          "Apathy",
+          "Mild Cognitive Impairment",
+          "Transcranial Magnetic Stimulation",
+          "Loneliness",
+          "COVID",
+          "Neuropsychiatric Symptoms"
+        ],
+        "interventions": [
+          "Transcranial Magnetic Stimulation"
+        ]
+      },
+      {
+        "nct": "NCT07730957",
+        "title": "Protocolized Receptive Music Intervention to Reduce Care Refusal in Nursing Home Residents With Major Neurocognitive Disorders",
+        "status": "RECRUITING",
+        "conditions": [
+          "Dementia",
+          "Cognitive Dysfunction",
+          "Psychomotor Agitation",
+          "Burnout, Professional"
+        ],
+        "interventions": [
+          "Receptive music therapy",
+          "Standard Nursing Home Care"
+        ]
+      }
+    ]
+  },
+  "delirium_prevention": {
+    "query": "delirium prevention older adults",
+    "studies": [
+      {
+        "nct": "NCT07920458",
+        "title": "Nursing-Led ERAS Protocol for Improving Recovery After Emergency Laparotomy",
+        "status": "COMPLETED",
+        "conditions": [
+          "Enhanced Recovery After Surgery (ERAS) Protocol"
+        ],
+        "interventions": [
+          "Nursing-Led Enhanced Recovery After Surgery (ERAS) Protocol",
+          "Routine Postoperative Care"
+        ]
+      },
+      {
+        "nct": "NCT03165695",
+        "title": "Ramelteon vs Placebo for Prevention of Delirium and Improvement of Sleep in Hospitalized Older Adults",
+        "status": "WITHDRAWN",
+        "conditions": [
+          "Delirium in Old Age"
+        ],
+        "interventions": [
+          "Ramelteon",
+          "Placebo"
+        ]
+      },
+      {
+        "nct": "NCT06178835",
+        "title": "EPO for Postop Delirium in Elderly Patients",
+        "status": "COMPLETED",
+        "conditions": [
+          "Postoperative Delirium"
+        ],
+        "interventions": [
+          "Erythropoietin",
+          "normal saline"
+        ]
+      },
+      {
+        "nct": "NCT05387850",
+        "title": "Clinical Frailty Assessment and Postoperative Adverse Outcomes and Quality of Life in Elderly Patients",
+        "status": "COMPLETED",
+        "conditions": [
+          "Perioperative Complications"
+        ],
+        "interventions": [
+          "no intervention"
+        ]
+      },
+      {
+        "nct": "NCT03786250",
+        "title": "Comprehensive Geriatric Assessment in an Emergency Department",
+        "status": "UNKNOWN",
+        "conditions": [
+          "Emergencies",
+          "Aging",
+          "Geriatric Assessment",
+          "Patient Discharge"
+        ],
+        "interventions": [
+          "Geriatric Assessment"
+        ]
+      },
+      {
+        "nct": "NCT05114876",
+        "title": "Redesigning the Surgical Pathway (PROMoTE)",
+        "status": "RECRUITING",
+        "conditions": [
+          "Delirium",
+          "Cognitive Impairment",
+          "Perioperative/Postoperative Complications",
+          "Cognitive Dysfunction",
+          "Cognitive Decline"
+        ],
+        "interventions": [
+          "Multicomponent delirium-risk prevention bundle"
+        ]
+      },
+      {
+        "nct": "NCT03325413",
+        "title": "Improvement of Perioperative Care of Elderly Patients",
+        "status": "COMPLETED",
+        "conditions": [
+          "Perioperative Care"
+        ],
+        "interventions": [
+          "Systematic inclusion of family members",
+          "Preoperative information",
+          "Physical and breathing exercises",
+          "Dietary supplements",
+          "Evaluation of long-term medication",
+          "Regional anesthesia",
+          "Personal aids",
+          "Temperature management",
+          "Neurmonitoring",
+          "Pain catheter"
+        ]
+      },
+      {
+        "nct": "NCT03704090",
+        "title": "Non-pharmacological Prevention of Postoperative Delirium by Occupational Therapy Teams",
+        "status": "COMPLETED",
+        "conditions": [
+          "Postoperative Delirium",
+          "Aging Disorder"
+        ],
+        "interventions": [
+          "Occupational therapy intervention",
+          "Standard non-pharmacological prevention intervention"
+        ]
+      }
+    ]
+  },
+  "urinary_incontinence": {
+    "query": "urinary incontinence older adults pelvic floor",
+    "studies": [
+      {
+        "nct": "NCT04612205",
+        "title": "Effect of TECAR in Treating Stress Urinary Incontinence",
+        "status": "UNKNOWN",
+        "conditions": [
+          "Stress Urinary Incontinence"
+        ],
+        "interventions": [
+          "TECAR followed by pelvic floor exercises",
+          "pelvic floor exercises"
+        ]
+      },
+      {
+        "nct": "NCT06638489",
+        "title": "Effects of High Intensity Focused Electromagnetic Therapy With Pelvic Floor Muscle Training on Urine Leakage and Quality of Life in Primipara or Multipara Women With Stress Urinary Incontinence",
+        "status": "COMPLETED",
+        "conditions": [
+          "Stress Urinary Incontinence"
+        ],
+        "interventions": [
+          "High-Intensity-Focused-Electromagnetic-Therapy (HIFEM)",
+          "Pelvic-Floor-Muscle-Training (PFMT)"
+        ]
+      },
+      {
+        "nct": "NCT07267364",
+        "title": "Pelvic Floor Muscle Training and Dynamic Neuromuscular Stabilization Exercises in Pediatric Patients",
+        "status": "RECRUITING",
+        "conditions": [
+          "Urology",
+          "Pediatric Disorder"
+        ],
+        "interventions": [
+          "PFMT"
+        ]
+      },
+      {
+        "nct": "NCT06539897",
+        "title": "Effectiveness of Pelvic Floor Exercises and Sexual Education in Women Over 60",
+        "status": "COMPLETED",
+        "conditions": [
+          "Sexual Dysfunction",
+          "Menopause",
+          "Pelvic Floor Disorders"
+        ],
+        "interventions": [
+          "Sexual education"
+        ]
+      },
+      {
+        "nct": "NCT06532292",
+        "title": "Physical Therapy Intervention for Pelvic Organ Prolapses",
+        "status": "COMPLETED",
+        "conditions": [
+          "Pelvic Organ Prolapse"
+        ],
+        "interventions": [
+          "Biofeedback",
+          "HIFEM"
+        ]
+      },
+      {
+        "nct": "NCT04518683",
+        "title": "Rehabilitation With Mobile Applications in Women With SUI",
+        "status": "COMPLETED",
+        "conditions": [
+          "Urinary Incontinence",
+          "Stress Urinary Incontinence"
+        ],
+        "interventions": [
+          "Perineal rehabilitation with mobile applications for women with SUI",
+          "Classic perineal rehabilitation for women with SUI"
+        ]
+      },
+      {
+        "nct": "NCT07034976",
+        "title": "Efficacy of Non-ablative Radiofrequency Combined With Pelvic Floor Muscle Training for Genitourinary Syndrome of Menopause in Breast Cancer Survivors (RF-SGM)",
+        "status": "RECRUITING",
+        "conditions": [
+          "Genitourinary Syndrome of Menopause (GSM)",
+          "Breast Cancer"
+        ],
+        "interventions": [
+          "Active Radiofrequency (Capenergy C500 UpGradeC200)",
+          "Sham Radiofrequency (Capenergy C500 UpGrade C200 - Placebo Mode)"
+        ]
+      },
+      {
+        "nct": "NCT03456310",
+        "title": "Transperineal US on Basis of MRI in Female Pelvic Floor Dysfunction",
+        "status": "UNKNOWN",
+        "conditions": [
+          "Pelvic Floor Disorders"
+        ],
+        "interventions": [
+          "transperineal ultrasound"
+        ]
+      }
+    ]
+  }
+}

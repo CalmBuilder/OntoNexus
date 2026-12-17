@@ -1,0 +1,2 @@
+record_id,subject_ref,subject,subject_type,predicate,phrase,object,object_type
+F1,missing,苹果,food,has_symptom,常见表现,头痛,symptom

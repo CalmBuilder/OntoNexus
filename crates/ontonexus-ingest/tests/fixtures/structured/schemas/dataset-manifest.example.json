@@ -1,0 +1,52 @@
+{
+  "schema_version": "dataset-import/v1",
+  "name": "康养轻量级知识图谱",
+  "mode": "bundle",
+  "options": {
+    "update_ontology": false,
+    "update_rules": false
+  },
+  "files": [
+    {
+      "position": 0,
+      "filename": "ontology.json",
+      "format": "json",
+      "resources": [
+        {
+          "position": 0,
+          "resource_key": "table:0",
+          "source_path": "/classes",
+          "role": "ontology.classes",
+          "ignored": false
+        },
+        {
+          "position": 1,
+          "resource_key": "table:1",
+          "source_path": "/relations",
+          "role": "ontology.relations",
+          "ignored": false
+        },
+        {
+          "position": 2,
+          "resource_key": "table:2",
+          "source_path": "/attributes",
+          "role": "ontology.attributes",
+          "ignored": false
+        }
+      ]
+    },
+    {
+      "position": 1,
+      "filename": "knowledge_atoms.jsonl",
+      "format": "jsonl",
+      "resources": [
+        {
+          "position": 0,
+          "resource_key": "table:0",
+          "role": "relation_facts",
+          "ignored": false
+        }
+      ]
+    }
+  ]
+}

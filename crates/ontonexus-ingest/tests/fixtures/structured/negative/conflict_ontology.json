@@ -1,0 +1,10 @@
+{
+  "classes": [
+    {
+      "key": "food",
+      "label": "食物"
+    }
+  ],
+  "relations": [],
+  "attributes": []
+}

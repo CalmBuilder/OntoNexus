@@ -1,6 +1,8 @@
 //! ontonexus-ingest: 解析矩阵 + 分块。
 //! 原则：文本层 Rust 原生解决（快、零依赖）；扫描件/复杂版式后续走 docling sidecar。
 
+pub mod structured;
+
 #[cfg(test)]
 mod html_tests {
     #[test]

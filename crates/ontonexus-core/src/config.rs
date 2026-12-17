@@ -50,6 +50,10 @@ pub struct AppConfig {
     /// 向量检索倒回多久都找得到。设了之后每天清一次，行与正文不动。取值收在 1 到 3650
     /// 之间（`retention::window`）。`ONTONEXUS_SUPERSEDED_VECTOR_DAYS`
     pub superseded_vector_days: Option<i64>,
+    /// Structured import preview row limit across all non-ignored resources.
+    pub dataset_import_preview_max_rows: usize,
+    /// Structured import preview byte limit.
+    pub dataset_import_preview_max_bytes: usize,
 }
 
 impl Default for AppConfig {
@@ -69,6 +73,8 @@ impl Default for AppConfig {
             open_registration: true,
             password_login: true,
             superseded_vector_days: None,
+            dataset_import_preview_max_rows: 50_000,
+            dataset_import_preview_max_bytes: 67_108_864,
         }
     }
 }

@@ -115,6 +115,65 @@ pub async fn process_document(state: &AppState, document_id: Uuid) -> anyhow::Re
     }
 }
 
+/// Import-mode statements document processing: same parse/chunk/index path as
+/// `process_document` for a statements source, with no embedding and no
+/// `extract_document` job enqueue (the import worker extracts inline).
+pub async fn process_import_statements_document(
+    state: &AppState,
+    document_id: Uuid,
+) -> anyhow::Result<()> {
+    let input = documents::processing_input(&state.pool, document_id).await?;
+    let doc = &input.document;
+    if doc.deleted_at.is_some() {
+        anyhow::bail!("import batch document was deleted");
+    }
+    if !documents::set_status_if_current(&state.pool, &input, "parsing").await? {
+        return Ok(());
+    }
+    state.emit_document(doc.kb_id, document_id);
+    let bytes = state.blob.get(&doc.sha256).await?;
+    let filename = doc.filename.clone();
+    let parsed =
+        tokio::task::spawn_blocking(move || ontonexus_ingest::parse(&filename, &bytes)).await??;
+    let text = ontonexus_core::without_nul(&parsed.text).into_owned();
+    let pieces = vec![ontonexus_ingest::ChunkPiece {
+        seq: 0,
+        char_start: 0,
+        char_end: text.chars().count() as i32,
+        heading: None,
+        provenance: ontonexus_ingest::Provenance::stated(),
+        text: text.clone(),
+    }];
+    let Some(chunk_pairs) =
+        documents::replace_chunks_if_current(&state.pool, &input, &pieces).await?
+    else {
+        return Ok(());
+    };
+    let text_len = text.chars().count() as i32;
+    let chunk_count = chunk_pairs.len() as i32;
+    if !documents::set_status_if_current(&state.pool, &input, "indexing").await? {
+        return Ok(());
+    }
+    state.emit_document(doc.kb_id, document_id);
+    let search = state.search.clone();
+    let kb = doc.kb_id.to_string();
+    let did = document_id.to_string();
+    tokio::task::spawn_blocking(move || search.reindex_document(&kb, &did, &chunk_pairs)).await??;
+    if !documents::finish_processing_if_current_for_import(
+        &state.pool,
+        &input,
+        text_len,
+        chunk_count,
+        Some("queued"),
+    )
+    .await?
+    {
+        return Ok(());
+    }
+    state.emit_document(doc.kb_id, document_id);
+    Ok(())
+}
+
 async fn run(state: &AppState, input: &ProcessingInput) -> anyhow::Result<()> {
     let doc = &input.document;
     let document_id = doc.id;
@@ -125,7 +184,7 @@ async fn run(state: &AppState, input: &ProcessingInput) -> anyhow::Result<()> {
     }
 
     // 1. 解析（CPU 密集，放 blocking 线程）
-    if !documents::set_status_if_current(&state.pool, input, "parsing").await? {
+    if !documents::set_status_if_current(&state.pool, &input, "parsing").await? {
         return Ok(());
     }
     state.emit_document(doc.kb_id, document_id);
@@ -197,7 +256,7 @@ async fn run(state: &AppState, input: &ProcessingInput) -> anyhow::Result<()> {
     };
     let text_len = text.chars().count() as i32;
     let Some(chunk_pairs) =
-        documents::replace_chunks_if_current(&state.pool, input, &pieces).await?
+        documents::replace_chunks_if_current(&state.pool, &input, &pieces).await?
     else {
         // 读取期间源文档可能已更新或删除，丢弃过期结果，
         // 不再改写新任务的索引、状态和抽取队列。
@@ -218,7 +277,7 @@ async fn run(state: &AppState, input: &ProcessingInput) -> anyhow::Result<()> {
     }
 
     // 3. 全文索引（Tantivy）
-    if !documents::set_status_if_current(&state.pool, input, "indexing").await? {
+    if !documents::set_status_if_current(&state.pool, &input, "indexing").await? {
         return Ok(());
     }
     state.emit_document(doc.kb_id, document_id);

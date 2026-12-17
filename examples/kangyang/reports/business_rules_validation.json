@@ -1,0 +1,115 @@
+{
+  "generated_at": "2026-12-16",
+  "summary": {
+    "entity_attributes": 983,
+    "foods_with_attributes": 239,
+    "attributes": 7,
+    "business_rules": 5,
+    "expected_rule_matches_total": 280
+  },
+  "checks": [
+    {
+      "name": "属性事实数量 >= 900",
+      "passed": true,
+      "detail": "983"
+    },
+    {
+      "name": "属性事实 (主体,属性) 唯一",
+      "passed": true,
+      "detail": "983/983"
+    },
+    {
+      "name": "属性事实主体均为数据集食物实体",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "name": "属性事实均引用已定义属性且 pending",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "name": "属性事实来源可追溯",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "业务规则数量 = 5",
+      "passed": true,
+      "detail": "5"
+    },
+    {
+      "name": "所有业务规则为 pending",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "规则条件/结论引用已定义属性",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "离线命中数符合预期：高钾食物提示",
+      "passed": true,
+      "detail": "86 / expected 86"
+    },
+    {
+      "name": "离线命中数符合预期：高钠食物提示",
+      "passed": true,
+      "detail": "16 / expected 16"
+    },
+    {
+      "name": "离线命中数符合预期：高蛋白食物标识",
+      "passed": true,
+      "detail": "89 / expected 89"
+    },
+    {
+      "name": "离线命中数符合预期：高膳食纤维食物标识",
+      "passed": true,
+      "detail": "60 / expected 60"
+    },
+    {
+      "name": "离线命中数符合预期：高钙食物标识",
+      "passed": true,
+      "detail": "29 / expected 29"
+    },
+    {
+      "name": "规则命中合计 = 280",
+      "passed": true,
+      "detail": "280"
+    },
+    {
+      "name": "已物化规则结论导出 280 条",
+      "passed": true,
+      "detail": "280"
+    },
+    {
+      "name": "规则结论与定义一致：高钾食物提示",
+      "passed": true,
+      "detail": "86 rows"
+    },
+    {
+      "name": "规则结论与定义一致：高钠食物提示",
+      "passed": true,
+      "detail": "16 rows"
+    },
+    {
+      "name": "规则结论与定义一致：高蛋白食物标识",
+      "passed": true,
+      "detail": "89 rows"
+    },
+    {
+      "name": "规则结论与定义一致：高膳食纤维食物标识",
+      "passed": true,
+      "detail": "60 rows"
+    },
+    {
+      "name": "规则结论与定义一致：高钙食物标识",
+      "passed": true,
+      "detail": "29 rows"
+    }
+  ],
+  "passed": 20,
+  "failed": 0,
+  "total": 20
+}

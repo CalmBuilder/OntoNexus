@@ -285,6 +285,7 @@ pub async fn stale(pool: &PgPool, kb_id: Uuid) -> AppResult<Vec<Binding>> {
          FROM phrase_bindings b
          LEFT JOIN relation_types r ON r.id = b.relation_type_id
          WHERE b.kb_id = $1
+           AND b.decided_by <> 'import'
            AND ((b.status = 'bound' AND r.updated_at > b.decided_at)
                 OR (b.status IN ('none', 'undecided')
                     AND b.decided_at < (SELECT max(updated_at) FROM relation_types
@@ -363,7 +364,7 @@ fn validate_decision(sig: &PhraseSignature, d: &Decision<'_>) -> AppResult<Strin
             return Err(AppError::Validation(format!("unknown marks {marks:?}")));
         }
     }
-    if !matches!(d.decided_by, "agent" | "person" | "ontology") {
+    if !matches!(d.decided_by, "agent" | "person" | "ontology" | "import") {
         return Err(AppError::Validation(format!(
             "unknown decider {:?}",
             d.decided_by
@@ -450,7 +451,8 @@ pub async fn decide_on(
                 basis = EXCLUDED.basis,
                 marks = EXCLUDED.marks,
                 marks_asked_at = EXCLUDED.marks_asked_at
-          WHERE NOT (phrase_bindings.decided_by = 'person' AND EXCLUDED.decided_by <> 'person')",
+          WHERE (phrase_bindings.decided_by <> 'person' OR EXCLUDED.decided_by = 'person')
+            AND NOT (phrase_bindings.decided_by = 'import' AND EXCLUDED.decided_by IN ('agent', 'ontology'))",
     )
     .bind(Uuid::now_v7())
     .bind(kb_id)

@@ -1440,6 +1440,44 @@ async fn malformed_rows_fail_every_exported_edge_closed() -> anyhow::Result<()> 
     .bind(f.ent_b)
     .execute(&mut *tx)
     .await?;
+    // 结构化导入：Import Run 的来源指向别库；记录映射指向别库 Import Run
+    let source_b = Uuid::now_v7();
+    sqlx::query("INSERT INTO sources (id, kb_id, kind, name) VALUES ($1, $2, 'upload', 'b')")
+        .bind(source_b)
+        .bind(f.b)
+        .execute(&mut *tx)
+        .await?;
+    sqlx::query(
+        "INSERT INTO dataset_imports (id, kb_id, name, source_id, mapping_sha)
+         VALUES ($1, $2, 'bad-source', $3, 'sha')",
+    )
+    .bind(Uuid::now_v7())
+    .bind(f.a)
+    .bind(source_b)
+    .execute(&mut *tx)
+    .await?;
+    let import_b = Uuid::now_v7();
+    sqlx::query(
+        "INSERT INTO dataset_imports (id, kb_id, name, mapping_sha)
+         VALUES ($1, $2, 'bad-map-target', 'sha')",
+    )
+    .bind(import_b)
+    .bind(f.b)
+    .execute(&mut *tx)
+    .await?;
+    sqlx::query(
+        "INSERT INTO dataset_import_record_map
+             (id, kb_id, import_id, resource_id, row_number, record_key,
+              record_type, content_sha256, target_id)
+         VALUES ($1, $2, $3, $4, 1, 'bad-map', 'entity', 'sha', $5)",
+    )
+    .bind(Uuid::now_v7())
+    .bind(f.a)
+    .bind(import_b)
+    .bind(Uuid::now_v7())
+    .bind(f.ent_a)
+    .execute(&mut *tx)
+    .await?;
     tx.commit().await?;
     drop(conn);
 
@@ -1448,8 +1486,8 @@ async fn malformed_rows_fail_every_exported_edge_closed() -> anyhow::Result<()> 
     assert!(err.is_err(), "库 A 的体检必须拒导");
     // 体检覆盖 0070/0091 保护的全部结构边——埋下去的每一类坏行都要被点名,
     // 导出还没序列化的边(规则、绑定、时间提及、条件)也一样:受保护的
-    // 同库引用断在账本上,这份导出就不可信。57 个报错 label 对应 58 条
-    // 结构边(class.disjoint 的 a_id/b_id 共用一个 label)
+    // 同库引用断在账本上,这份导出就不可信。59 个报错 label 对应 63 条
+    // 结构边(class.disjoint 的 a_id/b_id 等共用一个 label)
     for edge in [
         "evidence.chunk",
         "evidence.document",
@@ -1509,6 +1547,8 @@ async fn malformed_rows_fail_every_exported_edge_closed() -> anyhow::Result<()> 
         "errata.new_fact",
         "namevector.fact",
         "namevector.entity",
+        "import.source",
+        "import.record_map.import",
     ] {
         assert!(msg.contains(edge), "体检该报 {edge}: {msg}");
     }

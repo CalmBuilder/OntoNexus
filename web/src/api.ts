@@ -22,12 +22,26 @@ type Refusal = { error?: string; code?: string; detail?: string };
  *  服务端永远说英文，因为界面语言在客户端（docs/decisions/0004）。
  *  **普通请求与对话流共用这一处**：对话流从前只读 `error`，于是明明有译文的
  *  `no_chat_model` 在中文界面上也是一句英文 */
-function refusalMessage(body: Refusal, fallback: string): string {
-  let message = body.error || fallback;
+function scopedErrorWord(code: string, path?: string): string | undefined {
+  if (
+    path &&
+    (path.includes("/dataset-imports") || path.includes("/dataset-import-templates"))
+  ) {
+    // 与本体/普通文库上传共用 code 时，导入接口的上限和名称长度不同。
+    if (code === "file_too_large") return S.datasetImport.fileTooLarge;
+    if (code === "bad_name") {
+      return path.includes("/dataset-import-templates")
+        ? S.datasetImport.templateNameInvalid
+        : S.datasetImport.runNameInvalid;
+    }
+  }
   // code 来自网络，不是字面量——这一处 cast 换来 err 表本身的全量类型检查
-  const worded = body.code
-    ? (S.err as Record<string, string | undefined>)[body.code]
-    : undefined;
+  return (S.err as Record<string, string | undefined>)[code];
+}
+
+function refusalMessage(body: Refusal, fallback: string, path?: string): string {
+  let message = body.error || fallback;
+  const worded = body.code ? scopedErrorWord(body.code, path) : undefined;
   if (worded) message = worded;
   if (body.detail) message = S.errDetail(message, body.detail);
   return message;
@@ -59,7 +73,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     try {
       const body = (await res.json()) as Refusal;
       code = body.code;
-      message = refusalMessage(body, message);
+      message = refusalMessage(body, message, path);
     } catch {
       // 非 JSON 响应体，保留 statusText
     }
@@ -1661,6 +1675,234 @@ export type AlertGroup = {
   }[];
 };
 
+export type DatasetImportStatus =
+  | "draft"
+  | "validated"
+  | "queued"
+  | "running"
+  | "completed"
+  | "failed"
+  | "canceled";
+
+export type DatasetImportFormat =
+  | "json"
+  | "jsonl"
+  | "csv"
+  | "tsv"
+  | "xlsx"
+  | "xls"
+  | "ods";
+
+export type DatasetImportRole =
+  | "ontology.classes"
+  | "ontology.relations"
+  | "ontology.attributes"
+  | "entities"
+  | "relation_facts"
+  | "attribute_facts"
+  | "business_rules";
+
+export interface DatasetImportFile {
+  id: string;
+  position: number;
+  filename: string;
+  format: DatasetImportFormat;
+  byte_size: number;
+  sha256: string;
+  status: "stored" | "discovered" | "duplicate" | "failed";
+  error: string | null;
+}
+
+export interface DatasetImportSample {
+  header_row?: number;
+  headers?: string[];
+  raw_rows?: unknown[][];
+  mapped_rows?: Record<string, unknown>[];
+}
+
+export interface DatasetImportResource {
+  id: string;
+  file_id: string;
+  position: number;
+  resource_key: string;
+  source_path: string | null;
+  sheet_name: string | null;
+  sheet_index: number | null;
+  sheet_state: string | null;
+  role: DatasetImportRole | null;
+  ignored: boolean;
+  header_rows: number;
+  dialect: Record<string, unknown>;
+  schema: Record<string, unknown>;
+  mapping: Record<string, unknown>;
+  row_count: number | null;
+  header_guess: Record<string, unknown>;
+  status: string;
+  checkpoint: Record<string, unknown>;
+  stats: Record<string, unknown>;
+  error: string | null;
+  sample?: DatasetImportSample;
+}
+
+export interface DatasetImportExpected {
+  typed_statements: number;
+  open_statements: number;
+  typed_relation_facts: number;
+  typed_attribute_facts: number;
+  rules_created: number;
+  rule_matches: number;
+}
+
+export interface DatasetImportSummary {
+  files?: number;
+  resources?: number;
+  ignored_resources?: number;
+  records_read?: number;
+  records_committed?: number;
+  records_duplicate_skipped?: number;
+  expected?: DatasetImportExpected;
+  issues?: { error: number; warning: number; info: number };
+  [key: string]: unknown;
+}
+
+export interface DatasetImportRuleReport {
+  rule_key: string | null;
+  name: string;
+  action: string;
+  expected_matches: number;
+  capped: number;
+}
+
+export interface ValidationReport {
+  version: number;
+  mapping_sha: string;
+  generated_at: string;
+  valid: boolean;
+  limits: {
+    rows_read: number;
+    bytes_read: number;
+    max_preview_rows: number;
+    max_preview_bytes: number;
+  };
+  summary: Record<string, unknown>;
+  diff: {
+    ontology?: {
+      classes?: { key: string; label: string; action: string; existing_id: string | null }[];
+      relations?: {
+        key: string;
+        label: string;
+        kind?: string;
+        action: string;
+        existing_id: string | null;
+      }[];
+      attributes?: { key: string; label: string; action: string; existing_id: string | null }[];
+    };
+    entities?: {
+      new: number;
+      existing: number;
+      retyped: number;
+      samples?: {
+        record_key: string;
+        name: string;
+        type_key: string;
+        action: string;
+        existing_id: string | null;
+      }[];
+    };
+    rules?: {
+      rule_key: string | null;
+      name: string;
+      action: string;
+      existing_id: string | null;
+    }[];
+    duplicates?: {
+      within_run: number;
+      already_imported: number;
+      by_record_type: Record<string, number>;
+    };
+  };
+  rules: DatasetImportRuleReport[];
+  issue_summary: {
+    total: number;
+    persisted: number;
+    by_severity: { error: number; warning: number; info: number };
+    by_code: Record<string, number>;
+    report_sha256: string;
+    report_bytes: number;
+  };
+}
+
+export interface DatasetImportDetail {
+  id: string;
+  kb_id: string;
+  name: string;
+  mode: "bundle" | "mapped";
+  status: DatasetImportStatus;
+  stage: string | null;
+  source_id: string | null;
+  mapping_sha: string;
+  validated_sha: string | null;
+  options: { update_ontology?: boolean; update_rules?: boolean };
+  summary: DatasetImportSummary;
+  validation: ValidationReport | null;
+  error: string | null;
+  job_id: number | null;
+  imported_by: string | null;
+  imported_by_name: string | null;
+  created_at: string;
+  updated_at: string;
+  validated_at: string | null;
+  started_at: string | null;
+  finished_at: string | null;
+  files: DatasetImportFile[];
+  resources: DatasetImportResource[];
+}
+
+export interface DatasetImportSummaryRow {
+  id: string;
+  kb_id: string;
+  name: string;
+  mode: "bundle" | "mapped";
+  status: DatasetImportStatus;
+  stage: string | null;
+  source_id: string | null;
+  imported_by_name: string | null;
+  mapping_sha: string;
+  summary: DatasetImportSummary;
+  error: string | null;
+  created_at: string;
+  validated_at: string | null;
+  finished_at: string | null;
+}
+
+export interface DatasetImportIssue {
+  id: string;
+  import_id: string;
+  file_id: string | null;
+  resource_id: string | null;
+  filename: string | null;
+  resource_key: string | null;
+  sheet_name: string | null;
+  row_number: number | null;
+  column_name: string | null;
+  severity: "error" | "warning" | "info";
+  code: string;
+  message: string;
+  raw: unknown;
+  created_at?: string;
+}
+
+export interface DatasetImportTemplate {
+  id: string;
+  kb_id: string;
+  name: string;
+  mapping: Record<string, unknown>;
+  created_by: string | null;
+  created_by_name: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 export const api = {
   health: () =>
     request<{ status: string; name: string; version: string }>(
@@ -2878,6 +3120,100 @@ export const api = {
     request<{ ok: boolean }>(`/api/v1/admin/oidc/identities/${userId}`, {
       method: "DELETE",
     }),
+  datasetImports: (kbId: string, opts: { limit?: number; offset?: number } = {}) => {
+    const p = new URLSearchParams();
+    if (opts.limit != null) p.set("limit", String(opts.limit));
+    if (opts.offset != null) p.set("offset", String(opts.offset));
+    const qs = p.toString();
+    return request<{ imports: DatasetImportSummaryRow[]; total: number }>(
+      `/api/v1/kbs/${kbId}/dataset-imports${qs ? `?${qs}` : ""}`,
+    );
+  },
+  createDatasetImport: (kbId: string, formData: FormData) =>
+    request<{ import: DatasetImportDetail }>(`/api/v1/kbs/${kbId}/dataset-imports`, {
+      method: "POST",
+      body: formData,
+    }),
+  datasetImport: (
+    kbId: string,
+    id: string,
+    opts: { includeSamples?: boolean } = {},
+  ) =>
+    request<{ import: DatasetImportDetail }>(
+      `/api/v1/kbs/${kbId}/dataset-imports/${id}${opts.includeSamples ? "?include_samples=true" : ""}`,
+    ),
+  patchDatasetImportMapping: (
+    kbId: string,
+    id: string,
+    body: Record<string, unknown>,
+  ) =>
+    request<{ import: DatasetImportDetail }>(
+      `/api/v1/kbs/${kbId}/dataset-imports/${id}/mapping`,
+      { method: "PATCH", body: JSON.stringify(body) },
+    ),
+  previewDatasetImport: (kbId: string, id: string) =>
+    request<{ import: DatasetImportDetail }>(
+      `/api/v1/kbs/${kbId}/dataset-imports/${id}/preview`,
+      { method: "POST" },
+    ),
+  commitDatasetImport: (kbId: string, id: string) =>
+    request<{ import_id: string; status: string; job_id: number }>(
+      `/api/v1/kbs/${kbId}/dataset-imports/${id}/commit`,
+      { method: "POST" },
+    ),
+  cancelDatasetImport: (kbId: string, id: string) =>
+    request<{ import_id: string; status: string }>(
+      `/api/v1/kbs/${kbId}/dataset-imports/${id}/cancel`,
+      { method: "POST" },
+    ),
+  datasetImportIssues: (
+    kbId: string,
+    id: string,
+    filters: {
+      severity?: string;
+      code?: string;
+      resource_id?: string;
+      page?: number;
+      per?: number;
+    } = {},
+  ) => {
+    const p = new URLSearchParams();
+    if (filters.severity) p.set("severity", filters.severity);
+    if (filters.code?.trim()) p.set("code", filters.code.trim());
+    if (filters.resource_id) p.set("resource_id", filters.resource_id);
+    if (filters.page != null) p.set("page", String(filters.page));
+    if (filters.per != null) p.set("per", String(filters.per));
+    const qs = p.toString();
+    return request<{
+      issues: DatasetImportIssue[];
+      total: number;
+      page: number;
+      per: number;
+    }>(`/api/v1/kbs/${kbId}/dataset-imports/${id}/issues${qs ? `?${qs}` : ""}`);
+  },
+  datasetImportIssueDownloadUrl: (
+    kbId: string,
+    id: string,
+    format: "jsonl" | "csv" = "jsonl",
+  ) =>
+    `/api/v1/kbs/${kbId}/dataset-imports/${id}/issues/download?format=${format}`,
+  datasetImportTemplates: (kbId: string) =>
+    request<{ templates: DatasetImportTemplate[] }>(
+      `/api/v1/kbs/${kbId}/dataset-import-templates`,
+    ),
+  createDatasetImportTemplate: (
+    kbId: string,
+    body: { name: string; mapping: Record<string, unknown> },
+  ) =>
+    request<{ id: string }>(`/api/v1/kbs/${kbId}/dataset-import-templates`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  deleteDatasetImportTemplate: (kbId: string, templateId: string) =>
+    request<{ ok: boolean }>(
+      `/api/v1/kbs/${kbId}/dataset-import-templates/${templateId}`,
+      { method: "DELETE" },
+    ),
 };
 
 /** RAG 对话：SSE 流式。返回中止函数。 */
@@ -2914,6 +3250,7 @@ export const conversationsApi = {
     request<{ ok: boolean }>(`/api/v1/kbs/${kbId}/conversations/${id}`, {
       method: "DELETE",
     }),
+
 };
 
 export interface ChatHandlers {

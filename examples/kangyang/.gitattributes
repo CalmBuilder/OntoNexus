@@ -1,0 +1,3 @@
+# Preserve byte-exact CSV snapshots so manifest.json SHA-256 entries stay valid.
+dataset/*.csv -text
+nhc_standards/dataset/*.csv -text

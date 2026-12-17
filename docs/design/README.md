@@ -24,10 +24,19 @@ the dead ends behind one sentence of it. Records are cited as [0022]; issues and
 | [interface](interface.md) | Language, theme, alerts, the design rules, what the browse pages show |
 | [chat-and-mcp](chat-and-mcp.md) | The chat loop, tools, retrieval, `remember`, MCP |
 
-Proposed design (not implemented): [structured-import](structured-import.md) — deterministic
-JSON/JSONL/CSV/Excel dataset import into ontology, entities, typed facts and business rules;
+Implemented design (branch `feature/structured-dataset-import`):
+[structured-import](structured-import.md) — deterministic JSON/JSONL/CSV/Excel dataset import
+into ontology, entities, typed facts and business rules;
+implementation contract (Dataset Import Package v1, API/DB/error/limit/fixture shapes +
+AI/human implementation guide): [structured-import-contract](structured-import-contract.md);
 code-fit review: [structured-import-review](structured-import-review.md); execution-order,
-acceptance and consistency review: [structured-import-review-2](structured-import-review-2.md).
+acceptance and consistency review: [structured-import-review-2](structured-import-review-2.md);
+contract/plan/code-fit and implementation-guidance review:
+[structured-import-contract-review](structured-import-contract-review.md); whole-project /
+end-to-end workflow review:
+[structured-import-contract-review-2](structured-import-contract-review-2.md);
+readiness/go-no-go review:
+[structured-import-readiness-review](structured-import-readiness-review.md).
 
 ## What changed on 2026-09-16
 

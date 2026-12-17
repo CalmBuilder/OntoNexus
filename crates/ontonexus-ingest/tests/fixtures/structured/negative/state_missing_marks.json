@@ -1,0 +1,38 @@
+{
+  "classes": [
+    {
+      "key": "food",
+      "label": "食物"
+    },
+    {
+      "key": "symptom",
+      "label": "症状"
+    }
+  ],
+  "relations": [
+    {
+      "key": "treats",
+      "label": "治疗",
+      "kind": "relation",
+      "temporal": "state",
+      "domains": [
+        "food"
+      ],
+      "ranges": [
+        "symptom"
+      ]
+    }
+  ],
+  "attributes": [],
+  "relation_facts": [
+    {
+      "record_id": "F1",
+      "subject": "苹果",
+      "subject_type": "food",
+      "predicate": "treats",
+      "phrase": "治疗",
+      "object": "头痛",
+      "object_type": "symptom"
+    }
+  ]
+}

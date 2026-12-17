@@ -1,0 +1,21 @@
+{
+  "relation_facts": [
+    {
+      "record_id": "F1",
+      "subject": "苹果",
+      "subject_type": "food",
+      "predicate": "missing_relation",
+      "object": "头痛",
+      "object_type": "symptom"
+    }
+  ],
+  "attribute_facts": [
+    {
+      "record_id": "A1",
+      "subject": "苹果",
+      "subject_type": "food",
+      "attribute": "missing_attribute",
+      "value": "1"
+    }
+  ]
+}

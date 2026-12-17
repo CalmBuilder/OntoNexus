@@ -1,0 +1,6892 @@
+[
+  {
+    "name": "25-羟维生素D检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "BMI评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "CT血管成像",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "下肢血管超声",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "义齿适合性检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "五次起坐测试",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "代谢评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "体力活动评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "体成分分析",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "体温测量",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "体重指数评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "体重测量",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "体重评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "便携式睡眠监测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "便秘评分",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "促甲状腺激素检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "健康教育需求评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "健康素养评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "光学相干断层扫描",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "免疫功能评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "六分钟步行试验",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "关节X线检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "关节活动度评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "关节超声",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "冠状动脉风险评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "凝血功能检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "出血风险评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "利钠肽检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "前房角检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "前白蛋白检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "动态心电图监测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "动态血压监测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "动态血糖监测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "卒中风险评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "单丝试验",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "压疮风险评估Braden",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "口服葡萄糖耐量试验",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "口腔卫生评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "口腔检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "同型半胱氨酸检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "吞咽功能筛查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "吞咽造影检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "听力检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "听力筛查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "吸入装置使用评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "周围神经筛查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "呼吸频率测量",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "咀嚼功能评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "嗜睡量表评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "头颅CT检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "头颅影像学检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "头颅磁共振检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "家庭血压测量",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "小腿围测量",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "尿培养",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "尿失禁评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "尿尿酸检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "尿常规",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "尿微量白蛋白检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "居家环境评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "屈光检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "工具性日常生活能力评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "巴氏指数评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "平衡功能评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "广泛性焦虑量表",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "微型营养评定MNA-SF",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "心率测量",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "心率血压测量",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "心理评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "心电图",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "心脏超声",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "心血管风险评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "患者健康问卷PHQ-9",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "意识状态评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "感染筛查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "感染评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "感染风险筛查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "慢阻肺评估测试",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "戒烟评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "手卫生依从性评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "抑郁筛查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "振动觉检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "排尿日记",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "握力测量",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "数字疼痛评分",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "日常生活能力评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "术前综合评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "椎体影像学检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "步态分析",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "步速测试",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "残余尿测定",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "泌尿系统超声",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "流感病毒检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "炎症指标检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "焦虑筛查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "焦虑筛查GAD-7",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "焦虑评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "照护者负担评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "照护需求评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "牙周探诊",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "牙齿松动度评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "生命体征监测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "用药审查评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "甲状腺功能检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "甲状腺超声",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "电解质检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "疫苗接种评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "疼痛评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "痰培养",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "皮肤科检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "皮肤评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "盆底功能评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "眼压测量",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "眼底检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "眼科检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "睡眠呼吸监测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "睡眠日记",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "睡眠评估PSQI",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "磁共振血管成像",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "社会参与评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "社会支持评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "神经传导速度检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "神经心理评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "神经病理性疼痛筛查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "神经系统体格检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "空腹血糖检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "简易体能状况量表",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "简易精神状态检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "粪便隐血试验",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "糖化血红蛋白检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "糖尿病视网膜筛查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "糖耐量试验",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "纤维喉镜吞咽功能检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "纯音测听",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "结肠传输试验",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "维生素D检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "老年抑郁量表GDS-15",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "老年综合评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "耳镜检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "耳鸣评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "肌力评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "肛门直肠检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "肝功能检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "肠镜检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "肺功能检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "肺炎严重程度评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "肾功能检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "肾功能评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "肾脏超声",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "胃镜检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "胸部影像学检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "脉搏血氧监测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "脊柱X线检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "脊柱影像学检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "腰围测量",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "腹部体格检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "膳食调查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "自我管理能力评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "自杀风险评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "荧光素眼底血管造影",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "营养评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "营养风险筛查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "营养风险筛查NRS-2002",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "蒙特利尔认知评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "血压测量",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "血尿酸检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "血常规",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "血气分析",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "血氧饱和度监测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "血液生化检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "血清白蛋白检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "血清铁检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "血清铁蛋白检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "血磷检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "血管超声",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "血糖检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "血肌酐检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "血脂检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "血钙检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "衰弱筛查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "裂隙灯检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "视力检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "视力筛查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "视神经OCT检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "视野检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "言语测听",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "认知功能筛查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "语言功能评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "谵妄风险评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "起立-行走计时测试",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "足部X线检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "足部检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "跌倒风险评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "踝肱指数测量",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "身高测量",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "运动功能评估",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "运动负荷试验",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "远程心电监测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "阿姆斯勒方格表检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "静脉血糖检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "颈动脉超声",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "餐后血糖检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "饮水试验",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "骨代谢标志物检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "骨密度检测",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "骨骼肌量测量",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "髋关节X线检查",
+    "type_key": "assessment_method",
+    "type": "评估方法"
+  },
+  {
+    "name": "不稳定型心绞痛发作期避免剧烈运动",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "严重主动脉瓣狭窄患者避免高强度运动",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "严重低钠血症患者限制过量饮水",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "严重便秘患者避免用力排便",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "严重免疫缺陷者避免接种减毒活疫苗",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "严重吞咽障碍患者避免经口进食未评估食物",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "严重尿潴留患者需及时导尿",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "严重尿道损伤患者需专科处理",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "严重心功能不全者慎用高强度运动",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "严重心肺疾病患者需评估耐受性",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "严重肝肾功能不全者需调整剂量",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "严重肾功能不全患者限制高钾食物",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "严重肾功能不全患者需调整剂量",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "严重脊柱不稳者需专业体位管理",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "严重认知障碍患者需在照护下运动",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "严重认知障碍患者需照护者协助",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "严重骨质疏松患者避免脊柱屈曲负重",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "使用胰岛素或促泌剂者运动时防低血糖",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "光敏性疾病患者慎用",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "关节疼痛急性期避免过度负重",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "压疮感染部位避免受压和按摩",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "听力下降者避免噪声暴露",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "多重用药患者避免自行加用保健品",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "失眠患者避免睡前摄入咖啡因和酒精",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "对疫苗成分过敏者禁忌接种相应疫苗",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "对药物成分过敏者禁用",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "尿失禁患者避免过量咖啡因",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "平衡障碍者避免无保护独处运动",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "心血管疾病患者运动前需医学评估",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "急性传染病患者避免参加集体活动",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "急性传染病患者需隔离管理",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "急性发热期暂缓接种",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "急性尿路感染期避免憋尿",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "急性感染发热期暂停运动",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "急性脑卒中早期避免自行康复训练",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "急性腹痛未明确诊断时避免自行排便训练",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "慢阻肺急性加重期暂停运动训练",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "日间嗜睡明显者需评估睡眠呼吸暂停",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "有自伤自杀风险者需立即转介精神科",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "服用利尿剂者需监测电解质",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "服用抗凝药者避免自行停药",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "服用抗凝药者避免高跌倒风险活动",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "服用抗凝药者需评估出血风险",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "服用镇静催眠药者避免夜间独自起身",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "服用降压药者起身宜缓慢",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "服用降糖药者随身携带糖块",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "未控制的哮喘患者避免冷空气剧烈运动",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "未控制的高血压患者避免憋气用力",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "活动性消化道溃疡患者慎用非甾体抗炎药",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "焦虑患者避免过量咖啡因",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "照护者自身健康问题需及时就医",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "牙龈出血急性期避免用力刷牙",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "痛风急性发作期避免高嘌呤饮食",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "精神疾病急性期需专业机构处理",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "精神疾病急性期需专业照护",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "糖尿病患者足部溃疡避免自行修脚",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "糖尿病患者避免空腹剧烈运动",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "终末期肾病患者限制蛋白质摄入",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "老年人避免自行用保健品替代处方药",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "老年人避免长期使用非甾体抗炎药",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "耳部急性感染期需先控制感染",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "肠梗阻急性期避免高纤维饮食",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "肠梗阻患者禁用刺激性泻药",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "营养不良老年人慎用过度限制能量",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "视网膜脱离风险者避免剧烈震动",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "认知障碍患者需照护者陪同",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "髋部骨折急性期避免患肢负重",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "高钙血症患者避免补钙",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "高钾血症患者避免高钾食物",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "高龄衰弱老年人避免过度节食",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "高龄衰弱老年人避免高强度抗阻训练",
+    "type_key": "contraindication",
+    "type": "禁忌条件"
+  },
+  {
+    "name": "2型糖尿病",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "下肢动脉硬化闭塞症",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "代谢综合征",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "便秘",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "再住院",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "冠心病",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "半失能",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "压力性损伤",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "反复尿路感染",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "吞咽障碍",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "吸入性肺炎",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "失眠障碍",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "失能",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "尿失禁",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "尿痛",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "尿路感染",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "帕金森病",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "带状疱疹",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "年龄相关性黄斑变性",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "广泛性焦虑障碍",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "心力衰竭",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "心房颤动",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "慢性疼痛",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "慢性肾脏病",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "慢性阻塞性肺疾病",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "抑郁症",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "椎体压缩性骨折",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "死亡",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "流行性感冒",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "照护者疲劳",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "牙列缺损",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "牙周病",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "甲状腺功能减退症",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "痛风",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "白内障",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "皮肤破损",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "社交孤立",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "社区获得性肺炎",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "糖尿病周围神经病变",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "糖尿病足",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "维生素D缺乏症",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "缺铁性贫血",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "老年性耳聋",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "老年抑郁症",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "耳鸣",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "肌少症",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "肥胖症",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "脑卒中",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "药物不良反应",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "营养不良",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "血管性痴呆",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "衰弱综合征",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "认知障碍",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "误吸",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "谵妄",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "跌倒",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "跌倒恐惧",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "阻塞性睡眠呼吸暂停",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "阿尔茨海默病",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "青光眼",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "骨关节炎",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "骨折",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "骨质疏松症",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "髋部骨折",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "高脂血症",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "高血压",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "龋齿",
+    "type_key": "disease",
+    "type": "疾病"
+  },
+  {
+    "name": "作业治疗",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "八段锦",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "关节活动度训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "助行器步行训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "卒中康复训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "单腿站立",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "双重任务训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "吞咽康复训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "呼吸训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "园艺疗法",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "固定功率车",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "坐站训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "多组分运动",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "太极平衡训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "太极拳",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "平衡训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "床上翻身训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "弹力带训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "心脏康复",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "快走",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "手部精细动作训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "抗阻训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "排便训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "提踵训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "有氧运动",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "有氧运动认知联合干预",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "术后康复训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "柔韧性训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "正念冥想",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "步态训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "步行",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "水中运动",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "渐进性抗阻训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "渐进性肌肉放松",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "物理治疗",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "盆底肌训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "直腿抬高",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "缩唇呼吸",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "肌力训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "肺康复训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "腹式呼吸",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "臀桥",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "虚拟现实认知训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "言语治疗",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "计算机化认知训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "认知训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "轮椅转移训练",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "运动认知联合干预",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "靠墙静蹲",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "音乐疗法",
+    "type_key": "exercise",
+    "type": "运动方式"
+  },
+  {
+    "name": "亚麻籽粉",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "低脂牛奶（1%）",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "低脂牛奶（2%）",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "低脂茅屋奶酪",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "低脂酪乳",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "全脂牛奶",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "全脂茅屋奶酪",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "全麦意面",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "全麦面包",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "全麦面粉",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "切达干酪",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "剑鱼",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "北海道南瓜",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "南瓜籽",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "卷心菜",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "原味全脂希腊酸奶",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "原味全脂酸奶",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "原味脱脂酸奶",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "哈密瓜",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "四季豆",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "土豆",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "圣女果",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "培根",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "塞拉诺椒",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "墨西哥玉米饼",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "墨西哥辣椒",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "夏威夷果",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "大白菜",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "大米粉",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "大蒜",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "大蕉",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "大西洋三文鱼（养殖）",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "大豆油",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "大麦粉",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "大黄茎",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "奶油南瓜",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "奶油奶酪",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "嫩菠菜",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "小扁豆（干）",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "小白菜",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "小米",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "小葱",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "小麦面粉",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "山核桃",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "巴西坚果",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "帕玛森干酪",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "平菇",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "开心果",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "意大利辣香肠",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "意大利面（干）",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "扇贝",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "抱子甘蓝",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "斑豆罐头",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "无盐黄油",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "无糖杏仁奶",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "无糖苹果酱",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "无糖豆浆",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "无花果干",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "普罗沃洛干酪",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "智利海鲈",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "杂粮面包",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "李子",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "杏",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "杏仁",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "杏仁粉",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "杏仁酱",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "杏鲍菇",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "松子",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "柑橘",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "树莓",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "核桃",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "梨",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "椰子油",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "榛子",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "樱桃萝卜",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "橙椒",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "橙汁",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "欧防风",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "比目鱼",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "毛豆",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "水浸金枪鱼罐头",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "波布拉诺椒",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "海军豆罐头",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "淡味橄榄油",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "淡奶油",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "火鸡肉末",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "火鸡胸肉片",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "烤杏仁",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "烤豆（猪肉味）",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "燕麦奶",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "燕麦片",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "燕麦粉",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "牛油果",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "牛眼肉（瘦）",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "牛肉末",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "牛肩肉",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "牛腹肉",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "牛里脊肉（烤）",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "牛里脊（生）",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "特级初榨橄榄油",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "狭鳕鱼",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "猕猴桃",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "猪肉末",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "猪里脊",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "猪里脊柳",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "猴头菇",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "玉米油",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "玉米粉",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "球生菜",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "甜樱桃",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "甜玉米",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "甜菜叶",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "甜菜根",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "番茄",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "番茄丁罐头",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "番茄汁",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "番茄泥",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "番茄罐头",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "番茄膏",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "番茄酱罐头",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "瘦牛肉末",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "白米",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "白芸豆罐头",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "白蘑菇",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "石榴汁",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "碎小麦",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "碎番茄罐头",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "糙米",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "糙米粉",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "糯米粉",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "素食烤豆",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "紫甘蓝",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "红叶生菜",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "红土豆",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "红椒",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "红洋葱",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "红米",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "红腰豆罐头",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "红花籽油",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "红葡萄",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "红葱头",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "红薯",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "红鲑鱼（野生）",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "红鲷鱼",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "绿叶生菜",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "绿葡萄",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "罗非鱼",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "罗马生菜",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "罗马生菜（绿）",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "美式奶酪",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "羽衣甘蓝",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "胡萝卜",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "胡萝卜（嫩）",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "脐橙",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "脱脂希腊酸奶",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "脱脂牛奶",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "腰果",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "舞茸",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "芒果",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "芜菁",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "芝麻菜",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "芝麻酱",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "芦笋",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "花椰菜",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "花生",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "花生油",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "花生酱",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "芹菜",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "苹果汁",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "苹果（嘎啦）",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "苹果（富士）",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "苹果（红元帅）",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "茄子",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "茴香",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "草莓",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "荞麦",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "荞麦粉",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "菊苣",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "菜籽油",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "菠菜",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "菠萝",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "菲达奶酪",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "萨拉米香肠",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "葡萄干",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "葡萄汁",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "葵花籽",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "葵花籽仁",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "葵花籽油",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "蒙特雷杰克奶酪",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "蓝莓",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "蔓越莓干",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "蔓越莓汁",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "藜麦粉",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "虾",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "蜜瓜",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "蟹肉",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "褐蘑菇",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "西兰花",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "西柚",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "西梅干",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "西梅汁",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "西瓜",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "西葫芦",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "豆泥",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "酸奶油",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "酸樱桃汁",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "野米",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "金针菇",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "钢切燕麦",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "雪蟹腿",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "青椒",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "青豆罐头",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "韭葱",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "香菇",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "香蕉",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "香蕉椒",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "马苏里拉奶酪",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "鱿鱼",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "鲯鳅",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "鲶鱼",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "鳀鱼罐头",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "鳕鱼",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "鸡肉末",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "鸡胸肉（去皮熟）",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "鸡胸肉（生）",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "鸡腿肉（去皮熟）",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "鸡腿肉（生）",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "鸡蛋",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "鸡蛋清",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "鸡蛋黄",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "鹰嘴豆罐头",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "鹰嘴豆（干）",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "黄土豆",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "黄桃",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "黄椒",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "黄洋葱",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "黄瓜",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "黄西葫芦",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "黄鳍金枪鱼",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "黑眼豆（干）",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "黑米",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "黑线鳕鱼",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "黑莓",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "黑豆罐头",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "黑麦粉",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "鼠尾草籽",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "龙虾尾",
+    "type_key": "food",
+    "type": "食物"
+  },
+  {
+    "name": "促进伤口愈合",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "促进溃疡愈合",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "促进社会参与",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "保护心肺功能",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "保护肾功能",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "保护视力",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "保持健康体重",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "保持口腔健康",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "减少住院",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "减少再住院",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "减少夜间觉醒",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "减少孤独感",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "减少日间嗜睡",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "减少漏尿次数",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "减少社交孤立",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "减轻体重",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "减轻照护者负担",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "增加体重",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "增加肌肉量",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "增加骨密度",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "延缓疾病进展",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "延缓肾功能下降",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "延缓认知衰退",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "恢复咀嚼功能",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "恢复日常生活能力",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "控制体重",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "控制危险因素",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "控制感染",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "控制牙周炎症",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "控制血压",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "控制血糖",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "提高健康素养",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "提高平衡能力",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "提高日常生活能力",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "提高活动能力",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "提高生活质量",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "提高用药依从性",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "提高舒适度",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "提高运动耐力",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "提高进食安全",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善下肢血供",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善关节功能",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善口腔卫生",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善吞咽功能",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善吞咽安全",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善听力",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善呼吸功能",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善呼吸困难",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善咀嚼功能",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善平衡能力",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善心肺功能",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善意识状态",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善抑郁情绪",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善排便功能",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善控尿能力",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善日常生活能力",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善日间功能",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善步态",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善沟通能力",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善活动能力",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善照护质量",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善生活质量",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善皮肤健康",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善睡眠呼吸",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善睡眠质量",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善维生素D水平",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善肌力",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善肢体功能",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善肺功能",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善自我管理能力",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善营养状况",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善血脂",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善衰弱状态",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善视力",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善认知功能",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善足部感觉",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "改善预后",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "早发现疾病",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "维持日常生活能力",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "缓解关节疼痛",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "缓解焦虑情绪",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "缓解疼痛",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "缓解腹胀",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "缩短入睡时间",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "降低多重用药风险",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "降低心血管风险",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "降低血压",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "降低认知下降风险",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "降低跌倒风险",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "降低重症风险",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防再次骨折",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防冠心病",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防卒中复发",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防卧床并发症",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防压力性损伤",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防吸入性肺炎",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防失能",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防尿路感染",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防尿路感染复发",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防并发症",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防感染",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防截肢",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防流感",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防牙周病",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防牙齿缺失",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防皮肤损伤",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防粪嵌塞",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防糖尿病",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防糖尿病足",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防肌少症",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防肺炎",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防脑卒中",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防营养不良",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防误吸",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防谵妄",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防跌倒",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防跌倒相关骨折",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防骨质疏松",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防骨质疏松性骨折",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "预防龋齿",
+    "type_key": "health_goal",
+    "type": "健康目标"
+  },
+  {
+    "name": "25-羟维生素D",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "五次起坐时间",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "估算肾小球滤过率",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "低密度脂蛋白胆固醇",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "体重",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "体重指数",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "前白蛋白",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "匹兹堡睡眠质量指数",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "压疮风险评估评分",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "口腔健康评分",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "同型半胱氨酸",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "吞咽功能评分",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "听力",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "呼吸频率",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "多重用药数量",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "小腿围",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "工具性日常生活能力评分",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "微型营养评定评分",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "总胆固醇",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "握力",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "收缩压",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "日常生活能力评分",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "步速",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "焦虑量表评分",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "甘油三酯",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "疼痛评分",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "社会支持评分",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "空腹血糖",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "简易体能状况评分",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "简易精神状态评分",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "糖化血红蛋白",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "老年抑郁量表评分",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "腰围",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "舒张压",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "营养风险评分",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "蒙特利尔认知评分",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "血尿酸",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "血氧饱和度",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "血清白蛋白",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "血清铁蛋白",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "血磷",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "血红蛋白",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "血肌酐",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "血钙",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "衰弱筛查评分",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "视力",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "谵妄风险评估评分",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "起立-行走计时",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "跌倒风险评分",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "踝肱指数",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "静息心率",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "餐后2小时血糖",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "骨密度T值",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "高密度脂蛋白胆固醇",
+    "type_key": "health_indicator",
+    "type": "健康指标"
+  },
+  {
+    "name": "DASH饮食",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "个案管理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "义齿护理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "人际心理治疗",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "他汀类药物管理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "休息",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "优质低蛋白饮食",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "会阴护理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "低GI饮食",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "低嘌呤饮食",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "低盐饮食",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "低脂饮食",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "体力活动咨询",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "体重监测",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "体重管理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "佩戴助听器",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "侧卧位睡眠",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "便秘管理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "健康体检",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "健康教育",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "充足饮水",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "光照疗法",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "减压床垫",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "减少屏幕时间",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "利尿剂管理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "刺激控制疗法",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "助听器适配与听觉康复",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "医养结合服务",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "卒中后康复",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "压力性损伤护理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "口服营养补充",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "口腔修复",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "口腔卫生教育",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "口腔护理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "叶酸补充",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "同伴支持小组",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "吞咽康复",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "听力康复",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "听觉辅助技术训练",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "吸入药物管理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "回忆疗法",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "团体怀旧治疗",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "团体活动",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "地中海饮食",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "增加优质蛋白",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "增加膳食纤维",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "增加饮水",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "增稠液体管理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "复合维生素补充",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "多感官刺激疗法",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "多重用药评估",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "定时排尿",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "定时翻身",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "定期复查",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "定期洁牙",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "定期眼科复查",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "家庭医生签约",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "家庭氧疗",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "家庭血压监测",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "导尿管管理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "少量多餐",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "居家环境改造",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "带状疱疹疫苗接种",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "康复训练",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "心理治疗",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "心理疏导",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "慢病随访",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "戒烟",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "手卫生",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "手术治疗",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "抗凝药管理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "抗感染治疗",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "抗病毒治疗",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "抗血小板药管理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "抗阻运动",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "抗骨质疏松药管理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "排便管理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "控制总能量",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "支持性心理治疗",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "放松训练",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "日照疗法",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "早期活动",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "正念减压训练",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "正确刷牙",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "流感疫苗接种",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "液体管理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "照护者喘息服务",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "照护者培训",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "照护者心理教育",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "照护者支持",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "牙周治疗",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "牙线使用",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "现实定向训练",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "生活管理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "用药审查",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "疫苗接种",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "疼痛管理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "疾病筛查",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "痴呆照护者技能培训",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "皮肤护理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "睡眠卫生教育",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "睡眠管理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "睡眠限制与刺激控制联合干预",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "睡眠限制疗法",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "硒补充",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "社会参与",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "社会支持",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "社区心理教育",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "社区认知友好活动",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "糖尿病饮食管理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "维生素B12补充",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "维生素C补充",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "维生素D补充",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "老年综合评估服务",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "肺炎球菌疫苗接种",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "腹部按摩",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "膀胱训练",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "膳食纤维补充",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "自我管理教育",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "艺术治疗",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "营养支持",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "血压管理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "血管评估",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "血糖监测",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "血糖管理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "行为激活疗法",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "补充维生素D",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "补充钙和维生素D",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "规律作息",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "规律有氧运动",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "规律运动",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "视力矫正",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "认知刺激疗法",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "认知行为疗法",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "认知行为疗法CBT-I",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "认知行为睡眠干预",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "误吸预防",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "谵妄预防",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "足部护理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "跌倒预防",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "辅助器具使用",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "进食体位管理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "远程健康监测",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "钾补充",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "锌补充",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "镁补充",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "镇痛治疗",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "问题解决疗法",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "防跌倒教育",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "降压药管理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "降尿酸药管理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "降糖药管理",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "限制午睡",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "限制咖啡因",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "限制饮酒",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "限盐饮食",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "限酒",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "音乐记忆训练",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "预立医疗照护计划",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "食物强化",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "食物性状调整",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "验证疗法",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "骨科术后康复",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "高蛋白饮食",
+    "type_key": "intervention",
+    "type": "干预措施"
+  },
+  {
+    "name": "单不饱和脂肪",
+    "type_key": "nutrient",
+    "type": "营养素"
+  },
+  {
+    "name": "叶酸",
+    "type_key": "nutrient",
+    "type": "营养素"
+  },
+  {
+    "name": "多不饱和脂肪",
+    "type_key": "nutrient",
+    "type": "营养素"
+  },
+  {
+    "name": "烟酸",
+    "type_key": "nutrient",
+    "type": "营养素"
+  },
+  {
+    "name": "硒",
+    "type_key": "nutrient",
+    "type": "营养素"
+  },
+  {
+    "name": "碳水化合物",
+    "type_key": "nutrient",
+    "type": "营养素"
+  },
+  {
+    "name": "磷",
+    "type_key": "nutrient",
+    "type": "营养素"
+  },
+  {
+    "name": "维生素A",
+    "type_key": "nutrient",
+    "type": "营养素"
+  },
+  {
+    "name": "维生素B1",
+    "type_key": "nutrient",
+    "type": "营养素"
+  },
+  {
+    "name": "维生素B12",
+    "type_key": "nutrient",
+    "type": "营养素"
+  },
+  {
+    "name": "维生素B2",
+    "type_key": "nutrient",
+    "type": "营养素"
+  },
+  {
+    "name": "维生素B6",
+    "type_key": "nutrient",
+    "type": "营养素"
+  },
+  {
+    "name": "维生素C",
+    "type_key": "nutrient",
+    "type": "营养素"
+  },
+  {
+    "name": "维生素D",
+    "type_key": "nutrient",
+    "type": "营养素"
+  },
+  {
+    "name": "维生素E",
+    "type_key": "nutrient",
+    "type": "营养素"
+  },
+  {
+    "name": "维生素K",
+    "type_key": "nutrient",
+    "type": "营养素"
+  },
+  {
+    "name": "胆固醇",
+    "type_key": "nutrient",
+    "type": "营养素"
+  },
+  {
+    "name": "能量",
+    "type_key": "nutrient",
+    "type": "营养素"
+  },
+  {
+    "name": "脂肪",
+    "type_key": "nutrient",
+    "type": "营养素"
+  },
+  {
+    "name": "膳食纤维",
+    "type_key": "nutrient",
+    "type": "营养素"
+  },
+  {
+    "name": "蛋白质",
+    "type_key": "nutrient",
+    "type": "营养素"
+  },
+  {
+    "name": "钙",
+    "type_key": "nutrient",
+    "type": "营养素"
+  },
+  {
+    "name": "钠",
+    "type_key": "nutrient",
+    "type": "营养素"
+  },
+  {
+    "name": "钾",
+    "type_key": "nutrient",
+    "type": "营养素"
+  },
+  {
+    "name": "铁",
+    "type_key": "nutrient",
+    "type": "营养素"
+  },
+  {
+    "name": "铜",
+    "type_key": "nutrient",
+    "type": "营养素"
+  },
+  {
+    "name": "锌",
+    "type_key": "nutrient",
+    "type": "营养素"
+  },
+  {
+    "name": "锰",
+    "type_key": "nutrient",
+    "type": "营养素"
+  },
+  {
+    "name": "镁",
+    "type_key": "nutrient",
+    "type": "营养素"
+  },
+  {
+    "name": "饱和脂肪",
+    "type_key": "nutrient",
+    "type": "营养素"
+  },
+  {
+    "name": "65岁及以上老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "75岁及以上高龄老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "80岁及以上高龄老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "下肢动脉硬化闭塞症老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "住院老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "便秘老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "免疫功能低下老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "养老机构老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "冠心病老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "半失能老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "卒中后老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "卧床老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "反复尿路感染老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "吞咽障碍老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "听力下降老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "多重用药老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "失眠老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "失能老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "女性老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "尿失禁老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "居家老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "帕金森病老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "心力衰竭老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "心房颤动老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "心血管病高风险老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "慢性疼痛老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "慢性肾脏病老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "慢病老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "慢阻肺老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "打鼾老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "抑郁老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "术后康复老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "焦虑老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "照护者",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "牙列缺损老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "牙周病老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "独居老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "留置导尿管老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "痛风老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "痴呆老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "白内障老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "社区老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "社区获得性肺炎老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "空巢老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "糖尿病老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "糖尿病足高风险老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "绝经后女性",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "维生素D缺乏老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "肌少症老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "肥胖老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "营养不良老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "衰弱老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "视力下降老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "认知障碍老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "贫血老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "跌倒高风险老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "长期卧床老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "青光眼老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "骨关节炎老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "骨质疏松老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "髋部骨折老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "高脂血症老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "高血压老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "高龄老年人",
+    "type_key": "population",
+    "type": "人群"
+  },
+  {
+    "name": "久坐不动",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "低体重",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "低钙饮食",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "健康素养不足",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "免疫功能下降",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "口腔卫生不良",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "口腔清洁不足",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "叶酸缺乏",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "吸收不良",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "吸烟",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "多重慢性病",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "多重用药",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "女性",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "家族史",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "居家地面湿滑",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "居家照护不足",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "居家照明不足",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "居家环境危险因素",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "带状疱疹后神经痛",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "心血管疾病",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "慢性疾病",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "未接种疫苗",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "烟酸缺乏",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "照护者负担过重",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "牙结石",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "独居",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "甲状腺功能减退",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "男性",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "眼部外伤",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "睡眠不足",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "硒摄入不足",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "磷摄入不足",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "社会孤立",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "穿鞋不当",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "糖尿病",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "经济困难",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "维生素A缺乏",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "维生素B12缺乏",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "维生素B1缺乏",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "维生素B2缺乏",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "维生素B6缺乏",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "维生素C缺乏",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "维生素D摄入不足",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "维生素D缺乏",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "维生素K缺乏",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "缺乏日照",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "缺乏运动",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "缺少扶手",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "肥胖",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "膳食纤维摄入不足",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "自行停药",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "蛋白质摄入不足",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "血糖控制不佳",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "超重",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "过量饮酒",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "遗传因素",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "钙摄入不足",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "钾摄入不足",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "铁摄入不足",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "铜缺乏",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "锌缺乏",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "锰缺乏",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "镁摄入不足",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "镇静催眠药使用",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "长期使用糖皮质激素",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "长期卧床",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "长期精神紧张",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "长期紫外线暴露",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "颈动脉狭窄",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "饮水不足",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "高盐饮食",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "高糖饮食",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "高脂饮食",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "高龄",
+    "type_key": "risk_factor",
+    "type": "风险因素"
+  },
+  {
+    "name": "上运动神经元功能障碍",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "不自主运动",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "乏力",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "伤口愈合缓慢",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "低血压",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "低血糖",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "住院",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "体位性低血压",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "体液调节异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "体温调节异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "体重下降",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "体重增加",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "体重降低",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "入睡困难",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "全身皮肤异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "全身肌无力",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "共济失调",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "共济失调步态",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "关节僵硬",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "关节挛缩",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "关节活动度异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "关节炎",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "关节疼痛",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "关节肿胀",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "关节脱位",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "兴趣减退",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "出血倾向",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "判断力异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "前庭功能异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "功能性运动障碍",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "动作性震颤",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "动作迟缓",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "协调障碍",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "压疮",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "压疮感染",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "反复呼吸道感染",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "反复感染",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "反复泌尿系感染",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "反应迟钝",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "发热",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "口唇发绀",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "口干",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "口腔溃疡",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "口腔疼痛",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "口腔黏膜糜烂",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "口臭",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "吞咽困难",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "听不清对话",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "听力下降",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "听力异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "呕吐",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "呼吸困难",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "呼吸暂停",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "呼吸模式异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "咀嚼困难",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "咳嗽",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "咳痰",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "唾液分泌异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "嗅觉减退",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "嗅觉异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "四肢麻木",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "多尿",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "多饮",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "夜尿增多",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "大便失禁",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "大肠生理异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "失语",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "头晕",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "头痛",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "妄想",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "姿势性震颤",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "孤独感",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "容易跌倒",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "宽基步态",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "小脑萎缩",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "尿急",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "尿液混浊",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "尿液细胞学异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "尿潴留",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "尿量异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "尿频",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "局部疼痛",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "平衡障碍",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "幻觉",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "异常感染",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "心力衰竭再住院",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "心动过缓",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "心动过速",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "心律失常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "心悸",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "心血管系统生理异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "思维内容障碍",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "恶心",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "恶心呕吐",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "情感淡漠",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "情绪低落",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "情绪状态异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "意志减退",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "意志活动增强",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "意识丧失",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "意识模糊",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "感染",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "感觉异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "手抖",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "打鼾",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "执行功能下降",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "拖曳步态",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "排便次数减少",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "排便费力",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "排尿困难",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "控便功能受损",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "斑片状紫癜",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "日间嗜睡",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "早醒",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "晕厥",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "步态不稳",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "步态障碍",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "气短",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "水肿",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "注意力不集中",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "注意力调节下降",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "活动受限",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "活动后气促",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "浅感觉异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "消瘦",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "漏尿",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "激越",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "焦虑",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "照护者负担",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "牙齿松动",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "牙齿缺失",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "牙龈出血",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "牙龈形态异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "牙龈红肿",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "现实体验异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "甲状腺肿大",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "疼痛",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "病理性骨折",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "痉挛性步态",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "痴呆",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "皮疹",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "皮肤干燥",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "皮肤形态异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "皮肤感染",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "皮肤溃疡",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "皮肤生理异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "皮肤瘀斑",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "皮肤瘙痒",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "皮肤红斑",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "皮肤苍白",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "眩晕",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "眼干",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "睡眠呼吸暂停",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "睡眠浅",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "睡眠维持困难",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "睡眠障碍",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "社交退缩",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "神经痛",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "神经系统生理异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "窒息",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "粪嵌塞",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "精神功能异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "精神衰退",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "糖尿病并发症",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "系统血压异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "紧张不安",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "红细胞形态异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "肌力下降",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "肌张力增高",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "肌肉强直",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "肌肉生理异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "肌肉痉挛",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "肌肉紧张",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "肌肉萎缩",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "肌肉量减少",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "肾功能不全",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "肾结石",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "肾脏生理异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "胸椎后凸",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "胸闷",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "脊柱侧弯",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "脊柱弯曲异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "脑卒中复发",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "脑萎缩",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "脓毒症",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "脱水",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "腰背痛",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "腹型肥胖",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "腹泻",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "腹痛",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "腹胀",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "腹部症状",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "膀胱功能障碍",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "自杀",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "血压升高",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "血尿",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "血糖升高",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "血糖浓度异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "血胆固醇浓度异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "血脂异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "视力下降",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "视力异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "视物模糊",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "视野缺损",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "言语模式异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "认知功能障碍",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "记忆力下降",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "语言表达困难",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "贫血",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "足部溃疡",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "运动减少",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "运动异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "近端肌无力",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "适应不良恐惧认知",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "部位性震颤",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "重症肺炎",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "锥体外系运动功能异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "间歇性跛行",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "震颤",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "静止性震颤",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "食欲减退",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "食物滞留感",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "饮水呛咳",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "饮水行为异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "驼背",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "骨折易感性增加",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "骨痛",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "骨质疏松性骨折",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "骨骼肌形态异常",
+    "type_key": "symptom",
+    "type": "症状"
+  },
+  {
+    "name": "高胆固醇血症",
+    "type_key": "symptom",
+    "type": "症状"
+  }
+]

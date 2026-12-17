@@ -1028,6 +1028,7 @@ pub(crate) async fn run_open(
     pushed: bool,
     // 0071: the source's names are identities, so they get no name vectors
     identity: bool,
+    import_mode: bool,
 ) -> anyhow::Result<()> {
     let pool = &state.pool;
     let document_id = doc.id;
@@ -1084,7 +1085,7 @@ pub(crate) async fn run_open(
     // statements 来源是确定性的结构化陈述：不需要为名字再补向量，避免大量无谓嵌入请求。
     let embed = settings
         .and_then(crate::llm_util::embed_client)
-        .filter(|_| !identity && !pushed);
+        .filter(|_| !identity && !pushed && !import_mode);
     // 文档自己说到的日期（0064 决定 1）：每一块报上来的，连它所在的标题路径。块与块之间
     // 不传——一条日期管到哪，看的是它自己那一块正文里的标题，块并行抽的时候照样成立（#588）
     let mut time_entries: Vec<ontonexus_extract::time::TimeEntry> = Vec::new();
@@ -1253,45 +1254,47 @@ pub(crate) async fn run_open(
         .await?;
     }
     // 时间词的解析是它后面的任务（0045）：文档时间上下文 + 每个提及的解释 + 算区间
-    ontonexus_store::jobs::enqueue_unless_queued(
-        pool,
-        "resolve_time",
-        serde_json::json!({ "document_id": document_id }),
-    )
-    .await?;
-    // 这篇开抽时还没绑上、抽到一半才绑上的类别词：它的类补到这篇后半建的实体上
-    // （`bound_types` 是开抽时读的一份，判定落下时的投影看不见之后建的实体）
-    let caught_up = ontonexus_store::type_bindings::apply_bound(pool, kb_id).await?;
-    if caught_up > 0 {
-        tracing::info!(%document_id, entities = caught_up, "抽取途中绑上的类补到了后建的实体上");
-    }
-    // 新出现的类别词绑到类（0044 对齐第一片）：库级，同库排着就不重复
-    ontonexus_store::jobs::enqueue_unless_queued(
-        pool,
-        "align_types",
-        serde_json::json!({ "kb_id": kb_id }),
-    )
-    .await?;
-    // 推送来的文档（0054）：短语正好是一条声明了的关系的签名，本体当场判（#1242）；再排一份
-    // 物化，绑着的签名下新来的陈述不等对齐器跑完就成类型化行——没配对话模型的库，对齐器
-    // 一次也不会跑完。排着就不重复：连推一百篇只算一遍
-    if pushed {
-        let bound = crate::phrase_alignment::bind_declared(pool, kb_id, document_id).await?;
-        if bound > 0 {
-            tracing::info!(%document_id, bound, "推送的短语按声明的关系绑上");
-        }
+    if !import_mode {
         ontonexus_store::jobs::enqueue_unless_queued(
             pool,
-            ontonexus_store::phrase_bindings::MATERIALIZE_KIND,
+            "resolve_time",
+            serde_json::json!({ "document_id": document_id }),
+        )
+        .await?;
+        // 这篇开抽时还没绑上、抽到一半才绑上的类别词：它的类补到这篇后半建的实体上
+        // （`bound_types` 是开抽时读的一份，判定落下时的投影看不见之后建的实体）
+        let caught_up = ontonexus_store::type_bindings::apply_bound(pool, kb_id).await?;
+        if caught_up > 0 {
+            tracing::info!(%document_id, entities = caught_up, "抽取途中绑上的类补到了后建的实体上");
+        }
+        // 新出现的类别词绑到类（0044 对齐第一片）：库级，同库排着就不重复
+        ontonexus_store::jobs::enqueue_unless_queued(
+            pool,
+            "align_types",
             serde_json::json!({ "kb_id": kb_id }),
         )
         .await?;
-    }
-    // 队列里多了东西才叫醒人：Review 的计数与对话里那张确认卡都靠这一声
-    if pending_count > 0 {
-        tracing::info!(%document_id, pending_count, "记忆抽出的陈述进了待确认队列");
-        state.emit_pending(kb_id);
-        state.emit_review(kb_id);
+        // 推送来的文档（0054）：短语正好是一条声明了的关系的签名，本体当场判（#1242）；再排一份
+        // 物化，绑着的签名下新来的陈述不等对齐器跑完就成类型化行——没配对话模型的库，对齐器
+        // 一次也不会跑完。排着就不重复：连推一百篇只算一遍
+        if pushed {
+            let bound = crate::phrase_alignment::bind_declared(pool, kb_id, document_id).await?;
+            if bound > 0 {
+                tracing::info!(%document_id, bound, "推送的短语按声明的关系绑上");
+            }
+            ontonexus_store::jobs::enqueue_unless_queued(
+                pool,
+                ontonexus_store::phrase_bindings::MATERIALIZE_KIND,
+                serde_json::json!({ "kb_id": kb_id }),
+            )
+            .await?;
+        }
+        // 队列里多了东西才叫醒人：Review 的计数与对话里那张确认卡都靠这一声
+        if pending_count > 0 {
+            tracing::info!(%document_id, pending_count, "记忆抽出的陈述进了待确认队列");
+            state.emit_pending(kb_id);
+            state.emit_review(kb_id);
+        }
     }
 
     // 身份来源（0071 决定 5）：散文先写下的名字向量，这篇给了它身份证据，删掉
@@ -1310,25 +1313,27 @@ pub(crate) async fn run_open(
 
     // 灰区对进了审核队列 → 治理 / 裁决任务，同库已排着的不重复。
     // 不排类型消解、不排自动扩本体：开放图谱里没有类也没有关系可扩，那是对齐的事
-    if kb.governance {
-        if needs_adjudication || human_reviews_found {
+    if !import_mode {
+        if kb.governance {
+            if needs_adjudication || human_reviews_found {
+                ontonexus_store::jobs::enqueue_unless_queued(
+                    pool,
+                    "govern",
+                    serde_json::json!({ "kb_id": kb_id }),
+                )
+                .await?;
+            }
+        } else if needs_adjudication {
             ontonexus_store::jobs::enqueue_unless_queued(
                 pool,
-                "govern",
+                "adjudicate_entities",
                 serde_json::json!({ "kb_id": kb_id }),
             )
             .await?;
         }
-    } else if needs_adjudication {
-        ontonexus_store::jobs::enqueue_unless_queued(
-            pool,
-            "adjudicate_entities",
-            serde_json::json!({ "kb_id": kb_id }),
-        )
-        .await?;
-    }
-    if needs_adjudication || human_reviews_found {
-        state.emit_review(kb_id);
+        if needs_adjudication || human_reviews_found {
+            state.emit_review(kb_id);
+        }
     }
     if let Some(msg) = incomplete {
         return Err(anyhow::anyhow!(msg));

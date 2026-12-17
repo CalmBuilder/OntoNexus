@@ -1,0 +1,113 @@
+{
+  "name": "国家卫健委2026老年健康标准图谱",
+  "version": "v1.0",
+  "generated_at": "2026-12-16",
+  "schema_version": "knowledge_atom/v2",
+  "record_counts": {
+    "knowledge_atoms": 3280,
+    "entities": 541
+  },
+  "stats": {
+    "total_atoms": 3280,
+    "domain_counts": {
+      "老年人认知障碍预防干预": 582,
+      "医养结合健康管理服务": 773,
+      "医养结合健康教育服务": 361,
+      "老年人失能预防服务": 597,
+      "社区老年人跌倒预防控制": 377,
+      "医疗机构老年综合评估": 326,
+      "老年医学特色综合医院建设": 264
+    },
+    "relation_category_counts": {
+      "fact": 1159,
+      "recommendation": 1277,
+      "causal": 844
+    },
+    "distinct_entities": 541,
+    "network": {
+      "connected_components": 1,
+      "largest_component_entities": 541,
+      "min_degree": 2,
+      "average_degree": 11.996,
+      "median_degree": 9,
+      "max_degree": 112,
+      "isolated_entities": 0,
+      "degree1_entities": 0
+    }
+  },
+  "validation": {
+    "checks": 10,
+    "passed": 10,
+    "failed": 0
+  },
+  "files": [
+    {
+      "name": "entities.json",
+      "bytes": 55973,
+      "sha256": "5bab1828b9530d23c70af801b96139e79b3c9c86b1062c8bf16c5420e6948ce3"
+    },
+    {
+      "name": "knowledge_atoms.csv",
+      "bytes": 1837785,
+      "sha256": "1be79a0e4b9a08f19c601fac32c5889e02213dfe0d971b5be4e5c01a6514755b"
+    },
+    {
+      "name": "knowledge_atoms.jsonl",
+      "bytes": 6723165,
+      "sha256": "dc4aa6ba1e18406d18c59b4ccaac2d24f21eaaf95c589f50945bb4317c16ab38"
+    },
+    {
+      "name": "ontology.json",
+      "bytes": 10309,
+      "sha256": "85ba59e3ba3be8aab17d259a4c9aac3f8a737fa7ddf5afcd048d5b4809c0b507"
+    },
+    {
+      "name": "stats.json",
+      "bytes": 2834,
+      "sha256": "e129a45dab6e0fc1bc094170c38eaccacc6cfb581a55fe61489623c66e3f6e01"
+    },
+    {
+      "name": "utopia_export.ttl",
+      "bytes": 5168825,
+      "sha256": "86835cf77a01097791ef1c88aba1ecd20b801166470a430318afefb92fdb19c6"
+    }
+  ],
+  "source_versions": {
+    "MedlinePlus": "XML 2026-12-15",
+    "HPO": "v2026-12-09 (hp.obo)",
+    "USDA FoodData Central": "Foundation Foods 2026-10 (CSV 2026-10-29)",
+    "国家卫健委标准": "国卫通〔2026〕2号（WS/T 875/876/877/878/887/888/889-2026，2026-09-01 实施）",
+    "ClinicalTrials.gov": "API v2 快照 2026-12-15"
+  },
+  "license_note": "来源许可各不相同，详见 DATASET_CARD.md；所有知识原子 review_status=pending，正式临床使用前需专业复核。",
+  "standards": [
+    {
+      "code": "WS/T 875-2026",
+      "name": "老年人认知障碍预防干预技术标准"
+    },
+    {
+      "code": "WS/T 876-2026",
+      "name": "医养结合健康管理服务标准"
+    },
+    {
+      "code": "WS/T 877-2026",
+      "name": "医养结合健康教育服务标准"
+    },
+    {
+      "code": "WS/T 878-2026",
+      "name": "老年人失能预防服务标准"
+    },
+    {
+      "code": "WS/T 887-2026",
+      "name": "社区老年人跌倒预防控制技术标准"
+    },
+    {
+      "code": "WS/T 888-2026",
+      "name": "医疗机构老年综合评估技术操作标准"
+    },
+    {
+      "code": "WS/T 889-2026",
+      "name": "老年医学特色综合医院基本标准"
+    }
+  ]
+}

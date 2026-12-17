@@ -4,6 +4,7 @@ mod alerts_routes;
 mod auth_routes;
 mod chat;
 mod chat_context;
+mod dataset_import_routes;
 mod datasource_routes;
 pub(crate) mod documents_routes;
 mod events_routes;
@@ -276,6 +277,49 @@ pub fn router(state: AppState, cfg: &AppConfig) -> Router {
         .route(
             "/kbs/{id}/data-sources/explore",
             post(datasource_routes::explore),
+        )
+        // 结构化数据集导入（0076 / contract §5）：会话认证；写 Editor、读 Viewer。
+        .route(
+            "/kbs/{id}/dataset-imports",
+            get(dataset_import_routes::list)
+                .post(dataset_import_routes::create)
+                .layer(DefaultBodyLimit::max(MAX_UPLOAD_BYTES)),
+        )
+        .route(
+            "/kbs/{id}/dataset-imports/{import_id}",
+            get(dataset_import_routes::get_one),
+        )
+        .route(
+            "/kbs/{id}/dataset-imports/{import_id}/mapping",
+            patch(dataset_import_routes::patch_mapping),
+        )
+        .route(
+            "/kbs/{id}/dataset-imports/{import_id}/preview",
+            post(dataset_import_routes::preview),
+        )
+        .route(
+            "/kbs/{id}/dataset-imports/{import_id}/issues",
+            get(dataset_import_routes::issues),
+        )
+        .route(
+            "/kbs/{id}/dataset-imports/{import_id}/issues/download",
+            get(dataset_import_routes::issues_download),
+        )
+        .route(
+            "/kbs/{id}/dataset-imports/{import_id}/commit",
+            post(dataset_import_routes::commit),
+        )
+        .route(
+            "/kbs/{id}/dataset-imports/{import_id}/cancel",
+            post(dataset_import_routes::cancel),
+        )
+        .route(
+            "/kbs/{id}/dataset-import-templates",
+            get(dataset_import_routes::templates).post(dataset_import_routes::create_template),
+        )
+        .route(
+            "/kbs/{id}/dataset-import-templates/{template_id}",
+            axum::routing::delete(dataset_import_routes::delete_template),
         )
         .route(
             "/kbs/{id}/documents",

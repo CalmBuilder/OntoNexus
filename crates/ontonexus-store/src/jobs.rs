@@ -312,7 +312,7 @@ pub async fn requeue_failed(pool: &PgPool, scope: RequeueScope<'_>) -> AppResult
     let sql = format!(
         "UPDATE jobs j
             SET status = 'queued', attempts = 0, run_at = now(), updated_at = now()
-          WHERE j.status = 'failed' AND j.kind <> 'hydrate_rss_entry'
+          WHERE j.status = 'failed' AND j.kind NOT IN ('hydrate_rss_entry', 'dataset_import_run')
             AND ($1::text IS NULL OR j.kind = $1)
             AND ($2::timestamptz IS NULL OR j.updated_at >= $2)
             AND ($3::uuid IS NULL OR {})",
@@ -336,7 +336,8 @@ pub async fn requeue_failed(pool: &PgPool, scope: RequeueScope<'_>) -> AppResult
 pub async fn failed_count(pool: &PgPool, kb_id: Option<Uuid>) -> AppResult<i64> {
     let sql = format!(
         "SELECT count(*) FROM jobs j
-          WHERE j.status = 'failed' AND ($1::uuid IS NULL OR {})",
+          WHERE j.status = 'failed' AND j.kind <> 'dataset_import_run'
+            AND ($1::uuid IS NULL OR {})",
         KB_SCOPE.replace("$KB", "$1")
     );
     Ok(sqlx::query_scalar(&sql).bind(kb_id).fetch_one(pool).await?)

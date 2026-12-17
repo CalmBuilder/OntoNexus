@@ -1,0 +1,64 @@
+{
+  "schema_version": "structured-import-fixture/v1",
+  "source_files": [
+    "examples/kangyang/dataset/ontology.json",
+    "examples/kangyang/dataset/entities.json",
+    "examples/kangyang/dataset/knowledge_atoms.jsonl",
+    "examples/kangyang/dataset/entity_attributes.jsonl",
+    "examples/kangyang/dataset/business_rules.json"
+  ],
+  "generator": "crates/ontonexus-ingest/tests/fixtures/structured/kangyang_derived/generate_fixtures.py",
+  "selection": "deterministic subset: endpoints of the first 12 real relation atoms plus 3 food entities with nutrient attribute facts; up to 24 selected food attribute facts; high_potassium_advice and high_protein_tag rule_defs; ontology rows referenced by selected data",
+  "workbook": "kangyang_bundle.xlsx",
+  "expected": {
+    "classes": 3,
+    "relations": 1,
+    "attributes": 7,
+    "entities": 16,
+    "relation_facts": 12,
+    "attribute_facts": 13,
+    "rules": 2,
+    "expected_rule_matches": {
+      "high_potassium_advice": 1,
+      "high_protein_tag": 2
+    },
+    "expected_rule_matches_total": 3,
+    "hidden_sheets": [
+      "hidden_extra"
+    ],
+    "selected_entities": [
+      "2型糖尿病|disease",
+      "亚麻籽粉|food",
+      "伤口愈合缓慢|symptom",
+      "低脂茅屋奶酪|food",
+      "低脂酪乳|food",
+      "体重下降|symptom",
+      "反复泌尿系感染|symptom",
+      "多尿|symptom",
+      "多饮|symptom",
+      "夜尿增多|symptom",
+      "头痛|symptom",
+      "心悸|symptom",
+      "皮肤瘙痒|symptom",
+      "视物模糊|symptom",
+      "记忆力下降|symptom",
+      "高血压|disease"
+    ],
+    "selected_relations": [
+      "has_symptom"
+    ],
+    "selected_attributes": [
+      "calcium_mg",
+      "dietary_caution",
+      "fiber_g",
+      "nutrition_tag",
+      "potassium_mg",
+      "protein_g",
+      "sodium_mg"
+    ],
+    "selected_rules": [
+      "high_potassium_advice",
+      "high_protein_tag"
+    ]
+  }
+}

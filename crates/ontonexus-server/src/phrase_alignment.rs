@@ -218,6 +218,7 @@ fn settled(
     closure: &Closure,
 ) -> bool {
     b.decided_by == "person"
+        || b.decided_by == "import"
         || (b.decided_by == "ontology"
             && b.relation_type_id.is_some()
             && declared(sig, props, closure).map(|p| p.id) == b.relation_type_id)
