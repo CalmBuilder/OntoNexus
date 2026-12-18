@@ -1,11 +1,200 @@
-//! Immutable review drafts only. No decision service may consume them as ready knowledge.
-use crate::knowledge_reviews::{begin, conflict, items, Context};
+//! A draft and its release are distinct immutable records. A replay never authorizes use.
+use crate::knowledge_reviews::{begin, conflict, field, items, Context, Item};
+use chrono::{DateTime, Utc};
 use ontonexus_core::{AppError, AppResult};
 use ontonexus_ingest::structured::canonical_sha256;
+use serde::Deserialize;
 use serde_json::{json, Value};
-use sqlx::PgPool;
-use std::collections::BTreeMap;
+use sqlx::{PgConnection, PgPool};
+use std::collections::{BTreeMap, BTreeSet};
 use uuid::Uuid;
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Policy {
+    purpose: String,
+    scope: String,
+    required: Vec<String>,
+    signoff: String,
+    previous_id: Option<Uuid>,
+}
+
+fn write_error(e: sqlx::Error) -> AppError {
+    match &e {
+        sqlx::Error::Database(db)
+            if db.is_unique_violation()
+                || db.is_foreign_key_violation()
+                || db.code().as_deref() == Some("40001") =>
+        {
+            conflict()
+        }
+        _ => e.into(),
+    }
+}
+
+pub(crate) async fn policy(conn: &mut PgConnection, kb: Uuid, c: &Context) -> AppResult<Value> {
+    Ok(sqlx::query_scalar(
+        "SELECT to_jsonb(p) FROM knowledge_policies p
+        WHERE p.kb_id=$1 AND p.purpose=$2 AND p.scope=$3 AND NOT EXISTS
+        (SELECT 1 FROM knowledge_policies n WHERE n.kb_id=p.kb_id AND n.previous_id=p.id)",
+    )
+    .bind(kb)
+    .bind(&c.purpose)
+    .bind(&c.scope)
+    .fetch_optional(conn)
+    .await?
+    .unwrap_or(Value::Null))
+}
+
+pub async fn set_policy(pool: &PgPool, kb: Uuid, actor: Uuid, mut p: Policy) -> AppResult<Value> {
+    let mut tx = begin(pool, kb, actor).await?;
+    if !sqlx::query_scalar::<_, bool>("SELECT is_admin FROM users WHERE id=$1")
+        .bind(actor)
+        .fetch_one(&mut *tx)
+        .await?
+    {
+        return Err(AppError::Forbidden);
+    }
+    p.required.sort();
+    p.required.dedup();
+    if !field(&p.purpose, 128)
+        || !field(&p.scope, 256)
+        || !field(&p.signoff, 512)
+        || p.required.is_empty()
+        || p.required.iter().any(|key| {
+            !key.split_once(':').is_some_and(|(kind, id)| {
+                matches!(kind, "relation_fact" | "attribute_fact" | "rule")
+                    && Uuid::parse_str(id).is_ok_and(|u| !u.is_nil() && u.to_string() == id)
+            })
+        })
+    {
+        return Err(AppError::Validation(
+            "Expected scope, purpose, signoff and mandatory object keys".into(),
+        ));
+    }
+    let id = Uuid::now_v7();
+    let row:Value=sqlx::query_scalar("INSERT INTO knowledge_policies AS p
+        (id,kb_id,purpose,scope,required,signoff,actor_id,previous_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8)
+        RETURNING to_jsonb(p)").bind(id).bind(kb).bind(p.purpose).bind(p.scope).bind(p.required)
+        .bind(p.signoff).bind(actor).bind(p.previous_id).fetch_one(&mut *tx).await.map_err(write_error)?;
+    crate::audit::record_on(
+        &mut tx,
+        Some(kb),
+        Some(actor),
+        "knowledge.policy",
+        "knowledge_policy",
+        Some(id),
+        json!({"previous_id":p.previous_id}),
+    )
+    .await?;
+    tx.commit().await?;
+    Ok(row)
+}
+
+fn assemble(
+    kb: Uuid,
+    c: &Context,
+    candidates: &[Item],
+    policy: &Value,
+    at: DateTime<Utc>,
+) -> AppResult<Value> {
+    let mut support: BTreeMap<String, Vec<&str>> = BTreeMap::new();
+    let mut excluded = BTreeMap::new();
+    let mut present = BTreeSet::new();
+    for item in candidates {
+        let id = item.target["fact"]
+            .as_str()
+            .or_else(|| item.target["rule"].as_str())
+            .ok_or_else(conflict)?;
+        let key = format!(
+            "{}:{}",
+            item.target["kind"].as_str().ok_or_else(conflict)?,
+            id
+        );
+        present.insert(key.clone());
+        if item.state == "approved" {
+            support
+                .entry(key)
+                .or_default()
+                .push(item.target_sha256.as_str());
+        } else {
+            excluded.insert(&item.target_sha256, &item.state);
+        }
+    }
+    let mut warnings = Vec::new();
+    if let Some(keys) = policy["required"].as_array().filter(|v| !v.is_empty()) {
+        for required in keys {
+            let key = required.as_str().ok_or_else(conflict)?;
+            if !support.contains_key(key) {
+                let code = if present.contains(key) {
+                    "critical_unapproved"
+                } else {
+                    "critical_missing"
+                };
+                warnings.push(json!({"code":code,"key":key}));
+            }
+        }
+    } else {
+        warnings.push(json!({"code":"critical_constraints_not_verified"}));
+    }
+    if support.is_empty() {
+        warnings.push(json!({"code":"no_approved_support"}));
+    }
+    Ok(
+        json!({"schema":"knowledge.draft.v2","kb_id":kb,"context":c,"world_at":at,
+        "recorded_at":at,"items":candidates,"support":support,"excluded":excluded,
+        "policy":policy,"warnings":warnings}),
+    )
+}
+
+async fn current(conn: &mut PgConnection, kb: Uuid, c: &Context) -> AppResult<Value> {
+    let at: DateTime<Utc> = sqlx::query_scalar("SELECT transaction_timestamp()")
+        .fetch_one(&mut *conn)
+        .await?;
+    let candidates = items(conn, kb, c).await?;
+    let rules = policy(conn, kb, c).await?;
+    assemble(kb, c, &candidates, &rules, at)
+}
+
+async fn save(
+    conn: &mut PgConnection,
+    kb: Uuid,
+    actor: Uuid,
+    parent: Option<Uuid>,
+    manifest: &Value,
+) -> AppResult<Value> {
+    let hash = canonical_sha256(manifest);
+    let id = Uuid::now_v7();
+    let status = if manifest["schema"] == "knowledge.ready.v1" {
+        "ready"
+    } else {
+        "draft"
+    };
+    sqlx::query("INSERT INTO knowledge_snapshots(id,kb_id,parent_id,actor_id,manifest,snapshot_sha256,status)
+        VALUES ($1,$2,$3,$4,$5,$6,$7)")
+        .bind(id).bind(kb).bind(parent).bind(actor).bind(manifest).bind(&hash).bind(status)
+        .execute(&mut *conn).await.map_err(write_error)?;
+    let summary = json!({"id":id,"parent_id":parent,"status":status,"snapshot_sha256":hash,
+        "supported_objects":manifest["support"].as_object().ok_or_else(conflict)?.len(),
+        "excluded_sources":manifest["excluded"].as_object().ok_or_else(conflict)?.len(),
+        "warnings":manifest["warnings"],"policy_id":manifest["policy"]["id"]});
+    let action = if status == "ready" {
+        "knowledge.publish"
+    } else {
+        "knowledge.snapshot"
+    };
+    crate::audit::record_on(
+        conn,
+        Some(kb),
+        Some(actor),
+        action,
+        "knowledge_snapshot",
+        Some(id),
+        summary.clone(),
+    )
+    .await?;
+    Ok(summary)
+}
 
 pub async fn create(
     pool: &PgPool,
@@ -28,77 +217,171 @@ pub async fn create(
         .await?
         .ok_or(AppError::NotFound)?;
     }
-    let candidates = items(&mut tx, kb, &c).await?;
-    let mut support: BTreeMap<String, Vec<&str>> = BTreeMap::new();
-    let mut excluded = BTreeMap::new();
-    for item in &candidates {
-        if item.state == "approved" {
-            let id = item.target["fact"]
-                .as_str()
-                .or_else(|| item.target["rule"].as_str())
-                .ok_or_else(conflict)?;
-            let key = format!(
-                "{}:{}",
-                item.target["kind"].as_str().ok_or_else(conflict)?,
-                id
-            );
-            support
-                .entry(key)
-                .or_default()
-                .push(item.target_sha256.as_str());
-        } else {
-            excluded.insert(&item.target_sha256, &item.state);
-        }
-    }
-    let at: chrono::DateTime<chrono::Utc> = sqlx::query_scalar("SELECT transaction_timestamp()")
-        .fetch_one(&mut *tx)
-        .await?;
-    let manifest = json!({"schema":"knowledge.draft.v1","kb_id":kb,"context":c,"world_at":at,
-        "recorded_at":at,"items":candidates,"support":support,"excluded":excluded,
-        "warnings":["critical_constraints_not_verified"]});
-    let hash = canonical_sha256(&manifest);
-    let id = Uuid::now_v7();
-    sqlx::query(
-        "INSERT INTO knowledge_snapshots(id,kb_id,parent_id,actor_id,manifest,snapshot_sha256)
-        VALUES ($1,$2,$3,$4,$5,$6)",
-    )
-    .bind(id)
-    .bind(kb)
-    .bind(parent)
-    .bind(actor)
-    .bind(manifest)
-    .bind(&hash)
-    .execute(&mut *tx)
-    .await?;
-    let summary = json!({"id":id,"parent_id":parent,"status":"draft","snapshot_sha256":hash,
-                       "supported_objects":support.len(),"excluded_sources":excluded.len()});
-    crate::audit::record_on(
-        &mut tx,
-        Some(kb),
-        Some(actor),
-        "knowledge.snapshot",
-        "knowledge_snapshot",
-        Some(id),
-        summary.clone(),
-    )
-    .await?;
+    let manifest = current(&mut tx, kb, &c).await?;
+    let summary = save(&mut tx, kb, actor, parent, &manifest).await?;
     tx.commit().await?;
     Ok(summary)
 }
 
-pub async fn get(pool: &PgPool, kb: Uuid, actor: Uuid, id: Uuid) -> AppResult<Value> {
-    let mut tx = begin(pool, kb, actor).await?;
+async fn read(conn: &mut PgConnection, kb: Uuid, id: Uuid) -> AppResult<Value> {
     let row: Value = sqlx::query_scalar(
         "SELECT to_jsonb(s) FROM knowledge_snapshots s WHERE kb_id=$1 AND id=$2",
     )
     .bind(kb)
     .bind(id)
-    .fetch_optional(&mut *tx)
+    .fetch_optional(conn)
     .await?
     .ok_or(AppError::NotFound)?;
-    if row["snapshot_sha256"] != canonical_sha256(&row["manifest"]) {
+    if row["snapshot_sha256"] != canonical_sha256(&row["manifest"])
+        || row["manifest"]["kb_id"] != json!(kb)
+    {
+        return Err(conflict());
+    }
+    Ok(row)
+}
+
+/// Historical evidence only. Never consult the current graph to reconstruct a past result.
+pub async fn get(pool: &PgPool, kb: Uuid, actor: Uuid, id: Uuid) -> AppResult<Value> {
+    let mut tx = begin(pool, kb, actor).await?;
+    let row = read(&mut tx, kb, id).await?;
+    tx.commit().await?;
+    Ok(row)
+}
+
+pub async fn replay(pool: &PgPool, kb: Uuid, actor: Uuid, id: Uuid) -> AppResult<Value> {
+    let row = get(pool, kb, actor, id).await?;
+    let m = &row["manifest"];
+    let c = serde_json::from_value(m["context"].clone()).map_err(|_| conflict())?;
+    let frozen: Vec<Item> = serde_json::from_value(m["items"].clone()).map_err(|_| conflict())?;
+    let at = serde_json::from_value(m["world_at"].clone()).map_err(|_| conflict())?;
+    let rebuilt = assemble(kb, &c, &frozen, &m["policy"], at)?;
+    if rebuilt["support"] != m["support"]
+        || rebuilt["excluded"] != m["excluded"]
+        || (m["schema"] != "knowledge.draft.v1" && rebuilt["warnings"] != m["warnings"])
+    {
+        return Err(conflict());
+    }
+    Ok(
+        json!({"id":id,"historical_only":true,"snapshot_sha256":row["snapshot_sha256"],
+        "world_at":m["world_at"],"recorded_at":m["recorded_at"],"support":rebuilt["support"],
+        "excluded":rebuilt["excluded"],"warnings":m["warnings"]}),
+    )
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Version {
+    pub snapshot_sha256: String,
+}
+
+/// Hold the current graph rows while sealing a version. Reviews and policy changes
+/// are serialized by the KB fence. A concurrent change causes 409, never a retry
+/// with different input under the old draft hash.
+async fn lock_sources(conn: &mut PgConnection, kb: Uuid, batch: Uuid) -> AppResult<()> {
+    sqlx::query(
+        "SELECT 1 FROM dataset_import_fact_inputs i
+        JOIN documents d ON d.id=i.document_id AND d.kb_id=i.kb_id
+        JOIN facts a ON a.id=i.fact_id AND a.kb_id=i.kb_id
+        JOIN facts s ON s.id=i.statement_id AND s.kb_id=i.kb_id
+        JOIN typed_fact_sources t ON t.fact_id=a.id AND t.statement_id=s.id
+        JOIN relation_types r ON r.id=a.predicate_id AND r.kb_id=i.kb_id
+        JOIN entities e ON e.kb_id=i.kb_id AND e.id IN (a.subject_id,a.object_id)
+        JOIN fact_evidence fe ON fe.fact_id=s.id
+        JOIN chunks ch ON ch.id=fe.chunk_id AND ch.document_id=d.id
+        WHERE i.kb_id=$1 AND i.import_id=$2 FOR SHARE",
+    )
+    .bind(kb)
+    .bind(batch)
+    .execute(&mut *conn)
+    .await
+    .map_err(write_error)?;
+    sqlx::query("SELECT 1 FROM attribute_rules WHERE kb_id=$1 FOR SHARE")
+        .bind(kb)
+        .execute(conn)
+        .await
+        .map_err(write_error)?;
+    Ok(())
+}
+
+pub(crate) async fn history(
+    conn: &mut PgConnection,
+    kb: Uuid,
+    c: &Context,
+) -> AppResult<Vec<Value>> {
+    Ok(sqlx::query_scalar("SELECT jsonb_build_object('id',id,'recorded_at',recorded_at,'snapshot_sha256',snapshot_sha256)
+        FROM knowledge_snapshots WHERE kb_id=$1 AND status='ready' AND manifest->'context'=$2
+        ORDER BY recorded_at DESC,id DESC LIMIT 30")
+        .bind(kb).bind(json!(c)).fetch_all(conn).await?)
+}
+
+async fn checked(
+    conn: &mut PgConnection,
+    kb: Uuid,
+    id: Uuid,
+    v: Version,
+    expected: &str,
+) -> AppResult<Value> {
+    let row = read(conn, kb, id).await?;
+    let m = &row["manifest"];
+    if row["snapshot_sha256"] != v.snapshot_sha256
+        || m["schema"] != expected
+        || m["warnings"] != json!([])
+        || m["policy"].is_null()
+    {
+        return Err(conflict());
+    }
+    let c: Context = serde_json::from_value(m["context"].clone()).map_err(|_| conflict())?;
+    if expected == "knowledge.draft.v2" {
+        lock_sources(conn, kb, c.import_id).await?;
+    }
+    let live = current(conn, kb, &c).await?;
+    for key in ["policy", "items", "support", "excluded", "warnings"] {
+        if live[key] != m[key] {
+            return Err(conflict());
+        }
+    }
+    Ok(live)
+}
+
+pub async fn publish(
+    pool: &PgPool,
+    kb: Uuid,
+    actor: Uuid,
+    id: Uuid,
+    v: Version,
+) -> AppResult<Value> {
+    let mut tx = begin(pool, kb, actor).await?;
+    let mut manifest = checked(&mut tx, kb, id, v, "knowledge.draft.v2").await?;
+    manifest["schema"] = json!("knowledge.ready.v1");
+    let result = save(&mut tx, kb, actor, Some(id), &manifest).await?;
+    // A clock expiry can occur while waiting for the write fence.
+    let expired: bool = sqlx::query_scalar(
+        "SELECT EXISTS(
+        SELECT 1 FROM knowledge_snapshots s, jsonb_array_elements(s.manifest->'items') i
+        WHERE s.kb_id=$1 AND s.id=$2 AND i->>'state'='approved' AND
+            (i->'review'->>'valid_until')::timestamptz<=clock_timestamp())",
+    )
+    .bind(kb)
+    .bind(id)
+    .fetch_one(&mut *tx)
+    .await?;
+    if expired {
         return Err(conflict());
     }
     tx.commit().await?;
-    Ok(row)
+    Ok(result)
+}
+
+/// A later caller must perform this check inside its own transaction before binding a run.
+pub async fn validate(
+    pool: &PgPool,
+    kb: Uuid,
+    actor: Uuid,
+    id: Uuid,
+    v: Version,
+) -> AppResult<Value> {
+    let mut tx = begin(pool, kb, actor).await?;
+    checked(&mut tx, kb, id, v, "knowledge.ready.v1").await?;
+    tx.commit().await?;
+    Ok(json!({"id":id,"valid":true}))
 }

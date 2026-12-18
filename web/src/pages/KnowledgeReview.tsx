@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { api, type KnowledgeContext, type KnowledgeItem } from "../api";
+import { api, ApiError, type KnowledgeContext, type KnowledgeItem, type KnowledgeRelease } from "../api";
 import { S } from "../i18n";
 import { Button, Input, Pager, SearchSelect } from "../ui";
 
@@ -18,12 +18,12 @@ export function KnowledgeReview({ kbId }: { kbId: string }) {
   return (
     <details className="glass rounded-panel p-4 mb-4" onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary className="cursor-pointer text-body font-medium">{word.title}</summary>
-      {open && <Scope kb={kbId} />}
+      {open && <Scope kb={kbId} owner={data?.my_role === "owner"} />}
     </details>
   );
 }
 
-function Scope({ kb }: { kb: string }) {
+function Scope({ kb, owner }: { kb: string; owner: boolean }) {
   const [page, setPage] = useState(0);
   const [batch, setBatch] = useState("");
   const [purpose, setPurpose] = useState("");
@@ -54,15 +54,16 @@ function Scope({ kb }: { kb: string }) {
           {word.open}
         </Button>
       </div>
-      {context && <Items kb={kb} context={context} />}
+      {context && <Items kb={kb} owner={owner} context={context} />}
     </div>
   );
 }
 
-function Items({ kb, context }: { kb: string; context: KnowledgeContext }) {
+function Items({ kb, context, owner }: { kb: string; context: KnowledgeContext; owner: boolean }) {
   const [page, setPage] = useState(0);
   const [key, setKey] = useState("");
   const [reason, setReason] = useState("");
+  const [signoff, setSignoff] = useState("");
   const [parent, setParent] = useState<string>();
   const list = useQuery({
     queryKey: ["knowledgeItems", kb, context, page],
@@ -74,6 +75,17 @@ function Items({ kb, context }: { kb: string; context: KnowledgeContext }) {
     mutationFn: () => api.draftKnowledge(kb, context, parent),
     onSuccess: r => setParent(r.id),
   });
+  const target = item && `${item.target.kind}:${item.target.fact ?? item.target.rule}`;
+  const publish = useMutation({
+    mutationFn: () => api.publishKnowledge(kb, draft.data!),
+    onSuccess: async r => { setParent(r.id); draft.reset(); await list.refetch(); },
+    onError: () => draft.reset(),
+  });
+  const requirement = useMutation({
+    mutationFn: () => api.addKnowledgeRequirement(kb, context, list.data!.policy, target!, signoff.trim()),
+    onSuccess: () => { draft.reset(); setSignoff(""); },
+    onSettled: async () => { await list.refetch(); },
+  });
   const review = useMutation({
     mutationFn: (decision: "approved" | "rejected" | "revoked") =>
       api.reviewKnowledge(kb, context, item!, decision, reason.trim()),
@@ -81,9 +93,9 @@ function Items({ kb, context }: { kb: string; context: KnowledgeContext }) {
     onError: () => { setKey(""); setReason(""); },
     onSettled: async () => { await list.refetch(); },
   });
-  const busy = review.isPending || draft.isPending || list.isFetching;
-  const reset = (id: string) => { setKey(id); setReason(""); review.reset(); };
-  const error = list.error ?? review.error ?? draft.error;
+  const busy = requirement.isPending || publish.isPending || review.isPending || draft.isPending || list.isFetching;
+  const reset = (id: string) => { setKey(id); setReason(""); setSignoff(""); review.reset(); requirement.reset(); };
+  const error = list.error ?? review.error ?? draft.error ?? publish.error ?? requirement.error;
   return (
     <div className="space-y-3">
       {error && <p role="alert" className="text-danger">{error.message}</p>}
@@ -113,11 +125,87 @@ function Items({ kb, context }: { kb: string; context: KnowledgeContext }) {
           </div>
           {review.isSuccess && <p role="status">{word.changed}</p>}
         </div>}
-        <Button disabled={busy} onClick={() => draft.mutate()}>{word.draft}</Button>
+        <details>
+          <summary className="cursor-pointer">{word.required} · {list.data.policy?.required.length ?? 0}</summary>
+          <p className="text-ink-2">{word.policyNote}</p>
+          {list.data.policy?.required.map(k => <p key={k} className="break-all">{k}</p>)}
+          {owner && target && !list.data.policy?.required.includes(target) &&
+            <div className="flex flex-wrap gap-2 mt-2">
+              <Input className="flex-1" placeholder={word.signoff} value={signoff} maxLength={512}
+                onChange={e => setSignoff(e.target.value)} />
+              <Button disabled={busy || !signoff.trim()} onClick={() => requirement.mutate()}>{word.addRequired}</Button>
+            </div>}
+        </details>
+        <Button disabled={busy} onClick={() => { publish.reset(); draft.mutate(); }}>{word.draft}</Button>
         {draft.data && <p role="status" className="break-all">
           {word.support} {draft.data.supported_objects} · {word.excluded} {draft.data.excluded_sources} · {draft.data.id}
         </p>}
+        {draft.data?.warnings.map(w => <p key={w.code + w.key} className="break-all text-danger">
+          {word[w.code]} {w.key}
+        </p>)}
+        {draft.data?.warnings.length === 0 &&
+          <Button variant="primary" disabled={busy} onClick={() => publish.mutate()}>{word.publish}</Button>}
+        {publish.data && <p role="status">{word.published} · {publish.data.id}</p>}
+        {list.data.history.length > 0 && <History key={list.dataUpdatedAt} kb={kb} releases={list.data.history} />}
       </>}
     </div>
+  );
+}
+
+function History({ kb, releases }: { kb: string; releases: KnowledgeRelease[] }) {
+  const [id, setId] = useState(releases[0].id);
+  const current = releases.find(r => r.id === id)!;
+  const replay = useMutation({ mutationFn: () => api.replayKnowledge(kb, id) });
+  const check = useMutation({ mutationFn: () => api.validateKnowledge(kb, current) });
+  const busy = check.isPending || replay.isPending;
+  return (
+    <div className="space-y-2">
+      <p className="font-medium">{word.history}</p>
+      <SearchSelect value={id} onChange={v => {
+        if (!busy) { setId(v); replay.reset(); check.reset(); }
+      }} options={releases.map(r => ({ value: r.id, label: new Date(r.recorded_at).toLocaleString(), hint: r.id }))} />
+      <div className="flex gap-2">
+        <Button disabled={busy} onClick={() => { check.reset(); replay.mutate(); }}>{word.replay}</Button>
+        <Button disabled={busy} onClick={() => check.mutate()}>{word.validate}</Button>
+      </div>
+      {replay.error && <p role="alert" className="text-danger">{replay.error.message}</p>}
+      {check.error && <p role="alert" className="text-danger">
+        {check.error instanceof ApiError && check.error.status === 409 ? word.stale : check.error.message}
+      </p>}
+      {check.data?.valid && <p role="status">{word.valid}</p>}
+      {replay.data && <>
+        <p>{word.historicalOnly}</p>
+        <p>{word.support} {Object.keys(replay.data.support).length} · {word.excluded} {Object.keys(replay.data.excluded).length}</p>
+        <FrozenItems key={id} kb={kb} id={id} />
+      </>}
+    </div>
+  );
+}
+
+function FrozenItems({ kb, id }: { kb: string; id: string }) {
+  const [open, setOpen] = useState(false);
+  const [page, setPage] = useState(0);
+  const frozen = useQuery({
+    queryKey: ["frozenKnowledge", kb, id],
+    queryFn: () => api.frozenKnowledge(kb, id),
+    enabled: open, gcTime: 0, retry: false,
+  });
+  const items = frozen.data?.manifest.items ?? [];
+  return (
+    <details onToggle={e => { if (e.target === e.currentTarget) setOpen(e.currentTarget.open); }}>
+      <summary className="cursor-pointer">{word.detail}</summary>
+      {frozen.isError ? <p className="text-danger">{frozen.error.message}</p> : open && <>
+        {frozen.isPending && <p>{S.nav.loading}</p>}
+        {items.slice(page * 20, page * 20 + 20).map(item => (
+          <details key={item.target_sha256} className="mt-2">
+            <summary className="cursor-pointer break-all">
+              {word[item.state]} · {item.target.key ?? item.target.kind} · {label(item)}
+            </summary>
+            <pre className="text-fine whitespace-pre-wrap break-all">{JSON.stringify(item, null, 2)}</pre>
+          </details>
+        ))}
+        <Pager total={items.length} page={page} pageSize={20} onPage={setPage} />
+      </>}
+    </details>
   );
 }

@@ -3050,6 +3050,13 @@ export const en = {
     historyEmpty: "No merges yet.",
     // 左栏分类导航
     knowledge: {
+      critical_missing: "Missing required object", critical_unapproved: "Required object lacks valid approval",
+      critical_constraints_not_verified: "No requirements registered", no_approved_support: "No approved support",
+      signoff: "Business signoff reference", addRequired: "Add required object", required: "Required objects",
+      policyNote: "Requirements apply to all batches with this purpose and scope in this knowledge base. Use the signed business requirements.",
+      publish: "Publish within knowledge base", published: "Knowledge snapshot published", history: "Recent releases",
+      replay: "Replay history", validate: "Check current validity", valid: "Check passed", stale: "Version changed or expired",
+      historicalOnly: "This evidence describes the past. Check current validity separately.",
       title: "Review knowledge by purpose", batch: "Select a completed import", purpose: "Purpose", scope: "Scope",
       open: "Load items", pick: "Find an ID or item on this page", reason: "Review rationale",
       approve: "Approve", reject: "Reject", revoke: "Revoke approval", draft: "Save snapshot draft",

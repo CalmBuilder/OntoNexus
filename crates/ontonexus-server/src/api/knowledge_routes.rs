@@ -87,3 +87,47 @@ pub async fn get(
     require_kb(&s, &u, kb, Role::Admin).await?;
     Ok(Json(knowledge_snapshots::get(&s.pool, kb, u.id, id).await?))
 }
+
+pub async fn policy(
+    State(s): State<AppState>,
+    AuthUser(u): AuthUser,
+    Path(kb): Path<Uuid>,
+    Json(p): Json<knowledge_snapshots::Policy>,
+) -> ApiResult<Json<Value>> {
+    require_kb(&s, &u, kb, Role::Owner).await?;
+    Ok(Json(
+        knowledge_snapshots::set_policy(&s.pool, kb, u.id, p).await?,
+    ))
+}
+pub async fn publish(
+    State(s): State<AppState>,
+    AuthUser(u): AuthUser,
+    Path((kb, id)): Path<(Uuid, Uuid)>,
+    Json(v): Json<knowledge_snapshots::Version>,
+) -> ApiResult<Json<Value>> {
+    require_kb(&s, &u, kb, Role::Admin).await?;
+    Ok(Json(
+        knowledge_snapshots::publish(&s.pool, kb, u.id, id, v).await?,
+    ))
+}
+pub async fn validate(
+    State(s): State<AppState>,
+    AuthUser(u): AuthUser,
+    Path((kb, id)): Path<(Uuid, Uuid)>,
+    Json(v): Json<knowledge_snapshots::Version>,
+) -> ApiResult<Json<Value>> {
+    require_kb(&s, &u, kb, Role::Admin).await?;
+    Ok(Json(
+        knowledge_snapshots::validate(&s.pool, kb, u.id, id, v).await?,
+    ))
+}
+pub async fn replay(
+    State(s): State<AppState>,
+    AuthUser(u): AuthUser,
+    Path((kb, id)): Path<(Uuid, Uuid)>,
+) -> ApiResult<Json<Value>> {
+    require_kb(&s, &u, kb, Role::Admin).await?;
+    Ok(Json(
+        knowledge_snapshots::replay(&s.pool, kb, u.id, id).await?,
+    ))
+}

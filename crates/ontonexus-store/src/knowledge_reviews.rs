@@ -64,11 +64,11 @@ pub(crate) async fn begin(
     Ok(tx)
 }
 
-fn field(s: &str, max: usize) -> bool {
+pub(crate) fn field(s: &str, max: usize) -> bool {
     !s.is_empty() && s.trim() == s && s.chars().count() <= max && !s.contains('\0')
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Deserialize)]
 pub struct Item {
     pub target_sha256: String,
     pub target: Value,
@@ -84,7 +84,10 @@ pub(crate) async fn items(conn: &mut PgConnection, kb: Uuid, c: &Context) -> App
         .await?
         .evidence_count();
     // The origin, not the duplicate upload, determines the identity of an approval.
-    let rows:Vec<(Value,bool)>=sqlx::query_as(
+    let now: DateTime<Utc> = sqlx::query_scalar("SELECT transaction_timestamp()")
+        .fetch_one(&mut *conn)
+        .await?;
+    let rows: Vec<(Value, bool)> = sqlx::query_as(&format!(
         "SELECT DISTINCT jsonb_build_object(
              'kb_id',i.kb_id,'kind',i.record_type,'key',i.record_key,'content_sha256',i.content_sha256,
              'source_import',i.origin_import_id,'resource',i.origin_resource_id,'row',i.origin_row_number,
@@ -93,10 +96,9 @@ pub(crate) async fn items(conn: &mut PgConnection, kb: Uuid, c: &Context) -> App
              'predicate',a.predicate_id,'predicate_key',r.key,'unit',r.unit,'datatype',r.datatype,
              'object',a.object_id,'object_name',oe.canonical_name,'value',a.object_value,
              'from',a.valid_from,'until',a.valid_to,'from_precision',a.valid_from_precision,
-             'until_precision',a.valid_to_precision,'recorded_at',a.recorded_at),
-             ((a.valid_from IS NULL OR a.valid_from<=now()) AND
-              (a.valid_to IS NULL OR a.valid_to>now()) AND
-              a.valid_to_precision IS DISTINCT FROM 'unknown' AND se.merged_into IS NULL
+             'until_precision',a.valid_to_precision,'recorded_at',a.recorded_at,
+             'temporal',r.temporal,'attested_from',a.attested_from,'attested_to',a.attested_to),
+             ({holds} AND se.merged_into IS NULL
               AND (a.object_id IS NULL OR (oe.id IS NOT NULL AND oe.merged_into IS NULL)))
          FROM dataset_import_fact_inputs i
          JOIN facts a ON a.id=i.fact_id AND a.kb_id=i.kb_id
@@ -110,8 +112,8 @@ pub(crate) async fn items(conn: &mut PgConnection, kb: Uuid, c: &Context) -> App
              r.enabled AND v.id IS NOT NULL
          FROM attribute_rules r LEFT JOIN attribute_rule_versions v
            ON v.kb_id=r.kb_id AND v.rule_id=r.id AND v.superseded_at IS NULL
-         WHERE r.kb_id=$1")
-        .bind(kb).bind(c.import_id).fetch_all(&mut *conn).await?;
+         WHERE r.kb_id=$1",holds=crate::world_axis::facts_hold_at("a",3)))
+        .bind(kb).bind(c.import_id).bind(now).fetch_all(&mut *conn).await?;
     if rows
         .iter()
         .filter(|(target, _)| target["kind"] != "rule")
@@ -158,9 +160,11 @@ pub async fn list(
     let mut tx = begin(pool, kb, actor).await?;
     let all = items(&mut tx, kb, &c).await?;
     let total = all.len();
+    let policy = crate::knowledge_snapshots::policy(&mut tx, kb, &c).await?;
+    let history = crate::knowledge_snapshots::history(&mut tx, kb, &c).await?;
     let page: Vec<_> = all.into_iter().skip(offset).take(100).collect();
     tx.commit().await?;
-    Ok(json!({"context":c,"total":total,"items":page}))
+    Ok(json!({"context":c,"total":total,"items":page,"policy":policy,"history":history}))
 }
 
 pub async fn decide(pool: &PgPool, kb: Uuid, actor: Uuid, d: Decision) -> AppResult<Value> {

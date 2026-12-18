@@ -1859,9 +1859,15 @@ export interface DatasetImportDetail {
 }
 
 export type KnowledgeContext = { import_id: string; purpose: string; scope: string };
+export type KnowledgeRelease = { id: string; snapshot_sha256: string; recorded_at: string };
+export type KnowledgePolicy = { id: string; required: string[]; signoff: string };
+export type KnowledgeDraft = {
+  id: string; snapshot_sha256: string; supported_objects: number; excluded_sources: number;
+  warnings: { code: "critical_missing" | "critical_unapproved" | "critical_constraints_not_verified" | "no_approved_support"; key?: string }[];
+};
 export type KnowledgeItem = {
   target_sha256: string;
-  target: { kind: string; key?: string; name?: string; subject_name?: string;
+  target: { kind: string; fact?: string; rule?: string; key?: string; name?: string; subject_name?: string;
     predicate_key?: string; object_name?: string; value?: { value?: unknown }; unit?: string };
   state: "pending" | "approved" | "inactive" | "rejected" | "expired" | "revoked";
   review: { id: string; decision: string; reason: string } | null;
@@ -3131,7 +3137,7 @@ export const api = {
     }),
   knowledgeItems: (kb: string, context: KnowledgeContext, page: number) => {
     const query = new URLSearchParams({ ...context, offset: String(page * 100) });
-    return request<{ total: number; items: KnowledgeItem[] }>(
+    return request<{ total: number; items: KnowledgeItem[]; policy: KnowledgePolicy | null; history: KnowledgeRelease[] }>(
       `/api/v1/kbs/${kb}/knowledge-reviews?${query}`, { cache: "no-store" },
     );
   },
@@ -3147,8 +3153,30 @@ export const api = {
       }),
     });
   },
+  addKnowledgeRequirement: (kb: string, context: KnowledgeContext, policy: KnowledgePolicy | null,
+    required: string, signoff: string) => request<KnowledgePolicy>(`/api/v1/kbs/${kb}/knowledge-policies`, {
+      method: "POST", body: JSON.stringify({ purpose: context.purpose, scope: context.scope,
+        previous_id: policy?.id, required: [...(policy?.required ?? []), required], signoff }),
+    }),
+  publishKnowledge: (kb: string, draft: KnowledgeDraft) =>
+    request<KnowledgeDraft>(`/api/v1/kbs/${kb}/knowledge-snapshots/${draft.id}/publish`, {
+      method: "POST", body: JSON.stringify({ snapshot_sha256: draft.snapshot_sha256 }),
+    }),
+  frozenKnowledge: (kb: string, id: string) =>
+    request<{ manifest: { items: KnowledgeItem[] } }>(
+      `/api/v1/kbs/${kb}/knowledge-snapshots/${id}`, { cache: "no-store" },
+    ),
+  replayKnowledge: (kb: string, id: string) =>
+    request<{ id: string; world_at: string; recorded_at: string; support: Record<string, string[]>;
+      excluded: Record<string, string> }>(
+      `/api/v1/kbs/${kb}/knowledge-snapshots/${id}/replay`, { cache: "no-store" },
+    ),
+  validateKnowledge: (kb: string, release: KnowledgeRelease) =>
+    request<{ valid: boolean }>(`/api/v1/kbs/${kb}/knowledge-snapshots/${release.id}/validate`, {
+      method: "POST", body: JSON.stringify({ snapshot_sha256: release.snapshot_sha256 }),
+    }),
   draftKnowledge: (kb: string, context: KnowledgeContext, parent_id?: string) =>
-    request<{ id: string; supported_objects: number; excluded_sources: number }>(
+    request<KnowledgeDraft>(
       `/api/v1/kbs/${kb}/knowledge-snapshots`,
       { method: "POST", body: JSON.stringify({ context, parent_id }) },
     ),

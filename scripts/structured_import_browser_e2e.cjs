@@ -14,6 +14,7 @@
  *
  * Env filters:
  *   E2E_ONLY=core,extreme,...          run only scenarios whose name contains one of these
+ *   E2E_KNOWLEDGE_RELEASE=1          include publication on a fresh DB with first-user admin
  *   E2E_FULL_KANGYANG=1                include the slow full Kangyang bundle browser run
  */
 const fs = require("node:fs");
@@ -614,11 +615,38 @@ async function main() {
       return draft;
     };
     const original = await save(1);
+    let parent = original.id;
+    const release = process.env.E2E_KNOWLEDGE_RELEASE === "1";
+    await panel.getByText("No requirements registered").waitFor();
+    check(await panel.getByText("Publish within knowledge base").count() === 0, "no release without policy");
+    if (release) {
+      await panel.getByText(/Required objects · 0/).click();
+      await panel.getByPlaceholder("Business signoff reference").fill("test only");
+      await panel.getByText("Add required object").click();
+      await panel.getByText(/Required objects · 1/).waitFor();
+      const reviewed = await save(1);
+      const sealed = page.waitForResponse(r => r.url().endsWith(`/${reviewed.id}/publish`));
+      await panel.getByText("Publish within knowledge base").click();
+      const ready = await (await sealed).json();
+      check(ready.status === "ready" && ready.parent_id === reviewed.id, "immutable release points to reviewed draft");
+      parent = ready.id;
+      await panel.getByText("Check current validity").click();
+      await panel.getByText("Check passed").waitFor();
+    }
     await panel.getByPlaceholder("Review rationale").fill("Withdraw test approval");
     await panel.getByText("Revoke approval").click();
     await panel.getByText(/Revoked/).first().waitFor();
     const next = await save(0);
-    check(next.parent_id === original.id, "new draft links to the previous draft");
+    check(next.parent_id === parent, "new draft links to previous snapshot");
+    if (release) {
+      await panel.getByText(/Required object lacks valid approval/).waitFor();
+      check(await panel.getByText("Publish within knowledge base").count() === 0, "withdrawn requirement blocks release");
+      await panel.getByText("Check current validity").click();
+      await panel.getByText("Version changed or expired").waitFor();
+      await panel.getByText("Replay history").click();
+      await panel.getByText(/This evidence describes the past/).waitFor();
+      check(await panel.getByText(/Supported objects 1/).isVisible(), "historical support survives withdrawal");
+    }
     await panel.getByPlaceholder("Scope", { exact: true }).fill("different");
     check(await panel.getByText("Save snapshot draft").count() === 0, "scope change clears review selection");
   });

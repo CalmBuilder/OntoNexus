@@ -2788,6 +2788,13 @@ export const zh: Strings = {
     empty: "没有待审阅的——图谱是干净的。",
     historyEmpty: "还没有合并记录。",
     knowledge: {
+      critical_missing: "缺少必查对象", critical_unapproved: "必查对象没有有效批准",
+      critical_constraints_not_verified: "尚未登记必查清单", no_approved_support: "没有有效支持",
+      signoff: "业务签署凭证编号", addRequired: "将此对象加入必查清单", required: "必查对象",
+      policyNote: "必查清单适用于本库相同用途和范围的所有批次。请按已签署的业务要求登记。",
+      publish: "在库内发布快照", published: "已发布知识快照", history: "最近发布的快照",
+      replay: "回放历史", validate: "检查当前有效性", valid: "本次检查通过", stale: "版本已变更或已失效",
+      historicalOnly: "仅显示当时的证据，不能据此判断当前是否可用。",
       title: "按用途审核知识", batch: "选择已完成的导入批次", purpose: "用途", scope: "适用范围",
       open: "读取清单", pick: "按编号或内容查找本页记录", reason: "填写复核依据",
       approve: "批准", reject: "驳回", revoke: "撤回批准", draft: "保存快照草稿",

@@ -295,6 +295,22 @@ pub fn router(state: AppState, cfg: &AppConfig) -> Router {
             "/kbs/{id}/knowledge-snapshots/{sid}",
             get(knowledge_routes::get),
         )
+        .route(
+            "/kbs/{id}/knowledge-policies",
+            post(knowledge_routes::policy),
+        )
+        .route(
+            "/kbs/{id}/knowledge-snapshots/{sid}/publish",
+            post(knowledge_routes::publish),
+        )
+        .route(
+            "/kbs/{id}/knowledge-snapshots/{sid}/validate",
+            post(knowledge_routes::validate),
+        )
+        .route(
+            "/kbs/{id}/knowledge-snapshots/{sid}/replay",
+            get(knowledge_routes::replay),
+        )
         // 结构化数据集导入（0076 / contract §5）：会话认证；写 Editor、读 Viewer。
         .route(
             "/kbs/{id}/dataset-imports",

@@ -1758,6 +1758,23 @@ async fn kangyang_full_bundle_regression() -> anyhow::Result<()> {
     assert_eq!(draft["status"], "draft");
     assert_eq!(draft["supported_objects"], 0);
     assert_eq!(draft["excluded_sources"], 15067);
+    assert_eq!(
+        draft["warnings"][0]["code"],
+        "critical_constraints_not_verified"
+    );
+    let (code, _) = knowledge_call(
+        &ctx,
+        &format!("snapshots/{}/publish", draft["id"].as_str().unwrap()),
+        Some(json!({"snapshot_sha256":draft["snapshot_sha256"]})),
+    )
+    .await?;
+    assert_eq!(code, StatusCode::CONFLICT);
+    assert_eq!(
+        ctx.count("SELECT count(*) FROM knowledge_snapshots WHERE kb_id=$1 AND status='ready'")
+            .await?,
+        0
+    );
+    eprintln!("unreviewed full import publish={code} ready=0");
     let frozen = ontonexus_store::knowledge_snapshots::get(
         &ctx.pool,
         ctx.kb,
@@ -5584,5 +5601,237 @@ async fn knowledge_expiry_rejection_scope_and_audit_rollback() -> anyhow::Result
         knowledge_call(&ctx, &query, None).await?.0,
         StatusCode::FORBIDDEN
     );
+    ctx.cleanup().await
+}
+
+async fn snapshot_action(
+    ctx: &Ctx,
+    snapshot: &Value,
+    action: &str,
+) -> anyhow::Result<(StatusCode, Value)> {
+    knowledge_call(
+        ctx,
+        &format!("snapshots/{}/{action}", snapshot["id"].as_str().unwrap()),
+        (action != "replay").then(|| json!({"snapshot_sha256":snapshot["snapshot_sha256"]})),
+    )
+    .await
+}
+
+#[tokio::test]
+async fn knowledge_publish_two_sources_revoke_and_replay() -> anyhow::Result<()> {
+    let Some(ctx) = Ctx::new().await? else {
+        return Ok(());
+    };
+    let bundle = json!({
+        "classes":[{"key":"food","label":"食物"}],
+        "attributes":[{"key":"taste","label":"味道","datatype":"text","domains":["food"]}],
+        "entities":[{"name":"苹果","type_key":"food"}],
+        "attribute_facts":[{"record_id":"A1","subject":"苹果","subject_type":"food","attribute":"taste","phrase":"味道","value":"甜","evidence":{"quote":"来源甲"}}]
+    });
+    let second = json!({"record_id":"A2","subject":"苹果","subject_type":"food","attribute":"taste","phrase":"口味","value":"甜","evidence":{"quote":"来源乙"}});
+    let id = ctx
+        .upload(
+            "release",
+            Some("mapped"),
+            vec![
+                ("bundle.json".into(), serde_json::to_vec(&bundle)?),
+                ("attribute_facts.jsonl".into(), serde_json::to_vec(&second)?),
+            ],
+        )
+        .await?;
+    let preview = ctx.preview(&id).await?;
+    assert_eq!(
+        preview["validation"]["valid"], true,
+        "{}",
+        preview["validation"]
+    );
+    ctx.commit(&id).await?;
+    sqlx::query("UPDATE kb_members SET role='admin' WHERE kb_id=$1 AND user_id=$2")
+        .bind(ctx.kb)
+        .bind(ctx.user)
+        .execute(&ctx.pool)
+        .await?;
+    let c = json!({"import_id":id,"purpose":"qa","scope":"fixture"});
+    let draft = || knowledge_call(&ctx, "snapshots", Some(json!({"context":c})));
+    let (_, list) = knowledge_call(
+        &ctx,
+        &format!("reviews?import_id={id}&purpose=qa&scope=fixture"),
+        None,
+    )
+    .await?;
+    assert_eq!(list["total"], 2, "{list}");
+    let sources = list["items"].as_array().unwrap();
+    let target = |i: usize| &sources[i]["target"];
+    assert_eq!(target(0)["fact"], target(1)["fact"]);
+    assert_ne!(target(0)["document"], target(1)["document"]);
+    let key = format!("attribute_fact:{}", target(0)["fact"].as_str().unwrap());
+    let mut policy = json!({"purpose":"qa","scope":"fixture","required":[format!("rule:{}",Uuid::now_v7())],"signoff":"fixture only"});
+    assert_eq!(
+        knowledge_call(&ctx, "policies", Some(policy.clone()))
+            .await?
+            .0,
+        StatusCode::FORBIDDEN
+    );
+    sqlx::query("UPDATE users SET is_admin=true WHERE id=$1")
+        .bind(ctx.user)
+        .execute(&ctx.pool)
+        .await?;
+    let (code, missing) = knowledge_call(&ctx, "policies", Some(policy.clone())).await?;
+    assert_eq!(code, StatusCode::OK, "{missing}");
+    let (_, incomplete) = draft().await?;
+    assert_eq!(incomplete["warnings"][0]["code"], "critical_missing");
+    policy["previous_id"] = missing["id"].clone();
+    policy["required"] = json!([key]);
+    let (code, configured) = knowledge_call(&ctx, "policies", Some(policy)).await?;
+    assert_eq!(code, StatusCode::OK, "{configured}");
+    let (_, pending) = draft().await?;
+    assert_eq!(pending["warnings"][0]["code"], "critical_unapproved");
+    assert_eq!(
+        snapshot_action(&ctx, &pending, "publish").await?.0,
+        StatusCode::CONFLICT
+    );
+    let mut approvals = Vec::new();
+    for source in sources {
+        let (status, approved) = knowledge_call(
+            &ctx,
+            "reviews",
+            Some(json!({"context":c,"decision":"approved",
+            "target_sha256":source["target_sha256"],"reason":"test fixture"})),
+        )
+        .await?;
+        assert_eq!(status, StatusCode::OK, "{approved}");
+        approvals.push(approved["id"].as_str().unwrap().to_owned());
+    }
+    let (_, obsolete) = draft().await?;
+    let policy_change = json!({"purpose":"qa","scope":"fixture","required":[key],
+        "signoff":"fixture new revision","previous_id":configured["id"]});
+    assert_eq!(
+        knowledge_call(&ctx, "policies", Some(policy_change.clone()))
+            .await?
+            .0,
+        StatusCode::OK
+    );
+    assert_eq!(
+        knowledge_call(&ctx, "policies", Some(policy_change))
+            .await?
+            .0,
+        StatusCode::CONFLICT
+    );
+    assert_eq!(
+        snapshot_action(&ctx, &obsolete, "publish").await?.0,
+        StatusCode::CONFLICT
+    );
+    let (_, first) = draft().await?;
+    assert_eq!(first["supported_objects"], 1);
+    let mut wrong = first.clone();
+    wrong["snapshot_sha256"] = json!("00".repeat(32));
+    assert_eq!(
+        snapshot_action(&ctx, &wrong, "publish").await?.0,
+        StatusCode::CONFLICT
+    );
+    let (code, ready) = snapshot_action(&ctx, &first, "publish").await?;
+    assert_eq!(code, StatusCode::OK, "{ready}");
+    assert_eq!(ready["status"], "ready");
+    assert_eq!(
+        snapshot_action(&ctx, &first, "publish").await?.0,
+        StatusCode::CONFLICT
+    );
+    assert_eq!(
+        snapshot_action(&ctx, &ready, "validate").await?.0,
+        StatusCode::OK
+    );
+    let (_, old) = snapshot_action(&ctx, &ready, "replay").await?;
+    assert_eq!(old["support"][&key].as_array().unwrap().len(), 2);
+    let (_, stale) = draft().await?;
+    let paths: Vec<_> = approvals
+        .iter()
+        .map(|rid| format!("reviews/{rid}/revoke"))
+        .collect();
+    let revoke =
+        |i: usize| knowledge_call(&ctx, &paths[i], Some(json!({"reason":"withdraw fixture"})));
+    // Hold the evidence until publication has a repeatable-read view. Commit the
+    // revocation before the release can proceed. The fence must abort that release.
+    let mut blocker = ctx.pool.begin().await?;
+    let pid: i32 = sqlx::query_scalar(
+        "SELECT pg_backend_pid() FROM documents WHERE kb_id=$1 LIMIT 1 FOR UPDATE",
+    )
+    .bind(ctx.kb)
+    .fetch_one(&mut *blocker)
+    .await?;
+    let withdraw =
+        async {
+            tokio::time::timeout(std::time::Duration::from_secs(10), async {
+                loop {
+                    let waiting:bool=sqlx::query_scalar(
+                    "SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE datname=current_database()
+                      AND $1=ANY(pg_blocking_pids(pid)))")
+                    .bind(pid).fetch_one(&ctx.pool).await?;
+                    if waiting {
+                        break;
+                    }
+                    tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+                }
+                Ok::<_, sqlx::Error>(())
+            })
+            .await??;
+            assert_eq!(revoke(0).await?.0, StatusCode::OK);
+            blocker.commit().await?;
+            Ok::<_, anyhow::Error>(())
+        };
+    let (publication, withdrawn) = tokio::join!(snapshot_action(&ctx, &stale, "publish"), withdraw);
+    withdrawn?;
+    let (status, error) = publication?;
+    assert_eq!(status, StatusCode::CONFLICT, "{error}");
+    assert_eq!(
+        ctx.count("SELECT count(*) FROM knowledge_snapshots WHERE kb_id=$1 AND status='ready'")
+            .await?,
+        1
+    );
+    eprintln!("concurrent revoke before release commit: {status}");
+    assert_eq!(
+        snapshot_action(&ctx, &stale, "publish").await?.0,
+        StatusCode::CONFLICT
+    );
+    assert_eq!(
+        snapshot_action(&ctx, &ready, "validate").await?.0,
+        StatusCode::CONFLICT
+    );
+    assert_eq!(snapshot_action(&ctx, &ready, "replay").await?.1, old);
+    let (_, single) = draft().await?;
+    let (code, next) = snapshot_action(&ctx, &single, "publish").await?;
+    assert_eq!(code, StatusCode::OK, "{next}");
+    let (_, new) = snapshot_action(&ctx, &next, "replay").await?;
+    assert_eq!(new["support"][&key], json!([sources[1]["target_sha256"]]));
+    assert_eq!(revoke(1).await?.0, StatusCode::OK);
+    let (_, empty) = draft().await?;
+    assert_eq!(empty["supported_objects"], 0);
+    assert_eq!(
+        snapshot_action(&ctx, &empty, "publish").await?.0,
+        StatusCode::CONFLICT
+    );
+    assert_eq!(
+        snapshot_action(&ctx, &next, "validate").await?.0,
+        StatusCode::CONFLICT
+    );
+    assert_eq!(
+        ctx.count("SELECT count(*) FROM knowledge_snapshots WHERE kb_id=$1 AND status='ready'")
+            .await?,
+        2
+    );
+    assert_eq!(
+        ctx.count(
+            "SELECT count(*) FROM audit_events WHERE kb_id=$1 AND action='knowledge.publish'"
+        )
+        .await?,
+        2
+    );
+    // Historical reconstruction must not touch the live evidence.
+    sqlx::query("UPDATE documents SET deleted_at=now() WHERE kb_id=$1")
+        .bind(ctx.kb)
+        .execute(&ctx.pool)
+        .await?;
+    assert_eq!(snapshot_action(&ctx, &ready, "replay").await?.1, old);
+    assert_eq!(draft().await?.0, StatusCode::CONFLICT);
+    eprintln!("two documents, one fact: {ready} -> {next} -> {empty}");
     ctx.cleanup().await
 }
