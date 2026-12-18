@@ -6150,3 +6150,130 @@ async fn knowledge_fib01_real_pending_subset() -> anyhow::Result<()> {
     );
     ctx.cleanup().await
 }
+
+#[tokio::test]
+async fn knowledge_cross_batch_reuse_and_withdrawal() -> anyhow::Result<()> {
+    let Some(ctx) = Ctx::new().await? else {
+        return Ok(());
+    };
+    let mut ids = Vec::new();
+    for (record, phrase) in [("A", "味道"), ("B", "口味"), ("A", "味道")] {
+        let bundle = json!({
+            "classes":[{"key":"food","label":"食物"}],
+            "attributes":[{"key":"taste","label":"味道","datatype":"text","domains":["food"]}],
+            "entities":[{"name":"苹果","type_key":"food"}],
+            "attribute_facts":[{"record_id":record,"subject":"苹果","subject_type":"food",
+                "attribute":"taste","phrase":phrase,"value":"甜","evidence":{"locator":record}}]
+        });
+        let id = ctx
+            .upload(
+                record,
+                Some("mapped"),
+                vec![("bundle.json".into(), serde_json::to_vec(&bundle)?)],
+            )
+            .await?;
+        let preview = ctx.preview(&id).await?;
+        assert_eq!(
+            preview["validation"]["valid"], true,
+            "{}",
+            preview["validation"]
+        );
+        ctx.commit(&id).await?;
+        ids.push(id);
+    }
+    sqlx::query("UPDATE users SET is_admin=true WHERE id=$1")
+        .bind(ctx.user)
+        .execute(&ctx.pool)
+        .await?;
+    let (a, b, copy) = (&ids[0], &ids[1], &ids[2]);
+    let context =
+        json!({"import_id":copy,"additional_import_ids":[b,a,a],"purpose":"qa","scope":"multi"});
+    let query =
+        format!("reviews?import_id={a}&additional_import_ids={b},{copy}&purpose=qa&scope=multi");
+    let draft = || knowledge_call(&ctx, "snapshots", Some(json!({"context":context})));
+    let (_, list) = knowledge_call(&ctx, &query, None).await?;
+    assert_eq!(list["total"], 2, "{list}");
+    let sources = list["items"].as_array().unwrap();
+    let find = |key: &str| sources.iter().find(|i| i["target"]["key"] == key).unwrap();
+    let first = find("A");
+    let second = find("B");
+    assert_eq!(first["target"]["fact"], second["target"]["fact"]);
+    assert_eq!(first["target"]["source_import"], a.as_str());
+    assert_eq!(second["target"]["source_import"], b.as_str());
+    let key = format!(
+        "attribute_fact:{}",
+        first["target"]["fact"].as_str().unwrap()
+    );
+    let policy = json!({"purpose":"qa","scope":"multi","required":[key],"signoff":"fixture only"});
+    assert_eq!(
+        knowledge_call(&ctx, "policies", Some(policy)).await?.0,
+        StatusCode::OK
+    );
+    let mut approvals = Vec::new();
+    for (source, batch) in [(first, a), (second, b)] {
+        let (code,r)=knowledge_call(&ctx,"reviews",Some(json!({"context":context,"target_sha256":source["target_sha256"],"decision":"approved","reason":"fixture only"}))).await?;
+        assert_eq!(code, StatusCode::OK, "{r}");
+        assert_eq!(r["import_id"], batch.as_str());
+        approvals.push(format!("reviews/{}/revoke", r["id"].as_str().unwrap()));
+    }
+    let (_, d) = draft().await?;
+    assert_eq!(d["supported_objects"], 1, "{d}");
+    let (code, ready) = snapshot_action(&ctx, &d, "publish").await?;
+    assert_eq!(code, StatusCode::OK, "{ready}");
+    let (_, old) = snapshot_action(&ctx, &ready, "replay").await?;
+    assert_eq!(old["support"][&key].as_array().unwrap().len(), 2);
+    assert_eq!(
+        snapshot_action(&ctx, &ready, "validate").await?.0,
+        StatusCode::OK
+    );
+    let (_, listed) = knowledge_call(&ctx, &query, None).await?;
+    assert_eq!(listed["history"][0]["id"], ready["id"]);
+    let (_, alone) = knowledge_call(
+        &ctx,
+        &format!("reviews?import_id={a}&purpose=qa&scope=multi"),
+        None,
+    )
+    .await?;
+    assert_eq!(alone["total"], 1);
+    assert_eq!(alone["history"], json!([]));
+    let mut bad = context.clone();
+    bad["additional_import_ids"] = json!([Uuid::now_v7()]);
+    assert_eq!(
+        knowledge_call(&ctx, "snapshots", Some(json!({"context":bad})))
+            .await?
+            .0,
+        StatusCode::CONFLICT
+    );
+    let revoke = |i: usize| {
+        knowledge_call(
+            &ctx,
+            &approvals[i],
+            Some(json!({"reason":"withdraw fixture"})),
+        )
+    };
+    assert_eq!(revoke(1).await?.0, StatusCode::OK);
+    assert_eq!(
+        snapshot_action(&ctx, &ready, "validate").await?.0,
+        StatusCode::CONFLICT
+    );
+    let (_, single) = draft().await?;
+    let (status, next) = snapshot_action(&ctx, &single, "publish").await?;
+    assert_eq!(status, StatusCode::OK, "{next}");
+    assert_eq!(
+        snapshot_action(&ctx, &next, "replay").await?.1["support"][&key],
+        json!([first["target_sha256"]])
+    );
+    assert_eq!(revoke(0).await?.0, StatusCode::OK);
+    let (_, empty) = draft().await?;
+    assert_eq!(empty["supported_objects"], 0);
+    assert_eq!(
+        snapshot_action(&ctx, &empty, "publish").await?.0,
+        StatusCode::CONFLICT
+    );
+    assert_eq!(snapshot_action(&ctx, &ready, "replay").await?.1, old);
+    eprintln!(
+        "multi kb={} imports={ids:?} release={} remaining={} sources=2/1/0",
+        ctx.kb, ready["id"], next["id"]
+    );
+    ctx.cleanup().await
+}

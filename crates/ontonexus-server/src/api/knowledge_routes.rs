@@ -18,6 +18,7 @@ use uuid::Uuid;
 #[serde(deny_unknown_fields)]
 pub struct Page {
     import_id: Uuid,
+    additional_import_ids: Option<String>,
     purpose: String,
     scope: String,
     #[serde(default)]
@@ -32,6 +33,13 @@ pub async fn list(
     require_kb(&s, &u, kb, Role::Admin).await?;
     let c = Context {
         import_id: p.import_id,
+        additional_import_ids: p
+            .additional_import_ids
+            .iter()
+            .flat_map(|s| s.split(','))
+            .map(Uuid::parse_str)
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|_| ontonexus_core::AppError::Validation("Invalid import ID".into()))?,
         purpose: p.purpose,
         scope: p.scope,
     };

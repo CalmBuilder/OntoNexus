@@ -18,14 +18,14 @@ export function KnowledgeReview({ kbId }: { kbId: string }) {
   return (
     <details className="glass rounded-panel p-4 mb-4" onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary className="cursor-pointer text-body font-medium">{word.title}</summary>
-      {open && <Scope kb={kbId} owner={data?.my_role === "owner"} />}
+      {open && <Scope key={kbId} kb={kbId} owner={data?.my_role === "owner"} />}
     </details>
   );
 }
 
 function Scope({ kb, owner }: { kb: string; owner: boolean }) {
   const [page, setPage] = useState(0);
-  const [batch, setBatch] = useState("");
+  const [batches, setBatches] = useState<{ id: string; name: string }[]>([]);
   const [purpose, setPurpose] = useState("");
   const [scope, setScope] = useState("");
   const [context, setContext] = useState<KnowledgeContext>();
@@ -38,19 +38,34 @@ function Scope({ kb, owner }: { kb: string; owner: boolean }) {
     <div className="space-y-3 mt-3 text-small">
       <p className="text-ink-2">{word.note}</p>
       {imports.error && <p className="text-danger">{imports.error.message}</p>}
-      <SearchSelect placeholder={word.batch} value={batch}
-        onChange={v => { setBatch(v); setContext(undefined); }}
-        options={(imports.data?.imports ?? []).filter(i => i.status === "completed")
+      <SearchSelect placeholder={batches.length ? word.addBatch : word.batch} value=""
+        onChange={id => {
+          const entry = imports.data?.imports.find(i => i.id === id);
+          if (!entry || batches.some(b => b.id === id)) return;
+          setBatches([...batches, { id, name: entry.name }]);
+          setContext(undefined);
+        }}
+        options={(imports.data?.imports ?? []).filter(i => i.status === "completed" && !batches.some(b => b.id === i.id))
           .map(i => ({ value: i.id, label: i.name, hint: i.id }))} />
-      <Pager total={imports.data?.total ?? 0} pageSize={50} page={page}
-        onPage={p => { setPage(p); setBatch(""); setContext(undefined); }} />
+      <Pager total={imports.data?.total ?? 0} pageSize={50} page={page} onPage={setPage} />
+      {batches.map(b => (
+        <div key={b.id} className="flex items-center justify-between gap-2">
+          <span className="break-all">{b.name} · {b.id}</span>
+          <Button onClick={() => { setBatches(batches.filter(i => i.id !== b.id)); setContext(undefined); }}>
+            {word.removeBatch}
+          </Button>
+        </div>
+      ))}
       <div className="flex flex-wrap gap-2">
         <Input className="flex-1" placeholder={word.purpose} value={purpose} maxLength={128}
           onChange={e => { setPurpose(e.target.value); setContext(undefined); }} />
         <Input className="flex-1" placeholder={word.scope} value={scope} maxLength={256}
           onChange={e => { setScope(e.target.value); setContext(undefined); }} />
-        <Button disabled={!batch || !scope.trim() || !purpose.trim()}
-          onClick={() => setContext({ import_id: batch, purpose: purpose.trim(), scope: scope.trim() })}>
+        <Button disabled={!batches.length || !scope.trim() || !purpose.trim()}
+          onClick={() => {
+            const [import_id, ...additional_import_ids] = batches.map(b => b.id).sort();
+            setContext({ import_id, additional_import_ids, purpose: purpose.trim(), scope: scope.trim() });
+          }}>
           {word.open}
         </Button>
       </div>

@@ -1858,7 +1858,7 @@ export interface DatasetImportDetail {
   resources: DatasetImportResource[];
 }
 
-export type KnowledgeContext = { import_id: string; purpose: string; scope: string };
+export type KnowledgeContext = { import_id: string; additional_import_ids?: string[]; purpose: string; scope: string };
 export type KnowledgeRelease = { id: string; snapshot_sha256: string; recorded_at: string };
 export type KnowledgePolicy = { id: string; required: string[]; signoff: string };
 export type KnowledgeDraft = {
@@ -3136,7 +3136,9 @@ export const api = {
       method: "DELETE",
     }),
   knowledgeItems: (kb: string, context: KnowledgeContext, page: number) => {
-    const query = new URLSearchParams({ ...context, offset: String(page * 100) });
+    const { additional_import_ids, ...base } = context;
+    const query = new URLSearchParams({ ...base, offset: String(page * 100) });
+    if (additional_import_ids?.length) query.set("additional_import_ids", additional_import_ids.join(","));
     return request<{ total: number; items: KnowledgeItem[]; policy: KnowledgePolicy | null; history: KnowledgeRelease[] }>(
       `/api/v1/kbs/${kb}/knowledge-reviews?${query}`, { cache: "no-store" },
     );

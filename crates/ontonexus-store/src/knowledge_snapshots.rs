@@ -217,6 +217,7 @@ pub async fn create(
         .await?
         .ok_or(AppError::NotFound)?;
     }
+    let c = c.normalized();
     let manifest = current(&mut tx, kb, &c).await?;
     let summary = save(&mut tx, kb, actor, parent, &manifest).await?;
     tx.commit().await?;
@@ -342,7 +343,9 @@ async fn checked(
         return Err(conflict());
     }
     let c: Context = serde_json::from_value(m["context"].clone()).map_err(|_| conflict())?;
-    lock_sources(conn, kb, c.import_id).await?;
+    for batch in c.batches() {
+        lock_sources(conn, kb, batch).await?;
+    }
     let live = current(conn, kb, &c).await?;
     for key in ["policy", "items", "support", "excluded", "warnings"] {
         if live[key] != m[key] {
@@ -382,7 +385,9 @@ async fn check_clocks(conn: &mut PgConnection, kb: Uuid, id: Uuid) -> AppResult<
          ) OR EXISTS(
             SELECT 1 FROM dataset_import_fact_inputs f
             JOIN facts a ON a.id=f.fact_id AND a.kb_id=f.kb_id
-            WHERE f.kb_id=s.kb_id AND f.import_id=(s.manifest->'context'->>'import_id')::uuid
+            WHERE f.kb_id=s.kb_id AND (f.import_id=(s.manifest->'context'->>'import_id')::uuid
+                OR f.import_id IN (SELECT value::uuid FROM jsonb_array_elements_text(
+                    s.manifest->'context'->'additional_import_ids')))
               AND ({before}) IS DISTINCT FROM ({after})
          ) FROM knowledge_snapshots s WHERE s.kb_id=$1 AND s.id=$2",
         before = crate::world_axis::facts_hold_at("a", 3),

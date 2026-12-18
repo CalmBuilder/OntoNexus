@@ -12,8 +12,26 @@ use uuid::Uuid;
 #[serde(deny_unknown_fields)]
 pub struct Context {
     pub import_id: Uuid,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub additional_import_ids: Vec<Uuid>,
     pub purpose: String,
     pub scope: String,
+}
+
+impl Context {
+    pub(crate) fn batches(&self) -> impl Iterator<Item = Uuid> + '_ {
+        std::iter::once(self.import_id).chain(self.additional_import_ids.iter().copied())
+    }
+
+    // A batch selection is a set. Keep the original single-batch wire format.
+    pub(crate) fn normalized(mut self) -> Self {
+        let mut ids: Vec<_> = self.batches().collect();
+        ids.sort_unstable();
+        ids.dedup();
+        self.import_id = ids[0];
+        self.additional_import_ids = ids.split_off(1);
+        self
+    }
 }
 
 #[derive(Deserialize)]
@@ -70,6 +88,10 @@ pub(crate) fn field(s: &str, max: usize) -> bool {
 
 #[derive(Serialize, Deserialize)]
 pub struct Item {
+    // Audit a decision against a selected batch containing this row, even
+    // when its original evidence came from a different (reused) import.
+    #[serde(skip)]
+    selected_import: Option<Uuid>,
     pub target_sha256: String,
     pub target: Value,
     pub review: Option<Value>,
@@ -80,15 +102,18 @@ pub(crate) async fn items(conn: &mut PgConnection, kb: Uuid, c: &Context) -> App
     if !field(&c.purpose, 128) || !field(&c.scope, 256) {
         return Err(AppError::Validation("Invalid purpose or scope".into()));
     }
-    let expected = crate::dataset_imports::verified_fact_batch_on(conn, kb, c.import_id)
-        .await?
-        .evidence_count();
+    let mut remaining = HashMap::new();
+    let batches: Vec<_> = c.batches().collect();
+    for &batch in &batches {
+        let verified = crate::dataset_imports::verified_fact_batch_on(conn, kb, batch).await?;
+        remaining.insert(batch, verified.evidence_count());
+    }
     // The origin, not the duplicate upload, determines the identity of an approval.
     let now: DateTime<Utc> = sqlx::query_scalar("SELECT transaction_timestamp()")
         .fetch_one(&mut *conn)
         .await?;
-    let rows: Vec<(Value, bool)> = sqlx::query_as(&format!(
-        "SELECT DISTINCT jsonb_build_object(
+    let rows: Vec<(Option<Uuid>, Value, bool)> = sqlx::query_as(&format!(
+        "SELECT DISTINCT i.import_id, jsonb_build_object(
              'kb_id',i.kb_id,'kind',i.record_type,'key',i.record_key,'content_sha256',i.content_sha256,
              'source_import',i.origin_import_id,'resource',i.origin_resource_id,'row',i.origin_row_number,
              'document',i.document_id,'evidence_sha256',i.evidence_sha256,
@@ -114,21 +139,24 @@ pub(crate) async fn items(conn: &mut PgConnection, kb: Uuid, c: &Context) -> App
          JOIN entities se ON se.id=a.subject_id AND se.kb_id=i.kb_id
          LEFT JOIN entities oe ON oe.id=a.object_id AND oe.kb_id=i.kb_id
          JOIN relation_types r ON r.id=a.predicate_id AND r.kb_id=i.kb_id
-         WHERE i.kb_id=$1 AND i.import_id=$2
+         WHERE i.kb_id=$1 AND i.import_id=ANY($2)
          UNION ALL
-         SELECT jsonb_build_object('kb_id',r.kb_id,'kind','rule','rule',r.id,'name',r.name,
+         SELECT NULL::uuid,jsonb_build_object('kb_id',r.kb_id,'kind','rule','rule',r.id,'name',r.name,
              'version',v.id,'definition',v.definition,'enabled',r.enabled,'updated_at',r.updated_at),
              r.enabled AND v.id IS NOT NULL
          FROM attribute_rules r LEFT JOIN attribute_rule_versions v
            ON v.kb_id=r.kb_id AND v.rule_id=r.id AND v.superseded_at IS NULL
          WHERE r.kb_id=$1",holds=crate::world_axis::facts_hold_at("a",3)))
-        .bind(kb).bind(c.import_id).bind(now).fetch_all(&mut *conn).await?;
-    if rows
-        .iter()
-        .filter(|(target, _)| target["kind"] != "rule")
-        .count()
-        != expected
-    {
+        .bind(kb).bind(&batches).bind(now).fetch_all(&mut *conn).await?;
+    // Check each batch before collapsing reuploads. Never let a second
+    // batch compensate for a missing row in the first.
+    for (batch, _, _) in &rows {
+        if let Some(id) = batch {
+            let count = remaining.get_mut(id).ok_or_else(conflict)?;
+            *count = count.checked_sub(1).ok_or_else(conflict)?;
+        }
+    }
+    if remaining.values().any(|n| *n != 0) {
         return Err(conflict());
     }
     let reviews:HashMap<String,(Value,String)>=sqlx::query_as::<_,(String,Value,String)>(
@@ -139,7 +167,7 @@ pub(crate) async fn items(conn: &mut PgConnection, kb: Uuid, c: &Context) -> App
         .bind(kb).bind(&c.purpose).bind(&c.scope).fetch_all(&mut *conn).await?
         .into_iter().map(|(k,v,s)|(k,(v,s))).collect();
     let mut result = Vec::with_capacity(rows.len());
-    for (target, active) in rows {
+    for (selected_import, target, active) in rows {
         let target_sha256 = canonical_sha256(&target);
         let (review, mut state) = reviews
             .get(&target_sha256)
@@ -149,13 +177,19 @@ pub(crate) async fn items(conn: &mut PgConnection, kb: Uuid, c: &Context) -> App
             state = "inactive".into();
         }
         result.push(Item {
+            selected_import,
             target_sha256,
             target,
             review,
             state,
         });
     }
-    result.sort_unstable_by(|a, b| a.target_sha256.cmp(&b.target_sha256));
+    result.sort_unstable_by(|a, b| {
+        a.target_sha256
+            .cmp(&b.target_sha256)
+            .then(a.selected_import.cmp(&b.selected_import))
+    });
+    result.dedup_by(|a, b| a.target_sha256 == b.target_sha256);
     Ok(result)
 }
 
@@ -167,6 +201,7 @@ pub async fn list(
     offset: usize,
 ) -> AppResult<Value> {
     let mut tx = begin(pool, kb, actor).await?;
+    let c = c.normalized();
     let all = items(&mut tx, kb, &c).await?;
     let total = all.len();
     let policy = crate::knowledge_snapshots::policy(&mut tx, kb, &c).await?;
@@ -183,6 +218,8 @@ pub async fn decide(pool: &PgPool, kb: Uuid, actor: Uuid, d: Decision) -> AppRes
         return Err(AppError::Validation("Invalid knowledge decision".into()));
     }
     let mut tx = begin(pool, kb, actor).await?;
+    let mut d = d;
+    d.context = d.context.normalized();
     let item = items(&mut tx, kb, &d.context)
         .await?
         .into_iter()
@@ -198,6 +235,9 @@ pub async fn decide(pool: &PgPool, kb: Uuid, actor: Uuid, d: Decision) -> AppRes
         || (d.decision == "approved" && item.state == "inactive")
     {
         return Err(conflict());
+    }
+    if let Some(batch) = item.selected_import {
+        d.context.import_id = batch;
     }
     append(tx, kb, actor, d, item.target).await
 }
@@ -227,6 +267,7 @@ pub async fn revoke(
         actor,
         Decision {
             context: Context {
+                additional_import_ids: Vec::new(),
                 import_id,
                 purpose,
                 scope,

@@ -205,7 +205,7 @@ async function clickPreview(page, kb, id, expectOk = true) {
   return { ok: true, body, import: body.import };
 }
 
-async function clickCommit(page, kb, id, timeoutMs = 120000) {
+async function clickCommit(page, kb, id, timeoutMs = 120000, expectReuse = false) {
   const respP = page
     .waitForResponse(
       (r) =>
@@ -232,7 +232,12 @@ async function clickCommit(page, kb, id, timeoutMs = 120000) {
   await page.getByText(word, { exact: true }).first().waitFor({ timeout: 15000 });
   if (detail?.status === "completed") {
     await page.getByRole("link", { name: "Open graph" }).waitFor({ timeout: 10000 });
-    await page.getByRole("link", { name: "Open imported evidence" }).waitFor({ timeout: 10000 });
+    const evidence = page.getByRole("link", { name: "Open imported evidence" });
+    if (expectReuse) {
+      check(detail.source_id == null && await evidence.count() === 0, "reused import has no new source");
+    } else {
+      await evidence.waitFor({ timeout: 10000 });
+    }
   }
   return detail;
 }
@@ -592,14 +597,28 @@ async function main() {
     const up = await uploadUi(page, kb, [fixture("multi_sheet.xlsx")], "Review fixture");
     await clickPreview(page, kb, up.id);
     await clickCommit(page, kb, up.id);
+    await gotoImport(page, kb);
+    const copy = await uploadUi(page, kb, [fixture("multi_sheet.xlsx")], "Repeated review fixture");
+    await clickPreview(page, kb, copy.id);
+    await clickCommit(page, kb, copy.id, 120000, true);
     await page.goto(`${BASE}/kb/${kb}/review`);
     await page.getByText("Review knowledge by purpose", { exact: true }).click();
     const panel = page.locator("details").filter({ hasText: "Review knowledge by purpose" }).first();
     await panel.getByRole("combobox").first().click();
     await page.getByRole("option").first().click();
+    await panel.getByRole("combobox").first().click();
+    await page.getByRole("option").first().click();
+    const remove = panel.getByRole("button", { name: "Remove from selection" });
+    check(await remove.count() === 2, "both batches selected");
     await panel.getByPlaceholder("Purpose", { exact: true }).fill("regression");
     await panel.getByPlaceholder("Scope", { exact: true }).fill("fixture");
+    const listing = page.waitForResponse(r => r.url().includes(`/api/v1/kbs/${kb}/knowledge-reviews?`));
     await panel.getByText("Load items").click();
+    const selected = await (await listing).json();
+    const ids = [selected.context.import_id, ...selected.context.additional_import_ids];
+    check(ids.length === 2 && ids.includes(up.id) && ids.includes(copy.id), "review includes both batches");
+    const single = await api("GET", `/kbs/${kb}/knowledge-reviews?import_id=${up.id}&purpose=regression&scope=fixture`);
+    check(single.total > 0 && selected.total === single.total, "reupload adds no approvals or rules");
     await panel.getByRole("combobox").nth(1).click();
     await page.getByRole("option").first().click();
     await panel.getByPlaceholder("Review rationale").fill("Isolated browser fixture");
@@ -649,6 +668,11 @@ async function main() {
     }
     await panel.getByPlaceholder("Scope", { exact: true }).fill("different");
     check(await panel.getByText("Save snapshot draft").count() === 0, "scope change clears review selection");
+    await panel.getByText("Load items").click();
+    await panel.getByText("Save snapshot draft").waitFor();
+    await remove.first().click();
+    check(await remove.count() === 1 && await panel.getByText("Save snapshot draft").count() === 0,
+      "removing a batch clears the review selection");
   });
 
   await scenario("multi_sheet_browser_flow", async () => {

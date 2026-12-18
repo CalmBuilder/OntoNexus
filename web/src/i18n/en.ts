@@ -3050,6 +3050,7 @@ export const en = {
     historyEmpty: "No merges yet.",
     // 左栏分类导航
     knowledge: {
+      addBatch: "Add another completed import (optional)", removeBatch: "Remove from selection",
       critical_missing: "Missing required object", critical_unapproved: "Required object lacks valid approval",
       critical_constraints_not_verified: "No requirements registered", no_approved_support: "No approved support",
       signoff: "Business signoff reference", addRequired: "Add required object", required: "Required objects",

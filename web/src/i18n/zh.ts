@@ -2788,6 +2788,7 @@ export const zh: Strings = {
     empty: "没有待审阅的——图谱是干净的。",
     historyEmpty: "还没有合并记录。",
     knowledge: {
+      addBatch: "继续添加已完成的批次（可选）", removeBatch: "移出选择",
       critical_missing: "缺少必查对象", critical_unapproved: "必查对象没有有效批准",
       critical_constraints_not_verified: "尚未登记必查清单", no_approved_support: "没有有效支持",
       signoff: "业务签署凭证编号", addRequired: "将此对象加入必查清单", required: "必查对象",
