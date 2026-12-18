@@ -14,6 +14,7 @@
 
 pub mod derive;
 pub mod expressions;
+pub mod knowledge;
 pub mod ontology;
 pub mod rules;
 
