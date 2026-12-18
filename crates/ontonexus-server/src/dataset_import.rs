@@ -2023,6 +2023,7 @@ pub(crate) struct PlanData {
     pub properties: Vec<PropertyPlan>,
     pub entities: Vec<EntityPlan>,
     pub facts: Vec<FactPlan>,
+    pub fact_inputs: Vec<imports_store::FactInput>,
     pub phrases: Vec<PhrasePlan>,
     pub rules: Vec<RulePlan>,
     pub summary: Value,
@@ -3718,6 +3719,7 @@ pub(crate) async fn build_plan(
     }
 
     // ---- Facts ----
+    let mut fact_inputs = Vec::new();
     let mut facts_plan: Vec<FactPlan> = Vec::new();
     let mut relation_fact_create = 0usize;
     let mut relation_fact_dup = 0usize;
@@ -3764,6 +3766,14 @@ pub(crate) async fn build_plan(
                 record_key: rec.record_key.clone(),
                 content_sha256: rec.content_sha256.clone(),
             };
+            // Capture before either duplicate shortcut. A retry may reuse its own earlier writes.
+            fact_inputs.push(imports_store::FactInput {
+                resource_id: meta.resource_id,
+                row_number: rec.row_number,
+                record_type: role.record_type().to_owned(),
+                record_key: rec.record_key.clone(),
+                content_sha256: rec.content_sha256.clone(),
+            });
             let is_attr = role == st::Role::AttributeFacts;
             let key_field = if is_attr { "attribute" } else { "predicate" };
             let prop_key = normal_key(&rec.record, key_field);
@@ -5187,23 +5197,19 @@ pub(crate) async fn build_plan(
     }
     // ---- Batch compiler precheck (record_exceeds_batch_limit / entity_type_mismatch) ----
     {
-        let mut by_resource: Vec<(Uuid, String, Vec<&FactPlan>)> = Vec::new();
+        let mut by_resource: Vec<(Uuid, Vec<&FactPlan>)> = Vec::new();
         let mut idx_by_res: HashMap<Uuid, usize> = HashMap::new();
         for fact in facts_plan.iter().filter(|f| f.action == "create") {
             if let Some(&i) = idx_by_res.get(&fact.prov.meta.resource_id) {
-                by_resource[i].2.push(fact);
+                by_resource[i].1.push(fact);
             } else {
                 let i = by_resource.len();
                 idx_by_res.insert(fact.prov.meta.resource_id, i);
-                by_resource.push((
-                    fact.prov.meta.resource_id,
-                    fact.prov.meta.resource_key.clone(),
-                    vec![fact],
-                ));
+                by_resource.push((fact.prov.meta.resource_id, vec![fact]));
             }
         }
-        for (_rid, rkey, facts) in by_resource {
-            if let Err(e) = compile_resource_batches(import.id, &rkey, &facts) {
+        for (rid, facts) in by_resource {
+            if let Err(e) = compile_resource_batches(import.id, rid, &facts) {
                 match e {
                     BatchError::Prov {
                         prov,
@@ -5488,6 +5494,7 @@ pub(crate) async fn build_plan(
         properties: props_plan,
         entities: entity_plans,
         facts: facts_plan,
+        fact_inputs,
         phrases: phrase_plans,
         rules: rules_plan,
         summary: import_summary,
@@ -5657,11 +5664,11 @@ fn fact_name_types(f: &FactPlan) -> Vec<(String, String)> {
 
 fn build_batch_payload(
     import_id: Uuid,
-    resource_key: &str,
+    resource_id: Uuid,
     batch_index: usize,
     facts: &[&FactPlan],
 ) -> Result<(Value, Vec<u8>), BatchError> {
-    let external_id = format!("dataset:{import_id}:{resource_key}:batch:{batch_index}");
+    let external_id = format!("dataset:{import_id}:{resource_id}:batch:{batch_index}");
     let mut e_list: Vec<Value> = Vec::new();
     let mut e_seen: HashMap<String, (String, String)> = HashMap::new();
     // First pass: build the canonical `e` list so every statement uses the exact
@@ -5767,9 +5774,11 @@ fn build_batch_payload(
     Ok((payload, bytes))
 }
 
+// A resource_key is local to its file. Two JSONL files can both be "table:0".
+// Use the persisted resource UUID for both preview sizing and idempotent writes.
 pub(crate) fn compile_resource_batches(
     import_id: Uuid,
-    resource_key: &str,
+    resource_id: Uuid,
     facts: &[&FactPlan],
 ) -> Result<Vec<CompiledBatch>, BatchError> {
     let mut batches: Vec<CompiledBatch> = Vec::new();
@@ -5783,7 +5792,7 @@ pub(crate) fn compile_resource_batches(
             return Ok(());
         }
         let refs: Vec<&FactPlan> = batch.iter().map(|&i| facts[i]).collect();
-        let (payload, bytes) = build_batch_payload(import_id, resource_key, index, &refs)?;
+        let (payload, bytes) = build_batch_payload(import_id, resource_id, index, &refs)?;
         if bytes.len() > st::MAX_STATEMENTS_BYTES || refs.len() > st::MAX_STATEMENT_ITEMS {
             let prov = refs
                 .last()
@@ -5804,7 +5813,7 @@ pub(crate) fn compile_resource_batches(
             },
             message: format!("statements payload validation failed: {e}"),
         })?;
-        let external_id = format!("dataset:{import_id}:{resource_key}:batch:{index}");
+        let external_id = format!("dataset:{import_id}:{resource_id}:batch:{index}");
         batches.push(CompiledBatch {
             index,
             external_id,
@@ -5846,7 +5855,7 @@ pub(crate) fn compile_resource_batches(
         candidate.push(fi);
         let built = {
             let refs: Vec<&FactPlan> = candidate.iter().map(|&i| facts[i]).collect();
-            build_batch_payload(import_id, resource_key, current_batch_index, &refs)
+            build_batch_payload(import_id, resource_id, current_batch_index, &refs)
         };
         let fits = match &built {
             Ok((_, bytes)) => bytes.len() <= st::MAX_STATEMENTS_BYTES,
@@ -5872,7 +5881,7 @@ pub(crate) fn compile_resource_batches(
         current_batch_index += 1;
         // Try record alone.
         let refs_single = [fact];
-        match build_batch_payload(import_id, resource_key, current_batch_index, &refs_single) {
+        match build_batch_payload(import_id, resource_id, current_batch_index, &refs_single) {
             Ok((_, bytes)) if bytes.len() <= st::MAX_STATEMENTS_BYTES => {
                 current.push(fi);
             }
@@ -6490,10 +6499,16 @@ async fn commit_inner(
         } else {
             json!({})
         };
-        let completed =
-            imports_store::mark_completed(pool, kb_id, import_id, job.id, summary.clone())
-                .await
-                .map_err(fail_app)?;
+        let completed = imports_store::mark_completed(
+            pool,
+            kb_id,
+            import_id,
+            job.id,
+            summary.clone(),
+            &plan.fact_inputs,
+        )
+        .await
+        .map_err(fail_app)?;
         if completed {
             let _ = ontonexus_store::audit::record_opt(
                 pool,
@@ -6619,18 +6634,17 @@ async fn commit_inner(
             continue;
         }
         let last_committed = r.checkpoint.get("batch_index").and_then(Value::as_i64);
-        let batches =
-            compile_resource_batches(import_id, &r.resource_key, &facts).map_err(|e| match e {
-                BatchError::Prov {
-                    prov,
-                    code,
-                    message,
-                } => {
-                    let _ = prov;
-                    terminal(code, message)
-                }
-                BatchError::At { code, message, .. } => terminal(code, message),
-            })?;
+        let batches = compile_resource_batches(import_id, r.id, &facts).map_err(|e| match e {
+            BatchError::Prov {
+                prov,
+                code,
+                message,
+            } => {
+                let _ = prov;
+                terminal(code, message)
+            }
+            BatchError::At { code, message, .. } => terminal(code, message),
+        })?;
         let mut cumulative: BTreeMap<String, i64> = r
             .checkpoint
             .get("record_counts")
@@ -6786,8 +6800,9 @@ async fn commit_inner(
                         "imported batch record did not resolve to a live open fact",
                     )
                 })?;
-                imports_store::save_record(
+                imports_store::save_record_with_document(
                     pool,
+                    Some((doc_id, &doc.sha256)),
                     &imports_store::RecordMapWrite {
                         kb_id,
                         import_id,
@@ -7236,9 +7251,16 @@ async fn commit_inner(
                 .map_err(fail_app)?;
         }
     }
-    let completed = imports_store::mark_completed(pool, kb_id, import_id, job.id, summary.clone())
-        .await
-        .map_err(fail_app)?;
+    let completed = imports_store::mark_completed(
+        pool,
+        kb_id,
+        import_id,
+        job.id,
+        summary.clone(),
+        &plan.fact_inputs,
+    )
+    .await
+    .map_err(fail_app)?;
     if completed {
         let _ = ontonexus_store::audit::record_opt(
             pool,

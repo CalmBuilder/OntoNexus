@@ -189,6 +189,26 @@ fn fixture_root_relative(path: &str) -> Vec<u8> {
     std::fs::read(fixtures().join(path)).unwrap()
 }
 
+async fn check_fact_inputs(ctx: &Ctx, batch: Uuid, origin: Uuid, count: i64) -> anyhow::Result<()> {
+    let counts: (i64,i64,i64) = sqlx::query_as(
+        "SELECT count(*),count(*) FILTER (WHERE origin_import_id=$3),
+                count(*) FILTER (WHERE fact_id IS NOT NULL AND statement_id IS NOT NULL AND document_id IS NOT NULL)
+           FROM dataset_import_fact_inputs WHERE kb_id=$1 AND import_id=$2")
+        .bind(ctx.kb).bind(batch).bind(origin).fetch_one(&ctx.pool).await?;
+    eprintln!(
+        "provenance kb={} batch={batch} origin={origin} rows/original/linked={counts:?}",
+        ctx.kb
+    );
+    assert_eq!(counts, (count, count, count));
+    let verified =
+        ontonexus_store::dataset_imports::verified_fact_batch(&ctx.pool, ctx.kb, batch).await?;
+    let manifest =
+        ontonexus_reason::knowledge::manifest(ctx.kb, "test", &[verified], |_, _| None).unwrap();
+    assert!(manifest.support.is_empty());
+    assert_eq!(manifest.excluded.len(), count as usize);
+    Ok(())
+}
+
 async fn snapshot(ctx: &Ctx) -> anyhow::Result<Vec<(String, i64)>> {
     let rows: Vec<(String, i64)> = sqlx::query_as(
         "SELECT 'entity_types', count(*) FROM entity_types WHERE kb_id=$1
@@ -337,6 +357,8 @@ async fn multi_sheet_preview_commit_no_write_and_duplicate_rerun() -> anyhow::Re
         ontonexus_store::dataset_imports::get_import(&ctx.pool, ctx.kb, id2.parse()?).await?;
     assert_eq!(done2.status, "completed");
     assert!(done2.source_id.is_none());
+    check_fact_inputs(&ctx, import_id, import_id, 4).await?;
+    check_fact_inputs(&ctx, id2.parse()?, import_id, 4).await?;
     let after2 = snapshot(&ctx).await?;
     // audit_events are expected to grow (created/committed); everything else must not.
     let strip = |v: &Vec<(String, i64)>| {
@@ -350,6 +372,19 @@ async fn multi_sheet_preview_commit_no_write_and_duplicate_rerun() -> anyhow::Re
         strip(&after2),
         "all-duplicate run writes nothing"
     );
+    use ontonexus_store::dataset_imports::verified_fact_batch;
+    assert!(verified_fact_batch(&ctx.pool, Uuid::now_v7(), import_id)
+        .await
+        .is_err());
+    sqlx::query(
+        "UPDATE dataset_import_fact_inputs SET evidence_sha256=repeat('0',64) WHERE import_id=$1",
+    )
+    .bind(import_id)
+    .execute(&ctx.pool)
+    .await?;
+    assert!(verified_fact_batch(&ctx.pool, ctx.kb, import_id)
+        .await
+        .is_err());
     ctx.cleanup().await
 }
 
@@ -1281,6 +1316,55 @@ R1,高钾食物提示,updated,food,\"[{\"\"group\"\":0,\"\"predicate\"\":\"\"pot
 }
 
 #[tokio::test]
+async fn same_table_key_in_separate_files_keeps_both_evidence_documents() -> anyhow::Result<()> {
+    let Some(ctx) = Ctx::new().await? else {
+        return Ok(());
+    };
+    let dataset =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/kangyang/dataset");
+    let mut files = vec![
+        (
+            "ontology.json".into(),
+            std::fs::read(dataset.join("ontology.json"))?,
+        ),
+        (
+            "entities.json".into(),
+            serde_json::to_vec(&json!([
+                {"name":"高血压","type_key":"disease"},
+                {"name":"头痛","type_key":"symptom"},
+                {"name":"亚麻籽粉","type_key":"food"}
+            ]))?,
+        ),
+    ];
+    for name in ["knowledge_atoms.jsonl", "entity_attributes.jsonl"] {
+        use std::io::BufRead;
+        let mut line = Vec::new();
+        std::io::BufReader::new(std::fs::File::open(dataset.join(name))?)
+            .read_until(b'\n', &mut line)?;
+        files.push((name.into(), line));
+    }
+    let id = ctx
+        .upload("two table:0 files", Some("bundle"), files)
+        .await?;
+    let preview = ctx.preview(&id).await?;
+    assert_eq!(
+        preview["validation"]["valid"], true,
+        "{}",
+        preview["validation"]
+    );
+    ctx.commit(&id).await?;
+    let batch = id.parse()?;
+    check_fact_inputs(&ctx, batch, batch, 2).await?;
+    let counts:(i64,i64,i64)=sqlx::query_as(
+        "SELECT count(DISTINCT r.resource_key),count(DISTINCT i.resource_id),count(DISTINCT i.document_id)
+           FROM dataset_import_fact_inputs i JOIN dataset_import_resources r ON r.id=i.resource_id
+          WHERE i.import_id=$1")
+        .bind(batch).fetch_one(&ctx.pool).await?;
+    assert_eq!(counts, (1, 2, 2));
+    ctx.cleanup().await
+}
+
+#[tokio::test]
 #[ignore = "slow full Kangyang real-file regression (~7-8 min); run explicitly before merge"]
 async fn kangyang_full_bundle_regression() -> anyhow::Result<()> {
     let Some(ctx) = Ctx::new().await? else {
@@ -1646,6 +1730,8 @@ async fn kangyang_full_bundle_regression() -> anyhow::Result<()> {
         ontonexus_store::dataset_imports::get_import(&ctx.pool, ctx.kb, import2_s.parse()?).await?;
     assert_eq!(done2.status, "completed");
     assert!(done2.source_id.is_none());
+    check_fact_inputs(&ctx, import_id, import_id, 15062).await?;
+    check_fact_inputs(&ctx, import2_s.parse()?, import_id, 15062).await?;
     let after2 = snapshot(&ctx).await?;
     let strip = |v: &Vec<(String, i64)>| {
         v.iter()
@@ -2273,6 +2359,20 @@ async fn partial_batch_cancel_is_immutable_and_new_run_skips_committed_facts() -
         ontonexus_store::dataset_imports::get_import(&ctx.pool, ctx.kb, id2.parse()?).await?;
     assert_eq!(done2.status, "completed", "error={:?}", done2.error);
     assert!(done2.source_id.is_some());
+    let counts: (i64, i64, i64) = sqlx::query_as(
+        "SELECT count(*), count(*) FILTER (WHERE origin_import_id=$2), count(statement_id)
+           FROM dataset_import_fact_inputs WHERE import_id=$1",
+    )
+    .bind(done2.id)
+    .bind(import_id)
+    .fetch_one(&ctx.pool)
+    .await?;
+    assert_eq!(counts, (201, 200, 201));
+    assert!(
+        ontonexus_store::dataset_imports::verified_fact_batch(&ctx.pool, ctx.kb, import_id)
+            .await
+            .is_err()
+    );
     ctx.cleanup().await
 }
 

@@ -730,11 +730,19 @@ pub async fn ensure_source(
 }
 
 pub async fn save_record(pool: &PgPool, w: &RecordMapWrite) -> AppResult<()> {
+    save_record_with_document(pool, None, w).await
+}
+
+pub async fn save_record_with_document(
+    pool: &PgPool,
+    document: Option<(Uuid, &str)>,
+    w: &RecordMapWrite,
+) -> AppResult<()> {
     let res = sqlx::query(
         "INSERT INTO dataset_import_record_map
             (id, kb_id, import_id, resource_id, row_number, record_key, record_type,
-             content_sha256, target_id)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+             content_sha256, target_id, statement_id, evidence_document_id, evidence_sha256)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
          ON CONFLICT (import_id, resource_id, row_number, record_type, record_key)
          DO UPDATE SET content_sha256 = EXCLUDED.content_sha256, target_id = EXCLUDED.target_id",
     )
@@ -747,6 +755,9 @@ pub async fn save_record(pool: &PgPool, w: &RecordMapWrite) -> AppResult<()> {
     .bind(&w.record_type)
     .bind(&w.content_sha256)
     .bind(w.target_id)
+    .bind(document.map(|_| w.target_id))
+    .bind(document.map(|d| d.0))
+    .bind(document.map(|d| d.1))
     .execute(pool)
     .await;
     match res {
@@ -1036,26 +1047,76 @@ pub async fn set_import_stage(
     Ok(res.rows_affected() > 0)
 }
 
+#[derive(Debug, Clone, Serialize)]
+pub struct FactInput {
+    pub resource_id: Uuid,
+    pub row_number: i64,
+    pub record_type: String,
+    pub record_key: String,
+    pub content_sha256: String,
+}
+
 pub async fn mark_completed(
     pool: &PgPool,
     kb_id: Uuid,
     import_id: Uuid,
     job_id: i64,
     summary: Value,
+    inputs: &[FactInput],
 ) -> AppResult<bool> {
+    let mut tx = pool.begin().await?;
     let res = sqlx::query(
         "UPDATE dataset_imports
             SET status = 'completed', stage = 'done', finished_at = now(),
-                summary = $4, error = NULL, updated_at = now()
+                summary = $4, fact_input_count = $5, error = NULL, updated_at = now()
           WHERE kb_id = $1 AND id = $2 AND job_id = $3 AND status = 'running'",
     )
     .bind(kb_id)
     .bind(import_id)
     .bind(job_id)
     .bind(summary)
-    .execute(pool)
+    .bind(inputs.len() as i64)
+    .execute(&mut *tx)
     .await?;
-    Ok(res.rows_affected() > 0)
+    if res.rows_affected() == 0 {
+        tx.rollback().await?;
+        return Ok(false);
+    }
+    for chunk in inputs.chunks(4096) {
+        let inserted = sqlx::query(
+            "INSERT INTO dataset_import_fact_inputs
+             (kb_id,import_id,resource_id,row_number,record_type,record_key,content_sha256,
+              file_sha256,origin_import_id,origin_resource_id,origin_row_number,
+              statement_id,document_id,evidence_sha256,fact_id)
+             SELECT $1,$2,i.resource_id,i.row_number,i.record_type,i.record_key,i.content_sha256,
+                    f.sha256,m.import_id,m.resource_id,m.row_number,m.statement_id,
+                    m.evidence_document_id,m.evidence_sha256,t.fact_id
+               FROM jsonb_to_recordset($3) AS i(resource_id uuid,row_number bigint,
+                    record_type text,record_key text,content_sha256 text)
+               JOIN dataset_import_resources r ON r.import_id=$2 AND r.id=i.resource_id
+               JOIN dataset_import_files f ON f.import_id=$2 AND f.id=r.file_id
+               JOIN dataset_import_record_map m ON m.kb_id=$1 AND m.record_type=i.record_type
+                AND m.record_type IN ('relation_fact','attribute_fact')
+                AND m.record_key=i.record_key AND m.content_sha256=i.content_sha256
+               LEFT JOIN LATERAL (
+                   SELECT (array_agg(a.id))[1] AS fact_id
+                     FROM typed_fact_sources s JOIN facts a ON a.id=s.fact_id
+                    WHERE s.statement_id=m.statement_id AND a.kb_id=$1
+                      AND a.layer='typed' AND a.invalidated_at IS NULL
+                   HAVING count(*)=1
+               ) t ON true",
+        )
+        .bind(kb_id)
+        .bind(import_id)
+        .bind(sqlx::types::Json(chunk))
+        .execute(&mut *tx)
+        .await?;
+        if inserted.rows_affected() != chunk.len() as u64 {
+            return Err(AppError::Conflict("Incomplete import fact mapping".into()));
+        }
+    }
+    tx.commit().await?;
+    Ok(true)
 }
 
 pub async fn mark_failed(
@@ -1665,4 +1726,93 @@ pub async fn import_orphan_fact_target_count(
     .bind(source_id)
     .fetch_one(pool)
     .await?)
+}
+
+/// Read a completed run and recheck the live provenance in one database snapshot.
+/// Missing links (including legacy imports) fail closed. This grants no approval.
+pub async fn verified_fact_batch(
+    pool: &PgPool,
+    kb: Uuid,
+    batch: Uuid,
+) -> AppResult<ontonexus_reason::knowledge::VerifiedBatch> {
+    use ontonexus_reason::knowledge::{reconcile, Evidence, FactKey, Origin};
+
+    #[derive(FromRow)]
+    struct Link {
+        fact_input_count: i64,
+        resource_id: Uuid,
+        row_number: i64,
+        record_type: String,
+        record_key: String,
+        content: Vec<u8>,
+        origin_resource_id: Uuid,
+        statement_id: Uuid,
+        fact_id: Uuid,
+        document_id: Uuid,
+        digest: Vec<u8>,
+    }
+    let links = sqlx::query_as::<_,Link>(
+        "SELECT b.fact_input_count,i.resource_id,i.row_number,i.record_type,i.record_key,
+                decode(i.content_sha256,'hex') AS content,i.origin_resource_id,i.statement_id,
+                i.fact_id,i.document_id,decode(i.evidence_sha256,'hex') AS digest
+           FROM dataset_imports b
+           JOIN dataset_import_fact_inputs i ON i.import_id=b.id AND i.kb_id=b.kb_id
+           JOIN dataset_import_resources r ON r.id=i.resource_id AND r.import_id=b.id
+           JOIN dataset_import_files f ON f.id=r.file_id AND f.import_id=b.id AND f.sha256=i.file_sha256
+           JOIN dataset_import_record_map m ON m.kb_id=b.kb_id AND m.import_id=i.origin_import_id
+            AND m.resource_id=i.origin_resource_id AND m.row_number=i.origin_row_number
+            AND m.record_key=i.record_key AND m.record_type=i.record_type
+            AND m.content_sha256=i.content_sha256 AND m.statement_id=i.statement_id
+            AND m.evidence_document_id=i.document_id AND m.evidence_sha256=i.evidence_sha256
+           JOIN dataset_imports src ON src.id=m.import_id AND src.kb_id=b.kb_id
+           JOIN documents d ON d.id=i.document_id AND d.sha256=i.evidence_sha256
+            AND d.kb_id=b.kb_id AND d.source_id=src.source_id
+            AND d.deleted_at IS NULL AND d.purged_at IS NULL
+           JOIN facts s ON s.id=i.statement_id AND s.kb_id=b.kb_id
+            AND s.layer='open' AND s.invalidated_at IS NULL
+           JOIN typed_fact_sources t ON t.statement_id=s.id AND t.fact_id=i.fact_id
+           JOIN facts a ON a.id=t.fact_id AND a.kb_id=b.kb_id
+            AND a.layer='typed' AND a.invalidated_at IS NULL
+          WHERE b.kb_id=$1 AND b.id=$2 AND b.status='completed' AND b.fact_input_count>0
+            AND EXISTS (SELECT 1 FROM fact_evidence e JOIN chunks c ON c.id=e.chunk_id
+                         WHERE e.fact_id=s.id AND c.document_id=d.id)",
+    ).bind(kb).bind(batch).fetch_all(pool).await?;
+    let invalid = || AppError::Conflict("Incomplete or stale fact provenance".into());
+    if links
+        .first()
+        .is_none_or(|l| l.fact_input_count != links.len() as i64)
+    {
+        return Err(invalid());
+    }
+    let mut expected = Vec::with_capacity(links.len());
+    let mut mapped = Vec::with_capacity(links.len());
+    for l in links {
+        let key = match l.record_type.as_str() {
+            "attribute_fact" => FactKey::Attribute(l.record_key),
+            "relation_fact" => FactKey::Relation(l.record_key),
+            _ => return Err(invalid()),
+        };
+        let row = Origin {
+            kb,
+            batch,
+            resource: l.resource_id,
+            row: l.row_number as u64,
+            key: key.clone(),
+            content_sha256: l.content.try_into().map_err(|_| invalid())?,
+            source_version: l.origin_resource_id,
+        };
+        let evidence = Evidence {
+            kb,
+            key,
+            content_sha256: row.content_sha256,
+            source_version: l.origin_resource_id,
+            statement: l.statement_id,
+            fact: l.fact_id,
+            document_version: l.document_id,
+            evidence_sha256: l.digest.try_into().map_err(|_| invalid())?,
+        };
+        expected.push(row.clone());
+        mapped.push((row, evidence));
+    }
+    reconcile(kb, batch, true, &expected, &mapped).map_err(|_| invalid())
 }
