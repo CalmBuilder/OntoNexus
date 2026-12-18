@@ -13,6 +13,7 @@ mod google_drive_routes;
 mod graph_routes;
 mod jobs_routes;
 mod kbs;
+mod knowledge_routes;
 mod mapping_routes;
 mod mcp;
 mod members_routes;
@@ -277,6 +278,22 @@ pub fn router(state: AppState, cfg: &AppConfig) -> Router {
         .route(
             "/kbs/{id}/data-sources/explore",
             post(datasource_routes::explore),
+        )
+        .route(
+            "/kbs/{id}/knowledge-reviews",
+            get(knowledge_routes::list).post(knowledge_routes::decide),
+        )
+        .route(
+            "/kbs/{id}/knowledge-reviews/{rid}/revoke",
+            post(knowledge_routes::revoke),
+        )
+        .route(
+            "/kbs/{id}/knowledge-snapshots",
+            post(knowledge_routes::create),
+        )
+        .route(
+            "/kbs/{id}/knowledge-snapshots/{sid}",
+            get(knowledge_routes::get),
         )
         // 结构化数据集导入（0076 / contract §5）：会话认证；写 Editor、读 Viewer。
         .route(

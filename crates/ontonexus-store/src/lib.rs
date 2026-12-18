@@ -24,6 +24,8 @@ pub mod graph;
 pub mod implication_rules;
 pub mod jobs;
 pub mod kbs;
+pub mod knowledge_reviews;
+pub mod knowledge_snapshots;
 pub mod mappings;
 pub mod materialize;
 pub mod members;

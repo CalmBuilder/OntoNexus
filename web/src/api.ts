@@ -1858,6 +1858,15 @@ export interface DatasetImportDetail {
   resources: DatasetImportResource[];
 }
 
+export type KnowledgeContext = { import_id: string; purpose: string; scope: string };
+export type KnowledgeItem = {
+  target_sha256: string;
+  target: { kind: string; key?: string; name?: string; subject_name?: string;
+    predicate_key?: string; object_name?: string; value?: { value?: unknown }; unit?: string };
+  state: "pending" | "approved" | "inactive" | "rejected" | "expired" | "revoked";
+  review: { id: string; decision: string; reason: string } | null;
+};
+
 export interface DatasetImportSummaryRow {
   id: string;
   kb_id: string;
@@ -3120,6 +3129,29 @@ export const api = {
     request<{ ok: boolean }>(`/api/v1/admin/oidc/identities/${userId}`, {
       method: "DELETE",
     }),
+  knowledgeItems: (kb: string, context: KnowledgeContext, page: number) => {
+    const query = new URLSearchParams({ ...context, offset: String(page * 100) });
+    return request<{ total: number; items: KnowledgeItem[] }>(
+      `/api/v1/kbs/${kb}/knowledge-reviews?${query}`, { cache: "no-store" },
+    );
+  },
+  reviewKnowledge: (kb: string, context: KnowledgeContext, item: KnowledgeItem,
+    decision: "approved" | "rejected" | "revoked", reason: string) => {
+    const url = `/api/v1/kbs/${kb}/knowledge-reviews`;
+    const revoke = decision === "revoked";
+    return request<{ id: string }>(revoke ? `${url}/${item.review!.id}/revoke` : url, {
+      method: "POST",
+      body: JSON.stringify(revoke ? { reason } : {
+        context, target_sha256: item.target_sha256, decision, reason,
+        previous_id: item.review?.id ?? null,
+      }),
+    });
+  },
+  draftKnowledge: (kb: string, context: KnowledgeContext, parent_id?: string) =>
+    request<{ id: string; supported_objects: number; excluded_sources: number }>(
+      `/api/v1/kbs/${kb}/knowledge-snapshots`,
+      { method: "POST", body: JSON.stringify({ context, parent_id }) },
+    ),
   datasetImports: (kbId: string, opts: { limit?: number; offset?: number } = {}) => {
     const p = new URLSearchParams();
     if (opts.limit != null) p.set("limit", String(opts.limit));

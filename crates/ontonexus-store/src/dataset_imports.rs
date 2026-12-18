@@ -1735,6 +1735,14 @@ pub async fn verified_fact_batch(
     kb: Uuid,
     batch: Uuid,
 ) -> AppResult<ontonexus_reason::knowledge::VerifiedBatch> {
+    verified_fact_batch_on(&mut *pool.acquire().await?, kb, batch).await
+}
+
+pub(crate) async fn verified_fact_batch_on(
+    conn: &mut sqlx::PgConnection,
+    kb: Uuid,
+    batch: Uuid,
+) -> AppResult<ontonexus_reason::knowledge::VerifiedBatch> {
     use ontonexus_reason::knowledge::{reconcile, Evidence, FactKey, Origin};
 
     #[derive(FromRow)]
@@ -1776,7 +1784,7 @@ pub async fn verified_fact_batch(
           WHERE b.kb_id=$1 AND b.id=$2 AND b.status='completed' AND b.fact_input_count>0
             AND EXISTS (SELECT 1 FROM fact_evidence e JOIN chunks c ON c.id=e.chunk_id
                          WHERE e.fact_id=s.id AND c.document_id=d.id)",
-    ).bind(kb).bind(batch).fetch_all(pool).await?;
+    ).bind(kb).bind(batch).fetch_all(conn).await?;
     let invalid = || AppError::Conflict("Incomplete or stale fact provenance".into());
     if links
         .first()

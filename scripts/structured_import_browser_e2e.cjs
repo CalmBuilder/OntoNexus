@@ -585,6 +585,44 @@ async function main() {
   });
 
   // ---------------- Scenario: multi-sheet xlsx + downloads + same-role sheets ----------------
+  await scenario("knowledge_review_draft", async () => {
+    const kb = await newWorkspaceKb("knowledge-review");
+    await gotoImport(page, kb);
+    const up = await uploadUi(page, kb, [fixture("multi_sheet.xlsx")], "Review fixture");
+    await clickPreview(page, kb, up.id);
+    await clickCommit(page, kb, up.id);
+    await page.goto(`${BASE}/kb/${kb}/review`);
+    await page.getByText("Review knowledge by purpose", { exact: true }).click();
+    const panel = page.locator("details").filter({ hasText: "Review knowledge by purpose" }).first();
+    await panel.getByRole("combobox").first().click();
+    await page.getByRole("option").first().click();
+    await panel.getByPlaceholder("Purpose", { exact: true }).fill("regression");
+    await panel.getByPlaceholder("Scope", { exact: true }).fill("fixture");
+    await panel.getByText("Load items").click();
+    await panel.getByRole("combobox").nth(1).click();
+    await page.getByRole("option").first().click();
+    await panel.getByPlaceholder("Review rationale").fill("Isolated browser fixture");
+    await panel.getByRole("button", { name: "Approve", exact: true }).click();
+    await panel.getByText("Revoke approval").waitFor();
+    const save = async (count) => {
+      const response = page.waitForResponse(r =>
+        r.url().endsWith(`/api/v1/kbs/${kb}/knowledge-snapshots`) && r.request().method() === "POST");
+      await panel.getByText("Save snapshot draft").click();
+      const draft = await (await response).json();
+      await panel.getByText(new RegExp(`Supported objects ${count}`)).waitFor();
+      check(draft.status === "draft" && draft.supported_objects === count, `draft supports ${count}`);
+      return draft;
+    };
+    const original = await save(1);
+    await panel.getByPlaceholder("Review rationale").fill("Withdraw test approval");
+    await panel.getByText("Revoke approval").click();
+    await panel.getByText(/Revoked/).first().waitFor();
+    const next = await save(0);
+    check(next.parent_id === original.id, "new draft links to the previous draft");
+    await panel.getByPlaceholder("Scope", { exact: true }).fill("different");
+    check(await panel.getByText("Save snapshot draft").count() === 0, "scope change clears review selection");
+  });
+
   await scenario("multi_sheet_browser_flow", async () => {
     const kb = await newWorkspaceKb("multisheet");
     await gotoImport(page, kb);

@@ -1744,6 +1744,38 @@ async fn kangyang_full_bundle_regression() -> anyhow::Result<()> {
         strip(&after2),
         "duplicate rerun must write nothing"
     );
+    // The source files and the normal rule engine prove no human approval.
+    sqlx::query("UPDATE kb_members SET role='admin' WHERE kb_id=$1 AND user_id=$2")
+        .bind(ctx.kb)
+        .bind(ctx.user)
+        .execute(&ctx.pool)
+        .await?;
+    let context = json!({"import_id":import_id,"purpose":"regression","scope":"test"});
+    let (status, draft) =
+        knowledge_call(&ctx, "snapshots", Some(json!({"context":context}))).await?;
+    eprintln!("knowledge draft kb={} batch={import_id} {draft}", ctx.kb);
+    assert_eq!(status, StatusCode::OK, "{draft}");
+    assert_eq!(draft["status"], "draft");
+    assert_eq!(draft["supported_objects"], 0);
+    assert_eq!(draft["excluded_sources"], 15067);
+    let frozen = ontonexus_store::knowledge_snapshots::get(
+        &ctx.pool,
+        ctx.kb,
+        ctx.user,
+        draft["id"].as_str().unwrap().parse()?,
+    )
+    .await?;
+    let rows = frozen["manifest"]["items"].as_array().unwrap();
+    assert_eq!(rows.len(), 15067);
+    assert_eq!(
+        rows.iter()
+            .filter(|r| r["target"]["kind"] == "rule")
+            .count(),
+        5
+    );
+    assert!(rows
+        .iter()
+        .all(|r| r["review"].is_null() && r["state"] != "approved"));
     ctx.cleanup().await
 }
 
@@ -5332,5 +5364,225 @@ async fn issue_persistence_cap_keeps_full_jsonl_report_blob() -> anyhow::Result<
             .fetch_one(&ctx.pool)
             .await?;
     assert_eq!(stored, 5000);
+    ctx.cleanup().await
+}
+
+async fn knowledge_call(
+    ctx: &Ctx,
+    suffix: &str,
+    payload: Option<Value>,
+) -> anyhow::Result<(StatusCode, Value)> {
+    let path = format!("/api/v1/kbs/{}/knowledge-{suffix}", ctx.kb);
+    let req = if payload.is_some() {
+        Request::post(path)
+    } else {
+        Request::get(path)
+    };
+    send_json(
+        &ctx.app,
+        req.header(header::AUTHORIZATION, format!("Bearer {}", ctx.session))
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(payload.map_or_else(Body::empty, |v| Body::from(v.to_string())))?,
+    )
+    .await
+}
+
+#[tokio::test]
+async fn knowledge_review_is_scoped_serialized_and_frozen() -> anyhow::Result<()> {
+    let Some(ctx) = Ctx::new().await? else {
+        return Ok(());
+    };
+    let id = ctx
+        .upload_fixture("multi_sheet.xlsx", "review", Some("bundle"))
+        .await?;
+    ctx.preview(&id).await?;
+    ctx.commit(&id).await?;
+    let query = format!("reviews?import_id={id}&purpose=demo&scope=adult");
+    let context = json!({"import_id":id,"purpose":"demo","scope":"adult"});
+    assert_eq!(
+        knowledge_call(&ctx, &query, None).await?.0,
+        StatusCode::FORBIDDEN
+    );
+    sqlx::query("UPDATE kb_members SET role='admin' WHERE kb_id=$1 AND user_id=$2")
+        .bind(ctx.kb)
+        .bind(ctx.user)
+        .execute(&ctx.pool)
+        .await?;
+    let (status, page) = knowledge_call(&ctx, &query, None).await?;
+    assert_eq!(status, StatusCode::OK, "{page}");
+    let items = page["items"].as_array().unwrap();
+    assert_eq!(items.len(), 5);
+    assert!(items.iter().all(|v| v["state"] == "pending"));
+    let fact = items
+        .iter()
+        .find(|v| v["target"]["kind"] == "relation_fact")
+        .unwrap();
+    let rule = items
+        .iter()
+        .find(|v| v["target"]["kind"] == "rule")
+        .unwrap();
+    let decision = |item: &Value| json!({"context":context,"target_sha256":item["target_sha256"],"reason":"Fixture independently checked","decision":"approved"});
+    let (a, b) = tokio::join!(
+        knowledge_call(&ctx, "reviews", Some(decision(fact))),
+        knowledge_call(&ctx, "reviews", Some(decision(fact)))
+    );
+    let (mut a, mut b) = (a?, b?);
+    if a.0 != StatusCode::OK {
+        std::mem::swap(&mut a, &mut b);
+    }
+    assert_eq!(a.0, StatusCode::OK, "{a:?}");
+    assert_eq!(b.0, StatusCode::CONFLICT, "{b:?}");
+    let rid = a.1["id"].as_str().unwrap();
+    let (status, other) = knowledge_call(&ctx, &query.replace("demo", "other"), None).await?;
+    assert_eq!(status, StatusCode::OK);
+    assert!(other["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|v| v["state"] == "pending"));
+    let (status, first) =
+        knowledge_call(&ctx, "snapshots", Some(json!({"context":context}))).await?;
+    assert_eq!(status, StatusCode::OK, "{first}");
+    assert_eq!(first["status"], "draft");
+    assert_eq!(first["supported_objects"], 1);
+    let sid = first["id"].as_str().unwrap();
+    let get = format!("snapshots/{sid}");
+    let (status, before) = knowledge_call(&ctx, &get, None).await?;
+    assert_eq!(status, StatusCode::OK, "{before}");
+    assert_eq!(before["snapshot_sha256"], first["snapshot_sha256"]);
+    let revoke = format!("reviews/{rid}/revoke");
+    for status in [StatusCode::OK, StatusCode::CONFLICT] {
+        assert_eq!(
+            knowledge_call(&ctx, &revoke, Some(json!({"reason":"Source withdrawn"})))
+                .await?
+                .0,
+            status
+        );
+    }
+    sqlx::query("UPDATE attribute_rules SET enabled=false,updated_at=now() WHERE kb_id=$1")
+        .bind(ctx.kb)
+        .execute(&ctx.pool)
+        .await?;
+    assert_eq!(
+        knowledge_call(&ctx, "reviews", Some(decision(rule)))
+            .await?
+            .0,
+        StatusCode::CONFLICT
+    );
+    let (_, second) = knowledge_call(
+        &ctx,
+        "snapshots",
+        Some(json!({"context":context,"parent_id":sid})),
+    )
+    .await?;
+    assert_eq!(second["supported_objects"], 0, "{second}");
+    assert_eq!(second["excluded_sources"], 5);
+    assert_eq!(knowledge_call(&ctx, &get, None).await?.1, before);
+    assert!(
+        sqlx::query("UPDATE knowledge_snapshots SET manifest='{}' WHERE kb_id=$1")
+            .bind(ctx.kb)
+            .execute(&ctx.pool)
+            .await
+            .is_err()
+    );
+    assert_eq!(
+        ctx.count("SELECT count(*) FROM knowledge_reviews WHERE kb_id=$1")
+            .await?,
+        2
+    );
+    assert_eq!(
+        ctx.count("SELECT count(*) FROM audit_events WHERE kb_id=$1 AND action LIKE 'knowledge.%'")
+            .await?,
+        4
+    );
+    ctx.cleanup().await
+}
+
+#[tokio::test]
+async fn knowledge_expiry_rejection_scope_and_audit_rollback() -> anyhow::Result<()> {
+    let Some(ctx) = Ctx::new().await? else {
+        return Ok(());
+    };
+    let id = ctx
+        .upload_fixture("multi_sheet.xlsx", "expiry", Some("bundle"))
+        .await?;
+    ctx.preview(&id).await?;
+    ctx.commit(&id).await?;
+    sqlx::query("UPDATE kb_members SET role='admin' WHERE kb_id=$1 AND user_id=$2")
+        .bind(ctx.kb)
+        .bind(ctx.user)
+        .execute(&ctx.pool)
+        .await?;
+    let query = format!("reviews?import_id={id}&purpose=test&scope=one");
+    let context = json!({"import_id":id,"purpose":"test","scope":"one"});
+    let (_, list) = knowledge_call(&ctx, &query, None).await?;
+    let item = list["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|i| i["target"]["kind"] == "attribute_fact")
+        .unwrap();
+    let mut body = json!({"context":context,"target_sha256":item["target_sha256"],"decision":"approved","reason":"Check expiry"});
+    body["valid_until"] = json!(chrono::Utc::now() - chrono::Duration::hours(1));
+    let (code, _) = knowledge_call(&ctx, "reviews", Some(body.clone())).await?;
+    assert!(code.is_client_error());
+    body["valid_until"] = Value::Null;
+    // Scoped to this test KB. An audit error must roll back the review event.
+    let guard = format!("review_{}", ctx.kb.simple());
+    sqlx::query(&format!(
+        "ALTER TABLE audit_events ADD CONSTRAINT {guard} CHECK
+        (kb_id <> '{}' OR action <> 'knowledge.review') NOT VALID",
+        ctx.kb
+    ))
+    .execute(&ctx.pool)
+    .await?;
+    let failed = knowledge_call(&ctx, "reviews", Some(body.clone())).await;
+    sqlx::query(&format!("ALTER TABLE audit_events DROP CONSTRAINT {guard}"))
+        .execute(&ctx.pool)
+        .await?;
+    assert_eq!(failed?.0, StatusCode::INTERNAL_SERVER_ERROR);
+    assert_eq!(
+        ctx.count("SELECT count(*) FROM knowledge_reviews WHERE kb_id=$1")
+            .await?,
+        0
+    );
+    body["valid_until"] = json!(chrono::Utc::now() + chrono::Duration::seconds(2));
+    let (code, accepted) = knowledge_call(&ctx, "reviews", Some(body.clone())).await?;
+    assert_eq!(code, StatusCode::OK, "{accepted}");
+    let (_, other) = knowledge_call(&ctx, &query.replace("scope=one", "scope=two"), None).await?;
+    assert!(other["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|i| i["review"].is_null()));
+    tokio::time::sleep(std::time::Duration::from_millis(2100)).await;
+    let (_, page) = knowledge_call(&ctx, &query, None).await?;
+    assert!(page["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|i| i["state"] == "expired"));
+    body["previous_id"] = accepted["id"].clone();
+    body["valid_until"] = Value::Null;
+    body["decision"] = json!("rejected");
+    let (code, rejected) = knowledge_call(&ctx, "reviews", Some(body)).await?;
+    assert_eq!(code, StatusCode::OK, "{rejected}");
+    assert_eq!(rejected["decision"], "rejected");
+    let (_, snapshot) = knowledge_call(&ctx, "snapshots", Some(json!({"context":context}))).await?;
+    assert_eq!(snapshot["supported_objects"], 0);
+    sqlx::query("UPDATE kb_members SET role='viewer' WHERE kb_id=$1 AND user_id=$2")
+        .bind(ctx.kb)
+        .bind(ctx.user)
+        .execute(&ctx.pool)
+        .await?;
+    let get = format!("snapshots/{}", snapshot["id"].as_str().unwrap());
+    assert_eq!(
+        knowledge_call(&ctx, &get, None).await?.0,
+        StatusCode::FORBIDDEN
+    );
+    assert_eq!(
+        knowledge_call(&ctx, &query, None).await?.0,
+        StatusCode::FORBIDDEN
+    );
     ctx.cleanup().await
 }

@@ -3049,6 +3049,14 @@ export const en = {
     empty: "Nothing to review — the graph is clean.",
     historyEmpty: "No merges yet.",
     // 左栏分类导航
+    knowledge: {
+      title: "Review knowledge by purpose", batch: "Select a completed import", purpose: "Purpose", scope: "Scope",
+      open: "Load items", pick: "Find an ID or item on this page", reason: "Review rationale",
+      approve: "Approve", reject: "Reject", revoke: "Revoke approval", draft: "Save snapshot draft",
+      note: "Check the source, scope and evidence version. Rules come from this knowledge base. Drafts are for review only.",
+      support: "Supported objects", excluded: "Excluded items", detail: "Source and version", changed: "Review recorded",
+      pending: "Pending", approved: "Approved", rejected: "Rejected", revoked: "Revoked", inactive: "Inactive", expired: "Expired",
+    },
     railOverview: "Overview",
     railPending: "Awaiting your nod",
     railDuplicates: "Duplicates",

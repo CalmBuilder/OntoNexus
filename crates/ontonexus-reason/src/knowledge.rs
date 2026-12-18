@@ -54,6 +54,13 @@ pub struct VerifiedBatch {
     rows: BTreeSet<Evidence>,
 }
 
+impl VerifiedBatch {
+    /// Count unique evidence identities, not duplicate rows in the physical upload.
+    pub fn evidence_count(&self) -> usize {
+        self.rows.len()
+    }
+}
+
 pub fn reconcile(
     kb: Uuid,
     batch: Uuid,

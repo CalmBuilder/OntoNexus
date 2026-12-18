@@ -28,6 +28,7 @@ import {
 } from "../api";
 import { fmtTime, parseDateInput } from "../time";
 import { PendingFactRow, useCanDecide } from "./PendingFacts";
+import { KnowledgeReview } from "./KnowledgeReview";
 import { ReviewOverview } from "./ReviewOverview";
 import { S } from "../i18n";
 import { useKb, useKbId } from "../kb";
@@ -1869,6 +1870,7 @@ export function Review() {
                   </div>
                 )}
 
+              {active === "overview" && <KnowledgeReview key={kbId} kbId={kbId} />}
               {active === "overview" &&
                 (summary.isPending ? (
                   <p className="text-body text-ink-2">{S.nav.loading}</p>
