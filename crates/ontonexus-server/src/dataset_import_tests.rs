@@ -5845,7 +5845,26 @@ async fn knowledge_publish_two_sources_revoke_and_replay() -> anyhow::Result<()>
     assert_eq!(code, StatusCode::OK, "{next}");
     let (_, new) = snapshot_action(&ctx, &next, "replay").await?;
     assert_eq!(new["support"][&key], json!([sources[1]["target_sha256"]]));
+    // The document and statement still exist, but the sole evidence chunk
+    // of the remaining approval is no longer current.
+    let document = target(1)["document"].as_str().unwrap().parse::<Uuid>()?;
+    let replaced = sqlx::query("UPDATE chunks SET superseded_at=now() WHERE document_id=$1")
+        .bind(document)
+        .execute(&ctx.pool)
+        .await?;
+    assert_eq!(replaced.rows_affected(), 1);
+    assert_eq!(
+        snapshot_action(&ctx, &next, "validate").await?.0,
+        StatusCode::CONFLICT
+    );
+    assert_eq!(draft().await?.0, StatusCode::CONFLICT);
+    assert_eq!(snapshot_action(&ctx, &next, "replay").await?.1, new);
     assert_eq!(revoke(1).await?.0, StatusCode::OK);
+    sqlx::query("UPDATE chunks SET superseded_at=NULL WHERE document_id=$1")
+        .bind(document)
+        .execute(&ctx.pool)
+        .await?;
+    eprintln!("superseded evidence: validation and draft blocked, replay and withdrawal retained");
     let (_, empty) = draft().await?;
     assert_eq!(empty["supported_objects"], 0);
     assert_eq!(
@@ -6012,5 +6031,122 @@ async fn knowledge_contract_amendments_keep_separate_citations() -> anyhow::Resu
     );
     assert_eq!(snapshot_action(&ctx, &ready, "replay").await?.1, old);
     eprintln!("lease kb={} import={id} ready={} sha={} cited dates=2020-06-09,2020-06-23 withdrawal=409 replay=unchanged",ctx.kb,ready["id"],ready["snapshot_sha256"]);
+    ctx.cleanup().await
+}
+
+// FIB-01 checks import and isolation only. Never approve these pending records.
+#[tokio::test]
+async fn knowledge_fib01_real_pending_subset() -> anyhow::Result<()> {
+    let Some(ctx) = Ctx::new().await? else {
+        return Ok(());
+    };
+    let dir =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/kangyang/dataset");
+    let cases = [
+        ("西兰花", "ATTR-FOOD-00788", "KY-DIET-000278", "747447", 2.4),
+        ("猕猴桃", "ATTR-FOOD-00401", "KY-DIET-000254", "327046", 3.0),
+        ("梨", "ATTR-FOOD-00292", "KY-DIET-000273", "746773", 3.1),
+    ];
+    let mut files = Vec::new();
+    for name in ["ontology.json", "entities.json"] {
+        files.push((name.to_string(), std::fs::read(dir.join(name))?));
+    }
+    for (file, key) in [
+        ("knowledge_atoms.jsonl", "knowledge_id"),
+        ("entity_attributes.jsonl", "attribute_id"),
+    ] {
+        let mut subset = Vec::new();
+        for line in std::fs::read_to_string(dir.join(file))?.split_inclusive('\n') {
+            let row: Value = serde_json::from_str(line)?;
+            if cases
+                .iter()
+                .any(|&(_, a, k, ..)| row[key] == a || row[key] == k)
+            {
+                assert_eq!(row["review_status"], "pending");
+                subset.extend_from_slice(line.as_bytes());
+            }
+        }
+        files.push((file.into(), subset));
+    }
+    let mut rules: Value =
+        serde_json::from_slice(&std::fs::read(dir.join("business_rules.json"))?)?;
+    let defs = rules["rule_defs"].as_array_mut().unwrap();
+    defs.retain(|r| r["rule_key"] == "high_fiber_tag");
+    assert_eq!(defs.len(), 1);
+    assert_eq!(defs[0]["review_status"], "pending");
+    assert_eq!(defs[0]["expected_matches"], 60);
+    // Only the count is subset-specific. Keep the original definition.
+    defs[0]["expected_matches"] = json!(2);
+    files.push(("business_rules.json".into(), serde_json::to_vec(&rules)?));
+    let id = ctx.upload("FIB-01", Some("bundle"), files).await?;
+    let preview = ctx.preview(&id).await?;
+    let validation = &preview["validation"];
+    assert_eq!(validation["valid"], true, "{validation}");
+    assert_eq!(validation["rules"][0]["expected_matches"], 2);
+    ctx.commit(&id).await?;
+    check_fact_inputs(&ctx, id.parse()?, id.parse()?, 6).await?;
+    let mut derived: Vec<String> = sqlx::query_scalar(
+        "SELECT e.canonical_name FROM derived_facts d
+        JOIN entities e ON e.id=d.subject_id WHERE d.kb_id=$1 AND d.invalidated_at IS NULL",
+    )
+    .bind(ctx.kb)
+    .fetch_all(&ctx.pool)
+    .await?;
+    derived.sort();
+    assert_eq!(derived, ["梨", "猕猴桃"]);
+    sqlx::query("UPDATE kb_members SET role='admin' WHERE kb_id=$1 AND user_id=$2")
+        .bind(ctx.kb)
+        .bind(ctx.user)
+        .execute(&ctx.pool)
+        .await?;
+    let (_, list) = knowledge_call(
+        &ctx,
+        &format!("reviews?import_id={id}&purpose=qa&scope=FIB-01"),
+        None,
+    )
+    .await?;
+    assert_eq!(list["total"], 7, "{list}");
+    let items = list["items"].as_array().unwrap();
+    assert!(items
+        .iter()
+        .all(|i| i["state"] == "pending" && i["review"].is_null()));
+    for (name, attr, atom, fdc, value) in cases {
+        for key in [attr, atom] {
+            let row = items.iter().find(|i| i["target"]["key"] == key).unwrap();
+            let t = &row["target"];
+            assert_eq!(t["subject_name"], name);
+            assert_eq!(
+                t["source_evidence"][0]["source_url"],
+                format!("https://fdc.nal.usda.gov/food-details/{fdc}/nutrients")
+            );
+            if key == attr {
+                assert_eq!(t["value"]["value"].as_f64(), Some(value));
+                assert_eq!(t["source_evidence"][0]["knowledge_id"], atom);
+            } else {
+                assert_eq!(t["object_name"], "膳食纤维");
+            }
+        }
+    }
+    let (_, draft) = knowledge_call(
+        &ctx,
+        "snapshots",
+        Some(json!({"context":{"import_id":id,"purpose":"qa","scope":"FIB-01"}})),
+    )
+    .await?;
+    assert_eq!(draft["supported_objects"], 0);
+    assert_eq!(draft["excluded_sources"], 7);
+    assert_eq!(
+        snapshot_action(&ctx, &draft, "publish").await?.0,
+        StatusCode::CONFLICT
+    );
+    assert_eq!(
+        ctx.count("SELECT count(*) FROM knowledge_snapshots WHERE kb_id=$1 AND status='ready'")
+            .await?,
+        0
+    );
+    eprintln!(
+        "FIB-01 kb={} import={id} derived={derived:?} draft={draft} publish=409 ready=0",
+        ctx.kb
+    );
     ctx.cleanup().await
 }

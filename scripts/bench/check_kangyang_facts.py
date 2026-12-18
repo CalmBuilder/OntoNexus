@@ -39,7 +39,7 @@ SELECT json_build_array(i.record_type,i.row_number,i.record_key,i.file_sha256,
  WHERE i.kb_id='{kb}' AND i.import_id='{batch}' AND run.status='completed'
    AND t.layer='typed' AND t.invalidated_at IS NULL
    AND EXISTS (SELECT 1 FROM fact_evidence e JOIN chunks c ON c.id=e.chunk_id
-               WHERE e.fact_id=s.id AND c.document_id=d.id)
+               WHERE e.fact_id=s.id AND c.document_id=d.id AND c.superseded_at IS NULL)
  ORDER BY i.record_type,i.row_number;
 """
 

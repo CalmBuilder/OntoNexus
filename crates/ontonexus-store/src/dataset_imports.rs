@@ -1783,7 +1783,7 @@ pub(crate) async fn verified_fact_batch_on(
             AND a.layer='typed' AND a.invalidated_at IS NULL
           WHERE b.kb_id=$1 AND b.id=$2 AND b.status='completed' AND b.fact_input_count>0
             AND EXISTS (SELECT 1 FROM fact_evidence e JOIN chunks c ON c.id=e.chunk_id
-                         WHERE e.fact_id=s.id AND c.document_id=d.id)",
+                         WHERE e.fact_id=s.id AND c.document_id=d.id AND c.superseded_at IS NULL)",
     ).bind(kb).bind(batch).fetch_all(conn).await?;
     let invalid = || AppError::Conflict("Incomplete or stale fact provenance".into());
     if links
