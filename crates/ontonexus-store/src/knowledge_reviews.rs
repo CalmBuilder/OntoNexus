@@ -92,6 +92,15 @@ pub(crate) async fn items(conn: &mut PgConnection, kb: Uuid, c: &Context) -> App
              'kb_id',i.kb_id,'kind',i.record_type,'key',i.record_key,'content_sha256',i.content_sha256,
              'source_import',i.origin_import_id,'resource',i.origin_resource_id,'row',i.origin_row_number,
              'document',i.document_id,'evidence_sha256',i.evidence_sha256,
+             'source_evidence',ARRAY(
+                 SELECT jsonb_object_agg(substr(q.role,10),q.value)
+                 FROM statement_qualifiers q
+                 JOIN chunks ch ON ch.id=q.chunk_id AND ch.document_id=i.document_id
+                 JOIN fact_evidence fe ON fe.fact_id=q.fact_id AND fe.chunk_id=ch.id
+                 WHERE q.fact_id=i.statement_id AND ch.superseded_at IS NULL
+                   AND q.role IN ('evidence.source_name','evidence.source_url','evidence.source_version',
+                                  'evidence.locator','evidence.evidence_level','evidence.knowledge_id')
+                 GROUP BY ch.id ORDER BY ch.id),
              'statement',i.statement_id,'fact',a.id,'subject',a.subject_id,'subject_name',se.canonical_name,
              'predicate',a.predicate_id,'predicate_key',r.key,'unit',r.unit,'datatype',r.datatype,
              'object',a.object_id,'object_name',oe.canonical_name,'value',a.object_value,

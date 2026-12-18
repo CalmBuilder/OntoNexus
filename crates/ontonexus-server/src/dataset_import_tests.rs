@@ -1361,6 +1361,42 @@ async fn same_table_key_in_separate_files_keeps_both_evidence_documents() -> any
           WHERE i.import_id=$1")
         .bind(batch).fetch_one(&ctx.pool).await?;
     assert_eq!(counts, (1, 2, 2));
+    sqlx::query("UPDATE kb_members SET role='admin' WHERE kb_id=$1 AND user_id=$2")
+        .bind(ctx.kb)
+        .bind(ctx.user)
+        .execute(&ctx.pool)
+        .await?;
+    let query = format!("reviews?import_id={id}&purpose=qa&scope=source-check");
+    let (code, list) = knowledge_call(&ctx, &query, None).await?;
+    assert_eq!(code, StatusCode::OK, "{list}");
+    assert_eq!(list["total"], 2);
+    for (name, locator) in [
+        ("高血压", "HP:0002315 Headache"),
+        ("亚麻籽粉", "FDC 2262075 Flaxseed, ground"),
+    ] {
+        let item = list["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|i| i["target"]["subject_name"] == name)
+            .unwrap();
+        assert_eq!(item["state"], "pending");
+        let sources = &item["target"]["source_evidence"];
+        assert_eq!(sources.as_array().unwrap().len(), 1);
+        assert_eq!(sources[0]["locator"], locator);
+        eprintln!("source check kb={} import={id} pending {sources}", ctx.kb);
+    }
+    let (_, draft) = knowledge_call(
+        &ctx,
+        "snapshots",
+        Some(json!({"context":{"import_id":id,"purpose":"qa","scope":"source-check"}})),
+    )
+    .await?;
+    assert_eq!(draft["supported_objects"], 0);
+    assert_eq!(
+        snapshot_action(&ctx, &draft, "publish").await?.0,
+        StatusCode::CONFLICT
+    );
     ctx.cleanup().await
 }
 
@@ -5749,8 +5785,8 @@ async fn knowledge_publish_two_sources_revoke_and_replay() -> anyhow::Result<()>
         .collect();
     let revoke =
         |i: usize| knowledge_call(&ctx, &paths[i], Some(json!({"reason":"withdraw fixture"})));
-    // Hold the evidence until publication has a repeatable-read view. Commit the
-    // revocation before the release can proceed. The fence must abort that release.
+    // Hold both repeatable-read views open until the revocation commits.
+    // Neither publication nor validation may return stale approval.
     let mut blocker = ctx.pool.begin().await?;
     let pid: i32 = sqlx::query_scalar(
         "SELECT pg_backend_pid() FROM documents WHERE kb_id=$1 LIMIT 1 FOR UPDATE",
@@ -5763,8 +5799,8 @@ async fn knowledge_publish_two_sources_revoke_and_replay() -> anyhow::Result<()>
             tokio::time::timeout(std::time::Duration::from_secs(10), async {
                 loop {
                     let waiting:bool=sqlx::query_scalar(
-                    "SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE datname=current_database()
-                      AND $1=ANY(pg_blocking_pids(pid)))")
+                    "SELECT count(*) >= 2 FROM pg_stat_activity WHERE datname=current_database()
+                      AND $1=ANY(pg_blocking_pids(pid))")
                     .bind(pid).fetch_one(&ctx.pool).await?;
                     if waiting {
                         break;
@@ -5778,8 +5814,15 @@ async fn knowledge_publish_two_sources_revoke_and_replay() -> anyhow::Result<()>
             blocker.commit().await?;
             Ok::<_, anyhow::Error>(())
         };
-    let (publication, withdrawn) = tokio::join!(snapshot_action(&ctx, &stale, "publish"), withdraw);
+    let (publication, validation, withdrawn) = tokio::join!(
+        snapshot_action(&ctx, &stale, "publish"),
+        snapshot_action(&ctx, &ready, "validate"),
+        withdraw
+    );
     withdrawn?;
+    let (status, result) = validation?;
+    assert_eq!(status, StatusCode::CONFLICT, "{result}");
+    eprintln!("concurrent revoke during validation: {status}");
     let (status, error) = publication?;
     assert_eq!(status, StatusCode::CONFLICT, "{error}");
     assert_eq!(
@@ -5833,5 +5876,141 @@ async fn knowledge_publish_two_sources_revoke_and_replay() -> anyhow::Result<()>
     assert_eq!(snapshot_action(&ctx, &ready, "replay").await?.1, old);
     assert_eq!(draft().await?.0, StatusCode::CONFLICT);
     eprintln!("two documents, one fact: {ready} -> {next} -> {empty}");
+    ctx.cleanup().await
+}
+
+// Manually transcribed SEC exhibits, not an extraction or legal reasoning test.
+#[tokio::test]
+async fn knowledge_contract_amendments_keep_separate_citations() -> anyhow::Result<()> {
+    let Some(ctx) = Ctx::new().await? else {
+        return Ok(());
+    };
+    let rows = [
+        ("Blackbaud HQ amendment 8", "10.4", "2020-06-09", "https://www.sec.gov/Archives/edgar/data/1280058/000128005820000038/a2020q210-qexx104.htm"),
+        ("Blackbaud HQ amendment 9", "10.5", "2020-06-23", "https://www.sec.gov/Archives/edgar/data/1280058/000128005820000038/a2020q210-qexx105.htm"),
+    ];
+    let locator = "Phase 2 Exercise Deadline (Section 13.2)";
+    let bundle = json!({
+        "classes":[{"key":"amendment","label":"Amendment"}],
+        "attributes":[{"key":"exercise_deadline","label":"Exercise deadline","datatype":"date","domains":["amendment"]}],
+        "entities":rows.iter().map(|(name,..)|json!({"name":name,"type_key":"amendment"})).collect::<Vec<_>>(),
+        "attribute_facts":rows.iter().map(|(name,exhibit,date,url)|json!({
+            "record_id":format!("0001280058-20-000038-{exhibit}"),"subject":name,"subject_type":"amendment",
+            "attribute":"exercise_deadline","phrase":"Exercise deadline","value":date,
+            "evidence":{"source_url":url,"source_version":exhibit,"locator":locator}
+        })).collect::<Vec<_>>()
+    });
+    let id = ctx
+        .upload(
+            "lease",
+            Some("mapped"),
+            vec![("bundle.json".into(), serde_json::to_vec(&bundle)?)],
+        )
+        .await?;
+    let preview = ctx.preview(&id).await?;
+    assert_eq!(
+        preview["validation"]["valid"], true,
+        "{}",
+        preview["validation"]
+    );
+    ctx.commit(&id).await?;
+    sqlx::query("UPDATE users SET is_admin=true WHERE id=$1")
+        .bind(ctx.user)
+        .execute(&ctx.pool)
+        .await?;
+    let c = json!({"import_id":id,"purpose":"qa","scope":"lease"});
+    let query = format!("reviews?import_id={id}&purpose=qa&scope=lease");
+    let (_, list) = knowledge_call(&ctx, &query, None).await?;
+    assert_eq!(list["total"], 2, "{list}");
+    let mut required = Vec::new();
+    let mut ids = Vec::new();
+    for (name, exhibit, date, url) in rows {
+        let item = list["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|i| i["target"]["subject_name"] == name)
+            .unwrap();
+        let t = &item["target"];
+        assert_eq!(t["value"]["value"], date, "{t}");
+        assert_eq!(
+            t["source_evidence"],
+            json!([{"source_url":url,"source_version":exhibit,"locator":locator}])
+        );
+        required.push(format!("attribute_fact:{}", t["fact"].as_str().unwrap()));
+        let (status, approval) = knowledge_call(
+            &ctx,
+            "reviews",
+            Some(json!({"context":c,"decision":"approved",
+            "target_sha256":item["target_sha256"],"reason":"engineering fixture only"})),
+        )
+        .await?;
+        assert_eq!(status, StatusCode::OK, "{approval}");
+        ids.push(approval["id"].as_str().unwrap().to_owned());
+    }
+    let (code,policy)=knowledge_call(&ctx,"policies",Some(json!({"purpose":"qa","scope":"lease","required":required,"signoff":"engineering fixture only"}))).await?;
+    assert_eq!(code, StatusCode::OK, "{policy}");
+    let (_, draft) = knowledge_call(&ctx, "snapshots", Some(json!({"context":c}))).await?;
+    assert_eq!(draft["supported_objects"], 2);
+    let (code, ready) = snapshot_action(&ctx, &draft, "publish").await?;
+    assert_eq!(code, StatusCode::OK, "{ready}");
+    assert_eq!(
+        snapshot_action(&ctx, &ready, "validate").await?.0,
+        StatusCode::OK
+    );
+    let (code, old) = snapshot_action(&ctx, &ready, "replay").await?;
+    assert_eq!(code, StatusCode::OK);
+    assert_eq!(
+        knowledge_call(
+            &ctx,
+            &format!("reviews/{}/revoke", ids[0]),
+            Some(json!({"reason":"fixture withdrawal"}))
+        )
+        .await?
+        .0,
+        StatusCode::OK
+    );
+    assert_eq!(
+        snapshot_action(&ctx, &ready, "validate").await?.0,
+        StatusCode::CONFLICT
+    );
+    let (_, next) = knowledge_call(&ctx, "snapshots", Some(json!({"context":c}))).await?;
+    assert_eq!(next["supported_objects"], 1);
+    assert_eq!(next["warnings"][0]["key"], required[0]);
+    assert_eq!(
+        snapshot_action(&ctx, &next, "publish").await?.0,
+        StatusCode::CONFLICT
+    );
+    assert_eq!(snapshot_action(&ctx, &ready, "replay").await?.1, old);
+    // Changing a source locator must invalidate only that source's approval.
+    let changed = sqlx::query(
+        "UPDATE statement_qualifiers q SET value=to_jsonb('changed'::text)
+        FROM dataset_import_fact_inputs i WHERE i.kb_id=$1 AND i.statement_id=q.fact_id
+          AND q.role='evidence.locator' AND i.fact_id=$2",
+    )
+    .bind(ctx.kb)
+    .bind(
+        required[1]
+            .strip_prefix("attribute_fact:")
+            .unwrap()
+            .parse::<Uuid>()?,
+    )
+    .execute(&ctx.pool)
+    .await?;
+    assert_eq!(changed.rows_affected(), 1);
+    let (_, updated) = knowledge_call(&ctx, &query, None).await?;
+    let changed_item = updated["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|i| i["target"]["subject_name"] == rows[1].0)
+        .unwrap();
+    assert_eq!(changed_item["state"], "pending");
+    assert_eq!(
+        changed_item["target"]["source_evidence"][0]["locator"],
+        "changed"
+    );
+    assert_eq!(snapshot_action(&ctx, &ready, "replay").await?.1, old);
+    eprintln!("lease kb={} import={id} ready={} sha={} cited dates=2020-06-09,2020-06-23 withdrawal=409 replay=unchanged",ctx.kb,ready["id"],ready["snapshot_sha256"]);
     ctx.cleanup().await
 }

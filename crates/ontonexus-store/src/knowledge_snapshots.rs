@@ -295,6 +295,17 @@ async fn lock_sources(conn: &mut PgConnection, kb: Uuid, batch: Uuid) -> AppResu
     .execute(&mut *conn)
     .await
     .map_err(write_error)?;
+    sqlx::query(
+        "SELECT 1 FROM dataset_import_fact_inputs i
+         JOIN statement_qualifiers q ON q.fact_id=i.statement_id
+         JOIN chunks ch ON ch.id=q.chunk_id AND ch.document_id=i.document_id
+         WHERE i.kb_id=$1 AND i.import_id=$2 FOR SHARE OF q",
+    )
+    .bind(kb)
+    .bind(batch)
+    .execute(&mut *conn)
+    .await
+    .map_err(write_error)?;
     sqlx::query("SELECT 1 FROM attribute_rules WHERE kb_id=$1 FOR SHARE")
         .bind(kb)
         .execute(conn)
@@ -331,9 +342,7 @@ async fn checked(
         return Err(conflict());
     }
     let c: Context = serde_json::from_value(m["context"].clone()).map_err(|_| conflict())?;
-    if expected == "knowledge.draft.v2" {
-        lock_sources(conn, kb, c.import_id).await?;
-    }
+    lock_sources(conn, kb, c.import_id).await?;
     let live = current(conn, kb, &c).await?;
     for key in ["policy", "items", "support", "excluded", "warnings"] {
         if live[key] != m[key] {
@@ -354,22 +363,41 @@ pub async fn publish(
     let mut manifest = checked(&mut tx, kb, id, v, "knowledge.draft.v2").await?;
     manifest["schema"] = json!("knowledge.ready.v1");
     let result = save(&mut tx, kb, actor, Some(id), &manifest).await?;
-    // A clock expiry can occur while waiting for the write fence.
-    let expired: bool = sqlx::query_scalar(
-        "SELECT EXISTS(
-        SELECT 1 FROM knowledge_snapshots s, jsonb_array_elements(s.manifest->'items') i
-        WHERE s.kb_id=$1 AND s.id=$2 AND i->>'state'='approved' AND
-            (i->'review'->>'valid_until')::timestamptz<=clock_timestamp())",
-    )
-    .bind(kb)
-    .bind(id)
-    .fetch_one(&mut *tx)
-    .await?;
-    if expired {
-        return Err(conflict());
-    }
+    check_clocks(&mut tx, kb, id).await?;
     tx.commit().await?;
     Ok(result)
+}
+
+// Waiting for source locks or the KB fence can cross a review deadline or a
+// fact's validity boundary. Compare both clocks after the last lock wait.
+async fn check_clocks(conn: &mut PgConnection, kb: Uuid, id: Uuid) -> AppResult<()> {
+    let (start, end): (DateTime<Utc>, DateTime<Utc>) =
+        sqlx::query_as("SELECT transaction_timestamp(),clock_timestamp()")
+            .fetch_one(&mut *conn)
+            .await?;
+    let changed: bool = sqlx::query_scalar(&format!(
+        "SELECT EXISTS(
+            SELECT 1 FROM jsonb_array_elements(s.manifest->'items') i
+            WHERE i->>'state'='approved' AND (i->'review'->>'valid_until')::timestamptz <= $4
+         ) OR EXISTS(
+            SELECT 1 FROM dataset_import_fact_inputs f
+            JOIN facts a ON a.id=f.fact_id AND a.kb_id=f.kb_id
+            WHERE f.kb_id=s.kb_id AND f.import_id=(s.manifest->'context'->>'import_id')::uuid
+              AND ({before}) IS DISTINCT FROM ({after})
+         ) FROM knowledge_snapshots s WHERE s.kb_id=$1 AND s.id=$2",
+        before = crate::world_axis::facts_hold_at("a", 3),
+        after = crate::world_axis::facts_hold_at("a", 4)
+    ))
+    .bind(kb)
+    .bind(id)
+    .bind(start)
+    .bind(end)
+    .fetch_one(conn)
+    .await?;
+    if changed {
+        return Err(conflict());
+    }
+    Ok(())
 }
 
 /// A later caller must perform this check inside its own transaction before binding a run.
@@ -382,6 +410,15 @@ pub async fn validate(
 ) -> AppResult<Value> {
     let mut tx = begin(pool, kb, actor).await?;
     checked(&mut tx, kb, id, v, "knowledge.ready.v1").await?;
+    // Publishing advances this row via trigger. Validation has no write, so
+    // lock it explicitly to detect concurrent revocations under repeatable read.
+    sqlx::query("SELECT revision FROM knowledge_fences WHERE kb_id=$1 FOR SHARE")
+        .bind(kb)
+        .fetch_optional(&mut *tx)
+        .await
+        .map_err(write_error)?
+        .ok_or_else(conflict)?;
+    check_clocks(&mut tx, kb, id).await?;
     tx.commit().await?;
     Ok(json!({"id":id,"valid":true}))
 }
