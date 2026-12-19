@@ -28,6 +28,7 @@ pub struct AppState {
     pub blob: Arc<dyn crate::blob::BlobStore>,
     pub open_registration: bool,
     pub decision_preview: bool,
+    pub virtual_profiles: bool,
     pub password_login: bool,
     /// 强制 Secure cookie（配置项）；未强制时按请求的 X-Forwarded-Proto 逐次判定
     pub cookie_secure: bool,
@@ -72,6 +73,7 @@ impl AppState {
             blob,
             open_registration: cfg.open_registration,
             decision_preview: cfg.decision_preview,
+            virtual_profiles: cfg.virtual_profiles,
             password_login: cfg.password_login,
             cookie_secure: cfg.cookie_secure,
             chunk_tokens: cfg.chunk_tokens,

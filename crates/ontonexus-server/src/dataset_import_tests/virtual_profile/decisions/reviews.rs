@@ -296,3 +296,66 @@ async fn publication_revoked_during_delivery_does_not_return_body() -> anyhow::R
     assert!(denied.get("body").is_none());
     c.cleanup().await
 }
+
+async fn directory(c: &Case, token: &str) -> anyhow::Result<Value> {
+    let ctx = &c.s.ctx;
+    let response = ctx
+        .app
+        .clone()
+        .oneshot(
+            Request::get(format!("/api/v1/kbs/{}/virtual-profiles", ctx.kb))
+                .header(header::AUTHORIZATION, format!("Bearer {token}"))
+                .body(Body::empty())?,
+        )
+        .await?;
+    assert_eq!(response.status(), S::OK);
+    assert_eq!(response.headers()[header::CACHE_CONTROL], "no-store");
+    let json: Value =
+        serde_json::from_slice(&axum::body::to_bytes(response.into_body(), 100000).await?)?;
+    for key in [
+        "report_sha256",
+        "walk_minutes",
+        "body_sha256",
+        "candidate",
+        "sample_value",
+    ] {
+        assert!(!json.to_string().contains(key));
+    }
+    Ok(json)
+}
+
+#[tokio::test]
+async fn workspace_filters_profiles_grants_and_runs_by_session() -> anyhow::Result<()> {
+    let Some(c) = Case::new("support").await? else {
+        return Ok(());
+    };
+    let issuer = directory(&c, &c.s.token).await?;
+    assert_eq!(issuer["issuer"], true);
+    assert_eq!(issuer["runs"], json!([]));
+    assert_eq!(issuer["profiles"][0]["grants"].as_array().unwrap().len(), 5);
+    for (token, mine, count) in [(&c.s.ctx.session, true, 3), (&c.token, false, 2)] {
+        let result = directory(&c, token).await?;
+        assert_eq!(result["members"], json!([]));
+        assert_eq!(result["issuer"], false);
+        assert_eq!(result["runs"][0]["id"], c.preview["run_id"]);
+        assert_eq!(result["runs"][0]["mine"], mine);
+        assert_eq!(
+            result["profiles"][0]["grants"].as_array().unwrap().len(),
+            count
+        );
+        assert_eq!(result["snapshots"][0]["purpose"], "activity");
+    }
+    c.s.admin(
+        json!({"command":"revoke","grant_version":c.preview["review_grant"]}),
+        S::OK,
+    )
+    .await?;
+    assert_eq!(directory(&c, &c.token).await?["runs"], json!([]));
+    c.s.admin(
+        json!({"command":"revoke","grant_version":c.preview["read_grant"]}),
+        S::OK,
+    )
+    .await?;
+    assert_eq!(directory(&c, &c.token).await?["profiles"], json!([]));
+    c.cleanup().await
+}

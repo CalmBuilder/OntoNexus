@@ -289,3 +289,58 @@ async fn disabled_preview_and_concurrent_revocation_leave_no_report() -> anyhow:
 }
 
 mod reviews;
+
+// Purpose-built data for scripts/virtual_profiles_browser.cjs. The whole
+// disposable database is removed after the browser test.
+#[tokio::test]
+#[ignore = "explicit local virtual browser fixture only"]
+async fn seed_virtual_browser() -> anyhow::Result<()> {
+    let url = std::env::var("ONTONEXUS_DATABASE_URL")?;
+    let target = url.rsplit('@').next().unwrap_or_default();
+    anyhow::ensure!(target.starts_with("127.0.0.1:") && target.ends_with("/virtual_browser_test"));
+    let password = std::env::var("VIRTUAL_TEST_PASSWORD")?;
+    anyhow::ensure!(password.len() >= 24);
+    let c = Ctx::with_cfg(|cfg| cfg.virtual_profiles = true)
+        .await?
+        .unwrap();
+    release(&c, "walk", "activity", "walk_minutes", "min", "support").await?;
+    let hash = crate::auth::hash_password(&password)?;
+    let other = Uuid::now_v7();
+    sqlx::query("INSERT INTO knowledge_bases(id,workspace_id,name,kind) VALUES($1,$2,'切库对照','knowledge')")
+        .bind(other).bind(c.ws).execute(&c.pool).await?;
+    sqlx::query("UPDATE knowledge_bases SET name='虚拟档案联调' WHERE id=$1")
+        .bind(c.kb)
+        .execute(&c.pool)
+        .await?;
+    let issuer = Uuid::now_v7();
+    for (id, email, name) in [
+        (issuer, "issuer@example.test", "授权员"),
+        (c.user, "owner@example.test", "提交人"),
+        (Uuid::now_v7(), "review@example.test", "复核人"),
+    ] {
+        sqlx::query("INSERT INTO users(id,org_id,email,display_name,password_hash)
+            VALUES($1,$2,$3,$4,$5) ON CONFLICT(id) DO UPDATE SET email=$3,display_name=$4,password_hash=$5,is_admin=false")
+            .bind(id).bind(c.org).bind(email).bind(name).bind(&hash).execute(&c.pool).await?;
+        sqlx::query("INSERT INTO memberships(user_id,workspace_id,role) VALUES($1,$2,'admin')")
+            .bind(id)
+            .bind(c.ws)
+            .execute(&c.pool)
+            .await?;
+        sqlx::query(
+            "INSERT INTO kb_members(kb_id,user_id,role) VALUES($1,$2,'admin'),($3,$2,'admin')
+            ON CONFLICT(kb_id,user_id) DO UPDATE SET role='admin'",
+        )
+        .bind(c.kb)
+        .bind(id)
+        .bind(other)
+        .execute(&c.pool)
+        .await?;
+    }
+    sqlx::query("INSERT INTO virtual_profile_issuers VALUES ($1,$2)")
+        .bind(c.kb)
+        .bind(issuer)
+        .execute(&c.pool)
+        .await?;
+    eprintln!("BROWSER_KB={} OTHER_KB={}", c.kb, other);
+    Ok(())
+}

@@ -13,6 +13,7 @@ use uuid::Uuid;
 mod catalog;
 pub mod decisions;
 mod synthetic;
+pub mod workspace;
 pub use catalog::Key;
 
 #[derive(Deserialize)]

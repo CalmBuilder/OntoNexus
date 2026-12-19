@@ -1,0 +1,221 @@
+// Run only on a fresh local seed_virtual_browser fixture.
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+const {
+  E2E_BASE,
+  BROWSER_KB,
+  OTHER_KB,
+  VIRTUAL_TEST_PASSWORD,
+  E2E_DIR,
+  CHROME_PATH,
+} = process.env;
+assert.match(E2E_BASE, /^http:\/\/127\.0\.0\.1:\d+$/);
+assert(BROWSER_KB && OTHER_KB && VIRTUAL_TEST_PASSWORD);
+const route = (id) => "/kb/" + id + "/review";
+const btn = (p, name) => p.getByRole("button", { name, exact: true }).first();
+const dialog = (p) => p.getByRole("dialog").last();
+const area = (p) =>
+  p
+    .locator("details")
+    .filter({ has: p.locator("summary").filter({ hasText: "虚拟档案与决策" }) })
+    .first();
+async function shot(p, name) {
+  if (E2E_DIR)
+    await p.screenshot({
+      animations: "disabled",
+      path: E2E_DIR + "/" + name + ".png",
+    });
+}
+async function choose(p, name) {
+  await dialog(p).getByText("请选择", { exact: true }).first().click();
+  await p.getByRole("menuitemradio", { name, exact: true }).click();
+}
+async function open(p) {
+  await p.locator("summary").filter({ hasText: "虚拟档案与决策" }).click();
+  await area(p)
+    .getByText(/仅用于虚拟案例/)
+    .waitFor();
+}
+async function clickPost(p, button, command) {
+  const wait = p.waitForResponse(
+    (r) =>
+      r.request().method() === "POST" &&
+      r.url().includes("/virtual-profiles") &&
+      (!command || r.request().postDataJSON().command === command),
+  );
+  await button.click();
+  const res = await wait;
+  assert.equal(res.status(), 200, res.url() + " " + res.status());
+  return await res.json();
+}
+(async () => {
+  const b = await chromium.launch({
+    executablePath: CHROME_PATH,
+    args: ["--no-sandbox"],
+  });
+  let page;
+  const errors = [];
+  async function login(account, theme) {
+    const p = await b.newPage({
+      baseURL: E2E_BASE,
+      viewport: { width: 1440, height: 940 },
+    });
+    p.setDefaultTimeout(6500);
+    p.on("pageerror", (e) => errors.push(e.message));
+    await p.addInitScript(
+      (t) => localStorage.setItem("ontonexus.theme", t),
+      theme,
+    );
+    const res = await p.request.post("/api/v1/auth/login", {
+      data: {
+        email: account + "@example.test",
+        password: VIRTUAL_TEST_PASSWORD,
+      },
+    });
+    assert.equal(res.status(), 200);
+    await p.goto(route(BROWSER_KB));
+    page = p;
+    await open(p);
+    return p;
+  }
+  try {
+    const issuer = await login("issuer", "dark");
+    await btn(area(issuer), "新建档案").click();
+    await choose(issuer, "散步");
+    const profile = await clickPost(
+      issuer,
+      btn(dialog(issuer), "新建档案"),
+      "create",
+    );
+    const row = (p) =>
+      area(p)
+        .getByRole("row")
+        .filter({ hasText: profile.subject_id.slice(-8) });
+    await btn(row(issuer), "管理授权").click();
+    for (const [name, ops] of [
+      ["提交人", ["读取", "执行", "发布"]],
+      ["复核人", ["读取", "复核"]],
+    ]) {
+      await dialog(issuer).getByRole("combobox").click();
+      await issuer.getByRole("option").filter({ hasText: name }).click();
+      for (const op of ops) {
+        await choose(issuer, op);
+        await clickPost(issuer, btn(dialog(issuer), "签发授权"));
+        await dialog(issuer)
+          .getByRole("row")
+          .filter({ hasText: name })
+          .filter({ hasText: op })
+          .first()
+          .waitFor();
+      }
+    }
+    await shot(issuer, "grants");
+    await issuer.keyboard.press("Escape");
+    console.log("created profile and five grants");
+    const owner = await login("owner", "light");
+    assert.equal(await btn(area(owner), "新建档案").count(), 0);
+    await btn(row(owner), "查看档案").click();
+    await clickPost(owner, btn(dialog(owner), "查看档案"));
+    await dialog(owner)
+      .getByText(/散步时长.*30/)
+      .waitFor();
+    const run = await clickPost(owner, btn(dialog(owner), "提交决策"));
+    const receipt = await clickPost(owner, btn(row(owner), "执行任务"));
+    await dialog(owner).getByText("规则与证据", { exact: true }).waitFor();
+    await shot(owner, "report");
+    await owner.keyboard.press("Escape");
+    console.log("decision", run.run_id, receipt.report_sha256);
+    const reviewer = await login("review", "dark");
+    await area(reviewer)
+      .getByRole("tab", { name: /复核任务/ })
+      .click();
+    const preview = await clickPost(reviewer, btn(row(reviewer), "查看复核"));
+    assert.equal(preview.report_sha256, receipt.report_sha256);
+    await choose(reviewer, "通过 · 已核实");
+    await shot(reviewer, "sign");
+    const signed = await clickPost(
+      reviewer,
+      btn(dialog(reviewer), "确认模拟签署"),
+    );
+    assert(signed.simulation);
+    await row(reviewer).getByText("已通过", { exact: true }).waitFor();
+    console.log("signed", signed.review_id);
+    page = owner;
+    await btn(area(owner), "刷新").click();
+    await row(owner).getByText("已通过", { exact: true }).waitFor();
+    await clickPost(owner, btn(row(owner), "查看报告"), "report");
+    await clickPost(owner, btn(dialog(owner), "登记发布"), "publish");
+    const delivery = await clickPost(
+      owner,
+      btn(row(owner), "查看交付"),
+      "delivery",
+    );
+    assert.deepEqual(delivery.body, preview.body);
+    assert.equal(delivery.body_sha256, preview.body_sha256);
+    await dialog(owner).getByText("规则与证据", { exact: true }).waitFor();
+    await shot(owner, "delivery");
+    await owner.keyboard.press("Escape");
+    await shot(owner, "published");
+    await owner.setViewportSize({ width: 900, height: 780 });
+    await shot(owner, "narrow");
+    assert(
+      await area(owner).evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+    );
+    await owner.setViewportSize({ width: 1440, height: 940 });
+    await owner.getByText("虚拟档案联调", { exact: true }).first().click();
+    await owner.getByText("切库对照", { exact: true }).first().click();
+    await owner.waitForURL("**/kb/" + OTHER_KB + "/review");
+    await open(owner);
+    assert.equal(await area(owner).getByText(run.run_id.slice(-8)).count(), 0);
+    assert.equal(await area(owner).getByText(/散步/).count(), 0);
+    await owner.evaluate(() => localStorage.setItem("ontonexus.lang", "en"));
+    await owner.reload();
+    await owner
+      .locator("summary")
+      .filter({ hasText: "Virtual profiles and decisions" })
+      .click();
+    await owner.getByText("No profiles available", { exact: true }).waitFor();
+    await owner.evaluate(() => localStorage.setItem("ontonexus.lang", "zh"));
+    await owner.goto(route(BROWSER_KB));
+    await open(owner);
+    await area(owner)
+      .getByRole("tab", { name: /决策任务/ })
+      .click();
+    await row(owner).getByText("已登记发布", { exact: true }).waitFor();
+    page = issuer;
+    await btn(row(issuer), "管理授权").click();
+    await btn(
+      dialog(issuer)
+        .getByRole("row")
+        .filter({ hasText: "复核人" })
+        .filter({ hasText: "读取" }),
+      "撤销",
+    ).click();
+    await clickPost(issuer, btn(dialog(issuer), "撤销"));
+    page = owner;
+    const denied = owner.waitForResponse(
+      (r) =>
+        r.url().endsWith("/decisions/reviews") &&
+        r.request().method() === "POST",
+    );
+    await btn(row(owner), "查看交付").click();
+    assert.equal((await denied).status(), 403);
+    await owner.getByText(/当前无权访问/).waitFor();
+    assert.equal(await owner.getByRole("dialog").count(), 0);
+    assert.deepEqual(errors, []);
+    console.log(
+      "published, exact content, KB isolation, revoked delivery denied",
+    );
+  } catch (e) {
+    if (page) {
+      await shot(page, "failure");
+      console.error((await page.locator("body").innerText()).slice(-500));
+    }
+    throw e;
+  } finally {
+    await b.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

@@ -1,0 +1,90 @@
+export type Grant = {
+  id: string;
+  recipient: string;
+  purpose: string;
+  operation: string;
+  expires: string;
+  active: boolean;
+};
+export type Profile = {
+  subject_id: string;
+  profile_version: string;
+  scenario: string;
+  created_at: string;
+  grants: Grant[];
+};
+export type Run = {
+  id: string;
+  mine: boolean;
+  purpose: string;
+  subject_id: string;
+  submitted: string;
+  snapshot: string;
+  state: string;
+  review_id: string | null;
+  signed: string | null;
+  published: string | null;
+};
+export type Workspace = {
+  actor: string;
+  issuer: boolean;
+  profiles: Profile[];
+  runs: Run[];
+  members: { id: string; name: string; email: string }[];
+  catalog: { scenario: string; domain: string; purposes: string[] }[];
+  snapshots: {
+    id: string;
+    sha: string;
+    purpose: string;
+    scenario: string;
+    created_at: string;
+  }[];
+};
+type Reading = {
+  field: string | null;
+  value: number | null;
+  unit: string | null;
+  expected_unit: string;
+  mapping_sources: string[] | null;
+  condition: { op: string; operand: unknown; group: number };
+  issue: string | null;
+};
+type Check = {
+  name: string;
+  rule: string;
+  sha256: string;
+  status: string;
+  role: string;
+  readings: Reading[];
+};
+type Item = { name: string; rule: string; conclusion: { value: unknown } };
+type Receipt = {
+  decision: string;
+  review_id: string;
+  opinion: string;
+  reviewer_id: string;
+  signed_at: string;
+};
+export type Content = { items: Item[]; evidence: Check[] };
+export type Report = {
+  report: {
+    decision: { checks: Check[]; verdict: string };
+    candidates: Item[];
+    limits: Item[];
+    missing: { field: string | null; issue: string }[];
+  };
+  report_sha256: string;
+  review_status: Receipt | null;
+  body?: Content;
+  body_sha256?: string;
+  can_approve?: boolean;
+};
+export function grants(data: Workspace, p: Profile, purpose: string) {
+  return Object.fromEntries(
+    p.grants
+      .filter(
+        (g) => g.recipient === data.actor && g.active && g.purpose === purpose,
+      )
+      .map((g) => [g.operation, g.id]),
+  );
+}

@@ -163,6 +163,7 @@ export interface Kb {
       （界面语言在客户端，见 docs/decisions/0004） */
   ontology_lang: "en" | "zh";
   /** 调用者在本库的角色（仅详情接口返回）：前端据此门控破坏性入口 */
+  virtual_profiles?: boolean;
   my_role?: "viewer" | "editor" | "admin" | "owner" | null;
 }
 
@@ -3167,6 +3168,12 @@ export const api = {
   oidcUnlink: (userId: string) =>
     request<{ ok: boolean }>(`/api/v1/admin/oidc/identities/${userId}`, {
       method: "DELETE",
+    }),
+  virtualWorkspace: (kb: string, signal: AbortSignal) =>
+    request<import("./virtualProfiles").Workspace>(`/api/v1/kbs/${kb}/virtual-profiles`, { cache: "no-store", signal }),
+  virtualCommand: <T>(kb: string, endpoint: "" | "/decisions" | "/decisions/reviews", body: object) =>
+    request<T>(`/api/v1/kbs/${kb}/virtual-profiles${endpoint}`, {
+      method: "POST", body: JSON.stringify(body), cache: "no-store",
     }),
   knowledgeDocuments: (kb: string, page: number) =>
     request<{ total: number; documents: { id: string; filename: string; kind: string; version: number }[] }>(

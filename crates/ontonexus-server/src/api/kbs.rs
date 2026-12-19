@@ -201,6 +201,7 @@ pub async fn get_one(
     let role = ontonexus_store::access::kb_role(&state.pool, &user, &kb).await?;
     let mut body = serde_json::to_value(&kb).map_err(|e| AppError::Other(e.into()))?;
     body["my_role"] = json!(role.map(|r| r.as_str()));
+    body["virtual_profiles"] = json!(state.virtual_profiles && state.decision_preview);
     Ok(Json(body))
 }
 
