@@ -150,32 +150,8 @@ async fn revocation_wins_while_execution_waits() -> anyhow::Result<()> {
     let submit = s.issue("execute", 60).await?;
     let id = s.user(submit.clone(), S::OK).await?["run_id"].clone();
     let execute = json!({"command":"execute","run_id":id});
-    let mut tx = s.ctx.pool.begin().await?;
-    let pid: i32 = sqlx::query_scalar(
-        "UPDATE virtual_profile_grants SET revoked_at=clock_timestamp(),revoked_by=$1
-         WHERE grant_version=$2 AND kb_id=$3 RETURNING pg_backend_pid()",
-    )
-    .bind(s.admin)
-    .bind(serde_json::from_value::<Uuid>(
-        submit["grant_version"].clone(),
-    )?)
-    .bind(s.ctx.kb)
-    .fetch_one(&mut *tx)
-    .await?;
-    let release = async {
-        tokio::time::timeout(Duration::from_secs(5), async {
-            loop {
-                let waiting: bool = sqlx::query_scalar(
-                    "SELECT EXISTS (SELECT FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid)))",
-                ).bind(pid).fetch_one(&s.ctx.pool).await?;
-                if waiting { break }
-                tokio::time::sleep(Duration::from_millis(10)).await;
-            }
-            Ok::<_, sqlx::Error>(())
-        }).await??;
-        tx.commit().await?;
-        Ok::<_, anyhow::Error>(())
-    };
+    let locked = lock_revocation(&s, submit["grant_version"].clone()).await?;
+    let release = commit_revocation_after_wait(&s, locked);
     tokio::try_join!(s.user(execute.clone(), S::FORBIDDEN), release)?;
     let fresh = s.issue("execute", 60).await?;
     s.user(execute, S::FORBIDDEN).await?;
@@ -319,3 +295,47 @@ async fn frozen_catalog_and_direct_grant_constraints() -> anyhow::Result<()> {
     }
     s.cleanup().await
 }
+
+type LockedRevocation = (sqlx::Transaction<'static, sqlx::Postgres>, i32);
+
+// Acquire the write lock BEFORE polling the competing request.
+async fn lock_revocation(s: &Setup, grant: Value) -> anyhow::Result<LockedRevocation> {
+    let mut tx = s.ctx.pool.begin().await?;
+    let pid: i32 = sqlx::query_scalar(
+        "UPDATE virtual_profile_grants SET revoked_at=clock_timestamp(),revoked_by=$1
+         WHERE grant_version=$2 AND kb_id=$3 RETURNING pg_backend_pid()",
+    )
+    .bind(s.admin)
+    .bind(serde_json::from_value::<Uuid>(grant)?)
+    .bind(s.ctx.kb)
+    .fetch_one(&mut *tx)
+    .await?;
+
+    Ok((tx, pid))
+}
+
+async fn commit_revocation_after_wait(
+    s: &Setup,
+    (tx, pid): LockedRevocation,
+) -> anyhow::Result<()> {
+    tokio::time::timeout(Duration::from_secs(5), async {
+        loop {
+            let waiting: bool = sqlx::query_scalar(
+                "SELECT EXISTS (SELECT FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid)))",
+            )
+            .bind(pid)
+            .fetch_one(&s.ctx.pool)
+            .await?;
+            if waiting {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+        Ok::<_, sqlx::Error>(())
+    })
+    .await??;
+    tx.commit().await?;
+    Ok(())
+}
+
+mod decisions;

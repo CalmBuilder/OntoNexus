@@ -11,6 +11,7 @@ use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
 mod catalog;
+pub mod decisions;
 mod synthetic;
 pub use catalog::Key;
 
@@ -109,7 +110,8 @@ async fn head(c: &mut PgConnection, kb: Uuid, subject: Uuid) -> AppResult<Uuid> 
     .bind(kb)
     .bind(subject)
     .fetch_optional(c)
-    .await?
+    .await
+    .map_err(crate::knowledge_snapshots::write_error)?
     .ok_or(AppError::Forbidden)
 }
 
@@ -133,7 +135,8 @@ async fn check(c: &mut PgConnection, request: Binding<'_>) -> AppResult<()> {
     .bind(scope.kb)
     .bind(request.grant_version)
     .fetch_optional(&mut *c)
-    .await?
+    .await
+    .map_err(crate::knowledge_snapshots::write_error)?
     .ok_or(AppError::Forbidden)?;
     let action = match g.operation.as_str() {
         "read" => Action::Read,

@@ -510,7 +510,7 @@ pub async fn publish(
 
 // Waiting for source locks or the KB fence can cross a review deadline or a
 // fact's validity boundary. Compare both clocks after the last lock wait.
-async fn check_clocks(conn: &mut PgConnection, kb: Uuid, id: Uuid) -> AppResult<()> {
+pub(crate) async fn check_clocks(conn: &mut PgConnection, kb: Uuid, id: Uuid) -> AppResult<()> {
     let (start, end): (DateTime<Utc>, DateTime<Utc>) =
         sqlx::query_as("SELECT transaction_timestamp(),clock_timestamp()")
             .fetch_one(&mut *conn)
@@ -568,7 +568,12 @@ async fn with_ready<T>(
     Ok(result)
 }
 
-async fn lock_ready(tx: &mut PgConnection, kb: Uuid, id: Uuid, v: Version) -> AppResult<Value> {
+pub(crate) async fn lock_ready(
+    tx: &mut PgConnection,
+    kb: Uuid,
+    id: Uuid,
+    v: Version,
+) -> AppResult<Value> {
     let live = checked(tx, kb, id, v, "knowledge.ready.v1").await?;
     // Publishing advances this row via trigger. Validation has no write, so
     // lock it explicitly to detect concurrent revocations under repeatable read.

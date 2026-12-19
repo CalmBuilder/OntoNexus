@@ -62,17 +62,27 @@ fn bound(v: &Value) -> AppResult<Option<i64>> {
     Ok(Some(date.timestamp_micros()))
 }
 
+struct Evaluation<'a> {
+    inputs: &'a Inputs<'a>,
+    profile: Option<&'a ProfileInputs<'a>>,
+    units: &'a BTreeMap<Uuid, String>,
+}
+
 // The evaluator normally deduplicates equal conclusions across OR groups.
 // Evaluate each group separately to retain every independent proof.
 fn evaluate(
     subject: Uuid,
     rule: &BusinessRule,
     t: &Value,
-    inputs: &Inputs<'_>,
-    units: &BTreeMap<Uuid, String>,
+    context: &Evaluation<'_>,
     role: Role,
     report: &mut rules::RuleReport,
 ) -> AppResult<(Value, Finding)> {
+    let Evaluation {
+        inputs,
+        profile,
+        units,
+    } = *context;
     let mut groups = BTreeMap::<i32, Vec<Condition>>::new();
     let mut facts = BTreeMap::new();
     let mut spans = HashMap::new();
@@ -83,7 +93,42 @@ fn evaluate(
         groups.entry(c.group).or_default().push(c.clone());
         let expected = units.get(&c.predicate);
         let mut reading = json!({"condition":t["definition"]["conditions"][index],"expected_unit":expected,"valid":false});
-        if let Some((fact, refs)) = inputs.get(&(subject, c.predicate)) {
+        if let Some(profile) = profile {
+            // The approved example supplies ONLY the field mapping. Its number,
+            // evidence and validity interval are never a profile observation.
+            let anchor = inputs.get(&(subject, c.predicate));
+            let key = anchor.and_then(|(t, _)| t["predicate_key"].as_str());
+            let sample = key.and_then(|k| profile.fields.get(k));
+            let (unit, quantity) = sample.copied().unwrap_or_default();
+            let issue = if sample.is_none() {
+                Some("unmapped")
+            } else if unit.is_none()
+                || unit != expected.map(String::as_str)
+                || anchor.and_then(|(t, _)| t["unit"].as_str()) != unit
+            {
+                Some("unit_mismatch")
+            } else if quantity.is_none() {
+                Some("missing_value")
+            } else {
+                None
+            };
+            reading = json!({"condition":reading["condition"],"expected_unit":expected,
+                "field":key,"unit":unit,"value":quantity,"issue":issue,"valid":issue.is_none(),
+                "mapping_sources":anchor.map(|(_,refs)|refs),"origin":"virtual_profile",
+                "input_id":c.predicate});
+            if issue.is_none() {
+                facts.insert(
+                    c.predicate,
+                    AttrFact {
+                        id: c.predicate,
+                        subject: profile.subject,
+                        predicate: c.predicate,
+                        value: json!(quantity),
+                    },
+                );
+                spans.insert(c.predicate, (None, None));
+            }
+        } else if let Some((fact, refs)) = inputs.get(&(subject, c.predicate)) {
             let value = &fact["value"]["value"];
             let unit = &fact["unit"];
             let valid = value.is_number()
@@ -138,7 +183,9 @@ fn evaluate(
         (
             "hit",
             match role {
-                Role::Support => Finding::Support(subject.to_string()),
+                Role::Support => {
+                    Finding::Support(profile.map_or(subject, |p| p.subject).to_string())
+                }
                 Role::Prohibit => Finding::Prohibit,
                 Role::Review => Finding::Uncertain,
             },
@@ -160,7 +207,20 @@ fn evaluate(
     Ok((detail, finding))
 }
 
+pub(crate) struct ProfileInputs<'a> {
+    pub subject: Uuid,
+    pub fields: BTreeMap<&'a str, (Option<&'a str>, Option<i64>)>,
+}
+
 pub(super) fn compute(m: &Value) -> AppResult<Value> {
+    compute_inner(m, None)
+}
+
+pub(crate) fn compute_profile(m: &Value, profile: &ProfileInputs<'_>) -> AppResult<Value> {
+    compute_inner(m, Some(profile))
+}
+
+fn compute_inner(m: &Value, profile: Option<&ProfileInputs<'_>>) -> AppResult<Value> {
     let (effects, units) = match plan(m)? {
         Some(DecisionPlan::Numeric { effects, units }) => (effects, units),
         Some(DecisionPlan::Revision { .. }) => return Err(conflict()),
@@ -234,6 +294,10 @@ pub(super) fn compute(m: &Value) -> AppResult<Value> {
         .collect();
     let types: BTreeMap<Uuid, Option<Uuid>> =
         serde_json::from_value(m["rule_subject_types"].clone()).map_err(|_| conflict())?;
+    // Only one approved example may define a virtual subject's field map.
+    if profile.is_some() && (!configured || names.len() != 1) {
+        return Err(conflict());
+    }
     if names.keys().any(|id| !types.contains_key(id)) {
         return Err(conflict());
     }
@@ -246,6 +310,11 @@ pub(super) fn compute(m: &Value) -> AppResult<Value> {
             "At most 10000 subject-condition pairs per preview".into(),
         ));
     }
+    let context = Evaluation {
+        inputs: &inputs,
+        profile,
+        units: &units,
+    };
     let mut rows = Vec::new();
     let mut allowed = Vec::new();
     for (subject, name) in names {
@@ -264,9 +333,12 @@ pub(super) fn compute(m: &Value) -> AppResult<Value> {
                 .get(sha.as_str().ok_or_else(conflict)?)
                 .copied()
                 .unwrap_or(Role::Review);
-            let (mut detail, finding) =
-                evaluate(subject, rule, t, &inputs, &units, role, &mut report)?;
+            let (mut detail, finding) = evaluate(subject, rule, t, &context, role, &mut report)?;
             detail["sha256"] = (*sha).clone();
+            if profile.is_some() && detail["status"] == "hit" {
+                detail["conclusion"] = json!({"predicate":t["definition"]["conclude_predicate_id"],
+                    "value":t["definition"]["conclude_value"]});
+            }
             checks.push(Check {
                 id: id.into(),
                 version: sha.as_str().ok_or_else(conflict)?.into(),
@@ -280,6 +352,7 @@ pub(super) fn compute(m: &Value) -> AppResult<Value> {
         if checks.is_empty() {
             continue;
         }
+        let subject = profile.map_or(subject, |p| p.subject);
         let d = decide(&subject.to_string(), &required, checks, &report).map_err(|_| conflict())?;
         let verdict = match d.verdict {
             Verdict::NeedsData => "needs_data",
@@ -290,6 +363,12 @@ pub(super) fn compute(m: &Value) -> AppResult<Value> {
             }
             Verdict::Exclude => "exclude",
         };
+        if profile.is_some() {
+            // A candidate is never a delivery authorization. Keep this out of
+            // the public diagnostic cache and do not return the example name.
+            return Ok(json!({"engine":ENGINE,"policy_id":m["policy"]["id"],
+                "candidate":subject,"verdict":verdict,"checks":reasons,"capped":d.capped}));
+        }
         rows.push(json!({"subject":subject,"name":name,"verdict":verdict,"checks":reasons,"capped":d.capped,"effect":d.effect}));
     }
     Ok(

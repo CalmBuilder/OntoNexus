@@ -91,6 +91,15 @@ impl Projection {
                 .collect(),
         )
     }
+    pub(super) fn measurements(
+        &self,
+    ) -> std::collections::BTreeMap<&str, (Option<&str>, Option<i64>)> {
+        self.0
+            .iter()
+            .map(|f| (f.field_key.as_str(), (f.unit.as_deref(), f.quantity)))
+            .collect()
+    }
+
     pub(super) fn field_count(&self) -> i32 {
         self.0.len() as i32
     }

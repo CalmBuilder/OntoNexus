@@ -8,11 +8,13 @@ use axum::{
     Json, Router,
 };
 use ontonexus_core::models::Role;
-use ontonexus_store::virtual_profiles::{apply, Command};
+use ontonexus_store::virtual_profiles::{apply, decisions, Command};
 use uuid::Uuid;
 
 pub(super) fn routes() -> Router<AppState> {
-    Router::new().route("/kbs/{id}/virtual-profiles", post(handle))
+    Router::new()
+        .route("/kbs/{id}/virtual-profiles", post(handle))
+        .route("/kbs/{id}/virtual-profiles/decisions", post(decisions))
 }
 
 async fn handle(
@@ -23,5 +25,19 @@ async fn handle(
 ) -> ApiResult<impl IntoResponse> {
     require_kb(&s, &user, kb, Role::Viewer).await?;
     let result = apply(&s.pool, kb, user.id, cmd).await?;
+    Ok(([(header::CACHE_CONTROL, "no-store")], Json(result)))
+}
+
+async fn decisions(
+    State(s): State<AppState>,
+    AuthUser(user): AuthUser,
+    Path(kb): Path<Uuid>,
+    Json(cmd): Json<decisions::Command>,
+) -> ApiResult<impl IntoResponse> {
+    if !s.decision_preview {
+        return Err(ontonexus_core::AppError::NotFound.into());
+    }
+    require_kb(&s, &user, kb, Role::Admin).await?;
+    let result = decisions::apply(&s.pool, kb, user.id, cmd).await?;
     Ok(([(header::CACHE_CONTROL, "no-store")], Json(result)))
 }
