@@ -7836,3 +7836,5 @@ async fn knowledge_double_nutrient_review_and_rollback() -> anyhow::Result<()> {
     ));
     ctx.cleanup().await
 }
+
+mod virtual_profile;

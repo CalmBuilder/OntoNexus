@@ -33,6 +33,7 @@ mod static_files_tests;
 mod token_routes;
 mod tools;
 mod tools_graph;
+mod virtual_profile_routes;
 mod workspaces;
 
 use axum::extract::DefaultBodyLimit;
@@ -708,6 +709,11 @@ pub fn router(state: AppState, cfg: &AppConfig) -> Router {
             post(documents_routes::reprocess),
         )
         .route("/jobs/noop", post(jobs_noop))
+        .merge(if cfg.virtual_profiles {
+            virtual_profile_routes::routes()
+        } else {
+            Router::new()
+        })
         .with_state(state);
 
     // 开发环境 CORS：Vite dev server 携带 cookie 跨端口访问

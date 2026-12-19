@@ -44,6 +44,8 @@ pub struct AppConfig {
     pub open_registration: bool,
     /// Disable new stage-two evaluations without deleting evidence or disabling existing rules.
     pub decision_preview: bool,
+    /// Isolated synthetic fixtures only.
+    pub virtual_profiles: bool,
     /// 能不能用密码登录、注册。关掉之后只走单点登录（配合
     /// `ONTONEXUS_OIDC_ALLOWED_DOMAINS` 自动开户）；打开就是身份提供方出事时的后门。
     /// `ONTONEXUS_PASSWORD_LOGIN`
@@ -74,6 +76,7 @@ impl Default for AppConfig {
             cookie_secure: false,
             open_registration: true,
             decision_preview: true,
+            virtual_profiles: false,
             password_login: true,
             superseded_vector_days: None,
             dataset_import_preview_max_rows: 50_000,
