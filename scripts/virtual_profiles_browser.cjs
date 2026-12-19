@@ -89,6 +89,34 @@ async function clickPost(p, button, command) {
   }
   try {
     const issuer = await login("issuer", "dark");
+    if (process.env.VIRTUAL_PACKAGE_TEST === "1") {
+      await btn(area(issuer), "配置字段").click();
+      const d = dialog(issuer);
+      await d.locator("summary").filter({hasText:"从规则包创建导入草稿"}).click();
+      await d.locator('input[type=file]').setInputFiles("examples/kangyang/review/walking-v2.json");
+      const dates = d.locator('input[type=datetime-local]');
+      await dates.first().fill("2025-01-01T00:00");
+      await dates.last().fill("2099-01-01T00:00");
+      const preview = await clickPost(issuer,btn(d,"检查规则与依据"),"prepare_review");
+      assert.equal(preview.meta.rule.id,"KY-EXERCISE-000252");
+      assert(preview.fields.every(f => f.sample==="missing"));
+      await d.getByText(preview.meta.rule.text,{exact:true}).waitFor();
+      const upload=issuer.waitForResponse(r=>r.request().method()==="POST" && r.url().endsWith("/dataset-imports"));
+      await btn(d,"创建导入草稿并填入模板").click();
+      const response=await upload;
+      assert(response.ok(),String(response.status()));
+      const draft=(await response.json()).import;
+      await d.getByText(draft.id,{exact:false}).waitFor();
+      for (const [key,value] of [["场景版本","demo_rule_v1"],["行业代号","care"],["用途代号","activity"]]){
+        await d.getByLabel(key,{exact:true}).fill(value);
+      }
+      assert.equal(await d.getByLabel("档案字段",{exact:true}).count(),preview.fields.length);
+      await shot(issuer,"package-draft");
+      await clickPost(issuer,btn(d,"保存模板"),"define");
+      assert.deepEqual(errors,[]);
+      console.log("review package draft and template verified",draft.id);
+      return;
+    }
     if (custom) {
       await btn(area(issuer), "配置字段").click();
       const d = dialog(issuer);

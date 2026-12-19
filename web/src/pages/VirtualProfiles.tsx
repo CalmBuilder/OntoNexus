@@ -1,3 +1,4 @@
+import { ReviewSource } from "./ReviewPackage";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Plus, RefreshCw, ShieldCheck } from "lucide-react";
@@ -42,8 +43,10 @@ const displayReading = (v: VirtualValue | undefined) =>
           : v === "fault"
             ? w.fault
             : (v ?? "—");
-const label = (key: string) =>
-  Object.hasOwn(w, key) ? w[key as keyof typeof w] : key;
+const label = (key: string) => {
+  const text = w[key as keyof typeof w];
+  return Object.hasOwn(w, key) && typeof text === "string" ? text : key;
+};
 // User-defined keys may coincide with unrelated UI strings such as "duration".
 const fieldName = (key: string) =>
   [
@@ -492,6 +495,7 @@ function WorkspaceView({ kb }: { kb: string }) {
       <Pager total={total} pageSize={size} page={index} onPage={setPage} />
       {define && data.issuer && (
         <VirtualTemplateDialog
+          kb={kb}
           catalog={data.catalog}
           close={close}
           busy={busy}
@@ -1095,6 +1099,10 @@ function ContentView({ content }: { content: Content }) {
             <Chip>{rule(check.role)}</Chip>
             <Chip>{rule(check.status)}</Chip>
           </div>
+          {check.review_only && <>
+            <p className="text-small">{w.reviewReasons[check.review_only.reason]} · {localDateTime(check.review_only.evaluated_at)}</p>
+            <ReviewSource meta={check.review_only.meta} />
+          </>}
           <Table>
             <THead>
               <Tr>

@@ -1,3 +1,4 @@
+import { ReviewDefinition } from "./ReviewPackage";
 import { CandidatePolicy } from "./CandidatePolicy";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -177,6 +178,7 @@ function Items({ kb, context, owner }: { kb: string; context: KnowledgeContext; 
           onPage={p => { if (!busy) { setPage(p); reset(""); } }} />
         {item && <div className="space-y-2">
           <p>{word[item.state]} · {item.target.key ?? item.target.name} · {item.review?.reason}</p>
+          <ReviewDefinition value={item.target.definition?.conclude_value} />
           {item.target.origin === "document" && item.target.source_evidence?.map(e =>
             e.chunk && e.seq !== undefined && item.target.document && <Link key={e.chunk} className="u-inline-link block"
               to="/kb/$kbId/doc/$docId" params={{ kbId: kb, docId: item.target.document }}

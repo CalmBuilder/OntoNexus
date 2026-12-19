@@ -926,3 +926,7 @@ HIP_REHAB_INPUT="$private/input.json" cargo test --locked --offline -p ontonexus
 ## 2026-12-19 步行知识第二次模拟审核
 
 [修订版及新病例核对](walking-review-v2.md)。8 条限于离线复核，新增 2 例 3 项均待补资料。未批准个人运动建议。
+
+## 2026-12-19 修订规则接入虚拟业务流程
+
+[界面使用与复核边界](review-package.md)。8 条规则分别接入，5 组异常路径已回归。知识快照可发布，个人建议仍不开放。第三阶段真实个案业务验收未完成，第四阶段未启动。

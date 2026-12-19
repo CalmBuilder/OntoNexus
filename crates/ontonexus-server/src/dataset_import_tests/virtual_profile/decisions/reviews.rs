@@ -20,6 +20,10 @@ impl Case {
         let c = &s.ctx;
         let (ready, rule_review) =
             release(c, scenario, "activity", "walk_minutes", "min", role).await?;
+        Self::published(s, ready, rule_review).await
+    }
+    async fn published(s: Setup, ready: Value, rule_review: Value) -> anyhow::Result<Self> {
+        let c = &s.ctx;
         let submit = request(&s, &s.profile, "activity", &ready).await?;
         let run = call(c, &c.session, submit, S::OK).await?;
         call(
@@ -845,3 +849,5 @@ async fn uci287_public_walk() -> anyhow::Result<()> {
     eprintln!("UCI287 results {totals:?}");
     Ok(())
 }
+
+mod prepared_review;

@@ -12,6 +12,7 @@ use uuid::Uuid;
 
 mod catalog;
 pub mod decisions;
+pub(crate) mod package;
 mod synthetic;
 #[cfg(feature = "uci287-bench")]
 pub mod uci287;
@@ -32,6 +33,12 @@ pub enum Operation {
 #[derive(Deserialize)]
 #[serde(tag = "command", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Command {
+    PrepareReview {
+        pack: Value,
+        rule_id: String,
+        from: DateTime<Utc>,
+        until: DateTime<Utc>,
+    },
     Describe {
         scenario: Key,
     },
@@ -203,7 +210,8 @@ pub async fn apply(pool: &PgPool, kb: Uuid, actor: Uuid, cmd: Command) -> AppRes
     lock_viewer(&mut tx, kb, actor).await?;
     if matches!(
         cmd,
-        Describe { .. }
+        PrepareReview { .. }
+            | Describe { .. }
             | Define { .. }
             | Create { .. }
             | Revise { .. }
@@ -220,6 +228,15 @@ pub async fn apply(pool: &PgPool, kb: Uuid, actor: Uuid, cmd: Command) -> AppRes
         .ok_or(AppError::Forbidden)?;
     }
     let result = match cmd {
+        PrepareReview {
+            pack,
+            rule_id,
+            from,
+            until,
+        } => {
+            crate::knowledge_reviews::check_admin(&mut tx, kb, actor).await?;
+            package::prepare(pack, &rule_id, from, until)?
+        }
         Describe { scenario } => {
             crate::knowledge_reviews::check_admin(&mut tx, kb, actor).await?;
             let rows: Vec<Value> = sqlx::query_scalar(

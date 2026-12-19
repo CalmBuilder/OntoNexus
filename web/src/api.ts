@@ -1900,7 +1900,7 @@ export type KnowledgeDraft = {
 };
 export type KnowledgeItem = {
   target_sha256: string;
-  target: { kind: string; predicate?: string; origin?: string; document?: string; version?: number;
+  target: { kind: string; definition?: { conclude_value?: unknown }; predicate?: string; origin?: string; document?: string; version?: number;
     source_evidence?: { chunk?: string; seq?: number }[]; fact?: string; correction?: { previous_fact?: string | null }; rule?: string; key?: string; name?: string; subject_name?: string;
     predicate_key?: string; object_name?: string; value?: { value?: unknown }; unit?: string };
   state: "pending" | "approved" | "inactive" | "rejected" | "expired" | "revoked";

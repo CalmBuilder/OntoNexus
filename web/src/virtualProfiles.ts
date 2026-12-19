@@ -55,6 +55,11 @@ type Reading = {
   issue: string | null;
 };
 type Check = {
+  review_only?: {
+    reason: "future" | "expired" | "outside" | "exception" | "hold" | "missing" | "review";
+    evaluated_at: string;
+    meta: import("./pages/ReviewPackage").ReviewMeta;
+  };
   name: string;
   rule: string;
   sha256: string;

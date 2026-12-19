@@ -1,3 +1,4 @@
+import { ReviewPackage } from "./ReviewPackage";
 import { useState } from "react";
 import { S } from "../i18n";
 import { Button, Dropdown, Input } from "../ui";
@@ -53,16 +54,19 @@ const conversions = new Map([
 const keyPattern = /^[a-z][a-z0-9_]{0,63}$/;
 
 export function VirtualTemplateDialog({
+  kb,
   catalog,
   busy,
   close,
   save,
 }: {
+  kb: string;
   catalog: Workspace["catalog"];
   busy: boolean;
   close: () => void;
   save: (payload: object) => void;
 }) {
+  const [linked, setLinked] = useState(false);
   const [scenario, setScenario] = useState("");
   const [domain, setDomain] = useState("");
   const [purpose, setPurpose] = useState("");
@@ -133,6 +137,10 @@ export function VirtualTemplateDialog({
         </Button>
       }
     >
+      <ReviewPackage kb={kb} apply={(rows) => {
+        setFields(rows);
+        setLinked(true);
+      }} />
       <div className="grid gap-x-3 sm:grid-cols-3">
         <Field
           label={w.scenarioKey}
@@ -176,7 +184,7 @@ export function VirtualTemplateDialog({
           <Field label={w.sourceKey}>
             <Input
               maxLength={64}
-              value={row.source}
+              readOnly={linked} value={row.source}
               placeholder="duration"
               onChange={(e) => update(i, "source", e.target.value)}
             />
@@ -184,7 +192,7 @@ export function VirtualTemplateDialog({
           <Field label={w.targetKey}>
             <Input
               maxLength={64}
-              value={row.target}
+              readOnly={linked} value={row.target}
               placeholder="walk_minutes"
               onChange={(e) => update(i, "target", e.target.value)}
             />
@@ -192,7 +200,7 @@ export function VirtualTemplateDialog({
           <Field label={w.fieldType}>
             <Dropdown
               className="w-full"
-              options={kinds}
+              disabled={linked} options={kinds}
               value={row.kind}
               onChange={(v) => update(i, "kind", v)}
             />
@@ -238,7 +246,7 @@ export function VirtualTemplateDialog({
               onChange={(value) => update(i, "sample", value)}
             />
           </Field>
-          {fields.length > 1 && (
+          {!linked && fields.length > 1 && (
             <div className="col-span-full flex justify-end mb-2">
               <Button
                 size="sm"
@@ -254,7 +262,7 @@ export function VirtualTemplateDialog({
       <div className="flex items-center gap-3">
         <Button
           size="sm"
-          disabled={fields.length >= 16}
+          disabled={linked || fields.length >= 16}
           onClick={() => setFields([...fields, blank])}
         >
           {w.addField}

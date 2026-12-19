@@ -398,6 +398,7 @@ fn compute_inner(m: &Value, profile: Option<&ProfileInputs<'_>>) -> AppResult<Va
         profile,
         units: &units,
     };
+    let evaluated_at = profile.map(|_| Utc::now());
     let mut rows = Vec::new();
     let mut allowed = Vec::new();
     // Resolve only frozen rule digests, never labels or caller-supplied subsets.
@@ -448,8 +449,14 @@ fn compute_inner(m: &Value, profile: Option<&ProfileInputs<'_>>) -> AppResult<Va
                     .get(sha.as_str().ok_or_else(conflict)?)
                     .copied()
                     .unwrap_or(Role::Review);
-                let (mut detail, finding) =
+                let (mut detail, mut finding) =
                     evaluate(subject, rule, t, &context, role, &mut report)?;
+                crate::virtual_profiles::package::constrain(
+                    &t["definition"]["conclude_value"],
+                    &mut detail,
+                    &mut finding,
+                    evaluated_at,
+                )?;
                 detail["sha256"] = (*sha).clone();
                 if profile.is_some() && detail["status"] == "hit" {
                     detail["conclusion"] = json!({"predicate":t["definition"]["conclude_predicate_id"],
