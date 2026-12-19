@@ -25,6 +25,53 @@
 > - "Package" below always means **Dataset Import Package v1**; it is inspired by
 >   Frictionless Data and is not a Frictionless-conformance claim.
 
+## Explicit fact corrections
+
+This dev amendment to ADR 0076 supersedes the 0127 index and duplicate rules
+below only for the explicit correction path. The default upload contract still
+rejects different content under one key. A preview conflict with an existing
+relation or attribute fact includes the following fields in the issue's `raw`
+object. Submit those fields and a nonblank reason via the existing mapping PATCH.
+
+```json
+{
+  "options": {
+    "correction": {
+      "record_type": "attribute_fact",
+      "record_key": "W1",
+      "previous_import_id": "<original import UUID>",
+      "previous_sha256": "<current canonical record digest>",
+      "new_sha256": "<proposed canonical record digest>",
+      "reason": "Restore source precision"
+    }
+  }
+}
+```
+
+- An administrator can select one correction per import, or clear it with
+  `options.correction = null`. The server sets `actor_id` from the authenticated
+  user. The option participates in the mapping digest. A fresh preview is mandatory.
+- Both the current predecessor and the proposed content must match. The predecessor
+  must have a recorded statement and a completed source import. Reusing an open
+  identity is allowed only for that predecessor's own statement. A replacement
+  must produce a typed fact with verifiable evidence. Entity, ontology and rule
+  updates follow their original contracts.
+- Migration 0131 limits the data-key unique index to `current_version` rows.
+  A staged correction is noncurrent with no `corrected_at`. Completion locks
+  the proposing user's grant, conditionally retires the previous mapping, activates
+  its successor, advances the knowledge fence and records `knowledge.correct`
+  in the transaction that completes the input manifest. A failed switch leaves
+  the previous mapping current. Normal reuploads resolve to the current version.
+- The previous import ID and digest, reason, actor and activation time enter the
+  new review target. Superseded sources become inactive across all reuploads.
+  Previously frozen manifests remain unchanged. Changes to typed fact IDs
+  require a separate policy review if the old ID was mandatory. Ordinary graph
+  queries and derived facts retain their existing semantics.
+- Drain import workers before migration. Do not run older binaries against
+  a database with multiple versions of the same source key. Keep a pre-upgrade
+  backup for rollback.
+
+
 ## 0. Verified code anchors and exact vocabulary
 
 ### 0.1 Frozen vocabulary

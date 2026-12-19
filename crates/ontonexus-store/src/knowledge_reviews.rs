@@ -61,10 +61,15 @@ pub(crate) async fn begin(
     sqlx::query("SET LOCAL TIME ZONE 'UTC'")
         .execute(&mut *tx)
         .await?;
+    check_admin(&mut tx, kb, actor).await?;
+    Ok(tx)
+}
+
+pub(crate) async fn check_admin(conn: &mut PgConnection, kb: Uuid, actor: Uuid) -> AppResult<()> {
     // Recheck session privileges inside the transaction, holding the grant until commit.
     let admin: bool = sqlx::query_scalar("SELECT is_admin FROM users WHERE id=$1 FOR SHARE")
         .bind(actor)
-        .fetch_optional(&mut *tx)
+        .fetch_optional(&mut *conn)
         .await?
         .ok_or(AppError::Forbidden)?;
     if !admin
@@ -73,13 +78,13 @@ pub(crate) async fn begin(
         )
         .bind(kb)
         .bind(actor)
-        .fetch_optional(&mut *tx)
+        .fetch_optional(&mut *conn)
         .await?
         .is_none()
     {
         return Err(AppError::Forbidden);
     }
-    Ok(tx)
+    Ok(())
 }
 
 pub(crate) fn field(s: &str, max: usize) -> bool {
@@ -131,10 +136,22 @@ pub(crate) async fn items(conn: &mut PgConnection, kb: Uuid, c: &Context) -> App
              'object',a.object_id,'object_name',oe.canonical_name,'value',a.object_value,
              'from',a.valid_from,'until',a.valid_to,'from_precision',a.valid_from_precision,
              'until_precision',a.valid_to_precision,'recorded_at',a.recorded_at,
-             'temporal',r.temporal,'attested_from',a.attested_from,'attested_to',a.attested_to),
-             ({holds} AND se.merged_into IS NULL
+             'temporal',r.temporal,'attested_from',a.attested_from,'attested_to',a.attested_to)
+             || CASE WHEN m.previous_import_id IS NULL THEN '{{}}'::jsonb ELSE
+                jsonb_build_object('correction',jsonb_build_object(
+                    'previous_import_id',m.previous_import_id,'previous_sha256',m.previous_sha256,
+                    'previous_fact',(SELECT prev.fact_id FROM dataset_import_fact_inputs prev
+                        WHERE prev.kb_id=m.kb_id AND prev.import_id=m.previous_import_id
+                          AND prev.record_type=m.record_type AND prev.record_key=m.record_key
+                          AND prev.content_sha256=m.previous_sha256
+                        ORDER BY prev.resource_id,prev.row_number LIMIT 1),
+                    'reason',m.correction_reason,'actor_id',m.corrected_by,'at',m.corrected_at)) END,
+             (m.current_version AND {holds} AND se.merged_into IS NULL
               AND (a.object_id IS NULL OR (oe.id IS NOT NULL AND oe.merged_into IS NULL)))
          FROM dataset_import_fact_inputs i
+         JOIN dataset_import_record_map m ON m.kb_id=i.kb_id AND m.import_id=i.origin_import_id
+           AND m.resource_id=i.origin_resource_id AND m.row_number=i.origin_row_number
+           AND m.record_type=i.record_type AND m.record_key=i.record_key
          JOIN facts a ON a.id=i.fact_id AND a.kb_id=i.kb_id
          JOIN entities se ON se.id=a.subject_id AND se.kb_id=i.kb_id
          LEFT JOIN entities oe ON oe.id=a.object_id AND oe.kb_id=i.kb_id

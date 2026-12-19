@@ -16,6 +16,18 @@
   [0073](0073-a-scenario-pack-is-a-vocabulary-with-its-questions.md) (cold-start vocabulary packs).
   The detailed implementation plan is [../design/structured-import.md](../design/structured-import.md).
 
+## 2026-12-19 amendment on dev
+
+Migration 0131 extends data-record identity for explicit corrections of relation
+and attribute facts. The default remains a conflict on different content.
+An administrator can pin one completed predecessor and one replacement digest,
+record a reason, preview again and commit a separate import. The old map and
+the graph evidence survive. Controlled review excludes the retired source and
+requires a fresh decision. Historical replay uses the frozen manifest. General
+graph replacement and rollback remain outside this amendment.
+
+See the [correction contract](../design/structured-import-contract.md#explicit-fact-corrections).
+
 ## Context
 
 Today the UI can create a base, upload documents for model extraction, import an OWL/RDFS/TTL

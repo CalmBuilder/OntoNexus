@@ -174,6 +174,62 @@ pub struct RecordMapRow {
     pub target_id: Uuid,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FactCorrection {
+    pub record_type: String,
+    pub record_key: String,
+    pub previous_import_id: Uuid,
+    pub previous_sha256: String,
+    pub new_sha256: String,
+    pub reason: String,
+    pub actor_id: Uuid,
+}
+
+pub fn correction(options: &Value) -> AppResult<Option<FactCorrection>> {
+    let Some(value) = options.get("correction") else {
+        return Ok(None);
+    };
+    let invalid = || AppError::Validation("Invalid fact correction".into());
+    let c: FactCorrection = serde_json::from_value(value.clone()).map_err(|_| invalid())?;
+    if !matches!(c.record_type.as_str(), "relation_fact" | "attribute_fact")
+        || c.record_key.trim().is_empty()
+        || !crate::knowledge_reviews::field(&c.reason, 2000)
+        || c.previous_sha256 == c.new_sha256
+        || [&c.previous_sha256, &c.new_sha256]
+            .iter()
+            .any(|h| h.len() != 64 || !h.bytes().all(|b| b.is_ascii_hexdigit()))
+    {
+        return Err(invalid());
+    }
+    Ok(Some(c))
+}
+
+pub async fn correction_statement(pool: &PgPool, kb: Uuid, c: &FactCorrection) -> AppResult<Uuid> {
+    let mut tx = crate::knowledge_reviews::begin(pool, kb, c.actor_id).await?;
+    let statement = sqlx::query_scalar(
+        "SELECT m.statement_id FROM dataset_import_record_map m
+        JOIN dataset_imports b ON b.kb_id=m.kb_id AND b.id=m.import_id
+        WHERE m.kb_id=$1 AND m.import_id=$2 AND m.record_type=$3 AND m.record_key=$4
+          AND m.current_version AND m.content_sha256=$5 AND m.statement_id IS NOT NULL
+          AND b.status='completed'",
+    )
+    .bind(kb)
+    .bind(c.previous_import_id)
+    .bind(&c.record_type)
+    .bind(&c.record_key)
+    .bind(&c.previous_sha256)
+    .fetch_optional(&mut *tx)
+    .await?
+    .ok_or_else(|| {
+        AppError::Conflict(
+            "Only a current, completed source with provenance can be corrected".into(),
+        )
+    })?;
+    tx.commit().await?;
+    Ok(statement)
+}
+
 pub struct RecordMapWrite {
     pub kb_id: Uuid,
     pub import_id: Uuid,
@@ -730,19 +786,23 @@ pub async fn ensure_source(
 }
 
 pub async fn save_record(pool: &PgPool, w: &RecordMapWrite) -> AppResult<()> {
-    save_record_with_document(pool, None, w).await
+    save_record_with_document(pool, None, None, w).await
 }
 
 pub async fn save_record_with_document(
     pool: &PgPool,
     document: Option<(Uuid, &str)>,
+    revision: Option<&FactCorrection>,
     w: &RecordMapWrite,
 ) -> AppResult<()> {
+    let revision =
+        revision.filter(|c| c.record_type == w.record_type && c.record_key == w.record_key);
     let res = sqlx::query(
         "INSERT INTO dataset_import_record_map
             (id, kb_id, import_id, resource_id, row_number, record_key, record_type,
-             content_sha256, target_id, statement_id, evidence_document_id, evidence_sha256)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+             content_sha256, target_id, statement_id, evidence_document_id, evidence_sha256,
+             current_version,previous_import_id,previous_sha256,correction_reason,corrected_by)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
          ON CONFLICT (import_id, resource_id, row_number, record_type, record_key)
          DO UPDATE SET content_sha256 = EXCLUDED.content_sha256, target_id = EXCLUDED.target_id",
     )
@@ -758,6 +818,11 @@ pub async fn save_record_with_document(
     .bind(document.map(|_| w.target_id))
     .bind(document.map(|d| d.0))
     .bind(document.map(|d| d.1))
+    .bind(revision.is_none())
+    .bind(revision.map(|c| c.previous_import_id))
+    .bind(revision.map(|c| &c.previous_sha256))
+    .bind(revision.map(|c| &c.reason))
+    .bind(revision.map(|c| c.actor_id))
     .execute(pool)
     .await;
     match res {
@@ -785,7 +850,7 @@ pub async fn existing_kb_foreign_values(
         async move {
             let rows: Vec<String> = sqlx::query_scalar(
                 "SELECT DISTINCT record_key FROM dataset_import_record_map
-                  WHERE kb_id = $1 AND record_type = $2",
+                  WHERE kb_id = $1 AND current_version AND record_type = $2",
             )
             .bind(kb_id)
             .bind(record_type)
@@ -858,7 +923,7 @@ pub async fn find_record_map_rows(
         "SELECT id, kb_id, import_id, resource_id, row_number, record_key, record_type,
                 content_sha256, target_id
            FROM dataset_import_record_map
-          WHERE kb_id = $1 AND record_type = ANY($2)",
+          WHERE kb_id = $1 AND current_version AND record_type = ANY($2)",
     )
     .bind(kb_id)
     .bind(
@@ -1056,6 +1121,47 @@ pub struct FactInput {
     pub content_sha256: String,
 }
 
+// Compare and swap only at completion. Cancellation or any failure rolls
+// back both the change of current version and its audit event.
+async fn activate_correction(
+    conn: &mut sqlx::PgConnection,
+    kb: Uuid,
+    batch: Uuid,
+    c: &FactCorrection,
+) -> AppResult<()> {
+    crate::knowledge_reviews::check_admin(conn, kb, c.actor_id).await?;
+    let changed = sqlx::query(
+        "UPDATE dataset_import_record_map m SET current_version=false
+        FROM dataset_imports b WHERE m.kb_id=$1 AND m.record_type=$2 AND m.record_key=$3
+        AND m.import_id=$4 AND m.content_sha256=$5 AND m.current_version
+        AND b.id=m.import_id AND b.kb_id=m.kb_id AND b.status='completed'",
+    )
+    .bind(kb)
+    .bind(&c.record_type)
+    .bind(&c.record_key)
+    .bind(c.previous_import_id)
+    .bind(&c.previous_sha256)
+    .execute(&mut *conn)
+    .await?;
+    let stale = || AppError::Conflict("Source version changed. Preview again.".into());
+    if changed.rows_affected() != 1 {
+        return Err(stale());
+    }
+    let activated = sqlx::query("UPDATE dataset_import_record_map SET current_version=true,corrected_at=clock_timestamp()
+        WHERE kb_id=$1 AND import_id=$2 AND record_type=$3 AND record_key=$4
+        AND content_sha256=$5 AND previous_import_id=$6 AND previous_sha256=$7
+        AND corrected_by=$8 AND correction_reason=$9 AND NOT current_version AND corrected_at IS NULL")
+        .bind(kb).bind(batch).bind(&c.record_type).bind(&c.record_key).bind(&c.new_sha256)
+        .bind(c.previous_import_id).bind(&c.previous_sha256).bind(c.actor_id).bind(&c.reason)
+        .execute(&mut *conn).await?;
+    if activated.rows_affected() != 1 {
+        return Err(stale());
+    }
+    crate::audit::record_on(conn,Some(kb),Some(c.actor_id),"knowledge.correct","dataset_import",
+        Some(batch),json!({"previous_import_id":c.previous_import_id,
+          "previous_sha256":c.previous_sha256,"new_sha256":c.new_sha256,"record_type":c.record_type})).await
+}
+
 pub async fn mark_completed(
     pool: &PgPool,
     kb_id: Uuid,
@@ -1082,6 +1188,16 @@ pub async fn mark_completed(
         tx.rollback().await?;
         return Ok(false);
     }
+    let options: Value =
+        sqlx::query_scalar("SELECT options FROM dataset_imports WHERE kb_id=$1 AND id=$2")
+            .bind(kb_id)
+            .bind(import_id)
+            .fetch_one(&mut *tx)
+            .await?;
+    let revision = correction(&options)?;
+    if let Some(c) = &revision {
+        activate_correction(&mut tx, kb_id, import_id, c).await?;
+    }
     for chunk in inputs.chunks(4096) {
         let inserted = sqlx::query(
             "INSERT INTO dataset_import_fact_inputs
@@ -1097,7 +1213,7 @@ pub async fn mark_completed(
                JOIN dataset_import_files f ON f.import_id=$2 AND f.id=r.file_id
                JOIN dataset_import_record_map m ON m.kb_id=$1 AND m.record_type=i.record_type
                 AND m.record_type IN ('relation_fact','attribute_fact')
-                AND m.record_key=i.record_key AND m.content_sha256=i.content_sha256
+                AND m.current_version AND m.record_key=i.record_key AND m.content_sha256=i.content_sha256
                LEFT JOIN LATERAL (
                    SELECT (array_agg(a.id))[1] AS fact_id
                      FROM typed_fact_sources s JOIN facts a ON a.id=s.fact_id
@@ -1113,6 +1229,19 @@ pub async fn mark_completed(
         .await?;
         if inserted.rows_affected() != chunk.len() as u64 {
             return Err(AppError::Conflict("Incomplete import fact mapping".into()));
+        }
+    }
+    if let Some(c) = revision {
+        let valid:bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM dataset_import_fact_inputs
+            WHERE kb_id=$1 AND import_id=$2 AND origin_import_id=$2 AND record_type=$3
+            AND record_key=$4 AND content_sha256=$5 AND fact_id IS NOT NULL
+            AND document_id IS NOT NULL AND statement_id IS NOT NULL AND evidence_sha256 IS NOT NULL)")
+            .bind(kb_id).bind(import_id).bind(c.record_type).bind(c.record_key).bind(c.new_sha256)
+            .fetch_one(&mut *tx).await?;
+        if !valid {
+            return Err(AppError::Conflict(
+                "Correction requires a typed fact with evidence".into(),
+            ));
         }
     }
     tx.commit().await?;
@@ -1466,7 +1595,7 @@ pub async fn find_data_record_map(
         "SELECT id, kb_id, import_id, resource_id, row_number, record_key, record_type,
                 content_sha256, target_id
            FROM dataset_import_record_map
-          WHERE kb_id = $1 AND record_type = $2 AND record_key = $3
+          WHERE kb_id = $1 AND current_version AND record_type = $2 AND record_key = $3
           LIMIT 1",
     )
     .bind(kb_id)
@@ -1718,7 +1847,16 @@ pub async fn import_orphan_fact_target_count(
                     SELECT 1 FROM fact_evidence fe
                       JOIN chunks c ON c.id = fe.chunk_id
                       JOIN documents d ON d.id = c.document_id
-                     WHERE fe.fact_id = m.target_id AND d.source_id = $3)
+                     WHERE d.source_id = $3 AND d.kb_id=m.kb_id
+                       AND d.deleted_at IS NULL AND d.purged_at IS NULL AND c.superseded_at IS NULL
+                       AND (m.evidence_document_id IS NULL OR
+                          (d.id=m.evidence_document_id AND d.sha256=m.evidence_sha256))
+                       AND (fe.fact_id = m.target_id OR
+                          (m.previous_import_id IS NOT NULL AND fe.fact_id=m.statement_id
+                           AND EXISTS (SELECT 1 FROM typed_fact_sources link
+                               JOIN facts stmt ON stmt.id=link.statement_id
+                               WHERE link.statement_id=m.statement_id AND link.fact_id=m.target_id
+                                 AND stmt.kb_id=m.kb_id AND stmt.invalidated_at IS NULL))))
             )",
     )
     .bind(kb_id)

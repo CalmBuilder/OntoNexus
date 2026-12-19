@@ -1832,6 +1832,15 @@ export interface ValidationReport {
   };
 }
 
+export interface FactCorrection {
+  record_key: string;
+  record_type: "attribute_fact" | "relation_fact";
+  previous_import_id: string;
+  previous_sha256: string;
+  new_sha256: string;
+  reason: string;
+}
+
 export interface DatasetImportDetail {
   id: string;
   kb_id: string;
@@ -1842,7 +1851,7 @@ export interface DatasetImportDetail {
   source_id: string | null;
   mapping_sha: string;
   validated_sha: string | null;
-  options: { update_ontology?: boolean; update_rules?: boolean };
+  options: { update_ontology?: boolean; update_rules?: boolean; correction?: FactCorrection };
   summary: DatasetImportSummary;
   validation: ValidationReport | null;
   error: string | null;
@@ -1867,7 +1876,7 @@ export type KnowledgeDraft = {
 };
 export type KnowledgeItem = {
   target_sha256: string;
-  target: { kind: string; fact?: string; rule?: string; key?: string; name?: string; subject_name?: string;
+  target: { kind: string; fact?: string; correction?: { previous_fact?: string | null }; rule?: string; key?: string; name?: string; subject_name?: string;
     predicate_key?: string; object_name?: string; value?: { value?: unknown }; unit?: string };
   state: "pending" | "approved" | "inactive" | "rejected" | "expired" | "revoked";
   review: { id: string; decision: string; reason: string } | null;
@@ -3156,9 +3165,9 @@ export const api = {
     });
   },
   addKnowledgeRequirement: (kb: string, context: KnowledgeContext, policy: KnowledgePolicy | null,
-    required: string, signoff: string) => request<KnowledgePolicy>(`/api/v1/kbs/${kb}/knowledge-policies`, {
+    required: string, signoff: string, replace?: string) => request<KnowledgePolicy>(`/api/v1/kbs/${kb}/knowledge-policies`, {
       method: "POST", body: JSON.stringify({ purpose: context.purpose, scope: context.scope,
-        previous_id: policy?.id, required: [...(policy?.required ?? []), required], signoff }),
+        previous_id: policy?.id, required: [...(policy?.required ?? []).filter(key => key !== replace && key !== required), required], signoff }),
     }),
   publishKnowledge: (kb: string, draft: KnowledgeDraft) =>
     request<KnowledgeDraft>(`/api/v1/kbs/${kb}/knowledge-snapshots/${draft.id}/publish`, {

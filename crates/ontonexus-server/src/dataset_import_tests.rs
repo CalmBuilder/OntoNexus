@@ -6277,3 +6277,329 @@ async fn knowledge_cross_batch_reuse_and_withdrawal() -> anyhow::Result<()> {
     );
     ctx.cleanup().await
 }
+
+#[tokio::test]
+async fn knowledge_explicit_correction_replaces_source_without_inheriting_approval(
+) -> anyhow::Result<()> {
+    let Some(ctx) = Ctx::new().await? else {
+        return Ok(());
+    };
+    let upload = |amount: f64| {
+        ctx.upload("correction fixture",Some("mapped"),vec![("bundle.json".to_string(),serde_json::to_vec(&json!({
+        "classes":[{"key":"product","label":"Product"}],
+        "attributes":[{"key":"weight","label":"Weight","datatype":"number","domains":["product"]}],
+        "entities":[{"name":"Test product","type_key":"product"}],
+        "attribute_facts":[{"record_id":"W1","subject":"Test product","subject_type":"product","attribute":"weight","phrase":"Weight","value":amount,"evidence":{"locator":"sheet 1"}}]
+    })).unwrap())])
+    };
+    let old = upload(120.0).await?;
+    ctx.preview(&old).await?;
+    ctx.commit(&old).await?;
+    let new = upload(120.1).await?;
+    let preview = ctx.preview(&new).await?;
+    assert_eq!(
+        preview["validation"]["issue_summary"]["by_code"]["record_key_conflict"], 1,
+        "{preview}"
+    );
+    let mut correction: Value = sqlx::query_scalar(
+        "SELECT raw FROM dataset_import_issues WHERE import_id=$1 AND code='record_key_conflict'",
+    )
+    .bind(new.parse::<Uuid>()?)
+    .fetch_one(&ctx.pool)
+    .await?;
+    correction["actor_id"] = json!(Uuid::now_v7());
+    correction["reason"] = json!("Restore source precision");
+    let patch = |c: Value| {
+        send_json(
+            &ctx.app,
+            Request::builder()
+                .method("PATCH")
+                .uri(format!(
+                    "/api/v1/kbs/{}/dataset-imports/{new}/mapping",
+                    ctx.kb
+                ))
+                .header(header::AUTHORIZATION, format!("Bearer {}", ctx.session))
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(json!({"options":{"correction":c}}).to_string()))
+                .unwrap(),
+        )
+    };
+    assert_eq!(patch(correction.clone()).await?.0, StatusCode::FORBIDDEN);
+    sqlx::query("UPDATE users SET is_admin=true WHERE id=$1")
+        .bind(ctx.user)
+        .execute(&ctx.pool)
+        .await?;
+    let context = |id: &str| json!({"import_id":id,"scope":"fixture","purpose":"qa"});
+    let query = |id: &str| format!("reviews?import_id={id}&purpose=qa&scope=fixture");
+    let (_, list) = knowledge_call(&ctx, &query(&old), None).await?;
+    let item = &list["items"][0];
+    let old_key = format!(
+        "attribute_fact:{}",
+        item["target"]["fact"].as_str().unwrap()
+    );
+    let (_, policy) = knowledge_call(
+        &ctx,
+        "policies",
+        Some(
+            json!({"purpose":"qa","scope":"fixture","required":[old_key],"signoff":"fixture only"}),
+        ),
+    )
+    .await?;
+    let approve = |id: &str, i: &Value| {
+        knowledge_call(
+            &ctx,
+            "reviews",
+            Some(
+                json!({"context":context(id),"decision":"approved","target_sha256":i["target_sha256"],"reason":"fixture only"}),
+            ),
+        )
+    };
+    assert_eq!(approve(&old, item).await?.0, StatusCode::OK);
+    let draft = |id: &str| knowledge_call(&ctx, "snapshots", Some(json!({"context":context(id)})));
+    let (_, d) = draft(&old).await?;
+    let (code, ready) = snapshot_action(&ctx, &d, "publish").await?;
+    assert_eq!(code, StatusCode::OK, "{ready}");
+    let (_, frozen) = snapshot_action(&ctx, &ready, "replay").await?;
+    let mut invalid = correction.clone();
+    invalid["reason"] = json!(" ");
+    assert_eq!(patch(invalid).await?.0, StatusCode::UNPROCESSABLE_ENTITY);
+    let (code, patched) = patch(correction.clone()).await?;
+    assert_eq!(code, StatusCode::OK, "{patched}");
+    assert_eq!(
+        patched["import"]["options"]["correction"]["actor_id"],
+        json!(ctx.user)
+    );
+    let preview = ctx.preview(&new).await?;
+    assert_eq!(
+        preview["validation"]["valid"], true,
+        "{}",
+        preview["validation"]
+    );
+    assert_eq!(
+        snapshot_action(&ctx, &ready, "validate").await?.0,
+        StatusCode::OK
+    );
+    ctx.commit(&new).await?;
+    assert_eq!(
+        snapshot_action(&ctx, &ready, "validate").await?.0,
+        StatusCode::CONFLICT
+    );
+    assert_eq!(snapshot_action(&ctx, &ready, "replay").await?.1, frozen);
+    let (_, retired) = knowledge_call(&ctx, &query(&old), None).await?;
+    assert_eq!(retired["items"][0]["state"], "inactive", "{retired}");
+    assert_eq!(draft(&old).await?.1["supported_objects"], 0);
+    let (_, next) = knowledge_call(&ctx, &query(&new), None).await?;
+    let current = &next["items"][0];
+    assert_eq!(current["state"], "pending", "{next}");
+    assert_eq!(current["target"]["value"]["value"], 120.1);
+    assert_eq!(current["target"]["key"], "W1");
+    assert_eq!(current["target"]["correction"]["previous_import_id"], old);
+    assert_eq!(
+        current["target"]["correction"]["previous_fact"],
+        item["target"]["fact"]
+    );
+    assert_eq!(
+        current["target"]["correction"]["previous_sha256"],
+        item["target"]["content_sha256"]
+    );
+    assert_eq!(
+        current["target"]["correction"]["reason"],
+        correction["reason"]
+    );
+    assert_eq!(approve(&new, current).await?.0, StatusCode::OK);
+    let (_, blocked) = draft(&new).await?;
+    assert_eq!(blocked["warnings"][0]["code"], "critical_missing");
+    let new_key = format!(
+        "attribute_fact:{}",
+        current["target"]["fact"].as_str().unwrap()
+    );
+    assert_eq!(knowledge_call(&ctx,"policies",Some(json!({"purpose":"qa","scope":"fixture","previous_id":policy["id"],"required":[new_key],"signoff":"updated fixture"}))).await?.0,StatusCode::OK);
+    let (_, revised) = draft(&new).await?;
+    let (code, release) = snapshot_action(&ctx, &revised, "publish").await?;
+    assert_eq!(code, StatusCode::OK, "{release}");
+    let duplicate = upload(120.1).await?;
+    ctx.preview(&duplicate).await?;
+    ctx.commit(&duplicate).await?;
+    check_fact_inputs(&ctx, duplicate.parse()?, new.parse()?, 1).await?;
+    assert_eq!(
+        ctx.count(
+            "SELECT count(*) FROM audit_events WHERE kb_id=$1 AND action='knowledge.correct'"
+        )
+        .await?,
+        1
+    );
+    // Correct only the locator, keeping the same typed fact. Even when
+    // activation fails at the last audit write the prior head must survive.
+    let meta=ctx.upload("locator",Some("mapped"),vec![("bundle.json".into(),serde_json::to_vec(&json!({
+        "classes":[{"key":"product","label":"Product"}],
+        "attributes":[{"key":"weight","label":"Weight","datatype":"number","domains":["product"]}],
+        "entities":[{"name":"Test product","type_key":"product"}],
+        "attribute_facts":[{"record_id":"W1","subject":"Test product","subject_type":"product","attribute":"weight","phrase":"Weight","value":120.1,"evidence":{"locator":"sheet 2"}}]
+    }))?)]).await?;
+    ctx.preview(&meta).await?;
+    let mut change: Value = sqlx::query_scalar(
+        "SELECT raw FROM dataset_import_issues WHERE import_id=$1 AND code='record_key_conflict'",
+    )
+    .bind(meta.parse::<Uuid>()?)
+    .fetch_one(&ctx.pool)
+    .await?;
+    change["actor_id"] = json!(ctx.user);
+    change["reason"] = json!("Correct locator");
+    let mut stale = change.clone();
+    stale["previous_import_id"] = json!(old);
+    crate::dataset_import::patch_mapping(
+        &ctx.state,
+        ctx.kb,
+        meta.parse()?,
+        json!({"options":{"correction":stale}}),
+    )
+    .await?;
+    assert!(ctx.preview(&meta).await.is_err());
+    crate::dataset_import::patch_mapping(
+        &ctx.state,
+        ctx.kb,
+        meta.parse()?,
+        json!({"options":{"correction":change}}),
+    )
+    .await?;
+    let preview = ctx.preview(&meta).await?;
+    assert_eq!(
+        preview["validation"]["valid"], true,
+        "{}",
+        preview["validation"]
+    );
+    let guard = format!("correct_{}", ctx.kb.simple());
+    sqlx::query(&format!("ALTER TABLE audit_events ADD CONSTRAINT {guard} CHECK (kb_id <> '{}' OR action <> 'knowledge.correct') NOT VALID",ctx.kb))
+        .execute(&ctx.pool).await?;
+    let failed = ctx.commit(&meta).await;
+    sqlx::query(&format!("ALTER TABLE audit_events DROP CONSTRAINT {guard}"))
+        .execute(&ctx.pool)
+        .await?;
+    assert!(failed.is_err());
+    assert_eq!(ctx.count("SELECT count(*) FROM dataset_import_record_map WHERE kb_id=$1 AND record_key='W1' AND NOT current_version AND corrected_at IS NULL AND previous_import_id IS NOT NULL").await?,1);
+    assert_eq!(
+        snapshot_action(&ctx, &release, "validate").await?.0,
+        StatusCode::OK
+    );
+    let job_id: i64 = sqlx::query_scalar("SELECT job_id FROM dataset_imports WHERE id=$1")
+        .bind(meta.parse::<Uuid>()?)
+        .fetch_one(&ctx.pool)
+        .await?;
+    let job = ontonexus_store::jobs::Job {
+        id: job_id,
+        kind: "dataset_import_run".into(),
+        payload: json!({"kb_id":ctx.kb,"import_id":meta}),
+        attempts: 2,
+        max_attempts: 3,
+        locked_at: chrono::Utc::now(),
+    };
+    crate::dataset_import::run_commit_job(&ctx.state, &job, ctx.kb, meta.parse()?).await?;
+    let (_, updated) = knowledge_call(&ctx, &query(&meta), None).await?;
+    let latest = &updated["items"][0];
+    assert_eq!(latest["state"], "pending", "{updated}");
+    assert_eq!(latest["target"]["fact"], current["target"]["fact"]);
+    assert_eq!(latest["target"]["correction"]["previous_import_id"], new);
+    assert_eq!(latest["target"]["source_evidence"][0]["locator"], "sheet 2");
+    assert_eq!(
+        snapshot_action(&ctx, &release, "validate").await?.0,
+        StatusCode::CONFLICT
+    );
+    assert_eq!(draft(&duplicate).await?.1["supported_objects"], 0);
+    eprintln!("locator-only correction {meta}: stale parent blocked, failed audit rolled back, retry pending");
+    eprintln!("correction kb={} original={old} new={new} old_release={} new_release={} historical replay retained",ctx.kb,ready["id"],release["id"]);
+    ctx.cleanup().await
+}
+
+#[tokio::test]
+async fn knowledge_relation_correction_rechecks_authority_and_parent() -> anyhow::Result<()> {
+    let Some(ctx) = Ctx::new().await? else {
+        return Ok(());
+    };
+    let upload = |destination: &str| {
+        ctx.upload("delivery routes",Some("mapped"),vec![("bundle.json".into(),serde_json::to_vec(&json!({
+        "classes":[{"key":"route","label":"Route"},{"key":"depot","label":"Depot"}],
+        "relations":[{"key":"ends_at","label":"Destination","kind":"relation","temporal":"state","domains":["route"],"ranges":["depot"]}],
+        "relation_facts":[{"record_id":"ROUTE-1","subject":"Route 9","subject_type":"route","predicate":"ends_at","phrase":"Destination","object":destination,"object_type":"depot","marks":"start","when":"2020-01-01"}]
+    })).unwrap())])
+    };
+    sqlx::query("UPDATE kb_members SET role='admin' WHERE kb_id=$1 AND user_id=$2")
+        .bind(ctx.kb)
+        .bind(ctx.user)
+        .execute(&ctx.pool)
+        .await?;
+    let original = upload("North").await?;
+    ctx.preview(&original).await?;
+    ctx.commit(&original).await?;
+    let mut proposals = Vec::new();
+    for name in ["East", "West", "South"] {
+        let id = upload(name).await?;
+        ctx.preview(&id).await?;
+        let mut change:Value=sqlx::query_scalar("SELECT raw FROM dataset_import_issues WHERE import_id=$1 AND code='record_key_conflict'")
+            .bind(id.parse::<Uuid>()?).fetch_one(&ctx.pool).await?;
+        change["actor_id"] = json!(ctx.user);
+        change["reason"] = json!("Correct destination");
+        crate::dataset_import::patch_mapping(
+            &ctx.state,
+            ctx.kb,
+            id.parse()?,
+            json!({"options":{"correction":change}}),
+        )
+        .await?;
+        let preview = ctx.preview(&id).await?;
+        assert_eq!(
+            preview["validation"]["valid"], true,
+            "{}",
+            preview["validation"]
+        );
+        proposals.push(id);
+    }
+    // Run the worker after the proposing admin lost permission.
+    sqlx::query("UPDATE kb_members SET role='editor' WHERE kb_id=$1 AND user_id=$2")
+        .bind(ctx.kb)
+        .bind(ctx.user)
+        .execute(&ctx.pool)
+        .await?;
+    assert!(ctx.commit(&proposals[0]).await.is_err());
+    assert_eq!(ctx.count("SELECT count(*) FROM dataset_import_record_map WHERE kb_id=$1 AND record_key='ROUTE-1'").await?,1);
+    let head = || {
+        sqlx::query_scalar::<_,Uuid>("SELECT import_id FROM dataset_import_record_map WHERE kb_id=$1 AND record_key='ROUTE-1' AND current_version")
+        .bind(ctx.kb).fetch_one(&ctx.pool)
+    };
+    assert_eq!(head().await?, original.parse::<Uuid>()?);
+    sqlx::query("UPDATE kb_members SET role='admin' WHERE kb_id=$1 AND user_id=$2")
+        .bind(ctx.kb)
+        .bind(ctx.user)
+        .execute(&ctx.pool)
+        .await?;
+    ctx.commit(&proposals[1]).await?;
+    assert!(ctx.commit(&proposals[2]).await.is_err());
+    assert_eq!(head().await?, proposals[1].parse::<Uuid>()?);
+    let (_, list) = knowledge_call(
+        &ctx,
+        &format!(
+            "reviews?import_id={original}&additional_import_ids={}&scope=routes&purpose=qa",
+            proposals[1]
+        ),
+        None,
+    )
+    .await?;
+    assert_eq!(list["total"], 2, "{list}");
+    for (name, state) in [("North", "inactive"), ("West", "pending")] {
+        let item = list["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|i| i["target"]["object_name"] == name)
+            .unwrap();
+        assert_eq!(item["state"], state);
+    }
+    assert_eq!(
+        ctx.count(
+            "SELECT count(*) FROM audit_events WHERE kb_id=$1 AND action='knowledge.correct'"
+        )
+        .await?,
+        1
+    );
+    eprintln!("route correction kb={} original={original} winner={} permission loss and stale proposal blocked",ctx.kb,proposals[1]);
+    ctx.cleanup().await
+}

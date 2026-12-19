@@ -69,6 +69,12 @@ export const en = {
     stepMap: "Map resources",
     stepPreview: "Preview",
     stepProgress: "Commit & progress",
+    correctSource: "Correct source record",
+    previousSource: "Previous import",
+    correctionHint: "Committing retires the previous source for controlled use. Review the replacement separately. Historical snapshots remain available. One correction per import.",
+    correctionReason: "Reason for correction",
+    previewCorrection: "Save correction and preview",
+    clearCorrection: "Clear correction and preview",
     optionsTitle: "Import options",
     updateOntology: "Update conflicting ontology definitions",
     updateRules: "Update conflicting business rules",
@@ -3050,6 +3056,7 @@ export const en = {
     historyEmpty: "No merges yet.",
     // 左栏分类导航
     knowledge: {
+      replaceRequired: "Replace previous requirement with new signoff",
       addBatch: "Add another completed import (optional)", removeBatch: "Remove from selection",
       critical_missing: "Missing required object", critical_unapproved: "Required object lacks valid approval",
       critical_constraints_not_verified: "No requirements registered", no_approved_support: "No approved support",

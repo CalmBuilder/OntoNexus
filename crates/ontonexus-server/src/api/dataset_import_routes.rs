@@ -113,6 +113,13 @@ pub async fn patch_mapping(
     let Json(body) = body.map_err(|e| {
         AppError::invalid_detail("invalid_mapping", "Invalid mapping JSON", e.to_string())
     })?;
+    let mut body = body;
+    if let Some(c) = body.pointer_mut("/options/correction") {
+        require_kb(&state, &user, kb_id, Role::Admin).await?;
+        if let Some(obj) = c.as_object_mut() {
+            obj.insert("actor_id".into(), json!(user.id));
+        }
+    }
     let detail = svc::patch_mapping(&state, kb_id, import_id, body).await?;
     Ok(Json(json!({"import": detail})))
 }
@@ -320,6 +327,9 @@ pub async fn commit(
     require_kb(&state, &user, kb_id, Role::Editor).await?;
     let import =
         ontonexus_store::dataset_imports::get_import(&state.pool, kb_id, import_id).await?;
+    if import.options.get("correction").is_some() {
+        require_kb(&state, &user, kb_id, Role::Admin).await?;
+    }
     if matches!(import.status.as_str(), "queued" | "running") {
         return Err(AppError::CodedConflict {
             code: "import_already_running",

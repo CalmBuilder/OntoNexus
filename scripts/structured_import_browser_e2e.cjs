@@ -591,6 +591,85 @@ async function main() {
   });
 
   // ---------------- Scenario: multi-sheet xlsx + downloads + same-role sheets ----------------
+  await scenario("explicit_fact_correction", async () => {
+    const kb = await newWorkspaceKb("correct");
+    const file = path.join(tmp, "bundle.json");
+    const submit = async value => {
+      fs.writeFileSync(file, JSON.stringify({
+        classes: [{ key: "product", label: "Product" }],
+        attributes: [{ key: "weight", label: "Weight", datatype: "number", domains: ["product"] }],
+        entities: [{ name: "Test product", type_key: "product" }],
+        attribute_facts: [{ record_id: "W1", subject: "Test product", subject_type: "product",
+          attribute: "weight", value, phrase: "Weight", evidence: { locator: "sheet 1" } }],
+      }));
+      await gotoImport(page, kb);
+      const up = await uploadUi(page, kb, [file], "Weight " + value);
+      return (await clickPreview(page, kb, up.id)).import;
+    };
+    const first = await submit(120);
+    await clickCommit(page, kb, first.id);
+    const release = process.env.E2E_KNOWLEDGE_RELEASE === "1";
+    const origin = await api("GET", `/kbs/${kb}/knowledge-reviews?import_id=${first.id}&purpose=qa&scope=fixture`);
+    if (release) {
+      await api("POST", `/kbs/${kb}/knowledge-policies`, {
+        purpose: "qa", scope: "fixture", required: ["attribute_fact:" + origin.items[0].target.fact],
+        signoff: "test only",
+      });
+    }
+    const second = await submit(120.1);
+    check(!second.validation.valid && second.validation.issue_summary.by_code.record_key_conflict === 1,
+      "silent overwrite blocked");
+    await page.getByText("Correct source record", { exact: true }).click();
+    const save = page.getByRole("button", { name: "Save correction and preview" });
+    check(await save.isDisabled(), "correction requires a reason");
+    await page.getByPlaceholder("Reason for correction").fill("Restore precision");
+    const response = page.waitForResponse(r => r.url().endsWith(`/${second.id}/preview`) && r.request().method() === "POST");
+    await save.click();
+    const reviewed = (await (await response).json()).import;
+    check(reviewed.validation.valid && reviewed.options.correction.previous_import_id === first.id,
+      "fresh preview pins prior source");
+    await clickCommit(page, kb, second.id);
+    const items = async id => (await api("GET", `/kbs/${kb}/knowledge-reviews?import_id=${id}&purpose=qa&scope=fixture`)).items;
+    const [before] = await items(first.id);
+    const [after] = await items(second.id);
+    check(before.state === "inactive" && after.state === "pending" &&
+      after.target.correction.reason === "Restore precision" && after.target.value.value === 120.1,
+      "old source inactive and replacement pending");
+    if (release) {
+      await page.goto(`${BASE}/kb/${kb}/review`);
+      await page.getByText("Review knowledge by purpose", { exact: true }).click();
+      const panel = page.locator("details").filter({ hasText: "Review knowledge by purpose" }).first();
+      await panel.getByRole("combobox").first().click();
+      await page.getByRole("option").filter({ hasText: "Weight 120.1" }).click();
+      await panel.getByPlaceholder("Purpose", { exact: true }).fill("qa");
+      await panel.getByPlaceholder("Scope", { exact: true }).fill("fixture");
+      await panel.getByText("Load items").click();
+      await panel.getByRole("combobox").nth(1).click();
+      await page.getByRole("option").first().click();
+      await panel.getByPlaceholder("Review rationale").fill("Isolated fixture review");
+      await panel.getByRole("button", { name: "Approve", exact: true }).click();
+      await panel.getByText("Revoke approval").waitFor();
+      await panel.getByText("Save snapshot draft").click();
+      await panel.getByText(/Missing required object/).waitFor();
+      check(await panel.getByText("Publish within knowledge base").count() === 0,
+        "earlier policy still blocks corrected value");
+      await panel.getByText(/Required objects · 1/).click();
+      const replace = panel.getByText("Replace previous requirement with new signoff");
+      check(await replace.isDisabled(), "replacement requires a new signoff");
+      await panel.getByPlaceholder("Business signoff reference").fill("updated fixture");
+      const update = page.waitForResponse(r => r.url().endsWith("/knowledge-policies"));
+      await replace.click();
+      const policy = await (await update).json();
+      check(policy.required.length === 1 && policy.required[0] === "attribute_fact:" + after.target.fact,
+        "explicit policy replacement uses corrected fact");
+      await panel.getByText("Save snapshot draft").click();
+      await panel.getByText("Publish within knowledge base").click();
+      await panel.getByText("Check current validity").click();
+      await panel.getByText("Check passed").waitFor();
+      check(true, "corrected source validated after separate review and signoff");
+    }
+  });
+
   await scenario("knowledge_review_draft", async () => {
     const kb = await newWorkspaceKb("knowledge-review");
     await gotoImport(page, kb);

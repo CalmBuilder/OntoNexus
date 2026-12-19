@@ -57,10 +57,14 @@ pub fn normalize_options(value: &Value) -> Value {
             .and_then(Value::as_bool)
             .unwrap_or(false)
     };
-    json!({
+    let mut normalized = json!({
         "update_ontology": flag("update_ontology"),
         "update_rules": flag("update_rules"),
-    })
+    });
+    if let Some(c) = value.get("correction").filter(|c| !c.is_null()) {
+        normalized["correction"] = c.clone();
+    }
+    normalized
 }
 
 fn options_flag(options: &Value, key: &str) -> bool {
@@ -1408,6 +1412,14 @@ pub async fn patch_mapping(
                     opts.to_string(),
                 ));
             };
+            if let Some(c) = o.get("correction") {
+                if c.is_null() {
+                    options.as_object_mut().unwrap().remove("correction");
+                } else {
+                    options["correction"] = c.clone();
+                    imports_store::correction(&options)?;
+                }
+            }
             for key in ["update_ontology", "update_rules"] {
                 if let Some(v) = o.get(key) {
                     if !v.is_boolean() {
@@ -3357,9 +3369,14 @@ pub(crate) async fn build_plan(
             .filter(|r| r.import_id != import.id)
             .map(|r| ((r.record_type.clone(), r.record_key.clone()), r))
             .collect();
+    let correction = imports_store::correction(&options)?;
+    let previous_statement = match &correction {
+        Some(c) => Some(imports_store::correction_statement(&state.pool, kb_id, c).await?),
+        None => None,
+    };
     let live_open_rows =
         imports_store::live_open_identities_for(&state.pool, kb_id, import.source_id).await?;
-    let mut existing_open_keys: HashSet<String> = HashSet::new();
+    let mut existing_open_keys = HashMap::new();
     for o in live_open_rows {
         if o.own {
             continue;
@@ -3371,12 +3388,15 @@ pub(crate) async fn build_plan(
         } else {
             continue;
         };
-        existing_open_keys.insert(format!(
-            "{}\u{0}{}\u{0}{}",
-            o.subject_id,
-            o.phrase.trim(),
-            object_part
-        ));
+        existing_open_keys.insert(
+            format!(
+                "{}\u{0}{}\u{0}{}",
+                o.subject_id,
+                o.phrase.trim(),
+                object_part
+            ),
+            o.id,
+        );
     }
     let mut seen_data: HashMap<(String, String), String> = HashMap::new();
     let mut seen_open: HashMap<String, Prov> = HashMap::new();
@@ -4233,7 +4253,24 @@ pub(crate) async fn build_plan(
                 }
                 continue;
             }
-            if let Some(existing) = existing_data_map.get(&data_key) {
+            let replacing = correction.as_ref().is_some_and(|c| {
+                c.record_key == rec.record_key
+                    && c.record_type == record_type
+                    && c.new_sha256 == rec.content_sha256
+            });
+            if replacing && open_only {
+                issues.push(issue_at_meta(
+                    &meta,
+                    Some(rec.row_number),
+                    None,
+                    None,
+                    st::Severity::Error,
+                    "record_key_conflict",
+                    "A correction must produce a typed fact. Check the time and marks.",
+                ));
+                continue;
+            }
+            if let Some(existing) = existing_data_map.get(&data_key).filter(|_| !replacing) {
                 if existing.content_sha256 == rec.content_sha256 {
                     issues.push(issue_at_meta(
                         &meta,
@@ -4259,7 +4296,9 @@ pub(crate) async fn build_plan(
                         &meta,
                         Some(rec.row_number),
                         None,
-                        Some(json!({"record_key": rec.record_key})),
+                        Some(json!({"record_key":rec.record_key,"record_type":record_type,
+                            "previous_import_id":existing.import_id,"previous_sha256":existing.content_sha256,
+                            "new_sha256":rec.content_sha256})),
                         st::Severity::Error,
                         "record_key_conflict",
                         "record key already exists in this KB with different content",
@@ -4321,17 +4360,21 @@ pub(crate) async fn build_plan(
                 String::new()
             };
             let open_key = format!("{}\u{0}{}\u{0}{}", subject_id, phrase.trim(), object_part);
-            if existing_open_keys.contains(&open_key) {
-                issues.push(issue_at_meta(
-                    &meta,
-                    Some(rec.row_number),
-                    None,
-                    Some(json!({"phrase": phrase, "subject": subject_name})),
-                    st::Severity::Error,
-                    "open_statement_conflict",
-                    "a live open fact with this identity already exists",
-                ));
-                continue;
+            // A locator-only correction may attach fresh evidence to its own
+            // original statement. A collision with a different row still blocks.
+            if let Some(id) = existing_open_keys.get(&open_key) {
+                if !replacing || Some(*id) != previous_statement {
+                    issues.push(issue_at_meta(
+                        &meta,
+                        Some(rec.row_number),
+                        None,
+                        Some(json!({"phrase": phrase, "subject": subject_name})),
+                        st::Severity::Error,
+                        "open_statement_conflict",
+                        "a live open fact with this identity already exists",
+                    ));
+                    continue;
+                }
             }
             if seen_open.contains_key(&open_key) {
                 issues.push(issue_at_meta(
@@ -4399,6 +4442,18 @@ pub(crate) async fn build_plan(
                 open_only,
                 batch_index: None,
             });
+        }
+    }
+
+    if let Some(c) = &correction {
+        if !fact_inputs.iter().any(|input| {
+            input.record_type == c.record_type
+                && input.record_key == c.record_key
+                && input.content_sha256 == c.new_sha256
+        }) {
+            return Err(AppError::Conflict(
+                "The proposed source content changed. Preview again.".into(),
+            ));
         }
     }
 
@@ -6048,6 +6103,7 @@ async fn commit_inner(
     let resources = imports_store::list_resources(pool, import_id)
         .await
         .map_err(fail_app)?;
+    let correction = imports_store::correction(&import.options).map_err(fail_app)?;
     let computed = mapping_sha(&import.options, &files, &resources);
     let stored_validation = import.validation.clone();
     let validation_version = stored_validation.get("version").and_then(Value::as_i64);
@@ -6803,6 +6859,7 @@ async fn commit_inner(
                 imports_store::save_record_with_document(
                     pool,
                     Some((doc_id, &doc.sha256)),
+                    correction.as_ref(),
                     &imports_store::RecordMapWrite {
                         kb_id,
                         import_id,

@@ -15,6 +15,7 @@ import {
 import {
   api,
   type DatasetImportDetail,
+  type FactCorrection,
   type DatasetImportFile,
   type DatasetImportIssue,
   type DatasetImportResource,
@@ -307,6 +308,8 @@ export function DatasetImport() {
   const [cancelOpen, setCancelOpen] = useState(false);
   const prevStatus = useRef<string | null>(null);
 
+  const kb = useQuery({ queryKey: ["kbOne", kbId], queryFn: () => api.kbDetail(kbId), enabled: !!kbId });
+  const canCorrect = ["admin", "owner"].includes(kb.data?.my_role ?? "");
   const listQ = useQuery({
     queryKey: ["dataset-imports", kbId],
     queryFn: () => api.datasetImports(kbId),
@@ -368,6 +371,16 @@ export function DatasetImport() {
     },
     onError: onErrorToast,
   });
+  const correction = useMutation({
+    mutationFn: ({ id, value }: { id: string; value: FactCorrection | null }) =>
+      api.patchDatasetImportMapping(kbId, id, { options: { correction: value } }),
+    onSuccess: (res) => {
+      queryClient.setQueryData(["dataset-import", kbId, res.import.id], res);
+      queryClient.invalidateQueries({ queryKey: ["dataset-import-issues", kbId, res.import.id] });
+      preview.mutate(res.import.id);
+    },
+    onError: onErrorToast,
+  });
   const commit = useMutation({
     mutationFn: (id: string) => api.commitDatasetImport(kbId, id),
     onSuccess: (res) => {
@@ -411,7 +424,7 @@ export function DatasetImport() {
     !!detail &&
     !!validation &&
     ["validated", "failed"].includes(detail.status) &&
-    !stale &&
+    !stale && !correction.isPending && !preview.isPending && (!detail.options.correction || canCorrect) &&
     validation.valid &&
     validation.issue_summary.by_severity.error === 0;
 
@@ -530,6 +543,20 @@ export function DatasetImport() {
                 </div>
               </div>
 
+              {detail.options.correction && (
+                <Panel className="space-y-2 break-all p-4 text-small">
+                  <p>{S.datasetImport.correctSource} · {detail.options.correction.record_key}</p>
+                  <p>{S.datasetImport.previousSource} · {detail.options.correction.previous_import_id}</p>
+                  <p>{detail.options.correction.reason}</p>
+                  <p className="text-ink-2">{S.datasetImport.correctionHint}</p>
+                  {editable && canCorrect && (
+                    <Button size="sm" disabled={correction.isPending || preview.isPending}
+                      onClick={() => correction.mutate({ id: detail.id, value: null })}>
+                      {S.datasetImport.clearCorrection}
+                    </Button>
+                  )}
+                </Panel>
+              )}
               {stale && (
                 <Panel className="p-4 text-small text-warn">
                   {S.datasetImport.stale}
@@ -578,7 +605,9 @@ export function DatasetImport() {
                 />
               )}
               {step === "preview" && (
-                <PreviewStep kbId={kbId} detail={detail} />
+                <PreviewStep kbId={kbId} detail={detail}
+                  onCorrect={canCorrect && editable && !detail.options.correction && !correction.isPending && !preview.isPending
+                    ? value => correction.mutate({ id: detail.id, value }) : undefined} />
               )}
               {step === "progress" && <ProgressStep kbId={kbId} detail={detail} />}
               {cancelOpen && (
@@ -1635,12 +1664,40 @@ function ResourceEditor({
   );
 }
 
+function CorrectionForm({ raw, onCorrect }: {
+  raw: unknown;
+  onCorrect: (value: FactCorrection) => void;
+}) {
+  const [reason, setReason] = useState("");
+  const source = raw as FactCorrection | null;
+  if (!source?.previous_import_id || !source.new_sha256) return null;
+  return (
+    <details className="mt-2 min-w-64">
+      <summary className="cursor-pointer text-ink">{S.datasetImport.correctSource}</summary>
+      <div className="mt-2 space-y-2 break-all whitespace-normal">
+        <p>{source.record_type} · {source.record_key}</p>
+        <p>{S.datasetImport.previousSource} · {source.previous_import_id}</p>
+        <p className="font-mono text-fine">{source.previous_sha256} → {source.new_sha256}</p>
+        <p>{S.datasetImport.correctionHint}</p>
+        <Input placeholder={S.datasetImport.correctionReason} maxLength={2000}
+          value={reason} onChange={e => setReason(e.target.value)} />
+        <Button size="sm" disabled={!reason.trim()}
+          onClick={() => onCorrect({ ...source, reason: reason.trim() })}>
+          {S.datasetImport.previewCorrection}
+        </Button>
+      </div>
+    </details>
+  );
+}
+
 function PreviewStep({
+  onCorrect,
   kbId,
   detail,
 }: {
   kbId: string;
   detail: DatasetImportDetail;
+  onCorrect?: (value: FactCorrection) => void;
 }) {
   const validation = detail.validation;
   const [severity, setSeverity] = useState("");
@@ -1656,6 +1713,7 @@ function PreviewStep({
       "dataset-import-issues",
       kbId,
       detail.id,
+      detail.mapping_sha,
       { severity, code, resource_id: resourceId, page, per },
     ],
     queryFn: () =>
@@ -1955,7 +2013,12 @@ function PreviewStep({
                       {issue.row_number != null ? ` · #${issue.row_number}` : ""}
                       {issue.column_name ? ` · ${issue.column_name}` : ""}
                     </Td>
-                    <Td>{issue.message}</Td>
+                    <Td>
+                      {issue.message}
+                      {onCorrect && issue.code === "record_key_conflict" && (
+                        <CorrectionForm raw={issue.raw} onCorrect={onCorrect} />
+                      )}
+                    </Td>
                     <Td className="max-w-56 truncate font-mono text-fine text-ink-2">
                       {cellText(issue.raw)}
                     </Td>

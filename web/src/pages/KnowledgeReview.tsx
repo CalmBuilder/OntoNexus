@@ -96,8 +96,13 @@ function Items({ kb, context, owner }: { kb: string; context: KnowledgeContext; 
     onSuccess: async r => { setParent(r.id); draft.reset(); await list.refetch(); },
     onError: () => draft.reset(),
   });
+  const previousFact = item?.target.correction?.previous_fact;
+  const previousKey = previousFact && item && previousFact !== item.target.fact
+    ? `${item.target.kind}:${previousFact}` : undefined;
+  const replaceKey = previousKey && item?.state === "approved" && list.data?.policy?.required.includes(previousKey)
+    ? previousKey : undefined;
   const requirement = useMutation({
-    mutationFn: () => api.addKnowledgeRequirement(kb, context, list.data!.policy, target!, signoff.trim()),
+    mutationFn: (replace: boolean) => api.addKnowledgeRequirement(kb, context, list.data!.policy, target!, signoff.trim(), replace ? replaceKey : undefined),
     onSuccess: () => { draft.reset(); setSignoff(""); },
     onSettled: async () => { await list.refetch(); },
   });
@@ -144,11 +149,16 @@ function Items({ kb, context, owner }: { kb: string; context: KnowledgeContext; 
           <summary className="cursor-pointer">{word.required} · {list.data.policy?.required.length ?? 0}</summary>
           <p className="text-ink-2">{word.policyNote}</p>
           {list.data.policy?.required.map(k => <p key={k} className="break-all">{k}</p>)}
-          {owner && target && !list.data.policy?.required.includes(target) &&
+          {owner && target && (replaceKey || !list.data.policy?.required.includes(target)) &&
             <div className="flex flex-wrap gap-2 mt-2">
               <Input className="flex-1" placeholder={word.signoff} value={signoff} maxLength={512}
                 onChange={e => setSignoff(e.target.value)} />
-              <Button disabled={busy || !signoff.trim()} onClick={() => requirement.mutate()}>{word.addRequired}</Button>
+              {!list.data.policy?.required.includes(target) &&
+                <Button disabled={busy || !signoff.trim()} onClick={() => requirement.mutate(false)}>{word.addRequired}</Button>}
+              {replaceKey && <div className="w-full space-y-2 break-all">
+                <p>{replaceKey} → {target}</p>
+                <Button disabled={busy || !signoff.trim()} onClick={() => requirement.mutate(true)}>{word.replaceRequired}</Button>
+              </div>}
             </div>}
         </details>
         <Button disabled={busy} onClick={() => { publish.reset(); draft.mutate(); }}>{word.draft}</Button>

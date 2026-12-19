@@ -8,6 +8,16 @@
 > This file is the implementation plan and acceptance reference; Phases 0–5 are implemented on the
 > feature branch.
 
+## 2026-12-19 amendment on dev
+
+[Explicit fact corrections](structured-import-contract.md#explicit-fact-corrections)
+extend the original key conflict rules and partial index described below. The
+wizard takes the two digests from the conflict report and requires an administrator
+to enter a reason. Saving the change invalidates preview. The worker rechecks
+authority and the source version before switching the current mapping. Tests
+cover stale proposals, audit failure, reupload, changed locators and controlled
+release after re-review. This change does not erase earlier graph facts.
+
 ## 0. Implementation guardrails (non-negotiable)
 
 These decisions are final for v1. An implementation that needs to change one stops and updates
