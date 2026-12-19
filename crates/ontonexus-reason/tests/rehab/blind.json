@@ -1,0 +1,11 @@
+[
+  ["R1-next-day",87,"primary_fracture_fixation","first_postoperative_day",null,null],
+  ["R1-month4",87,"primary_fracture_fixation","followup",null,null],
+  ["R2-discharge",66,"pathological_fracture","discharge","type2",null],
+  ["R3-followup",80,"fracture_rehab","followup",null,26.3],
+  ["R4-day13",39,"bone_metastasis","inpatient",null,null],
+  ["R4-day16",39,"bone_metastasis","imaging",null,null],
+  ["R4-postop",39,"prophylactic_fixation","postoperative",null,null],
+  ["R6-day7",75,"salvage_arthroplasty","rehab",null,null],
+  ["R6-later",75,"salvage_arthroplasty","followup",null,null]
+]
