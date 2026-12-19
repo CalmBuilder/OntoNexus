@@ -1039,3 +1039,25 @@ async fn gathering_errors_cannot_spoof_the_private_handoff() -> anyhow::Result<(
     }
     Ok(())
 }
+
+#[tokio::test]
+async fn decision_preview_off_preserves_chat_and_stored_answer() -> anyhow::Result<()> {
+    const ANSWER: &str = "Prior chat path preserved.";
+    let Some(mut f) = fixture(Scripted::new(vec![
+        Reply::Tool("find_entities", r#"{"name":"Acme"}"#),
+        Reply::Text(ANSWER),
+    ]))
+    .await?
+    else {
+        return Ok(());
+    };
+    f.state.decision_preview = false;
+    let sse = f.ask("Look up Acme").await?;
+    assert!(
+        sse.contains("event: step") && sse.contains("event: done"),
+        "{sse}"
+    );
+    assert!(sse.contains(ANSWER) && !sse.contains("event: error"));
+    assert_eq!(f.stored_answer().await?.as_deref(), Some(ANSWER));
+    f.cleanup().await
+}

@@ -224,13 +224,13 @@ function Items({ kb, context, owner }: { kb: string; context: KnowledgeContext; 
         {draft.data?.warnings.length === 0 &&
           <Button variant="primary" disabled={busy} onClick={() => publish.mutate()}>{word.publish}</Button>}
         {publish.data && <p role="status">{word.published} · {publish.data.id}</p>}
-        {list.data.history.length > 0 && <History key={list.dataUpdatedAt} kb={kb} releases={list.data.history} />}
+        {list.data.history.length > 0 && <History key={list.dataUpdatedAt} kb={kb} preview={list.data.decision_preview} releases={list.data.history} />}
       </>}
     </div>
   );
 }
 
-function History({ kb, releases }: { kb: string; releases: KnowledgeRelease[] }) {
+function History({ kb, releases, preview }: { kb: string; preview: boolean; releases: KnowledgeRelease[] }) {
   const [id, setId] = useState(releases[0].id);
   const current = releases.find(r => r.id === id)!;
   const replay = useMutation({ mutationFn: () => api.replayKnowledge(kb, id) });
@@ -246,8 +246,8 @@ function History({ kb, releases }: { kb: string; releases: KnowledgeRelease[] })
         <Button disabled={busy} onClick={() => { check.reset(); replay.mutate(); }}>{word.replay}</Button>
         <Button disabled={busy} onClick={() => check.mutate()}>{word.validate}</Button>
       </div>
-      {current.revision ? <RevisionCheck key={id} kb={kb} release={current} />
-        : <RuleChecks key={id} kb={kb} release={current} />}
+      {current.revision ? (preview && <RevisionCheck key={id} kb={kb} release={current} />)
+        : <RuleChecks key={id} kb={kb} release={current} preview={preview} />}
       {replay.error && <p role="alert" className="text-danger">{replay.error.message}</p>}
       {check.error && <p role="alert" className="text-danger">
         {check.error instanceof ApiError && check.error.status === 409 ? word.stale : check.error.message}
@@ -290,7 +290,7 @@ function FrozenItems({ kb, id }: { kb: string; id: string }) {
   );
 }
 
-function RuleChecks({ kb, release }: { kb: string; release: KnowledgeRelease }) {
+function RuleChecks({ kb, release, preview }: { kb: string; release: KnowledgeRelease; preview: boolean }) {
   const trace = useMutation({
     mutationFn: (history: boolean) => api.ruleTrace(kb, release, history),
     gcTime: 0, retry: false,
@@ -298,7 +298,7 @@ function RuleChecks({ kb, release }: { kb: string; release: KnowledgeRelease }) 
   return (
     <section className="space-y-2">
       <div className="flex flex-wrap gap-2">
-        <Button disabled={trace.isPending} onClick={() => trace.mutate(false)}>{word.runRules}</Button>
+        {preview && <Button disabled={trace.isPending} onClick={() => trace.mutate(false)}>{word.runRules}</Button>}
         <Button disabled={trace.isPending} onClick={() => trace.mutate(true)}>{word.savedRules}</Button>
       </div>
       {trace.error && <p role="alert" className="text-danger">

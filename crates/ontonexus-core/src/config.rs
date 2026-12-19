@@ -42,6 +42,8 @@ pub struct AppConfig {
     pub cookie_secure: bool,
     /// 是否开放注册。false 时仅首个用户（引导部署）可注册，其余需管理员开放。
     pub open_registration: bool,
+    /// Disable new stage-two evaluations without deleting evidence or disabling existing rules.
+    pub decision_preview: bool,
     /// 能不能用密码登录、注册。关掉之后只走单点登录（配合
     /// `ONTONEXUS_OIDC_ALLOWED_DOMAINS` 自动开户）；打开就是身份提供方出事时的后门。
     /// `ONTONEXUS_PASSWORD_LOGIN`
@@ -71,6 +73,7 @@ impl Default for AppConfig {
             db_max_connections: None,
             cookie_secure: false,
             open_registration: true,
+            decision_preview: true,
             password_login: true,
             superseded_vector_days: None,
             dataset_import_preview_max_rows: 50_000,
@@ -214,10 +217,12 @@ mod tests {
     #[test]
     fn a_typed_field_that_is_set_still_parses() {
         Jail::expect_with(|jail| {
+            jail.set_env("ONTONEXUS_DECISION_PREVIEW", "false");
             jail.set_env("ONTONEXUS_DB_MAX_CONNECTIONS", "8");
             jail.set_env("ONTONEXUS_COOKIE_SECURE", "true");
             jail.set_env("ONTONEXUS_SUPERSEDED_VECTOR_DAYS", "30");
             let cfg = AppConfig::load().unwrap();
+            assert!(!cfg.decision_preview);
             assert_eq!(cfg.db_max_connections, Some(8));
             assert!(cfg.cookie_secure);
             assert_eq!(cfg.superseded_vector_days, Some(30));

@@ -380,29 +380,43 @@ pub struct Version {
 /// are serialized by the KB fence. A concurrent change causes 409, never a retry
 /// with different input under the old draft hash.
 async fn lock_sources(conn: &mut PgConnection, kb: Uuid, batch: Uuid) -> AppResult<()> {
+    // A new batch can be much larger than PostgreSQL's per-KB estimate.
+    // Lock its mappings first. Keep entity and predicate lookups independent
+    // so an unlucky join order cannot cross all entities with all statements.
     sqlx::query(
-        "SELECT 1 FROM dataset_import_fact_inputs i
-        JOIN documents d ON d.id=i.document_id AND d.kb_id=i.kb_id
-        JOIN facts a ON a.id=i.fact_id AND a.kb_id=i.kb_id
-        JOIN facts s ON s.id=i.statement_id AND s.kb_id=i.kb_id
-        JOIN typed_fact_sources t ON t.fact_id=a.id AND t.statement_id=s.id
-        JOIN relation_types r ON r.id=a.predicate_id AND r.kb_id=i.kb_id
-        JOIN entities e ON e.kb_id=i.kb_id AND e.id IN (a.subject_id,a.object_id)
-        JOIN fact_evidence fe ON fe.fact_id=s.id
-        JOIN chunks ch ON ch.id=fe.chunk_id AND ch.document_id=d.id
-        JOIN document_versions v ON v.document_id=d.id AND v.version=ch.doc_version
-        WHERE i.kb_id=$1 AND i.import_id=$2 FOR SHARE",
-    )
-    .bind(kb)
-    .bind(batch)
-    .execute(&mut *conn)
-    .await
-    .map_err(write_error)?;
-    sqlx::query(
-        "SELECT 1 FROM dataset_import_fact_inputs i
-         JOIN statement_qualifiers q ON q.fact_id=i.statement_id
-         JOIN chunks ch ON ch.id=q.chunk_id AND ch.document_id=i.document_id
-         WHERE i.kb_id=$1 AND i.import_id=$2 FOR SHARE OF q",
+        "WITH inputs AS MATERIALIZED (
+            SELECT statement_id, fact_id, document_id FROM dataset_import_fact_inputs
+            WHERE kb_id=$1 AND import_id=$2 FOR SHARE
+        ), mapped AS MATERIALIZED (
+            SELECT a.subject_id, a.object_id, a.predicate_id
+            FROM inputs i JOIN facts a ON a.id=i.fact_id AND a.kb_id=$1
+            JOIN facts s ON s.id=i.statement_id AND s.kb_id=$1
+            JOIN typed_fact_sources t ON t.fact_id=a.id AND t.statement_id=s.id
+            FOR SHARE OF a,s,t
+        ), endpoints AS (
+            SELECT 1 FROM entities e WHERE kb_id=$1 AND e.id IN
+              (SELECT subject_id FROM mapped UNION ALL SELECT object_id FROM mapped)
+            FOR SHARE
+        ), predicates AS (
+            SELECT 1 FROM relation_types WHERE kb_id=$1 AND id IN (SELECT predicate_id FROM mapped)
+            FOR SHARE
+        ), evidence AS MATERIALIZED (
+            SELECT ch.document_id, ch.doc_version FROM inputs i
+            JOIN fact_evidence fe ON fe.fact_id=i.statement_id
+            JOIN chunks ch ON ch.id=fe.chunk_id AND ch.document_id=i.document_id
+            FOR SHARE OF fe,ch
+        ), versions AS (
+            SELECT 1 FROM evidence e
+            JOIN documents d ON d.id=e.document_id AND d.kb_id=$1
+            JOIN document_versions v ON v.document_id=d.id AND v.version=e.doc_version
+            FOR SHARE OF d,v
+        ), qualifiers AS (
+            SELECT 1 FROM inputs i JOIN statement_qualifiers q ON q.fact_id=i.statement_id
+            JOIN chunks ch ON ch.id=q.chunk_id AND ch.document_id=i.document_id
+            FOR SHARE OF q
+        )
+        SELECT (SELECT count(*) FROM endpoints), (SELECT count(*) FROM predicates),
+               (SELECT count(*) FROM versions), (SELECT count(*) FROM qualifiers)",
     )
     .bind(kb)
     .bind(batch)

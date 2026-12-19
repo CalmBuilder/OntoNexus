@@ -3178,7 +3178,7 @@ export const api = {
     if (import_id) query.set("import_id", import_id);
     if (document_ids?.length) query.set("document_ids", document_ids.join(","));
     if (additional_import_ids?.length) query.set("additional_import_ids", additional_import_ids.join(","));
-    return request<{ total: number; items: KnowledgeItem[]; policy: KnowledgePolicy | null; history: KnowledgeRelease[];
+    return request<{ total: number; items: KnowledgeItem[]; decision_preview: boolean; policy: KnowledgePolicy | null; history: KnowledgeRelease[];
       warnings: ({ code: "simulation_only" } | { code: "knowledge_conflict"; key: string; sources: string[]; offsets: number[] })[] }>(
       `/api/v1/kbs/${kb}/knowledge-reviews?${query}`, { cache: "no-store" },
     );

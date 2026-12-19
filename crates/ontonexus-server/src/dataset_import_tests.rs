@@ -5958,22 +5958,68 @@ async fn knowledge_publish_two_sources_revoke_and_replay() -> anyhow::Result<()>
 // Manually transcribed SEC exhibits, not an extraction or legal reasoning test.
 #[tokio::test]
 async fn knowledge_contract_amendments_keep_separate_citations() -> anyhow::Result<()> {
-    let Some(ctx) = Ctx::new().await? else {
+    let Some(mut ctx) = Ctx::new().await? else {
         return Ok(());
     };
     let rows = [
         ("Blackbaud HQ amendment 8", "10.4", "2020-06-09", "https://www.sec.gov/Archives/edgar/data/1280058/000128005820000038/a2020q210-qexx104.htm"),
         ("Blackbaud HQ amendment 9", "10.5", "2020-06-23", "https://www.sec.gov/Archives/edgar/data/1280058/000128005820000038/a2020q210-qexx105.htm"),
     ];
-    let locator = "Phase 2 Exercise Deadline (Section 13.2)";
+    // CI uses the transcribed fixture. Acceptance additionally requires the
+    // private SEC visible-text corpus and binds the digests to each locator.
+    let archive = std::env::var_os("ONTONEXUS_TEST_EDGAR_DIR").map(std::path::PathBuf::from);
+    let mut locators = std::collections::BTreeMap::new();
+    let mut effective_dates = std::collections::BTreeMap::new();
+    for (idx, (_, exhibit, deadline, url)) in rows.iter().enumerate() {
+        let mut locator = "Phase 2 Exercise Deadline (Section 13.2)".to_string();
+        let mut effective = ["2020-05-26", "2020-06-08"][idx].to_owned();
+        if let Some(dir) = &archive {
+            use sha2::{Digest, Sha256};
+            let expected = [
+                "37abfaa277cdc2fee141ed2b75037e745e1bd955f74811160ce52f65542427a0",
+                "c0ec8ee4b73c2a1d842dbb2700b616a2b0580580a46f542534f9d3308b3b4f9d",
+            ][idx];
+            let filename = url.rsplit('/').next().unwrap();
+            let text = std::fs::read_to_string(dir.join(format!("{filename}.txt")))?;
+            let sha: String = Sha256::digest(text.as_bytes())
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect();
+            assert_eq!(sha, expected);
+            let lines = text.lines().collect::<Vec<_>>();
+            assert_eq!(lines.len(), [66, 70][idx]);
+            assert!(lines[0].starts_with(&format!("EX-{exhibit} ")) && lines[0].contains(filename));
+            let date = |s: &str| {
+                chrono::NaiveDate::parse_from_str(s.trim(), "%B %e, %Y")
+                    .unwrap()
+                    .to_string()
+            };
+            effective = date(
+                lines[8]
+                    .split_once("entered into as of ")
+                    .unwrap()
+                    .1
+                    .split_once(" (")
+                    .unwrap()
+                    .0,
+            );
+            let (label, extended) = lines[22].split_once('|').unwrap();
+            assert!(label.contains("Phase 2 Exercise Deadline") && label.contains("Section 13.2"));
+            assert_eq!(date(extended), *deadline);
+            locator.push_str(&format!(" | SEC visible text L8,L22 sha256={sha}"));
+            eprintln!("EDGAR {url} visible_sha256={sha} effective={effective} deadline={deadline}");
+        }
+        locators.insert(*exhibit, locator);
+        effective_dates.insert(*exhibit, effective);
+    }
     let bundle = json!({
         "classes":[{"key":"amendment","label":"Amendment"}],
         "attributes":[{"key":"exercise_deadline","label":"Exercise deadline","datatype":"date","domains":["amendment"]}],
         "entities":rows.iter().map(|(name,..)|json!({"name":name,"type_key":"amendment"})).collect::<Vec<_>>(),
-        "attribute_facts":rows.iter().map(|(name,exhibit,date,url)|json!({
+        "attribute_facts":rows.iter().copied().map(|(name,exhibit,date,url)|json!({
             "record_id":format!("0001280058-20-000038-{exhibit}"),"subject":name,"subject_type":"amendment",
             "attribute":"exercise_deadline","phrase":"Exercise deadline","value":date,
-            "evidence":{"source_url":url,"source_version":exhibit,"locator":locator}
+            "evidence":{"source_url":url,"source_version":exhibit,"locator":locators[exhibit]}
         })).collect::<Vec<_>>()
     });
     let id = ctx
@@ -6014,13 +6060,9 @@ async fn knowledge_contract_amendments_keep_separate_citations() -> anyhow::Resu
         assert_eq!(t["value"]["value"], date, "{t}");
         assert_eq!(
             t["source_evidence"],
-            json!([{"source_url":url,"source_version":exhibit,"locator":locator}])
+            json!([{"source_url":url,"source_version":exhibit,"locator":locators[exhibit]}])
         );
-        let effective = match exhibit {
-            "10.4" => "2020-05-26",
-            "10.5" => "2020-06-08",
-            _ => unreachable!(),
-        };
+        let effective = effective_dates[exhibit].clone();
         dates.insert(
             item["target_sha256"].as_str().unwrap().to_owned(),
             effective,
@@ -6129,6 +6171,28 @@ async fn knowledge_contract_amendments_keep_separate_citations() -> anyhow::Resu
             .await?
             .0,
         StatusCode::CONFLICT
+    );
+    let mut state = ctx.state.clone();
+    state.decision_preview = false;
+    let mut disabled = crate::api::router(state, &Default::default());
+    std::mem::swap(&mut disabled, &mut ctx.app);
+    assert_eq!(
+        knowledge_call(&ctx, &path, Some(query_day("2020-06-15")))
+            .await?
+            .0,
+        StatusCode::NOT_FOUND
+    );
+    std::mem::swap(&mut disabled, &mut ctx.app);
+    let persisted: Value =
+        sqlx::query_scalar("SELECT manifest FROM knowledge_snapshots WHERE kb_id=$1 AND id=$2")
+            .bind(ctx.kb)
+            .bind(sid)
+            .fetch_one(&ctx.pool)
+            .await?;
+    assert_eq!(persisted, frozen["manifest"]);
+    eprintln!(
+        "lease persisted policy={} items={}",
+        persisted["policy"]["decision"], persisted["items"]
     );
     let (code, old) = snapshot_action(&ctx, &ready, "replay").await?;
     assert_eq!(code, StatusCode::OK);
@@ -7543,5 +7607,232 @@ async fn knowledge_mixed_numeric_candidates() -> anyhow::Result<()> {
         snapshot_action(&ctx, &draft, "publish").await?.0,
         StatusCode::CONFLICT
     );
+    ctx.cleanup().await
+}
+
+// The two thresholds come from the demo rules. Combining them is a test of
+// the review queue, never an instruction to an individual.
+#[tokio::test]
+async fn knowledge_double_nutrient_review_and_rollback() -> anyhow::Result<()> {
+    let Some(mut ctx) = Ctx::new().await? else {
+        return Ok(());
+    };
+    let dir =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/kangyang/dataset");
+    let cases = [
+        ("番茄酱罐头", "2685579", 417, 356, true),
+        ("杂粮面包", "2758995", 400, 198, false),
+        ("西兰花", "747447", 36, 303, false),
+        ("梨", "746773", 7, 87, false),
+    ];
+    let mut files = Vec::new();
+    for name in ["ontology.json", "entities.json"] {
+        files.push((name.to_string(), std::fs::read(dir.join(name))?));
+    }
+    let mut keys = std::collections::BTreeMap::new();
+    let mut attrs = Vec::new();
+    for line in std::fs::read_to_string(dir.join("entity_attributes.jsonl"))?.split_inclusive('\n')
+    {
+        let r: Value = serde_json::from_str(line)?;
+        let Some((_, fdc, na, k, _)) = cases.iter().find(|c| r["subject"] == c.0) else {
+            continue;
+        };
+        let expected = match r["attribute_key"].as_str() {
+            Some("sodium_mg") => na,
+            Some("potassium_mg") => k,
+            _ => continue,
+        };
+        assert_eq!(r["review_status"], "pending");
+        assert_eq!(r["unit"], "mg/100g");
+        assert_eq!(r["value"].as_f64(), Some(*expected as f64));
+        assert_eq!(
+            r["source_url"],
+            format!("https://fdc.nal.usda.gov/food-details/{fdc}/nutrients")
+        );
+        assert!(keys
+            .insert(
+                r["knowledge_id"].as_str().unwrap().to_owned(),
+                r["attribute_id"].clone()
+            )
+            .is_none());
+        attrs.extend_from_slice(line.as_bytes());
+    }
+    assert_eq!(keys.len(), 8);
+    let mut atoms = Vec::new();
+    for line in std::fs::read_to_string(dir.join("knowledge_atoms.jsonl"))?.split_inclusive('\n') {
+        let r: Value = serde_json::from_str(line)?;
+        if keys.contains_key(r["knowledge_id"].as_str().unwrap()) {
+            atoms.extend_from_slice(line.as_bytes());
+        }
+    }
+    files.push(("entity_attributes.jsonl".into(), attrs));
+    files.push(("knowledge_atoms.jsonl".into(), atoms));
+    let mut rules: Value =
+        serde_json::from_slice(&std::fs::read(dir.join("business_rules.json"))?)?;
+    let conditions = ["high_sodium_advice", "high_potassium_advice"].map(|k| {
+        rules["rule_defs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["rule_key"] == k)
+            .unwrap()["conditions"][0]
+            .clone()
+    });
+    assert_eq!(conditions[0]["operand"], 400);
+    assert_eq!(conditions[1]["operand"], 300);
+    rules["rule_defs"] = json!([{"rule_key":"dual_review","name":"双条件复核演示","subject_type_key":"food","conditions":conditions,
+        "conclusion":{"kind":"attribute","attribute_key":"dietary_caution","value":"进入双条件复核队列"},"expected_matches":1,"review_status":"pending"}]);
+    files.push(("business_rules.json".into(), serde_json::to_vec(&rules)?));
+    let id = ctx.upload("NaK-01", Some("bundle"), files).await?;
+    let preview = ctx.preview(&id).await?;
+    assert_eq!(
+        preview["validation"]["valid"], true,
+        "{}",
+        preview["validation"]
+    );
+    ctx.commit(&id).await?;
+    check_fact_inputs(&ctx, id.parse()?, id.parse()?, 16).await?;
+    sqlx::query("UPDATE users SET is_admin=true WHERE id=$1")
+        .bind(ctx.user)
+        .execute(&ctx.pool)
+        .await?;
+    let c = json!({"import_id":id,"purpose":"engineering","scope":"NaK-01"});
+    let query = format!("reviews?import_id={id}&purpose=engineering&scope=NaK-01");
+    let (_, list) = knowledge_call(&ctx, &query, None).await?;
+    assert_eq!(list["total"], 17);
+    let mut required = vec![];
+    let mut units = json!({});
+    let mut rule = String::new();
+    for i in list["items"].as_array().unwrap() {
+        let t = &i["target"];
+        assert_eq!(i["state"], "pending");
+        if t["kind"] == "relation_fact" {
+            continue;
+        }
+        let sha = i["target_sha256"].as_str().unwrap();
+        if t["kind"] == "rule" {
+            rule = sha.into();
+            required.push(format!("rule:{}", t["rule"].as_str().unwrap()));
+        } else {
+            required.push(format!("attribute_fact:{}", t["fact"].as_str().unwrap()));
+            units[t["predicate"].as_str().unwrap()] = json!("mg/100g");
+            assert_eq!(
+                keys[t["source_evidence"][0]["knowledge_id"].as_str().unwrap()],
+                t["key"]
+            );
+        }
+        let (code,res)=knowledge_call(&ctx,"reviews",Some(json!({"context":c,"decision":"approved","target_sha256":sha,"reason":"isolated NaK-01 queue fixture only"}))).await?;
+        assert_eq!(code, StatusCode::OK, "{res}");
+    }
+    let mut previous = Value::Null;
+    let mut last: Option<(Value, Value)> = None;
+    for role in ["review", "prohibit", "review"] {
+        let (code,p)=knowledge_call(&ctx,"policies",Some(json!({"purpose":"engineering","scope":"NaK-01","required":required,"signoff":"isolated queue fixture","previous_id":previous,
+            "decision":{"schema":"numeric.v1","effects":{(rule.clone()):role},"units":units}}))).await?;
+        assert_eq!(code, StatusCode::OK, "{p}");
+        previous = p["id"].clone();
+        if let Some((ref old, ref trace)) = last {
+            assert_eq!(
+                snapshot_action(&ctx, old, "rule-trace").await?.0,
+                StatusCode::CONFLICT
+            );
+            let path = format!("snapshots/{}/rule-trace", old["id"].as_str().unwrap());
+            assert_eq!(knowledge_call(&ctx, &path, None).await?.1, *trace);
+        }
+        let (_, draft) = knowledge_call(&ctx, "snapshots", Some(json!({"context":c}))).await?;
+        let (code, ready) = snapshot_action(&ctx, &draft, "publish").await?;
+        assert_eq!(code, StatusCode::OK, "{draft} {ready}");
+        let (code, trace) = snapshot_action(&ctx, &ready, "rule-trace").await?;
+        assert_eq!(code, StatusCode::OK, "{trace}");
+        let saved: Value = sqlx::query_scalar(
+            "SELECT to_jsonb(t) FROM knowledge_rule_traces t WHERE kb_id=$1 AND id=$2",
+        )
+        .bind(ctx.kb)
+        .bind(trace["id"].as_str().unwrap().parse::<Uuid>()?)
+        .fetch_one(&ctx.pool)
+        .await?;
+        assert_eq!(saved, trace);
+        let rows = saved["result"]["items"].as_array().unwrap();
+        assert_eq!(rows.len(), 4);
+        assert_eq!(saved["result"]["allowed"], json!([]));
+        for (name, _, na, k, hit) in cases {
+            let row = rows.iter().find(|r| r["name"] == name).unwrap();
+            assert_eq!(
+                row["verdict"],
+                if hit && role == "prohibit" {
+                    "exclude"
+                } else {
+                    "needs_review"
+                }
+            );
+            let check = &row["checks"][0];
+            assert_eq!(check["status"], if hit { "hit" } else { "not_triggered" });
+            assert_eq!(
+                check["premises"].as_array().unwrap().len(),
+                if hit { 2 } else { 0 }
+            );
+            for (idx, val) in [na, k].iter().enumerate() {
+                let reading = &check["readings"][idx];
+                assert_eq!(reading["value"].as_f64(), Some(*val as f64));
+                assert_eq!(reading["unit"], "mg/100g");
+                assert_eq!(
+                    keys[reading["evidence"][0]["knowledge_id"].as_str().unwrap()],
+                    reading["record_key"]
+                );
+            }
+        }
+        eprintln!("NaK-01 import={id} role={role} saved={saved}");
+        last = Some((ready, trace));
+    }
+    let (ready, trace) = last.unwrap();
+    let mut state = ctx.state.clone();
+    state.decision_preview = false;
+    let normal = std::mem::replace(&mut ctx.app, crate::api::router(state, &Default::default()));
+    assert_eq!(
+        knowledge_call(&ctx, &query, None).await?.1["decision_preview"],
+        false
+    );
+    assert_eq!(
+        snapshot_action(&ctx, &ready, "rule-trace").await?.0,
+        StatusCode::NOT_FOUND
+    );
+    let path = format!("snapshots/{}/rule-trace", ready["id"].as_str().unwrap());
+    assert_eq!(knowledge_call(&ctx, &path, None).await?.1, trace);
+    let (code, report) = send_json(
+        &ctx.app,
+        Request::post(format!("/api/v1/kbs/{}/rules/run", ctx.kb))
+            .header(header::AUTHORIZATION, format!("Bearer {}", ctx.session))
+            .body(Body::empty())?,
+    )
+    .await?;
+    assert_eq!(code, StatusCode::OK, "{report}");
+    assert_eq!(report["hits"], 1, "{report}");
+    ctx.app = normal;
+    assert_eq!(snapshot_action(&ctx, &ready, "rule-trace").await?.1, trace);
+    eprintln!("NaK-01 rollback off=404 legacy={report} restored=identical");
+    // An account can be disabled after session authentication, before the store transaction.
+    sqlx::query("UPDATE users SET deactivated_at=now() WHERE id=$1")
+        .bind(ctx.user)
+        .execute(&ctx.pool)
+        .await?;
+    let sid = ready["id"].as_str().unwrap().parse()?;
+    assert!(matches!(
+        ontonexus_store::knowledge_snapshots::traces::historical(&ctx.pool, ctx.kb, ctx.user, sid)
+            .await,
+        Err(ontonexus_core::AppError::Forbidden)
+    ));
+    assert!(matches!(
+        ontonexus_store::knowledge_snapshots::traces::run(
+            &ctx.pool,
+            ctx.kb,
+            ctx.user,
+            sid,
+            ontonexus_store::knowledge_snapshots::Version {
+                snapshot_sha256: ready["snapshot_sha256"].as_str().unwrap().to_owned()
+            }
+        )
+        .await,
+        Err(ontonexus_core::AppError::Forbidden)
+    ));
     ctx.cleanup().await
 }

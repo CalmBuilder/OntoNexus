@@ -39,7 +39,9 @@ pub async fn list(
         purpose: p.purpose,
         scope: p.scope,
     };
-    Ok(Json(reviews::list(&s.pool, kb, u.id, c, p.offset).await?))
+    let mut page = reviews::list(&s.pool, kb, u.id, c, p.offset).await?;
+    page["decision_preview"] = Value::Bool(s.decision_preview);
+    Ok(Json(page))
 }
 pub async fn decide(
     State(s): State<AppState>,
@@ -168,6 +170,9 @@ pub async fn trace(
     Path((kb, id)): Path<(Uuid, Uuid)>,
     Json(v): Json<knowledge_snapshots::Version>,
 ) -> ApiResult<Json<Value>> {
+    if !s.decision_preview {
+        return Err(ontonexus_core::AppError::NotFound.into());
+    }
     require_kb(&s, &u, kb, Role::Admin).await?;
     Ok(Json(
         knowledge_snapshots::traces::run(&s.pool, kb, u.id, id, v).await?,
@@ -200,6 +205,9 @@ pub async fn as_of(
 ) -> ApiResult<Json<Value>> {
     use ontonexus_reason::decision::{Finding, Verdict};
     use serde_json::json;
+    if !s.decision_preview {
+        return Err(ontonexus_core::AppError::NotFound.into());
+    }
     require_kb(&s, &u, kb, Role::Admin).await?;
     let d = knowledge_snapshots::preview_revisions(
         &s.pool,

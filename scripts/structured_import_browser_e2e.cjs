@@ -922,6 +922,12 @@ async function main() {
       await panel.getByText("Check current validity").click();
       await panel.getByText("Check passed").waitFor();
     }
+    if (release && process.env.E2E_DECISION_OFF === "1") {
+      check(await panel.getByText("Check numeric rules").count() === 0, "disabled preview hides new evaluations");
+      await panel.getByText("View saved checks").click();
+      await panel.getByText("No checks saved for this version.").waitFor();
+      check(true, "saved checks remain accessible with preview disabled");
+    }
     await panel.getByPlaceholder("Review rationale").fill("Withdraw test approval");
     await panel.getByText("Revoke approval").click();
     await panel.getByText(/Revoked/).first().waitFor();

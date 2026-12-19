@@ -74,11 +74,13 @@ pub(crate) async fn begin(
 
 pub(crate) async fn check_admin(conn: &mut PgConnection, kb: Uuid, actor: Uuid) -> AppResult<()> {
     // Recheck session privileges inside the transaction, holding the grant until commit.
-    let admin: bool = sqlx::query_scalar("SELECT is_admin FROM users WHERE id=$1 FOR SHARE")
-        .bind(actor)
-        .fetch_optional(&mut *conn)
-        .await?
-        .ok_or(AppError::Forbidden)?;
+    let admin: bool = sqlx::query_scalar(
+        "SELECT is_admin FROM users WHERE id=$1 AND deactivated_at IS NULL FOR SHARE",
+    )
+    .bind(actor)
+    .fetch_optional(&mut *conn)
+    .await?
+    .ok_or(AppError::Forbidden)?;
     if !admin
         && sqlx::query(
             "SELECT 1 FROM kb_members WHERE kb_id=$1 AND user_id=$2 AND role='admin' FOR SHARE",
