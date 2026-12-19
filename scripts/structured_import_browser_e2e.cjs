@@ -734,6 +734,68 @@ async function main() {
     check(true, "simulation is clearly marked");
   });
 
+  if (process.env.E2E_KNOWLEDGE_RELEASE === "1") await scenario("knowledge_rule_trace", async () => {
+    const kb = await newWorkspaceKb("rule-trace");
+    const file = path.join(tmp, "bundle.json");
+    await gotoImport(page, kb);
+    fs.writeFileSync(file, JSON.stringify({
+      classes: [{ key: "product", label: "Product" }],
+      attributes: [
+        { key: "weight", label: "Weight", datatype: "number", unit: "kg", domains: ["product"] },
+        { key: "tag", label: "Tag", datatype: "text", domains: ["product"] },
+      ],
+      entities: [{ name: "Test product", type_key: "product" }],
+      attribute_facts: [{ record_id: "W120", subject: "Test product", subject_type: "product",
+        attribute: "weight", value: 120, phrase: "Weight", evidence: { locator: "sheet 1" } }],
+      business_rules: [{ rule_key: "R1", name: "Weight check", subject_type: "product",
+        conditions: [{ group: 0, predicate: "weight", op: "gte", operand: 120 }],
+        conclusion: { kind: "attribute", predicate: "tag", value: "check" } }],
+    }));
+    const up = await uploadUi(page, kb, [file], "Rule fixture");
+    await clickPreview(page, kb, up.id);
+    await clickCommit(page, kb, up.id);
+    const context = { import_id: up.id, purpose: "qa", scope: "fixture" };
+    const base = `/kbs/${kb}/knowledge-`;
+    const list = await api("GET", base + "reviews?" + new URLSearchParams(context));
+    const required = [];
+    let ruleReview;
+    for (const { target, target_sha256 } of list.items) {
+      const approval = await api("POST", base + "reviews", {
+        context, target_sha256, decision: "approved", reason: "isolated browser test",
+      });
+      required.push(target.kind + ":" + (target.fact || target.rule));
+      if (target.rule) ruleReview = approval.id;
+    }
+    await api("POST", base + "policies", { purpose: "qa", scope: "fixture", required, signoff: "fixture" });
+    const draft = await api("POST", base + "snapshots", { context });
+    await api("POST", base + "snapshots/" + draft.id + "/publish", { snapshot_sha256: draft.snapshot_sha256 });
+    await page.goto(`${BASE}/kb/${kb}/review`);
+    await page.getByText("Review knowledge by purpose", { exact: true }).click();
+    const panel = page.locator("details").filter({ hasText: "Review knowledge by purpose" }).first();
+    await panel.getByRole("combobox").first().click();
+    await page.getByRole("option").first().click();
+    await panel.getByPlaceholder("Purpose", { exact: true }).fill("qa");
+    await panel.getByPlaceholder("Scope", { exact: true }).fill("fixture");
+    await panel.getByText("Load items").click();
+    await panel.getByText("View saved checks").click();
+    await panel.getByText("No checks saved for this version.").waitFor();
+    await panel.getByText("Check numeric rules").click();
+    const match = panel.getByText(/Weight check · Matched/);
+    await match.click();
+    await panel.getByText("sheet 1", { exact: true }).waitFor();
+    await panel.getByText("Source and version", { exact: true }).last().click();
+    const fact = list.items.find(i => i.target.fact);
+    check(await panel.locator("pre").filter({ hasText: fact.target_sha256 }).isVisible(), "matched evidence linked");
+    await api("POST", base + "reviews/" + ruleReview + "/revoke", { reason: "withdrawal test" });
+    await panel.getByText("Check numeric rules").click();
+    await panel.getByText("Version changed or expired").waitFor();
+    check(await match.count() === 0, "stale rerun hides previous result");
+    await panel.getByText("View saved checks").click();
+    await match.waitFor();
+    await panel.getByText(/This evidence describes the past/).waitFor();
+    check(true, "saved rule evidence survives withdrawal");
+  });
+
   await scenario("knowledge_review_draft", async () => {
     const kb = await newWorkspaceKb("knowledge-review");
     await gotoImport(page, kb);

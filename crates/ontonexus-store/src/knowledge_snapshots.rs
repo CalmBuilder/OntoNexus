@@ -1,4 +1,5 @@
 //! A draft and its release are distinct immutable records. A replay never authorizes use.
+pub mod traces;
 use crate::knowledge_checks::{simulated, Checks};
 use crate::knowledge_reviews::{begin, conflict, field, items, Context, Item};
 use chrono::{DateTime, NaiveDate, Utc};
@@ -174,7 +175,22 @@ async fn current(conn: &mut PgConnection, kb: Uuid, c: &Context) -> AppResult<Va
     let candidates = items(conn, kb, c).await?;
     let rules = policy(conn, kb, c).await?;
     let checks = Checks::load(conn, kb, &candidates).await?;
-    assemble(kb, c, &candidates, &rules, at, Some(&checks))
+    let mut m = assemble(kb, c, &candidates, &rules, at, Some(&checks))?;
+    // Rule applicability is part of this snapshot, not a live lookup at replay.
+    let ids: BTreeSet<Uuid> = candidates
+        .iter()
+        .filter(|i| i.target["kind"] == "attribute_fact" && i.state == "approved")
+        .filter_map(|i| i.target["subject"].as_str()?.parse().ok())
+        .collect();
+    let types: Vec<(Uuid, Option<Uuid>)> = sqlx::query_as(
+        "SELECT id,type_id FROM entities WHERE kb_id=$1 AND id=ANY($2) AND merged_into IS NULL",
+    )
+    .bind(kb)
+    .bind(ids.into_iter().collect::<Vec<_>>())
+    .fetch_all(conn)
+    .await?;
+    m["rule_subject_types"] = json!(types.into_iter().collect::<BTreeMap<_, _>>());
+    Ok(m)
 }
 
 async fn save(
@@ -370,7 +386,15 @@ async fn checked(
         .execute(&mut *conn)
         .await
         .map_err(write_error)?;
-    let live = current(conn, kb, &c).await?;
+    let mut live = current(conn, kb, &c).await?;
+    if m.get("rule_subject_types").is_some() {
+        if live["rule_subject_types"] != m["rule_subject_types"] {
+            return Err(conflict());
+        }
+    } else if expected == "knowledge.ready.v1" {
+        // Legacy releases remain readable, but cannot supply a frozen rule scope.
+        live["rule_subject_types"] = Value::Null;
+    }
     for key in ["policy", "items", "support", "excluded", "warnings"] {
         if live[key] != m[key] {
             return Err(conflict());
@@ -449,7 +473,14 @@ async fn with_ready<T>(
     evaluate: impl FnOnce(&Value) -> AppResult<T>,
 ) -> AppResult<T> {
     let mut tx = begin(pool, kb, actor).await?;
-    let live = checked(&mut tx, kb, id, v, "knowledge.ready.v1").await?;
+    let live = lock_ready(&mut tx, kb, id, v).await?;
+    let result = evaluate(&live)?;
+    tx.commit().await?;
+    Ok(result)
+}
+
+async fn lock_ready(tx: &mut PgConnection, kb: Uuid, id: Uuid, v: Version) -> AppResult<Value> {
+    let live = checked(tx, kb, id, v, "knowledge.ready.v1").await?;
     // Publishing advances this row via trigger. Validation has no write, so
     // lock it explicitly to detect concurrent revocations under repeatable read.
     sqlx::query("SELECT revision FROM knowledge_fences WHERE kb_id=$1 FOR SHARE")
@@ -458,10 +489,8 @@ async fn with_ready<T>(
         .await
         .map_err(write_error)?
         .ok_or_else(conflict)?;
-    check_clocks(&mut tx, kb, id).await?;
-    let result = evaluate(&live)?;
-    tx.commit().await?;
-    Ok(result)
+    check_clocks(tx, kb, id).await?;
+    Ok(live)
 }
 
 /// Trusted, server-side mapping for a single replacement chain. Never accept

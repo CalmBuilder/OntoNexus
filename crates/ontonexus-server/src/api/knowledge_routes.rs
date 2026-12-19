@@ -161,3 +161,26 @@ pub async fn documents(
         ontonexus_store::knowledge_documents::list(&s.pool, kb, u.id, p.offset).await?,
     ))
 }
+
+pub async fn trace(
+    State(s): State<AppState>,
+    AuthUser(u): AuthUser,
+    Path((kb, id)): Path<(Uuid, Uuid)>,
+    Json(v): Json<knowledge_snapshots::Version>,
+) -> ApiResult<Json<Value>> {
+    require_kb(&s, &u, kb, Role::Admin).await?;
+    Ok(Json(
+        knowledge_snapshots::traces::run(&s.pool, kb, u.id, id, v).await?,
+    ))
+}
+
+pub async fn trace_history(
+    State(s): State<AppState>,
+    AuthUser(u): AuthUser,
+    Path((kb, id)): Path<(Uuid, Uuid)>,
+) -> ApiResult<Json<Value>> {
+    require_kb(&s, &u, kb, Role::Admin).await?;
+    Ok(Json(
+        knowledge_snapshots::traces::historical(&s.pool, kb, u.id, id).await?,
+    ))
+}

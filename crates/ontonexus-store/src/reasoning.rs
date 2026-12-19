@@ -1795,7 +1795,7 @@ async fn attribute_rules(conn: &mut PgConnection, kb_id: Uuid) -> AppResult<Load
 }
 
 /// 操作数按 op 解析。形状不对返回 None，调用方整条规则跳过。
-fn parse_operand(
+pub(crate) fn parse_operand(
     op: ontonexus_reason::rules::Op,
     raw: Option<&serde_json::Value>,
 ) -> Option<ontonexus_reason::rules::Operand> {

@@ -1868,6 +1868,22 @@ export interface DatasetImportDetail {
 }
 
 export type KnowledgeContext = { import_id?: string; document_ids?: string[]; additional_import_ids?: string[]; purpose: string; scope: string };
+export type KnowledgeTrace = {
+  id: string; recorded_at: string; result_sha256: string;
+  result: {
+    engine: string; snapshot_id: string; snapshot_sha256: string;
+    skipped: { rule: string; reason: "unapproved" | "unsupported" }[];
+    items: {
+      subject: string; name: string; verdict: "needs_review" | "needs_data";
+      checks: {
+        rule: string; name: string; version: string; sources: string[]; premises: string[];
+        status: "hit" | "not_triggered" | "missing" | "truncated";
+        record_key?: string; evidence?: { knowledge_id?: string; locator?: string; source_version?: string }[];
+        condition: { op: string; operand: number | number[] }; field?: string; value?: number; unit?: string;
+      }[];
+    }[];
+  };
+};
 export type KnowledgeRelease = { id: string; snapshot_sha256: string; recorded_at: string };
 export type KnowledgePolicy = { id: string; required: string[]; signoff: string };
 export type KnowledgeDraft = {
@@ -3190,6 +3206,11 @@ export const api = {
       excluded: Record<string, string> }>(
       `/api/v1/kbs/${kb}/knowledge-snapshots/${id}/replay`, { cache: "no-store" },
     ),
+  ruleTrace: (kb: string, release: KnowledgeRelease, history: boolean) =>
+    request<KnowledgeTrace | null>(`/api/v1/kbs/${kb}/knowledge-snapshots/${release.id}/rule-trace`,
+      history ? { cache: "no-store" } : {
+        method: "POST", body: JSON.stringify({ snapshot_sha256: release.snapshot_sha256 }),
+      }),
   validateKnowledge: (kb: string, release: KnowledgeRelease) =>
     request<{ valid: boolean }>(`/api/v1/kbs/${kb}/knowledge-snapshots/${release.id}/validate`, {
       method: "POST", body: JSON.stringify({ snapshot_sha256: release.snapshot_sha256 }),

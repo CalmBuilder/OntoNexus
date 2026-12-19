@@ -7166,3 +7166,180 @@ async fn knowledge_simulation_conflict_ruling_and_withdrawal() -> anyhow::Result
     );
     ctx.cleanup().await
 }
+
+#[tokio::test]
+async fn knowledge_sodium_trace_uses_only_released_inputs() -> anyhow::Result<()> {
+    let Some(ctx) = Ctx::new().await? else {
+        return Ok(());
+    };
+    let dir =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/kangyang/dataset");
+    let cases = [
+        (
+            "奶油奶酪",
+            "ATTR-FOOD-00151",
+            "KY-DIET-000834",
+            368,
+            "not_triggered",
+        ),
+        ("杂粮面包", "ATTR-FOOD-00249", "KY-DIET-001462", 400, "hit"),
+        ("全麦面包", "ATTR-FOOD-00039", "KY-DIET-001461", 408, "hit"),
+    ];
+    let mut files = Vec::new();
+    for name in ["ontology.json", "entities.json"] {
+        files.push((name.to_owned(), std::fs::read(dir.join(name))?));
+    }
+    for (file, key) in [
+        ("knowledge_atoms.jsonl", "knowledge_id"),
+        ("entity_attributes.jsonl", "attribute_id"),
+    ] {
+        let mut subset = Vec::new();
+        for line in std::fs::read_to_string(dir.join(file))?.split_inclusive('\n') {
+            let row: Value = serde_json::from_str(line)?;
+            if cases
+                .iter()
+                .any(|(_, a, k, ..)| row[key] == *a || row[key] == *k)
+            {
+                assert_eq!(row["review_status"], "pending");
+                subset.extend_from_slice(line.as_bytes());
+            }
+        }
+        files.push((file.into(), subset));
+    }
+    let mut rules: Value =
+        serde_json::from_slice(&std::fs::read(dir.join("business_rules.json"))?)?;
+    let defs = rules["rule_defs"].as_array_mut().unwrap();
+    defs.retain(|r| r["rule_key"] == "high_sodium_advice");
+    assert_eq!(defs[0]["review_status"], "pending");
+    defs[0]["expected_matches"] = json!(2);
+    files.push(("business_rules.json".into(), serde_json::to_vec(&rules)?));
+    let id = ctx.upload("Na-01", Some("bundle"), files).await?;
+    let preview = ctx.preview(&id).await?;
+    assert_eq!(
+        preview["validation"]["valid"], true,
+        "{}",
+        preview["validation"]
+    );
+    ctx.commit(&id).await?;
+    sqlx::query("UPDATE users SET is_admin=true WHERE id=$1")
+        .bind(ctx.user)
+        .execute(&ctx.pool)
+        .await?;
+    let c = json!({"import_id":id,"purpose":"engineering","scope":"Na-01"});
+    let (_, list) = knowledge_call(
+        &ctx,
+        &format!("reviews?import_id={id}&purpose=engineering&scope=Na-01"),
+        None,
+    )
+    .await?;
+    assert_eq!(list["total"], 7, "{list}");
+    let mut required = vec![];
+    let mut rule_review = Value::Null;
+    let mut versions = std::collections::HashMap::new();
+    for i in list["items"].as_array().unwrap() {
+        let t = &i["target"];
+        if t["kind"] == "relation_fact" {
+            continue;
+        }
+        let (code,approval)=knowledge_call(&ctx,"reviews",Some(json!({"context":c,"decision":"approved","target_sha256":i["target_sha256"],"reason":"isolated engineering fixture only"}))).await?;
+        assert_eq!(code, StatusCode::OK, "{approval}");
+        if t["kind"] == "rule" {
+            rule_review = approval["id"].clone();
+            required.push(format!("rule:{}", t["rule"].as_str().unwrap()));
+        } else {
+            required.push(format!("attribute_fact:{}", t["fact"].as_str().unwrap()));
+            versions.insert(t["key"].as_str().unwrap(), i["target_sha256"].clone());
+        }
+    }
+    let (code,p)=knowledge_call(&ctx,"policies",Some(json!({"purpose":"engineering","scope":"Na-01","required":required,"signoff":"isolated engineering fixture only"}))).await?;
+    assert_eq!(code, StatusCode::OK, "{p}");
+    let (_, draft) = knowledge_call(&ctx, "snapshots", Some(json!({"context":c}))).await?;
+    assert_eq!(
+        snapshot_action(&ctx, &draft, "rule-trace").await?.0,
+        StatusCode::CONFLICT
+    );
+    let (code, ready) = snapshot_action(&ctx, &draft, "publish").await?;
+    assert_eq!(code, StatusCode::OK, "{draft} {ready}");
+    let path = format!("snapshots/{}/rule-trace", ready["id"].as_str().unwrap());
+    assert!(knowledge_call(&ctx, &path, None).await?.1.is_null());
+    assert_eq!(
+        knowledge_call(&ctx, &path, Some(json!({"snapshot_sha256":"wrong"})))
+            .await?
+            .0,
+        StatusCode::CONFLICT
+    );
+    let subject: Uuid = list["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|i| i["target"]["kind"] == "attribute_fact")
+        .unwrap()["target"]["subject"]
+        .as_str()
+        .unwrap()
+        .parse()?;
+    let ty: Uuid = sqlx::query_scalar("SELECT type_id FROM entities WHERE id=$1")
+        .bind(subject)
+        .fetch_one(&ctx.pool)
+        .await?;
+    sqlx::query("UPDATE entities SET type_id=(SELECT id FROM entity_types WHERE kb_id=$1 AND id<>$2 LIMIT 1) WHERE id=$3")
+        .bind(ctx.kb).bind(ty).bind(subject).execute(&ctx.pool).await?;
+    assert_eq!(
+        snapshot_action(&ctx, &ready, "rule-trace").await?.0,
+        StatusCode::CONFLICT
+    );
+    assert!(knowledge_call(&ctx, &path, None).await?.1.is_null());
+    sqlx::query("UPDATE entities SET type_id=$1 WHERE id=$2")
+        .bind(ty)
+        .bind(subject)
+        .execute(&ctx.pool)
+        .await?;
+    let (code, trace) = snapshot_action(&ctx, &ready, "rule-trace").await?;
+    assert_eq!(code, StatusCode::OK, "{trace}");
+    eprintln!("Na-01 import={id} trace={trace}");
+    let result = &trace["result"];
+    assert_eq!(result["allowed"], json!([]));
+    assert_eq!(result["skipped"], json!([]));
+    let rows = result["items"].as_array().unwrap();
+    assert_eq!(rows.len(), 3);
+    for (name, key, atom, value, status) in cases {
+        let row = rows.iter().find(|r| r["name"] == name).unwrap();
+        assert_eq!(row["verdict"], "needs_review");
+        let check = &row["checks"][0];
+        assert_eq!(check["status"], status);
+        assert_eq!(check["value"].as_f64(), Some(value as f64));
+        assert_eq!(check["unit"], "mg/100g");
+        assert_eq!(check["sources"], json!([versions[key]]));
+        assert_eq!(check["record_key"], key);
+        assert_eq!(check["evidence"][0]["knowledge_id"], atom);
+        assert_eq!(
+            check["premises"],
+            if status == "hit" {
+                json!([check["fact"]])
+            } else {
+                json!([])
+            }
+        );
+    }
+    assert_eq!(snapshot_action(&ctx, &ready, "rule-trace").await?.1, trace);
+    assert_eq!(
+        ctx.count("SELECT count(*) FROM knowledge_rule_traces WHERE kb_id=$1")
+            .await?,
+        1
+    );
+    assert_eq!(
+        knowledge_call(
+            &ctx,
+            &format!("reviews/{}/revoke", rule_review.as_str().unwrap()),
+            Some(json!({"reason":"fixture withdrawal"}))
+        )
+        .await?
+        .0,
+        StatusCode::OK
+    );
+    assert_eq!(
+        snapshot_action(&ctx, &ready, "rule-trace").await?.0,
+        StatusCode::CONFLICT
+    );
+    assert_eq!(knowledge_call(&ctx, &path, None).await?.1, trace);
+    ctx.cleanup().await
+}

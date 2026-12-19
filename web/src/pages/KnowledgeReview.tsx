@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { api, ApiError, type KnowledgeContext, type KnowledgeItem, type KnowledgeRelease } from "../api";
+import { api, ApiError, type KnowledgeContext, type KnowledgeItem, type KnowledgeRelease, type KnowledgeTrace } from "../api";
 import { S } from "../i18n";
 import { Button, Input, Pager, SearchSelect } from "../ui";
 
@@ -246,6 +246,7 @@ function History({ kb, releases }: { kb: string; releases: KnowledgeRelease[] })
         <Button disabled={busy} onClick={() => { check.reset(); replay.mutate(); }}>{word.replay}</Button>
         <Button disabled={busy} onClick={() => check.mutate()}>{word.validate}</Button>
       </div>
+      <RuleChecks key={id} kb={kb} release={current} />
       {replay.error && <p role="alert" className="text-danger">{replay.error.message}</p>}
       {check.error && <p role="alert" className="text-danger">
         {check.error instanceof ApiError && check.error.status === 409 ? word.stale : check.error.message}
@@ -285,5 +286,68 @@ function FrozenItems({ kb, id }: { kb: string; id: string }) {
         <Pager total={items.length} page={page} pageSize={20} onPage={setPage} />
       </>}
     </details>
+  );
+}
+
+function RuleChecks({ kb, release }: { kb: string; release: KnowledgeRelease }) {
+  const trace = useMutation({
+    mutationFn: (history: boolean) => api.ruleTrace(kb, release, history),
+    gcTime: 0, retry: false,
+  });
+  return (
+    <section className="space-y-2">
+      <div className="flex flex-wrap gap-2">
+        <Button disabled={trace.isPending} onClick={() => trace.mutate(false)}>{word.runRules}</Button>
+        <Button disabled={trace.isPending} onClick={() => trace.mutate(true)}>{word.savedRules}</Button>
+      </div>
+      {trace.error && <p role="alert" className="text-danger">
+        {trace.error instanceof ApiError && trace.error.status === 409 ? word.stale : trace.error.message}
+      </p>}
+      {trace.data === null && <p role="status">{word.noChecks}</p>}
+      {trace.data && trace.variables && <p>{word.historicalOnly}</p>}
+      {trace.data && <TraceDetails key={trace.data.id} trace={trace.data} />}
+    </section>
+  );
+}
+
+function TraceDetails({ trace }: { trace: KnowledgeTrace }) {
+  const [page, setPage] = useState(0);
+  const { items, skipped } = trace.result;
+  const operators: Record<string, string> = { gte: "≥", gt: ">", lt: "<", lte: "≤", between: "∈" };
+  return (
+    <div className="space-y-2 text-body">
+      <p role="status">{word.previewNote}</p>
+      <p className="break-all text-fine">{new Date(trace.recorded_at).toLocaleString()} · {trace.result.engine} · {trace.id}</p>
+      {items.length === 0 && <p>{word.noRows}</p>}
+      {items.slice(page * 10, page * 10 + 10).map(row => (
+        <div key={row.subject} className="space-y-1">
+          <p className="font-medium">{row.name} · {word.ruleStatus[row.verdict]}</p>
+          {row.checks.map(check => (
+            <details key={check.rule}>
+              <summary className="cursor-pointer break-all">
+                {check.name} · {word.ruleStatus[check.status]} · {check.field} {check.value} {check.unit}
+                {" · "}{operators[check.condition.op] ?? check.condition.op} {JSON.stringify(check.condition.operand)}
+              </summary>
+              <p className="text-fine break-all">{check.record_key} · {check.version}</p>
+              {check.evidence?.map((ev, n) => (
+                <p className="text-fine break-all" key={n}>
+                  {[ev.knowledge_id, ev.locator, ev.source_version].filter(v => typeof v === "string").join(" · ")}
+                </p>
+              ))}
+              <details>
+                <summary className="cursor-pointer">{word.detail}</summary>
+                <pre className="text-fine whitespace-pre-wrap break-all">{JSON.stringify(check, null, 2)}</pre>
+              </details>
+            </details>
+          ))}
+        </div>
+      ))}
+      <Pager total={items.length} page={page} pageSize={10} onPage={setPage} />
+      {skipped.map(r => <p key={r.rule} className="break-all">{word.ruleStatus[r.reason]} · {r.rule}</p>)}
+      <details>
+        <summary className="cursor-pointer">{word.traceDetails}</summary>
+        <p className="text-fine break-all">{trace.result.snapshot_id} · {trace.result.snapshot_sha256} · {trace.result_sha256}</p>
+      </details>
+    </div>
   );
 }
