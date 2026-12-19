@@ -316,6 +316,7 @@ fn compute_inner(m: &Value, profile: Option<&ProfileInputs<'_>>) -> AppResult<Va
         .filter_map(Value::as_str)
         .collect();
     let mut inputs = BTreeMap::new();
+    let mut mappings = BTreeSet::new();
     let mut rules = Vec::new();
     let mut skipped = Vec::new();
     for item in m["items"].as_array().ok_or_else(conflict)? {
@@ -347,6 +348,16 @@ fn compute_inner(m: &Value, profile: Option<&ProfileInputs<'_>>) -> AppResult<Va
             rules.push((rule, t, sha));
         } else {
             let key = (uid(&t["subject"])?, uid(&t["predicate"])?);
+            if let Some(sources) = t["source_evidence"].as_array() {
+                for source in sources {
+                    if let (Some(id), Some(version)) = (
+                        source["knowledge_id"].as_str(),
+                        source["source_version"].as_str(),
+                    ) {
+                        mappings.insert((key.1, id, version));
+                    }
+                }
+            }
             let entry = inputs.entry(key).or_insert_with(|| (t, Vec::new()));
             if entry.0["fact"] != t["fact"] {
                 return Err(conflict());
@@ -355,6 +366,24 @@ fn compute_inner(m: &Value, profile: Option<&ProfileInputs<'_>>) -> AppResult<Va
         }
     }
     if configured {
+        // Two rules can share a fact, never each other's approval for its source.
+        for (rule, target, _) in &rules {
+            if let Some(raw) = target["definition"]["conclude_value"]
+                .as_str()
+                .and_then(|v| v.strip_prefix(crate::virtual_profiles::package::PREFIX))
+            {
+                let meta: Value = serde_json::from_str(raw).map_err(|_| conflict())?;
+                let id = meta["rule"]["id"].as_str().ok_or_else(conflict)?;
+                let version = meta["version"].as_str().ok_or_else(conflict)?;
+                if rule
+                    .conditions
+                    .iter()
+                    .any(|c| !mappings.contains(&(c.predicate, id, version)))
+                {
+                    return Err(conflict());
+                }
+            }
+        }
         let predicates: BTreeSet<_> = rules
             .iter()
             .flat_map(|(r, _, _)| r.conditions.iter().map(|c| c.predicate))

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { api } from "../api";
 import { S } from "../i18n";
-import { Button, Dropdown, Input, localDateTime } from "../ui";
+import { Button, Checkbox, Input, localDateTime } from "../ui";
 import { Field } from "../ui/field";
 
 const w = S.virtual;
@@ -23,7 +23,7 @@ type Mapping = {
   unit: string;
   target_unit: string;
 };
-type Prepared = { meta: ReviewMeta; fields: Mapping[]; bundle: object };
+type Prepared = { meta: ReviewMeta; additional_meta?: ReviewMeta[]; fields: Mapping[]; bundle: object };
 
 // The approval screen also accepts manually uploaded bundles.
 export function ReviewDefinition({ value }: { value: unknown }) {
@@ -56,7 +56,7 @@ export function ReviewSource({ meta }: { meta: ReviewMeta }) {
 export function ReviewPackage({ kb, apply }: { kb: string; apply: (fields: Mapping[]) => void }) {
   const client = useQueryClient();
   const [pack, setPack] = useState<{ rules: { id: string }[] }>();
-  const [id, select] = useState("");
+  const [ids, select] = useState<string[]>([]);
   const [from, start] = useState("");
   const [until, end] = useState("");
   const [ready, prepare] = useState<Prepared>();
@@ -83,21 +83,29 @@ export function ReviewPackage({ kb, apply }: { kb: string; apply: (fields: Mappi
           const file = e.target.files?.[0];
           prepare(undefined);
           setPack(undefined);
-          select("");
+          select([]);
           if (!file) return;
           void run(async () => {
             if (file.size > 512 * 1024) throw new Error(w.invalidPackage);
             const value = JSON.parse(await file.text());
             if (!Array.isArray(value?.rules) || !value.rules.length ||
+                new Set(value.rules.map((r: { id?: string }) => r?.id)).size !== value.rules.length ||
                 !value.rules.every((r: { id?: string }) => typeof r?.id === "string"))
               throw new Error(w.invalidPackage);
             setPack(value);
-            select(value.rules[0].id);
+            select([value.rules[0].id]);
           });
         }} />
         {pack && <>
-          <Dropdown options={pack.rules.map(({ id }) => ({ value: id, label: id }))}
-            value={id} disabled={busy} onChange={(v) => { select(v); prepare(undefined); }} />
+          <div className="grid max-h-48 gap-2 overflow-auto sm:grid-cols-2">
+            {pack.rules.map(({ id }) => (
+              <Checkbox key={id} label={id} checked={ids.includes(id)} disabled={busy}
+                onChange={yes => {
+                  select(yes ? [...ids, id] : ids.filter(key => key !== id));
+                  prepare(undefined);
+                }} />
+            ))}
+          </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={w.packageFrom}>
               <Input type="datetime-local" disabled={busy} value={from} onChange={e => { start(e.target.value); prepare(undefined); }} />
@@ -106,10 +114,10 @@ export function ReviewPackage({ kb, apply }: { kb: string; apply: (fields: Mappi
               <Input type="datetime-local" disabled={busy} value={until} onChange={e => { end(e.target.value); prepare(undefined); }} />
             </Field>
           </div>
-          <Button size="sm" disabled={busy || !id || !from || !until || from >= until}
+          <Button size="sm" disabled={busy || !ids.length || !from || !until || from >= until}
             onClick={() => run(async () => {
               prepare(await api.virtualCommand<Prepared>(kb, "", {
-                command: "prepare_review", pack, rule_id: id,
+                command: "prepare_review", pack, rule_id: ids[0], additional_rule_ids: ids.slice(1),
                 from: new Date(from).toISOString(), until: new Date(until).toISOString(),
               }));
             })}>{w.packagePreview}</Button>
@@ -117,10 +125,11 @@ export function ReviewPackage({ kb, apply }: { kb: string; apply: (fields: Mappi
       </>}
       {ready && <>
         <ReviewSource meta={ready.meta} />
+        {ready.additional_meta?.map(meta => <ReviewSource key={meta.rule.id} meta={meta} />)}
         <p className="text-small text-ink-2">{w.reviewFields}</p>
         {!draft && <Button size="sm" disabled={busy} onClick={() => run(async () => {
           const form = new FormData();
-          form.append("name", ready.meta.rule.id + " · " + ready.meta.version);
+          form.append("name", ids.join(" + ") + " · " + ready.meta.version);
           form.append("mode", "mapped");
           form.append("files", new Blob([JSON.stringify(ready.bundle)], { type: "application/json" }), "bundle.json");
           const res = await api.createDatasetImport(kb, form);

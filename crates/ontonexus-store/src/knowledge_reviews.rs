@@ -175,8 +175,23 @@ pub(crate) async fn items(conn: &mut PgConnection, kb: Uuid, c: &Context) -> App
              r.enabled AND v.id IS NOT NULL
          FROM attribute_rules r LEFT JOIN attribute_rule_versions v
            ON v.kb_id=r.kb_id AND v.rule_id=r.id AND v.superseded_at IS NULL
-         WHERE r.kb_id=$1",holds=crate::world_axis::facts_hold_at("a",3)))
-        .bind(kb).bind(&batches).bind(now).fetch_all(&mut *conn).await?;
+         WHERE r.kb_id=$1 AND (
+            NOT $4 OR COALESCE(v.definition->>'conclude_value','') NOT LIKE 'review-only.v1:%'
+            OR NOT EXISTS (SELECT 1 FROM dataset_import_record_map rm
+                WHERE rm.kb_id=r.kb_id AND rm.record_type='rule' AND rm.target_id=r.id)
+            OR EXISTS (SELECT 1 FROM dataset_import_record_map rm
+                WHERE rm.kb_id=r.kb_id AND rm.record_type='rule' AND rm.target_id=r.id
+                  AND (rm.import_id=ANY($2) OR EXISTS (
+                      SELECT 1 FROM dataset_import_fact_inputs i
+                      JOIN statement_qualifiers q ON q.fact_id=i.statement_id
+                        AND q.role='evidence.knowledge_id' AND q.value=to_jsonb(rm.record_key)
+                      WHERE i.kb_id=$1 AND i.import_id=ANY($2)
+                        AND i.origin_import_id=rm.import_id)))
+         )",holds=crate::world_axis::facts_hold_at("a",3)))
+        .bind(kb).bind(&batches).bind(now)
+        // Only imported review-only rules follow virtual batch selection. Keep
+        // ordinary and untracked guards. Reuploads reuse original evidence.
+        .bind(c.scope.starts_with("virtual:") && !batches.is_empty()).fetch_all(&mut *conn).await?;
     // Check each batch before collapsing reuploads. Never let a second
     // batch compensate for a missing row in the first.
     for (batch, _, _) in &rows {

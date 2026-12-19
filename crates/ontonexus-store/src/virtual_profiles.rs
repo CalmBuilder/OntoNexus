@@ -36,6 +36,8 @@ pub enum Command {
     PrepareReview {
         pack: Value,
         rule_id: String,
+        #[serde(default)]
+        additional_rule_ids: Vec<String>,
         from: DateTime<Utc>,
         until: DateTime<Utc>,
     },
@@ -231,11 +233,12 @@ pub async fn apply(pool: &PgPool, kb: Uuid, actor: Uuid, cmd: Command) -> AppRes
         PrepareReview {
             pack,
             rule_id,
+            additional_rule_ids,
             from,
             until,
         } => {
             crate::knowledge_reviews::check_admin(&mut tx, kb, actor).await?;
-            package::prepare(pack, &rule_id, from, until)?
+            package::prepare_group(pack, &rule_id, additional_rule_ids, from, until)?
         }
         Describe { scenario } => {
             crate::knowledge_reviews::check_admin(&mut tx, kb, actor).await?;

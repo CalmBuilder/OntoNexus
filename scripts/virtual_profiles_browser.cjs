@@ -97,8 +97,15 @@ async function clickPost(p, button, command) {
       const dates = d.locator('input[type=datetime-local]');
       await dates.first().fill("2025-01-01T00:00");
       await dates.last().fill("2099-01-01T00:00");
+      for (const id of ["KY-EXERCISE-000252","KY-CONTRA-000155","KY-CONTRA-000299"]) {
+        await d.getByText(id,{exact:true}).click();
+      }
       const preview = await clickPost(issuer,btn(d,"检查规则与依据"),"prepare_review");
-      assert.equal(preview.meta.rule.id,"KY-EXERCISE-000252");
+      assert.equal(preview.meta.rule.id,"KY-CONTRA-000155");
+      assert.equal(preview.additional_meta[0].rule.id,"KY-CONTRA-000299");
+      assert.equal(preview.fields.length,11);
+      assert.equal(preview.bundle.attribute_facts.length,13);
+      await d.getByText(preview.additional_meta[0].rule.text,{exact:true}).waitFor();
       assert(preview.fields.every(f => f.sample==="missing"));
       await d.getByText(preview.meta.rule.text,{exact:true}).waitFor();
       const upload=issuer.waitForResponse(r=>r.request().method()==="POST" && r.url().endsWith("/dataset-imports"));

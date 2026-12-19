@@ -3052,7 +3052,7 @@ export const en = {
     reviewOnly: "Review only · not deliverable",
     reviewFields: "age_at_least checks the minimum age, window the phase, is a matching condition, and except an exception. Leave unknown values missing.",
     reviewPackage: "Create an import draft from a rule package",
-    packageNote: "Choose one rule from a JSON package. Enter local times. Creating a draft replaces the fields below with missing values. Use synthetic samples only.",
+    packageNote: "Choose rules for one scenario, up to 16 distinct fields. Enter local times. Creating a draft replaces the fields below with missing values. Use synthetic samples only.",
     packageFrom: "Effective from (inclusive)",
     packageUntil: "Until (exclusive)",
     packagePreview: "Check rule and evidence",

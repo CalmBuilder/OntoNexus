@@ -934,3 +934,7 @@ HIP_REHAB_INPUT="$private/input.json" cargo test --locked --offline -p ontonexus
 ## 2026-12-19 第三阶段同库综合审核
 
 [同库实测与整改顺序](stage3-integration-audit.md)。单条演练通过，同库连续导入存在共享映射冲突。第三阶段组合联调和真实业务验收未通过。
+
+## 2026-12-19 第三阶段同库组合复验
+
+[复验记录](stage3-integration-audit.md#整改复验--同库导入与复核)和[操作说明](review-package.md)。155＋299、009＋063＋065 共五种虚拟组合的接口回归通过。共享字段保留各自来源，撤销后禁止借另一条来源继续发布。组合工程试验不计为真实个案验收。

@@ -2791,7 +2791,7 @@ export const zh: Strings = {
     reviewOnly: "仅供复核，不可直接交付",
     reviewFields: "age_at_least 表示达到年龄下限，window 表示处于适用阶段，is 表示满足条件，except 表示存在例外。无法确认时保留缺失。",
     reviewPackage: "从规则包创建导入草稿",
-    packageNote: "选择 JSON 规则包中的一条规则。有效期按本地时间填写。创建草稿会替换下方字段，所有读数默认为缺失。仅使用虚拟样例。",
+    packageNote: "勾选同一场景的规则，合并后最多 16 个字段。有效期按本地时间填写。创建草稿会替换下方字段，所有读数默认为缺失。仅使用虚拟样例。",
     packageFrom: "生效时间（含）",
     packageUntil: "截止时间（不含）",
     packagePreview: "检查规则与依据",

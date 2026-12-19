@@ -1,11 +1,11 @@
-//! Translate one review-only rule to the standard mapped import format. No write,
+//! Translate review-only rules to the standard mapped import format. No write,
 //! approval or data connector. Every field starts as an unknown virtual sample.
 use super::*;
 use crate::knowledge_reviews::{conflict, field};
 use ontonexus_reason::decision::Finding;
 use std::collections::{BTreeMap, BTreeSet};
 
-const PREFIX: &str = "review-only.v1:";
+pub(crate) const PREFIX: &str = "review-only.v1:";
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Pack {
@@ -35,15 +35,18 @@ fn token(s: &str) -> bool {
         && s.bytes()
             .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
 }
-pub(super) fn prepare(
+// Share template fields and ontology definitions, but retain one evidence row
+// per rule and field so that each source has its own review and withdrawal.
+pub(super) fn prepare_group(
     raw: Value,
     id: &str,
+    extra: Vec<String>,
     from: DateTime<Utc>,
     until: DateTime<Utc>,
 ) -> AppResult<Value> {
     let digest = ontonexus_ingest::structured::canonical_sha256(&raw);
     let pack: Pack = serde_json::from_value(raw).map_err(|_| invalid())?;
-    let ids: BTreeSet<_> = pack.rules.iter().map(|r| &r.id).collect();
+    let mut rules: BTreeMap<_, _> = pack.rules.iter().map(|r| (r.id.as_str(), r)).collect();
     if pack.scope != "offline_review_only"
         || pack.review != "simulated"
         || !token(&pack.version)
@@ -51,11 +54,62 @@ pub(super) fn prepare(
             .minimum_age
             .is_some_and(|age| !(1..=120).contains(&age))
         || from >= until
-        || ids.len() != pack.rules.len()
+        || rules.len() != pack.rules.len()
     {
         return Err(invalid());
     }
-    let r = pack.rules.iter().find(|r| r.id == id).ok_or_else(invalid)?;
+    let mut meanings = BTreeMap::new();
+    let mut prepare = |key: &str| {
+        let rule = rules.remove(key).ok_or_else(invalid)?;
+        // Different pairs can flatten to the same field, e.g. a_b+c and a+b_c.
+        for (k, v) in &rule.when {
+            let pair = (k, v);
+            if meanings
+                .insert(format!("is_{k}_{v}"), pair)
+                .is_some_and(|old| old != pair)
+            {
+                return Err(invalid());
+            }
+        }
+        prepare_rule(&pack, rule, &digest, from, until)
+    };
+    let mut out = prepare(id)?;
+    if extra.is_empty() {
+        return Ok(out);
+    }
+    let mut more = vec![];
+    for next in extra {
+        let part = prepare(&next)?;
+        more.push(part["meta"].clone());
+        for key in ["attributes", "attribute_facts", "business_rules", "fields"] {
+            let (dest, src) = if key == "fields" {
+                (&mut out, &part)
+            } else {
+                (&mut out["bundle"], &part["bundle"])
+            };
+            let rows = dest[key].as_array_mut().ok_or_else(invalid)?;
+            for row in src[key].as_array().ok_or_else(invalid)? {
+                if matches!(key, "attribute_facts" | "business_rules") || !rows.contains(row) {
+                    rows.push(row.clone());
+                }
+            }
+        }
+        if out["fields"].as_array().ok_or_else(invalid)?.len() > 16 {
+            return Err(invalid());
+        }
+    }
+    out["additional_meta"] = json!(more);
+    Ok(out)
+}
+
+fn prepare_rule(
+    pack: &Pack,
+    r: &Spec,
+    digest: &str,
+    from: DateTime<Utc>,
+    until: DateTime<Utc>,
+) -> AppResult<Value> {
+    let id = &r.id;
     let (url, locator) = pack.sources.get(&r.source).ok_or_else(invalid)?;
     if !token(id)
         || !token(&r.action)
@@ -106,7 +160,7 @@ pub(super) fn prepare(
         );
         conditions.push(json!({"group":0,"predicate":k,"op":"in","operand":[want]}));
         facts.push(json!({"record_id":format!("{id}_{k}"),"subject":"review-mapping","subject_type":"review_sample","attribute":k,
-            "phrase":format!("Mapping {k}"),"value":false,"evidence":{"source_url":url,"source_version":pack.version,
+            "phrase":format!("{id} Mapping {k}"),"value":false,"evidence":{"source_url":url,"source_version":pack.version,
             "knowledge_id":id,"locator":locator}}));
     }
     let meta = json!({"version":pack.version,"pack_sha256":digest,"rule":r,"url":url,"locator":locator,
@@ -190,6 +244,28 @@ pub(crate) fn constrain(
 mod tests {
     use super::*;
     #[test]
+    fn group_rejects_ambiguous_and_oversized_templates() {
+        let a = "2026-01-01T00:00:00Z".parse().unwrap();
+        let b = "2026-02-01T00:00:00Z".parse().unwrap();
+        let mut pack: Value = serde_json::from_str(include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../examples/kangyang/review/walking-v2.json"
+        )))
+        .unwrap();
+        let ids: Vec<String> = pack["rules"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| r["id"].as_str().unwrap().to_owned())
+            .collect();
+        assert!(prepare_group(pack.clone(), &ids[0], ids[1..].to_vec(), a, b).is_err());
+        assert!(prepare_group(pack.clone(), &ids[0], ids[..1].to_vec(), a, b).is_err());
+        pack["rules"][0]["when"] = json!({"a_b":"c"});
+        pack["rules"][1]["when"] = json!({"a":"b_c"});
+        assert!(prepare_group(pack, &ids[0], ids[1..2].to_vec(), a, b).is_err());
+    }
+
+    #[test]
     fn generic_package_requires_scoped_simulation_and_valid_clock() {
         let a = "2026-01-01T00:00:00Z".parse().unwrap();
         let b = "2026-02-01T00:00:00Z".parse().unwrap();
@@ -197,6 +273,7 @@ mod tests {
           "sources":{"manual":["https://example.org/manual","3.2"]},
           "rules":[{"id":"inspection","source":"manual","when":{"motor":"off"},"unless":{"override":"yes"},
           "window":"shift","action":"check","text":"Check service record"}]});
+        let prepare = |pack, id, a, b| prepare_group(pack, id, vec![], a, b);
         let out = prepare(pack.clone(), "inspection", a, b).unwrap();
         assert!(out["fields"]
             .as_array()
