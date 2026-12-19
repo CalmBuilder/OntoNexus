@@ -3,6 +3,7 @@
 pub mod config;
 pub mod error;
 pub mod models;
+pub mod profile_access;
 pub mod secrets;
 pub mod text;
 
