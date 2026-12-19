@@ -5999,6 +5999,9 @@ async fn knowledge_contract_amendments_keep_separate_citations() -> anyhow::Resu
     let (_, list) = knowledge_call(&ctx, &query, None).await?;
     assert_eq!(list["total"], 2, "{list}");
     let mut required = Vec::new();
+    use ontonexus_reason::decision::{Finding, Verdict};
+    use ontonexus_store::knowledge_snapshots::{preview_revisions, RevisionPlan, Version};
+    let mut dates = std::collections::BTreeMap::new();
     let mut ids = Vec::new();
     for (name, exhibit, date, url) in rows {
         let item = list["items"]
@@ -6012,6 +6015,15 @@ async fn knowledge_contract_amendments_keep_separate_citations() -> anyhow::Resu
         assert_eq!(
             t["source_evidence"],
             json!([{"source_url":url,"source_version":exhibit,"locator":locator}])
+        );
+        let effective = match exhibit {
+            "10.4" => "2020-05-26",
+            "10.5" => "2020-06-08",
+            _ => unreachable!(),
+        };
+        dates.insert(
+            item["target_sha256"].as_str().unwrap().to_owned(),
+            effective.parse()?,
         );
         required.push(format!("attribute_fact:{}", t["fact"].as_str().unwrap()));
         let (status, approval) = knowledge_call(
@@ -6034,6 +6046,69 @@ async fn knowledge_contract_amendments_keep_separate_citations() -> anyhow::Resu
         snapshot_action(&ctx, &ready, "validate").await?.0,
         StatusCode::OK
     );
+    let plan = RevisionPlan {
+        purpose: "qa",
+        scope: "lease",
+        candidate: "Blackbaud HQ/13.2",
+        predicate: "exercise_deadline",
+        verified_through: "2020-06-15".parse()?,
+        dates,
+    };
+    let sid = ready["id"].as_str().unwrap().parse()?;
+    let run = |plan, day| {
+        preview_revisions(
+            &ctx.pool,
+            ctx.kb,
+            ctx.user,
+            sid,
+            Version {
+                snapshot_sha256: ready["snapshot_sha256"].as_str().unwrap().into(),
+            },
+            plan,
+            day,
+        )
+    };
+    for (day, expected, index, inactive) in [
+        ("2020-06-01", "2020-06-09", 0, Finding::NotYetEffective),
+        ("2020-06-08", "2020-06-23", 1, Finding::Superseded),
+        ("2020-06-15", "2020-06-23", 1, Finding::Superseded),
+    ] {
+        let result = run(&plan, day.parse()?).await?;
+        assert_eq!(result.verdict, Verdict::Allow);
+        assert_eq!(result.effect.as_deref(), Some(expected));
+        assert_eq!(result.trace.len(), 2);
+        let source = result
+            .trace
+            .iter()
+            .find(|r| r.id == required[index])
+            .unwrap();
+        assert_eq!(source.finding, Finding::Support(expected.into()));
+        assert_eq!(
+            plan.dates[&source.version].to_string(),
+            ["2020-05-26", "2020-06-08"][index]
+        );
+        assert!(result
+            .trace
+            .iter()
+            .any(|r| r.id == required[1 - index] && r.finding == inactive));
+        eprintln!(
+            "snapshot={sid} day={day} exhibit={} {result:?}",
+            rows[index].1
+        );
+    }
+    let wrong_scope = RevisionPlan {
+        scope: "lea",
+        dates: plan.dates.clone(),
+        ..plan
+    };
+    assert!(run(&plan, "2020-06-16".parse()?).await.is_err());
+    let wrong_field = RevisionPlan {
+        predicate: "exercise_dead",
+        dates: plan.dates.clone(),
+        ..plan
+    };
+    assert!(run(&wrong_field, "2020-06-01".parse()?).await.is_err());
+    assert!(run(&wrong_scope, "2020-06-01".parse()?).await.is_err());
     let (code, old) = snapshot_action(&ctx, &ready, "replay").await?;
     assert_eq!(code, StatusCode::OK);
     assert_eq!(
@@ -6050,6 +6125,7 @@ async fn knowledge_contract_amendments_keep_separate_citations() -> anyhow::Resu
         snapshot_action(&ctx, &ready, "validate").await?.0,
         StatusCode::CONFLICT
     );
+    assert!(run(&plan, "2020-06-15".parse()?).await.is_err());
     let (_, next) = knowledge_call(&ctx, "snapshots", Some(json!({"context":c}))).await?;
     assert_eq!(next["supported_objects"], 1);
     assert_eq!(next["warnings"][0]["key"], required[0]);

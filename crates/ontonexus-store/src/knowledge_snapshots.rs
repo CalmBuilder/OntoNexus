@@ -1,9 +1,10 @@
 //! A draft and its release are distinct immutable records. A replay never authorizes use.
 use crate::knowledge_checks::{simulated, Checks};
 use crate::knowledge_reviews::{begin, conflict, field, items, Context, Item};
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, NaiveDate, Utc};
 use ontonexus_core::{AppError, AppResult};
 use ontonexus_ingest::structured::canonical_sha256;
+use ontonexus_reason::decision::{as_of, Check, Decision, Finding, Revision};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use sqlx::{PgConnection, PgPool};
@@ -433,8 +434,22 @@ pub async fn validate(
     id: Uuid,
     v: Version,
 ) -> AppResult<Value> {
+    with_ready(pool, kb, actor, id, v, |_| {
+        Ok(json!({"id":id,"valid":true}))
+    })
+    .await
+}
+
+async fn with_ready<T>(
+    pool: &PgPool,
+    kb: Uuid,
+    actor: Uuid,
+    id: Uuid,
+    v: Version,
+    evaluate: impl FnOnce(&Value) -> AppResult<T>,
+) -> AppResult<T> {
     let mut tx = begin(pool, kb, actor).await?;
-    checked(&mut tx, kb, id, v, "knowledge.ready.v1").await?;
+    let live = checked(&mut tx, kb, id, v, "knowledge.ready.v1").await?;
     // Publishing advances this row via trigger. Validation has no write, so
     // lock it explicitly to detect concurrent revocations under repeatable read.
     sqlx::query("SELECT revision FROM knowledge_fences WHERE kb_id=$1 FOR SHARE")
@@ -444,6 +459,74 @@ pub async fn validate(
         .map_err(write_error)?
         .ok_or_else(conflict)?;
     check_clocks(&mut tx, kb, id).await?;
+    let result = evaluate(&live)?;
     tx.commit().await?;
-    Ok(json!({"id":id,"valid":true}))
+    Ok(result)
+}
+
+/// Trusted, server-side mapping for a single replacement chain. Never accept
+/// this mapping from a preview client. Each date is pinned to an exact target.
+pub struct RevisionPlan<'a> {
+    pub purpose: &'a str,
+    pub scope: &'a str,
+    pub candidate: &'a str,
+    pub predicate: &'a str,
+    pub verified_through: NaiveDate,
+    pub dates: BTreeMap<String, NaiveDate>,
+}
+
+/// Read-only engineering preview for a policy covering exactly one chain.
+/// No archived snapshot, user-supplied approval or fallback to a revoked fact.
+pub async fn preview_revisions(
+    pool: &PgPool,
+    kb: Uuid,
+    actor: Uuid,
+    id: Uuid,
+    v: Version,
+    plan: &RevisionPlan<'_>,
+    day: NaiveDate,
+) -> AppResult<Decision> {
+    with_ready(pool, kb, actor, id, v, |m| {
+        let required = m["policy"]["required"].as_array().ok_or_else(conflict)?;
+        let items = m["items"].as_array().ok_or_else(conflict)?;
+        if day > plan.verified_through
+            || m["context"]["purpose"] != plan.purpose
+            || m["context"]["scope"] != plan.scope
+            || required.len() != plan.dates.len()
+            || items.len() != required.len()
+        {
+            return Err(conflict());
+        }
+        let mut chain = Vec::new();
+        for item in items {
+            let t = &item["target"];
+            let sha = item["target_sha256"].as_str().ok_or_else(conflict)?;
+            let key = format!(
+                "attribute_fact:{}",
+                t["fact"].as_str().ok_or_else(conflict)?
+            );
+            if t["kind"] != "attribute_fact"
+                || t["predicate_key"] != plan.predicate
+                || m["support"][&key] != json!([sha])
+            {
+                return Err(conflict());
+            }
+            let value = t["value"]["value"].as_str().ok_or_else(conflict)?;
+            chain.push(Revision {
+                candidate: plan.candidate.into(),
+                effective: *plan.dates.get(sha).ok_or_else(conflict)?,
+                check: Check {
+                    id: key,
+                    version: sha.into(),
+                    finding: Finding::Support(value.into()),
+                },
+            });
+        }
+        let keys = required
+            .iter()
+            .map(|k| k.as_str().ok_or_else(conflict))
+            .collect::<AppResult<Vec<_>>>()?;
+        as_of(plan.candidate, day, &keys, chain).map_err(|_| conflict())
+    })
+    .await
 }
