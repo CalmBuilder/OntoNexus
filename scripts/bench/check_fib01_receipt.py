@@ -31,6 +31,8 @@ def inspect_receipt(pack, receipt, signature=None, second_source=None):
     with ZipFile(BytesIO(archive)) as z:
         template = z.read(PACK.with_suffix(".xlsx").name)
         manifest = z.read("输入清单.txt")
+        # A repackaged excerpt is not a second source, even with a new filename.
+        members = {sha256(z.read(name)).hexdigest() for name in z.namelist()}
     expected = dict(EXTRA)
     for line in manifest.decode().splitlines():
         digest, filename = line.split("  ", 1)
@@ -73,14 +75,14 @@ def inspect_receipt(pack, receipt, signature=None, second_source=None):
                 ):
                     invalid.append(f"{sheet.title}!{cell.coordinate}")
     hashes = {"receipt": sha256(data).hexdigest(), "input_manifest": manifest_hash}
-    seen = {hashes["receipt"], sha256(template).hexdigest(), PACK_SHA, *expected.values()}
+    seen = {hashes["receipt"], PACK_SHA, *members, *expected.values()}
     for label, path in [("签署附件", signature), ("第二来源", second_source)]:
         if not path:
             missing.append(label)
             continue
         content = path.read_bytes()
         digest = sha256(content).hexdigest()
-        if not content or digest in seen:
+        if not content.strip() or digest in seen:
             invalid.append(label)
         hashes[label] = digest
         seen.add(digest)
