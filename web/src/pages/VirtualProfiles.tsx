@@ -15,6 +15,7 @@ import {
   localDateTime,
 } from "../ui";
 import { DangerConfirm, Dialog } from "../ui/dialog";
+import { VirtualTemplateDialog } from "./VirtualTemplateDialog";
 import { Field } from "../ui/field";
 import { Table, THead, TBody, Tr, Th, Td } from "../ui/table";
 import {
@@ -30,6 +31,21 @@ import {
 const w = S.virtual;
 const label = (key: string) =>
   Object.hasOwn(w, key) ? w[key as keyof typeof w] : key;
+// User-defined keys may coincide with unrelated UI strings such as "duration".
+const fieldName = (key: string) =>
+  [
+    "walk_minutes",
+    "meal_servings",
+    "runtime_hours",
+    "last_service_hours",
+    "consumption_kwh",
+  ].includes(key)
+    ? label(key)
+    : key;
+const purposeName = (key: string) =>
+  ["activity", "diet", "maintenance", "energy"].includes(key)
+    ? label(key)
+    : key;
 const rule = (key: string) =>
   (S.review.knowledge.ruleStatus as Record<string, string>)[key] ?? key;
 const short = (id: string) => id.slice(-8);
@@ -87,6 +103,7 @@ function WorkspaceView({ kb }: { kb: string }) {
   const [busy, setBusy] = useState(false);
   const [profile, setProfile] = useState<string>();
   const [detail, setDetail] = useState<Detail>();
+  const [define, setDefine] = useState(false);
   const [create, setCreate] = useState(false);
   const [scenario, setScenario] = useState("");
   const epoch = useRef(0);
@@ -105,6 +122,7 @@ function WorkspaceView({ kb }: { kb: string }) {
     pending.current?.abort();
     setDetail(undefined);
     setProfile(undefined);
+    setDefine(false);
     setCreate(false);
   }
   useEffect(() => {
@@ -293,6 +311,11 @@ function WorkspaceView({ kb }: { kb: string }) {
             <RefreshCw size={15} />
           </IconButton>
           {data.issuer && tab === "profiles" && (
+            <Button size="sm" onClick={() => setDefine(true)}>
+              {w.define}
+            </Button>
+          )}
+          {data.issuer && tab === "profiles" && (
             <Button
               variant="primary"
               size="sm"
@@ -356,9 +379,9 @@ function WorkspaceView({ kb }: { kb: string }) {
                       </div>
                     </Td>
                     <Td>
-                      {[...new Set(active.map((g) => label(g.purpose)))].join(
-                        " · ",
-                      ) || "—"}
+                      {[
+                        ...new Set(active.map((g) => purposeName(g.purpose))),
+                      ].join(" · ") || "—"}
                     </Td>
                     <Td>
                       <Button
@@ -400,7 +423,7 @@ function WorkspaceView({ kb }: { kb: string }) {
                     data.profiles.find((i) => i.subject_id === r.subject_id)!,
                   )}
                 </Td>
-                <Td className="whitespace-nowrap">{label(r.purpose)}</Td>
+                <Td className="whitespace-nowrap">{purposeName(r.purpose)}</Td>
                 <Td className="hidden lg:table-cell">
                   {localDateTime(r.submitted)}
                 </Td>
@@ -454,7 +477,31 @@ function WorkspaceView({ kb }: { kb: string }) {
         </Table>
       )}
       <Pager total={total} pageSize={size} page={index} onPage={setPage} />
-      {create && (
+      {define && data.issuer && (
+        <VirtualTemplateDialog
+          catalog={data.catalog}
+          close={close}
+          busy={busy}
+          save={(payload) =>
+            perform(async () => {
+              const version = epoch.current;
+              const created = await api.virtualCommand<{ scenario: string }>(
+                kb,
+                "",
+                payload,
+              );
+              await query.refetch();
+              if (version === epoch.current) {
+                setDefine(false);
+                setScenario(created.scenario);
+                setCreate(true);
+                toast.success(w.success);
+              }
+            })
+          }
+        />
+      )}
+      {create && data.issuer && (
         <Dialog
           open
           closeLabel={w.close}
@@ -489,6 +536,9 @@ function WorkspaceView({ kb }: { kb: string }) {
               onChange={setScenario}
             />
           </Field>
+          {scenario && (
+            <MappingSummary key={scenario} kb={kb} scenario={scenario} />
+          )}
         </Dialog>
       )}
       {p && (
@@ -529,6 +579,42 @@ function WorkspaceView({ kb }: { kb: string }) {
 }
 
 type Props = { data: Workspace; busy: boolean; close: () => void };
+function MappingSummary({
+  kb,
+  scenario,
+  purpose,
+}: {
+  kb: string;
+  scenario: string;
+  purpose?: string;
+}) {
+  type Row = { purpose: string; source: string; target: string; unit: string };
+  const { data, error } = useQuery({
+    queryKey: ["virtualMapping", kb, scenario],
+    queryFn: ({ signal }) =>
+      api.virtualCommand<Row[]>(
+        kb,
+        "",
+        { command: "describe", scenario },
+        signal,
+      ),
+    retry: false,
+    gcTime: 0,
+  });
+  if (error) return <p className="text-small text-danger">{message(error)}</p>;
+  return (
+    <div className="space-y-1 text-small text-ink-2 break-all">
+      {data
+        ?.filter((m) => !purpose || m.purpose === purpose)
+        .map((m) => (
+          <p key={m.purpose + "." + m.source}>
+            {m.purpose} · {m.source} → {m.target} · {m.unit}
+          </p>
+        ))}
+    </div>
+  );
+}
+
 function ProfileDialog({
   data,
   p,
@@ -604,7 +690,10 @@ function ProfileDialog({
         <div className="space-y-4 text-small">
           <Field label={w.purpose}>
             <Dropdown
-              options={item.purposes.map(option)}
+              options={item.purposes.map((value) => ({
+                value,
+                label: purposeName(value),
+              }))}
               value={purpose}
               onChange={(v) => {
                 setPurpose(v);
@@ -614,6 +703,9 @@ function ProfileDialog({
               }}
             />
           </Field>
+          {data.issuer && (
+            <MappingSummary kb={kb} scenario={p.scenario} purpose={purpose} />
+          )}
           {data.issuer && (
             <>
               <div className="grid gap-3 sm:grid-cols-3">
@@ -693,7 +785,7 @@ function ProfileDialog({
                 {p.grants.map((gr) => (
                   <Tr key={gr.id}>
                     {data.issuer && <Td>{memberName(gr.recipient)}</Td>}
-                    <Td>{label(gr.purpose)}</Td>
+                    <Td>{purposeName(gr.purpose)}</Td>
                     <Td>{permission(gr.operation)}</Td>
                     <Td>{gr.active ? localDateTime(gr.expires) : w.expired}</Td>
                     {data.issuer && (
@@ -741,7 +833,7 @@ function ProfileDialog({
             values.grant === g.read &&
             Object.entries(values.readings).map(([k, v]) => (
               <p key={k}>
-                {label(k)} · {v ?? "—"}
+                {fieldName(k)} · {v ?? "—"}
               </p>
             ))}
           {g.read &&
@@ -831,7 +923,7 @@ function ProfileDialog({
             ? label(scenario)
             : [
                 memberName(confirm.recipient),
-                label(confirm.purpose),
+                purposeName(confirm.purpose),
                 permission(confirm.operation),
               ].join(" · ")}
         </DangerConfirm>
@@ -875,7 +967,10 @@ function ContentView({ content }: { content: Content }) {
             <TBody>
               {check.readings.map((r, i) => (
                 <Tr key={i}>
-                  <Td>{r.field ? label(r.field) : "—"}</Td>
+                  <Td>
+                    {r.source_field && <>{r.source_field} → </>}
+                    {r.field ? fieldName(r.field) : "—"}
+                  </Td>
                   <Td>
                     {r.value ?? "—"} {r.unit} {r.issue && label(r.issue)}
                   </Td>
@@ -949,7 +1044,7 @@ function ReportDialog({
       description={[
         w.simulation,
         entry(p),
-        label(run.purpose),
+        purposeName(run.purpose),
         short(run.id),
       ].join(" · ")}
       onOpenChange={close}
@@ -985,7 +1080,7 @@ function ReportDialog({
               {w.missing} ·{" "}
               {saved.report.missing
                 .map((i) =>
-                  [i.field && label(i.field), label(i.issue)].join(" "),
+                  [i.field && fieldName(i.field), label(i.issue)].join(" "),
                 )
                 .join(" · ") || w.none}
             </p>

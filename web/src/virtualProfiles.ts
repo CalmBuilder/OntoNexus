@@ -41,6 +41,7 @@ export type Workspace = {
   }[];
 };
 type Reading = {
+  source_field?: string;
   field: string | null;
   value: number | null;
   unit: string | null;

@@ -11,6 +11,7 @@ const {
 } = process.env;
 assert.match(E2E_BASE, /^http:\/\/127\.0\.0\.1:\d+$/);
 assert(BROWSER_KB && OTHER_KB && VIRTUAL_TEST_PASSWORD);
+const custom = process.env.VIRTUAL_TEMPLATE_TEST === "1";
 const route = (id) => "/kb/" + id + "/review";
 const btn = (p, name) => p.getByRole("button", { name, exact: true }).first();
 const dialog = (p) => p.getByRole("dialog").last();
@@ -86,8 +87,43 @@ async function clickPost(p, button, command) {
   }
   try {
     const issuer = await login("issuer", "dark");
-    await btn(area(issuer), "新建档案").click();
-    await choose(issuer, "散步");
+    if (custom) {
+      await btn(area(issuer), "配置字段").click();
+      const d = dialog(issuer);
+      for (const [key, value] of [
+        ["场景版本", "movement_v1"],
+        ["行业代号", "care"],
+        ["用途代号", "activity"],
+        ["档案字段", "duration"],
+        ["规则字段", "walk_minutes"],
+        ["单位代号", "min"],
+      ]) {
+        await d.getByLabel(key, { exact: true }).fill(value);
+      }
+      await d.getByText("缺失", { exact: true }).click();
+      await issuer
+        .getByRole("menuitemradio", { name: "30", exact: true })
+        .click();
+      await btn(d, "添加字段").click();
+      await d.getByLabel("档案字段", { exact: true }).last().fill("duration");
+      await d.getByText(/档案字段或规则字段重复/).waitFor();
+      assert(await btn(d, "保存模板").isDisabled());
+      await d.getByRole("button", { name: "移除此行" }).last().click();
+      await d.getByLabel("档案字段", { exact: true }).first().fill("duration");
+      await d
+        .getByLabel("规则字段", { exact: true })
+        .first()
+        .fill("walk_minutes");
+      await d.getByLabel("单位代号", { exact: true }).first().fill("min");
+      await shot(issuer, "template");
+      const version = await clickPost(issuer, btn(d, "保存模板"), "define");
+      assert.equal(version.scenario, "movement_v1");
+      await d.getByText(/duration → walk_minutes/).waitFor();
+      await shot(issuer, "mapping");
+    } else {
+      await btn(area(issuer), "新建档案").click();
+      await choose(issuer, "散步");
+    }
     const profile = await clickPost(
       issuer,
       btn(dialog(issuer), "新建档案"),
@@ -120,14 +156,19 @@ async function clickPost(p, button, command) {
     console.log("created profile and six grants");
     const owner = await login("owner", "light");
     assert.equal(await btn(area(owner), "新建档案").count(), 0);
+    assert.equal(await btn(area(owner), "配置字段").count(), 0);
     await btn(row(owner), "查看档案").click();
     await clickPost(owner, btn(dialog(owner), "查看档案"));
     await dialog(owner)
-      .getByText(/散步时长.*30/)
+      .getByText(custom ? /duration.*30/ : /散步时长.*30/)
       .waitFor();
     const run = await clickPost(owner, btn(dialog(owner), "提交决策"));
     const receipt = await clickPost(owner, btn(row(owner), "执行任务"));
     await dialog(owner).getByText("规则与证据", { exact: true }).waitFor();
+    if (custom)
+      await dialog(owner)
+        .getByText(/duration → 散步时长/)
+        .waitFor();
     await shot(owner, "report");
     await owner.keyboard.press("Escape");
     console.log("decision", run.run_id, receipt.report_sha256);
@@ -137,6 +178,15 @@ async function clickPost(p, button, command) {
       .click();
     const preview = await clickPost(reviewer, btn(row(reviewer), "查看复核"));
     assert.equal(preview.report_sha256, receipt.report_sha256);
+    if (custom) {
+      const reading = preview.report.decision.checks[0].readings[0];
+      assert.equal(reading.source_field, "duration");
+      assert.equal(reading.field, "walk_minutes");
+      assert.equal(reading.value, 30);
+      console.log(
+        "movement_v1 duration -> walk_minutes, approved mapping and sample verified",
+      );
+    }
     await choose(reviewer, "通过 · 已核实");
     await shot(reviewer, "sign");
     const signed = await clickPost(
@@ -187,7 +237,12 @@ async function clickPost(p, button, command) {
     await owner.waitForURL("**/kb/" + OTHER_KB + "/review");
     await open(owner);
     assert.equal(await area(owner).getByText(run.run_id.slice(-8)).count(), 0);
-    assert.equal(await area(owner).getByText(/散步/).count(), 0);
+    assert.equal(
+      await area(owner)
+        .getByText(/散步|movement_v1/)
+        .count(),
+      0,
+    );
     await owner.evaluate(() => localStorage.setItem("ontonexus.lang", "en"));
     await owner.reload();
     await owner

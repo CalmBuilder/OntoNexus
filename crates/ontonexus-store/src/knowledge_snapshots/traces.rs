@@ -99,7 +99,7 @@ fn evaluate(
             let anchor = inputs.get(&(subject, c.predicate));
             let key = anchor.and_then(|(t, _)| t["predicate_key"].as_str());
             let sample = key.and_then(|k| profile.fields.get(k));
-            let (unit, quantity) = sample.copied().unwrap_or_default();
+            let (source, unit, quantity) = sample.copied().unwrap_or_default();
             let issue = if sample.is_none() {
                 Some("unmapped")
             } else if unit.is_none()
@@ -116,6 +116,9 @@ fn evaluate(
                 "field":key,"unit":unit,"value":quantity,"issue":issue,"valid":issue.is_none(),
                 "mapping_sources":anchor.map(|(_,refs)|refs),"origin":"virtual_profile",
                 "input_id":c.predicate});
+            if sample.is_some() && Some(source) != key {
+                reading["source_field"] = json!(source);
+            }
             if issue.is_none() {
                 facts.insert(
                     c.predicate,
@@ -209,7 +212,7 @@ fn evaluate(
 
 pub(crate) struct ProfileInputs<'a> {
     pub subject: Uuid,
-    pub fields: BTreeMap<&'a str, (Option<&'a str>, Option<i64>)>,
+    pub fields: BTreeMap<&'a str, (&'a str, Option<&'a str>, Option<i64>)>,
 }
 
 pub(super) fn compute(m: &Value) -> AppResult<Value> {

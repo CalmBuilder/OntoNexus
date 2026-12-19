@@ -29,6 +29,15 @@ pub enum Operation {
 #[derive(Deserialize)]
 #[serde(tag = "command", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Command {
+    Describe {
+        scenario: Key,
+    },
+    Define {
+        scenario: Key,
+        domain: Key,
+        purpose: Key,
+        fields: Vec<catalog::Mapping>,
+    },
     Create {
         scenario: Key,
     },
@@ -191,7 +200,12 @@ pub async fn apply(pool: &PgPool, kb: Uuid, actor: Uuid, cmd: Command) -> AppRes
     lock_viewer(&mut tx, kb, actor).await?;
     if matches!(
         cmd,
-        Create { .. } | Revise { .. } | Issue { .. } | Revoke { .. }
+        Describe { .. }
+            | Define { .. }
+            | Create { .. }
+            | Revise { .. }
+            | Issue { .. }
+            | Revoke { .. }
     ) {
         sqlx::query(
             "SELECT 1 FROM virtual_profile_issuers WHERE kb_id=$1 AND actor_id=$2 FOR SHARE",
@@ -203,8 +217,27 @@ pub async fn apply(pool: &PgPool, kb: Uuid, actor: Uuid, cmd: Command) -> AppRes
         .ok_or(AppError::Forbidden)?;
     }
     let result = match cmd {
+        Describe { scenario } => {
+            crate::knowledge_reviews::check_admin(&mut tx, kb, actor).await?;
+            let rows: Vec<Value> = sqlx::query_scalar(
+                "SELECT jsonb_build_object('purpose',purpose,'source',field_key,
+               'target',predicate_key,'unit',unit) FROM virtual_scoped_features
+               WHERE kb_id=$1 AND scenario=$2 ORDER BY purpose,field_key",
+            )
+            .bind(kb)
+            .bind(scenario.name())
+            .fetch_all(&mut *tx)
+            .await?;
+            json!(rows)
+        }
+        Define {
+            scenario,
+            domain,
+            purpose,
+            fields,
+        } => catalog::define(&mut tx, kb, actor, scenario, domain, purpose, fields).await?,
         Create { ref scenario } | Revise { ref scenario, .. } => {
-            let domain = catalog::domain(&mut tx, scenario).await?;
+            let domain = catalog::domain(&mut tx, kb, scenario).await?;
             let version = Uuid::now_v7();
             let subject = match cmd {
                 Revise {

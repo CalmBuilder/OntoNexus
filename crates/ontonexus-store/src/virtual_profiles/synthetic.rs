@@ -5,8 +5,8 @@ use sqlx::PgConnection;
 
 pub(super) async fn load(c: &mut PgConnection, b: Binding<'_>) -> AppResult<Projection> {
     let rows = sqlx::query_as::<_, Feature>(
-        "SELECT field_key,unit,sample_value AS quantity FROM virtual_profile_versions
-         JOIN virtual_profile_features USING(scenario)
+        "SELECT field_key,predicate_key,unit,sample_value AS quantity FROM virtual_profile_versions
+         JOIN virtual_scoped_features USING(kb_id,scenario)
          WHERE kb_id=$1 AND subject_id=$2 AND profile_version=$3 AND purpose=$4
          ORDER BY field_key",
     )

@@ -18,9 +18,11 @@ pub async fn list(pool: &PgPool, kb: Uuid, actor: Uuid) -> AppResult<Value> {
     .await?;
     let catalog: Vec<Value> = sqlx::query_scalar(
         "SELECT jsonb_build_object('scenario',scenario,'domain',domain,
-        'purposes',array_agg(DISTINCT purpose ORDER BY purpose)) FROM virtual_profile_scenarios
-        JOIN virtual_profile_features USING(scenario) GROUP BY scenario,domain ORDER BY scenario",
+        'purposes',array_agg(DISTINCT purpose ORDER BY purpose))
+        FROM virtual_scoped_features
+        WHERE kb_id=$1 GROUP BY scenario,domain ORDER BY scenario",
     )
+    .bind(kb)
     .fetch_all(&mut *tx)
     .await?;
     let members: Vec<Value> = if issuer {

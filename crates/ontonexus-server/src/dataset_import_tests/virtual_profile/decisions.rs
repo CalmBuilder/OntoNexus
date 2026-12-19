@@ -303,7 +303,12 @@ async fn seed_virtual_browser() -> anyhow::Result<()> {
     let c = Ctx::with_cfg(|cfg| cfg.virtual_profiles = true)
         .await?
         .unwrap();
-    release(&c, "walk", "activity", "walk_minutes", "min", "support").await?;
+    let scenario = if std::env::var("VIRTUAL_TEMPLATE_TEST").as_deref() == Ok("1") {
+        "movement_v1"
+    } else {
+        "walk"
+    };
+    release(&c, scenario, "activity", "walk_minutes", "min", "support").await?;
     let hash = crate::auth::hash_password(&password)?;
     let other = Uuid::now_v7();
     sqlx::query("INSERT INTO knowledge_bases(id,workspace_id,name,kind) VALUES($1,$2,'切库对照','knowledge')")
@@ -342,5 +347,208 @@ async fn seed_virtual_browser() -> anyhow::Result<()> {
         .execute(&c.pool)
         .await?;
     eprintln!("BROWSER_KB={} OTHER_KB={}", c.kb, other);
+    Ok(())
+}
+
+fn configured(scenario: &str, domain: &str, purpose: &str, target: &str, unit: &str) -> Value {
+    json!({"command":"define","scenario":scenario,"domain":domain,"purpose":purpose,
+        "fields":[{"source":"observed","target":target,"unit":unit,"sample":"high"},
+                  {"source":"unavailable","target":"optional","unit":unit,"sample":"missing"},
+                  {"source":"empty_counter","target":"counter","unit":unit,"sample":"zero"}]})
+}
+
+#[tokio::test]
+async fn configured_template_respects_scope_and_is_immutable() -> anyhow::Result<()> {
+    let Some(s) = Setup::new().await? else {
+        return Ok(());
+    };
+    let form = configured("shift_v1", "equipment", "service", "runtime_hours", "h");
+    s.user(form.clone(), S::FORBIDDEN).await?;
+    for (key, value) in [
+        ("scenario", json!("pump_v1")),
+        ("scenario", json!("walk")),
+        ("fields", json!([])),
+    ] {
+        let mut bad = form.clone();
+        bad[key] = value;
+        s.admin(bad, S::UNPROCESSABLE_ENTITY).await?;
+    }
+    for name in ["source", "target"] {
+        let mut bad = form.clone();
+        bad["fields"][1][name] = form["fields"][0][name].clone();
+        s.admin(bad, S::UNPROCESSABLE_ENTITY).await?;
+    }
+    let mut bad = form.clone();
+    bad["fields"][0]["sample"] = json!(123);
+    s.admin(bad, S::UNPROCESSABLE_ENTITY).await?;
+    s.admin(form.clone(), S::OK).await?;
+    s.admin(form.clone(), S::CONFLICT).await?;
+    let describe = json!({"command":"describe","scenario":"shift_v1"});
+    s.user(describe.clone(), S::FORBIDDEN).await?;
+    let mappings = s.admin(describe.clone(), S::OK).await?;
+    assert_eq!(mappings.as_array().unwrap().len(), 3);
+    assert!(!mappings.to_string().contains("sample"));
+    assert_eq!(mappings[1]["target"], "runtime_hours");
+    let other = Setup::new().await?.unwrap();
+    assert_eq!(other.admin(describe, S::OK).await?, json!([]));
+    let create = json!({"command":"create","scenario":"shift_v1"});
+    other.admin(create.clone(), S::UNPROCESSABLE_ENTITY).await?;
+    let cross=sqlx::query("INSERT INTO virtual_profile_versions(kb_id,subject_id,profile_version,scenario,created_by) VALUES ($1,$2,$3,'shift_v1',$4)")
+        .bind(other.ctx.kb).bind(Uuid::now_v7()).bind(Uuid::now_v7()).bind(other.admin).execute(&other.ctx.pool).await.unwrap_err();
+    assert_eq!(
+        cross.as_database_error().unwrap().code().as_deref(),
+        Some("23503")
+    );
+    other
+        .admin(
+            configured("shift_v1", "care", "activity", "time_minutes", "min"),
+            S::OK,
+        )
+        .await?;
+    other.cleanup().await?;
+    let mut revise = s.profile.clone();
+    revise["command"] = json!("revise");
+    revise["scenario"] = json!("shift_v1");
+    s.admin(revise, S::CONFLICT).await?;
+    let profile = s.admin(create, S::OK).await?;
+    let read = s.issue_for(&profile, "service", "read", 300).await?;
+    assert_eq!(
+        s.user(read.clone(), S::OK).await?,
+        json!({"observed":30,"unavailable":null,"empty_counter":0})
+    );
+    let mut wrong = read.clone();
+    wrong["purpose"] = json!("activity");
+    s.user(wrong, S::FORBIDDEN).await?;
+    sqlx::query("UPDATE virtual_field_templates SET purpose='other' WHERE kb_id=$1")
+        .bind(s.ctx.kb)
+        .execute(&s.ctx.pool)
+        .await
+        .unwrap_err();
+    let mut next = form;
+    next["scenario"] = json!("shift_v2");
+    next["fields"][0]["sample"] = json!("low");
+    s.admin(next, S::OK).await?;
+    assert_eq!(s.user(read.clone(), S::OK).await?["observed"], 30);
+    let mut revise = profile;
+    revise["command"] = json!("revise");
+    revise["scenario"] = json!("shift_v2");
+    let new = s.admin(revise, S::OK).await?;
+    s.user(read, S::FORBIDDEN).await?;
+    let fresh = s.issue_for(&new, "service", "read", 300).await?;
+    assert_eq!(s.user(fresh, S::OK).await?["observed"], 5);
+    s.cleanup().await
+}
+
+#[tokio::test]
+async fn configured_template_maps_only_to_approved_predicate() -> anyhow::Result<()> {
+    for (scenario, domain, purpose, key, unit, field, role, expected) in [
+        (
+            "movement_v1",
+            "care",
+            "activity",
+            "walk_minutes",
+            "min",
+            "walk_minutes",
+            "support",
+            "allow",
+        ),
+        (
+            "shift_v1",
+            "equipment",
+            "service",
+            "runtime_hours",
+            "h",
+            "runtime_hours",
+            "prohibit",
+            "exclude",
+        ),
+        (
+            "shift_v1",
+            "equipment",
+            "service",
+            "runtime_hours",
+            "min",
+            "runtime_hours",
+            "support",
+            "unit_mismatch",
+        ),
+        (
+            "shift_v1",
+            "equipment",
+            "service",
+            "observed",
+            "h",
+            "runtime_hours",
+            "support",
+            "unmapped",
+        ),
+        (
+            "shift_v1",
+            "equipment",
+            "service",
+            "optional",
+            "h",
+            "runtime_hours",
+            "support",
+            "missing_value",
+        ),
+    ] {
+        let Some(s) = Setup::new().await? else {
+            return Ok(());
+        };
+        let c = &s.ctx;
+        s.admin(configured(scenario, domain, purpose, field, unit), S::OK)
+            .await?;
+        let (ready, _) = release(
+            c,
+            scenario,
+            purpose,
+            key,
+            if domain == "care" { "min" } else { "h" },
+            role,
+        )
+        .await?;
+        let profile = s
+            .admin(json!({"command":"create","scenario":scenario}), S::OK)
+            .await?;
+        let run = call(
+            c,
+            &c.session,
+            request(&s, &profile, purpose, &ready).await?,
+            S::OK,
+        )
+        .await?;
+        call(
+            c,
+            &c.session,
+            json!({"command":"execute","run_id":run["run_id"]}),
+            S::OK,
+        )
+        .await?;
+        let saved = call(
+            c,
+            &c.session,
+            json!({"command":"report","run_id":run["run_id"]}),
+            S::OK,
+        )
+        .await?;
+        let decision = &saved["report"]["decision"];
+        let reading = &decision["checks"][0]["readings"][0];
+        assert_eq!(reading["field"], key);
+        if matches!(expected, "allow" | "exclude") {
+            assert_eq!(decision["verdict"], expected);
+            assert_eq!(reading["source_field"], "observed");
+            assert_eq!(reading["value"], 30);
+        } else {
+            assert_eq!(decision["verdict"], "needs_data");
+            assert_eq!(reading["issue"], expected);
+            assert_eq!(saved["report"]["candidates"], json!([]));
+        }
+        eprintln!(
+            "configured {scenario} {expected} run={} digest={}",
+            run["run_id"], saved["report_sha256"]
+        );
+        s.cleanup().await?;
+    }
     Ok(())
 }

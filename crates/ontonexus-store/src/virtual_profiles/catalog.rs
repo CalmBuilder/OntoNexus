@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 use sqlx::PgConnection;
 use uuid::Uuid;
 
-#[derive(Deserialize)]
+#[derive(Deserialize, serde::Serialize)]
 #[serde(try_from = "String")]
 pub struct Key(String);
 
@@ -33,9 +33,65 @@ impl Key {
     }
 }
 
-pub(super) async fn domain(c: &mut PgConnection, scenario: &Key) -> AppResult<String> {
-    sqlx::query_scalar("SELECT domain FROM virtual_profile_scenarios WHERE scenario=$1")
+#[derive(Deserialize, serde::Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Mapping {
+    source: Key,
+    target: Key,
+    unit: Key,
+    sample: Sample,
+}
+
+#[derive(Deserialize, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
+enum Sample {
+    Zero,
+    Low,
+    High,
+    Missing,
+}
+
+pub(super) async fn define(
+    c: &mut PgConnection,
+    kb: Uuid,
+    actor: Uuid,
+    scenario: Key,
+    domain: Key,
+    purpose: Key,
+    fields: Vec<Mapping>,
+) -> AppResult<Value> {
+    crate::knowledge_reviews::check_admin(&mut *c, kb, actor).await?;
+    let fields = json!(fields);
+    let result = sqlx::query(
+        "INSERT INTO virtual_field_templates(kb_id,scenario,domain,purpose,fields,created_by)
+        VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING",
+    )
+    .bind(kb)
+    .bind(scenario.name())
+    .bind(domain.name())
+    .bind(purpose.name())
+    .bind(fields)
+    .bind(actor)
+    .execute(c)
+    .await
+    .map_err(
+        |e| match e.as_database_error().and_then(|d| d.code()).as_deref() {
+            Some("23514") => {
+                AppError::Validation("Invalid template version, unit or duplicate field".into())
+            }
+            _ => e.into(),
+        },
+    )?;
+    if result.rows_affected() != 1 {
+        return Err(AppError::Conflict("Template version already exists".into()));
+    }
+    Ok(json!({"scenario":scenario.name()}))
+}
+
+pub(super) async fn domain(c: &mut PgConnection, kb: Uuid, scenario: &Key) -> AppResult<String> {
+    sqlx::query_scalar("SELECT domain FROM virtual_scoped_features WHERE kb_id=$2 AND scenario=$1")
         .bind(scenario.name())
+        .bind(kb)
         .fetch_optional(c)
         .await?
         .ok_or_else(|| AppError::Validation("Unknown virtual scenario".into()))
@@ -49,7 +105,7 @@ pub(super) async fn same_domain(
     domain: &str,
 ) -> AppResult<()> {
     sqlx::query(
-        "SELECT 1 FROM virtual_profile_versions JOIN virtual_profile_scenarios USING(scenario)
+        "SELECT 1 FROM virtual_profile_versions JOIN virtual_scoped_features USING(kb_id,scenario)
          WHERE kb_id=$1 AND subject_id=$2 AND profile_version=$3 AND domain=$4",
     )
     .bind(kb)
@@ -65,6 +121,7 @@ pub(super) async fn same_domain(
 #[derive(sqlx::FromRow)]
 pub(super) struct Feature {
     field_key: String,
+    predicate_key: String,
     unit: Option<String>,
     quantity: Option<i64>,
 }
@@ -93,10 +150,15 @@ impl Projection {
     }
     pub(super) fn measurements(
         &self,
-    ) -> std::collections::BTreeMap<&str, (Option<&str>, Option<i64>)> {
+    ) -> std::collections::BTreeMap<&str, (&str, Option<&str>, Option<i64>)> {
         self.0
             .iter()
-            .map(|f| (f.field_key.as_str(), (f.unit.as_deref(), f.quantity)))
+            .map(|f| {
+                (
+                    f.predicate_key.as_str(),
+                    (f.field_key.as_str(), f.unit.as_deref(), f.quantity),
+                )
+            })
             .collect()
     }
 
@@ -113,6 +175,7 @@ mod tests {
     fn missing_measurements_are_distinct_from_zero() {
         let mut field = Feature {
             field_key: "reading".into(),
+            predicate_key: "reading".into(),
             unit: None,
             quantity: Some(12),
         };
