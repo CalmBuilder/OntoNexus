@@ -328,6 +328,9 @@ pub async fn deactivate_user(pool: &PgPool, target: Uuid, actor: Uuid) -> AppRes
         .bind(actor)
         .execute(&mut *tx)
         .await?;
+    // Reactivation must not reopen private virtual reports from a previous grant.
+    sqlx::query("UPDATE virtual_profile_grants SET revoked_at=clock_timestamp(),revoked_by=$2 WHERE actor_id=$1 AND revoked_at IS NULL")
+        .bind(target).bind(actor).execute(&mut *tx).await?;
     tx.commit().await?;
     Ok(())
 }
@@ -337,17 +340,22 @@ pub async fn deactivate_user(pool: &PgPool, target: Uuid, actor: Uuid) -> AppRes
 /// **可能失败,而且失败得有道理**：停用期间有人用同一个 email 建了新账号，
 /// 那个部分唯一索引会挡住这次恢复。这时该做的是让管理员看见冲突，而不是
 /// 悄悄让两个在职账号共用一个 email。
-pub async fn reactivate_user(pool: &PgPool, target: Uuid) -> AppResult<()> {
+pub async fn reactivate_user(pool: &PgPool, target: Uuid, actor: Uuid) -> AppResult<()> {
+    let mut tx = pool.begin().await?;
     let res = sqlx::query(
         "UPDATE users SET deactivated_at = NULL, deactivated_by = NULL
           WHERE id = $1 AND deactivated_at IS NOT NULL",
     )
     .bind(target)
-    .execute(pool)
+    .execute(&mut *tx)
     .await?;
     if res.rows_affected() == 0 {
         return Err(AppError::NotFound);
     }
+    // Also handle accounts disabled before virtual grants were revoked on suspension.
+    sqlx::query("UPDATE virtual_profile_grants SET revoked_at=clock_timestamp(),revoked_by=$2 WHERE actor_id=$1 AND revoked_at IS NULL")
+        .bind(target).bind(actor).execute(&mut *tx).await?;
+    tx.commit().await?;
     Ok(())
 }
 

@@ -40,6 +40,8 @@ enum DecisionPlan {
         units: BTreeMap<Uuid, String>,
         // Each support digest identifies one action. A constraint may be shared.
         constraints: BTreeMap<String, Vec<String>>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        global: Vec<String>,
     },
     #[serde(rename = "typed.v1")]
     Typed {
@@ -75,10 +77,19 @@ impl DecisionPlan {
             Self::Numeric { effects, units }
             | Self::Typed { effects, units }
             | Self::Candidates { effects, units, .. } => {
-                if let Self::Candidates { constraints, .. } = self {
+                if let Self::Candidates {
+                    constraints,
+                    global,
+                    ..
+                } = self
+                {
+                    if global.iter().collect::<BTreeSet<_>>().len() != global.len() {
+                        return false;
+                    }
                     let mut covered = BTreeSet::new();
                     for (support, guards) in constraints {
-                        if !matches!(effects.get(support), Some(Role::Support))
+                        if global.iter().any(|sha| !guards.contains(sha))
+                            || !matches!(effects.get(support), Some(Role::Support))
                             || guards.iter().collect::<BTreeSet<_>>().len() != guards.len()
                             || guards.iter().any(|g| {
                                 !matches!(effects.get(g), Some(Role::Prohibit | Role::Review))

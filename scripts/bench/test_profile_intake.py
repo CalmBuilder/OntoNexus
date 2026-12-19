@@ -71,6 +71,20 @@ class IntakeTests(unittest.TestCase):
                 with self.assertRaises(intake.IntakeError):
                     intake.inspect(encode(book), True)
 
+    def test_candidate_dependencies(self):
+        book = intake.template(intake.MULTI, "允许")
+        self.assertEqual(intake.inspect(encode(book), True), {"允许": 2, "排除": 1, "资料不足": 1})
+        for sheet, cell, value in [
+            ("候选核查", "D5", "提示"), ("候选核查", "G3", "全部"), ("候选核查", "E3", "activity_hour"),
+            ("候选核查", "C2", intake.sample_hash(58)), ("独立预期", "C4", "允许"),
+            ("字段映射", "A3", "col_1"), ("字段映射", "C3", "min"),
+        ]:
+            with self.subTest(cell=cell):
+                altered = intake.template(intake.MULTI, "允许")
+                altered[sheet][cell] = value
+                with self.assertRaises(intake.IntakeError):
+                    intake.inspect(encode(altered), True)
+
     def test_zero_is_not_missing(self):
         book = intake.template("walk", "资料不足")
         book["字段映射"]["D2"] = 0

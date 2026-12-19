@@ -19,6 +19,9 @@ CATALOG = {
     "walk": ("activity", "walk_minutes", "min"),
     "meal": ("diet", "meal_servings", "serving"),
 }
+MULTI = "care_activity_v1"
+MULTI_FIELDS = {"walk_minutes": "min", "activity_hour": "h"}
+LINKS = ("候选规则 UUID", "核查规则 UUID", "核查版本 SHA-256", "角色", "目标字段", "依据 SHA-256", "适用范围")
 OUTCOMES = {"允许": "allow", "排除": "exclude", "资料不足": "needs_data"}
 HEADERS = {
     "范围": ("材料类型", "个案代号 UUID", "知识库 UUID", "场景", "用途", "授权凭证 SHA-256",
@@ -35,7 +38,9 @@ CHECKS = (
     "运行前已独立列全允许、排除、资料不足项，空类别已核实",
 )
 CHOICES = {
-    ("范围", 4): list(CATALOG),
+    ("范围", 4): [*CATALOG, MULTI],
+    ("候选核查", 4): ["支持", "禁止", "提示"],
+    ("候选核查", 7): ["局部", "全部"],
     ("范围", 5): [v[0] for v in CATALOG.values()],
     ("字段映射", 5): ["已提供", "缺失"],
     ("独立预期", 3): list(OUTCOMES),
@@ -59,11 +64,21 @@ def sample_hash(n):
     return digest(f"simulation-only-{n}".encode())
 
 
+def layout(multi):
+    return {**HEADERS, "候选核查": LINKS} if multi else HEADERS
+
+
+def row_limit(name, multi):
+    return {"独立预期": LIMIT + 1, "准备清单": len(CHECKS) + 1,
+            "字段映射": 3 if multi else 2, "候选核查": 1 + LIMIT * 16}.get(name, 2)
+
+
 def template(scenario, outcome=None):
-    purpose, field, unit = CATALOG[scenario]
+    multi = scenario == MULTI
+    purpose, field, unit = CATALOG["walk" if multi else scenario]
     book = Workbook()
     book.remove(book.active)
-    for name, headers in HEADERS.items():
+    for name, headers in layout(multi).items():
         page = book.create_sheet(name)
         page.append(headers)
         page.freeze_panes = "B2"
@@ -78,7 +93,7 @@ def template(scenario, outcome=None):
             if header == "检查内容":
                 width = 76
             page.column_dimensions[get_column_letter(col)].width = width
-        last = {"独立预期": LIMIT + 1, "准备清单": len(CHECKS) + 1}.get(name, 2)
+        last = row_limit(name, multi)
         for (tab, col), choices in CHOICES.items():
             if tab == name:
                 dv = DataValidation(type="list", formula1='"' + ",".join(choices) + '"',
@@ -99,6 +114,21 @@ def template(scenario, outcome=None):
     else:
         book["范围"].append([REAL, None, None, scenario, purpose])
         book["字段映射"].append([None, field, unit])
+    if multi:
+        if outcome:
+            book["字段映射"].append(["col_2", "activity_hour", "h", None, "缺失",
+                                 sample_hash(14), 3, sample_hash(15), sample_id(14)])
+            expected = book["独立预期"]
+            expected.delete_rows(2)
+            for n, verdict in enumerate(["允许", "排除", "资料不足", "允许"]):
+                rule = sample_id(21+n)
+                version, evidence = sample_hash(20+n), sample_hash(30+n)
+                expected.append([rule, version, verdict, evidence, sample_id(13), "2020-01-02"])
+                book["候选核查"].append([rule, rule, version, "支持", field, evidence, "局部"])
+                book["候选核查"].append([rule, sample_id(41+n), sample_hash(40+n), "禁止",
+                                     "activity_hour" if n == 2 else field, sample_hash(50+n), "局部"])
+        else:
+            book["字段映射"].append([None, "activity_hour", "h"])
     for item in CHECKS:
         book["准备清单"].append([item, "已核对" if outcome else "待核对"])
     for page in book:
@@ -136,7 +166,7 @@ def check_id(value, label, demo):
 
 def check_hash(value, label, demo):
     require(isinstance(value, str) and bool(re.fullmatch("[0-9a-f]{64}", value))
-            and len(set(value)) > 1 and (demo or value not in {sample_hash(i) for i in range(14)}),
+            and len(set(value)) > 1 and (demo or value not in {sample_hash(i) for i in range(64)}),
             label + " 需要真实来源的 SHA-256")
 
 
@@ -151,10 +181,11 @@ def day(value, label):
 
 def validate(book, demo, today):
     require(not book.defined_names, "请移除定义名称与外部引用")
-    require(book.sheetnames == list(HEADERS), "工作表清单不符")
+    multi = "候选核查" in book.sheetnames
+    require(book.sheetnames == list(layout(multi)), "工作表清单不符")
     for page in book:
-        headers = HEADERS[page.title]
-        last = {"独立预期": LIMIT + 1, "准备清单": len(CHECKS) + 1}.get(page.title, 2)
+        headers = layout(multi)[page.title]
+        last = row_limit(page.title, multi)
         require(page.sheet_state == "visible" and not page.merged_cells
                 and page.max_column == len(headers) and 2 <= page.max_row <= last
                 and not any(d.hidden for d in page.row_dimensions.values())
@@ -175,19 +206,32 @@ def validate(book, demo, today):
     start, end = day(start, "有效起日"), day(end, "有效末日")
     require(start <= today <= end, "授权日期不在有效期内")
     require(len({case, kb, snapshot}) == 3, "个案、知识库和快照编号不能重复")
-    require(scenario in CATALOG and CATALOG[scenario][0] == purpose, "场景与用途不匹配")
+    if multi:
+        require((scenario, purpose) == (MULTI, "activity"), "多字段场景或用途不匹配")
+        targets = MULTI_FIELDS
+    else:
+        require(scenario in CATALOG and CATALOG[scenario][0] == purpose, "场景与用途不匹配")
+        targets = {CATALOG[scenario][1]: CATALOG[scenario][2]}
+    states, sources, predicates = {}, set(), set()
+    for src, field, unit, number, state, source, line, anchor, predicate in list(book["字段映射"].values)[1:]:
+        require(key(src), "源字段请使用短代号")
+        require(field in targets and targets[field] == unit, "目标字段或单位与用途不符，不可自动换算")
+        require((state == "缺失" and number is None) or
+                (state == "已提供" and type(number) is int and 0 <= number < 10**15),
+                "读数须为非负整数且不超过 15 位，缺失请留空并选择缺失")
+        require(type(line) is int and 1 <= line <= 10**15-1, "来源行号须为正整数")
+        check_hash(source, "脱敏来源", demo)
+        check_hash(anchor, "映射依据", demo)
+        check_id(predicate, "谓词", demo)
 
-    src, field, unit, number, state, source, line, anchor, predicate = list(book["字段映射"].values)[1]
-    require(key(src), "源字段请使用短代号")
-    require((field, unit) == CATALOG[scenario][1:], "目标字段或单位与用途不符，不可自动换算")
-    require((state == "缺失" and number is None) or
-            (state == "已提供" and type(number) is int and 0 <= number < 10**15),
-            "读数须为非负整数且不超过 15 位，缺失请留空并选择缺失")
-    require(type(line) is int and 1 <= line <= 10**15-1, "来源行号须为正整数")
-    check_hash(source, "脱敏来源", demo)
-    check_hash(anchor, "映射依据", demo)
-    check_id(predicate, "谓词", demo)
-
+        require(field not in states and src not in sources and predicate not in predicates, "字段或谓词重复")
+        if field == "activity_hour" and number is not None:
+            require(number < 24, "本地小时超出范围")
+        states[field] = state
+        sources.add(src)
+        predicates.add(predicate)
+    require(set(states) == set(targets), "字段映射不完整")
+    expected_rows = {}
     rules = set()
     counts = dict.fromkeys(OUTCOMES, 0)
     for n, row in enumerate(list(book["独立预期"].values)[1:], 2):
@@ -201,11 +245,50 @@ def validate(book, demo, today):
         check_id(reviewer, label + "标定人", demo)
         require(start <= day(marked, label) <= today, label + " 标定日期超出范围")
         require(expected in OUTCOMES, label + " 预期分类无效")
-        require(state != "缺失" or expected == "资料不足", label + " 唯一输入缺失时只能标为资料不足")
+        expected_rows[rule] = (version, evidence, expected)
+        require(multi or state != "缺失" or expected == "资料不足", label + " 唯一输入缺失时只能标为资料不足")
         counts[expected] += 1
     require(list(book["准备清单"].values)[1:] == [(item, "已核对") for item in CHECKS],
             "准备清单不完整或尚未逐项核对")
+    if multi:
+        validate_links(book["候选核查"], states, expected_rows, demo)
     return counts
+
+
+def validate_links(page, states, expected, demo):
+    seen, support, used, guards, unknown = set(), set(), set(), set(), set()
+    shared, definitions, bindings = {}, {}, {}
+    for candidate, rule, version, role, field, evidence, scope in list(page.values)[1:]:
+        require(candidate in expected and field in states, "未知候选或字段")
+        check_id(rule, "核查规则", demo)
+        check_hash(version, "核查版本", demo)
+        check_hash(evidence, "核查依据", demo)
+        require(scope in ("全部", "局部") and role in ("支持", "禁止", "提示"), "角色或范围不符")
+        pair = (candidate, rule, field)
+        require(pair not in seen, "候选核查重复")
+        seen.add(pair)
+        used.add(field)
+        definition = (role, version, evidence, scope)
+        require(definitions.setdefault(rule, definition) == definition, "同一规则定义不一致")
+        if role == "支持":
+            require(rule == candidate and scope == "局部" and
+                    (version, evidence) == expected[candidate][:2], "支持规则与预期不一致")
+            support.add(candidate)
+        elif role == "禁止":
+            guards.add(candidate)
+        bindings.setdefault(rule, {}).setdefault(candidate, set()).add(field)
+        if scope == "全部":
+            shared.setdefault((rule, field), set()).add(candidate)
+        if states[field] == "缺失":
+            unknown.add(candidate)
+    for fields in bindings.values():
+        require(len({frozenset(v) for v in fields.values()}) == 1, "同一规则引用的字段不一致")
+    require(support == set(expected) and used == set(states), "候选或字段未覆盖")
+    require(all(ids == support for ids in shared.values()), "共用规则未覆盖全部候选")
+    for candidate, (_, _, verdict) in expected.items():
+        require(verdict != "允许" or candidate not in unknown, "允许项依赖缺失字段")
+        require(verdict != "资料不足" or candidate in unknown, "未标明缺失字段")
+        require(verdict != "排除" or candidate in guards, "排除项缺少限制")
 
 
 def inspect(data, demo=False, expected=None):
@@ -277,6 +360,8 @@ def main():
     if args.action == "build":
         args.directory.mkdir(mode=0o700, parents=True, exist_ok=False)
         acceptance_sheet().save(args.directory / "验收清单_运行后单独填写.xlsx")
+        template(MULTI, "允许").save(args.directory / "虚拟演练_多候选.xlsx")
+        template(MULTI).save(args.directory / "空表_多候选.xlsx")
         for scenario in CATALOG:
             template(scenario).save(args.directory / f"空表_{scenario}.xlsx")
         for outcome in OUTCOMES:

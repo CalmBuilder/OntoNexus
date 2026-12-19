@@ -133,7 +133,8 @@ async fn load(c: &mut PgConnection, kb: Uuid, actor: Uuid, id: Uuid) -> AppResul
         "SELECT r.*,g.subject_id,g.profile_version,g.purpose
         FROM virtual_decision_requests r JOIN virtual_profile_grants g
         ON g.kb_id=r.kb_id AND g.grant_version=r.execute_grant
-        WHERE r.kb_id=$1 AND r.actor_id=$2 AND r.run_id=$3 FOR UPDATE OF r",
+        JOIN virtual_decision_fences f ON f.kb_id=r.kb_id AND f.run_id=r.run_id
+        WHERE r.kb_id=$1 AND r.actor_id=$2 AND r.run_id=$3 FOR UPDATE OF r,f",
     )
     .bind(kb)
     .bind(actor)
@@ -144,6 +145,79 @@ async fn load(c: &mut PgConnection, kb: Uuid, actor: Uuid, id: Uuid) -> AppResul
     .ok_or(AppError::Forbidden)
 }
 
+// A signed body contains only the hit support rules and their frozen proof
+// references. Profile values and other candidates stay in the private report.
+fn allowed_items(rows: &[Value]) -> AppResult<Vec<Value>> {
+    let mut items = Vec::new();
+    for row in rows {
+        if row["verdict"] != "allow" {
+            continue;
+        }
+        let checks = row["checks"].as_array().ok_or_else(conflict)?;
+        if row["capped"] != 0
+            || checks.iter().any(|c| {
+                !matches!(c["status"].as_str(), Some("hit" | "not_triggered"))
+                    || (c["status"] == "hit" && c["role"] != "support")
+            })
+        {
+            continue;
+        }
+        for check in checks.iter().filter(|c| c["status"] == "hit") {
+            let premises = check["premises"].as_array().ok_or_else(conflict)?;
+            let mut sources = std::collections::BTreeSet::new();
+            for input in check["readings"].as_array().ok_or_else(conflict)? {
+                if premises.contains(&input["input_id"]) {
+                    if input["valid"] != true {
+                        return Err(conflict());
+                    }
+                    for sha in input["mapping_sources"].as_array().ok_or_else(conflict)? {
+                        sources.insert(sha.as_str().ok_or_else(conflict)?);
+                    }
+                }
+            }
+            if sources.is_empty() {
+                return Err(conflict());
+            }
+            items.push(
+                json!({"candidate":check["rule"],"rule":check["rule"],"name":check["name"],
+                "role":"support","conclusion":check["conclusion"],
+                "evidence":{"rule_sha256":check["sha256"],"sources":sources}}),
+            );
+        }
+    }
+    Ok(items)
+}
+
+fn input_digest(
+    kb: Uuid,
+    subject: Uuid,
+    profile_version: Uuid,
+    purpose: &str,
+    rows: &[Value],
+) -> AppResult<String> {
+    let mut inputs = std::collections::BTreeMap::new();
+    for row in rows {
+        for check in row["checks"].as_array().ok_or_else(conflict)? {
+            for input in check["readings"].as_array().ok_or_else(conflict)? {
+                let id = input["input_id"].as_str().ok_or_else(conflict)?;
+                let source = input["source_field"]
+                    .as_str()
+                    .or_else(|| input["field"].as_str());
+                inputs.insert(
+                    id,
+                    json!({"source":source,"field":input["field"],"kind":input["kind"],
+                    "raw":input.get("source_value").unwrap_or(&input["value"]),
+                    "source_unit":input.get("source_unit").unwrap_or(&input["unit"]),
+                    "unit":input["unit"],"value":input["value"],"issue":input["issue"]}),
+                );
+            }
+        }
+    }
+    Ok(canonical_sha256(
+        &json!({"kb":kb,"subject":subject,"profile_version":profile_version,"purpose":purpose,"fields":inputs}),
+    ))
+}
+
 async fn execute(
     c: &mut PgConnection,
     kb: Uuid,
@@ -151,8 +225,23 @@ async fn execute(
     r: &Request,
     live: &Value,
 ) -> AppResult<Value> {
+    // An identical retry must not regenerate an old signed template.
+    if sqlx::query_scalar::<_, bool>(
+        "SELECT EXISTS(SELECT FROM virtual_decision_reports WHERE kb_id=$1 AND run_id=$2)",
+    )
+    .bind(kb)
+    .bind(r.run_id)
+    .fetch_one(&mut *c)
+    .await?
+    {
+        let saved = read_report(c, kb, r.run_id).await?;
+        let review = reviews::status(c, kb, r.run_id).await?;
+        return Ok(
+            json!({"run_id":r.run_id,"status":review["decision"].as_str().unwrap_or("pending_review"),"report_sha256":saved["report_sha256"]}),
+        );
+    }
     let data = synthetic::load(c, r.binding(kb, actor, Action::Execute)).await?;
-    let result = traces::compute_profile(
+    let mut result = traces::compute_profile(
         live,
         &traces::ProfileInputs {
             subject: r.subject_id,
@@ -160,14 +249,26 @@ async fn execute(
         },
     )?;
     let grouped = result.get("items").is_some();
-    let rows = if grouped {
-        result["items"].as_array().ok_or_else(conflict)?.as_slice()
+    if grouped {
+        // Freeze display and delivery order independently of digest order.
+        result["items"]
+            .as_array_mut()
+            .ok_or_else(conflict)?
+            .sort_by(|a, b| {
+                (a["name"].as_str(), a["subject"].as_str())
+                    .cmp(&(b["name"].as_str(), b["subject"].as_str()))
+            });
     } else {
-        std::slice::from_ref(&result)
-    };
+        // Keep legacy fields for older clients, with one item for the original
+        // joint decision. Never infer independent candidates from rule names.
+        result["items"] = json!([{"subject":result["candidate"],"verdict":result["verdict"],
+          "checks":result["checks"],"capped":result["capped"]}]);
+    }
+    let rows = result["items"].as_array().ok_or_else(conflict)?;
+    let candidates = allowed_items(rows)?;
+
     let mut missing = Vec::new();
     let mut limits = Vec::new();
-    let mut candidates = Vec::new();
     for row in rows {
         let tag = |mut item: Value| {
             if grouped {
@@ -181,8 +282,6 @@ async fn execute(
                 "conclusion":check["conclusion"]});
                 if check["role"] != "support" {
                     limits.push(tag(item));
-                } else if row["verdict"] == "allow" {
-                    candidates.push(tag(item));
                 }
             }
             for input in check["readings"].as_array().ok_or_else(conflict)? {
@@ -195,12 +294,9 @@ async fn execute(
             }
         }
     }
-    let template = if grouped {
-        "virtual-review.v2"
-    } else {
-        "virtual-review.v1"
-    };
-    let report = json!({"template":template,"status":"pending_review","deliverable":false,
+    let input_sha256 = input_digest(kb, r.subject_id, r.profile_version, &r.purpose, rows)?;
+    let report = json!({"template":"virtual-review.v3","status":"pending_review","deliverable":false,
+        "subject_id":r.subject_id,"input_sha256":input_sha256,"result_sha256":canonical_sha256(&result),
         "run_id":r.run_id,"request_id":r.request_id,"actor":actor,"kb":kb,"purpose":r.purpose,
         "profile_version":r.profile_version,"read_grant":r.read_grant,"execute_grant":r.execute_grant,
         "snapshot_id":r.snapshot_id,"snapshot_sha256":r.snapshot_sha256,
@@ -237,6 +333,24 @@ async fn read_report(c: &mut PgConnection, kb: Uuid, id: Uuid) -> AppResult<Valu
     .ok_or_else(conflict)?;
     if canonical_sha256(&report) != digest || report["run_id"] != json!(id) {
         return Err(conflict());
+    }
+    if report["template"] == "virtual-review.v3" {
+        let id =
+            |key: &str| serde_json::from_value::<Uuid>(report[key].clone()).map_err(|_| conflict());
+        let input = input_digest(
+            kb,
+            id("subject_id")?,
+            id("profile_version")?,
+            report["purpose"].as_str().ok_or_else(conflict)?,
+            report["decision"]["items"]
+                .as_array()
+                .ok_or_else(conflict)?,
+        )?;
+        if report["input_sha256"] != input
+            || report["result_sha256"] != canonical_sha256(&report["decision"])
+        {
+            return Err(conflict());
+        }
     }
     Ok(json!({"report":report,"report_sha256":digest}))
 }

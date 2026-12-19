@@ -85,6 +85,9 @@ pub(super) async fn status(c: &mut PgConnection, kb: Uuid, run: Uuid) -> AppResu
 }
 
 pub(super) fn body(report: &Value) -> Value {
+    if report["template"] == "virtual-review.v3" {
+        return json!({"template":"virtual-delivery.v3","simulation":true,"run_id":report["run_id"],"items":report["candidates"]});
+    }
     if report["template"] == "virtual-review.v2" {
         return json!({"template":"virtual-delivery.v2","simulation":true,"run_id":report["run_id"],
             "items":report["candidates"],"groups":report["decision"]["items"]});
@@ -94,6 +97,15 @@ pub(super) fn body(report: &Value) -> Value {
 }
 
 fn eligible(report: &Value) -> bool {
+    if report["template"] == "virtual-review.v3" {
+        return report["decision"]["items"].as_array().is_some_and(|rows| {
+            super::allowed_items(rows)
+                .is_ok_and(|items| !items.is_empty() && json!(items) == report["candidates"])
+        }) && report["input_sha256"]
+            .as_str()
+            .is_some_and(|s| s.len() == 64)
+            && report["result_sha256"] == canonical_sha256(&report["decision"]);
+    }
     let complete = match report["template"].as_str() {
         Some("virtual-review.v1") => {
             report["decision"]["verdict"] == "allow" && report["decision"]["capped"] == 0
@@ -355,4 +367,37 @@ pub async fn apply(pool: &PgPool, kb: Uuid, actor: Uuid, cmd: Command) -> AppRes
     }
     tx.commit().await.map_err(write_error)?;
     Ok(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn legacy_delivery_shapes_are_frozen() {
+        let mut report = json!({"template":"virtual-review.v1","run_id":"old","candidates":[1],
+            "decision":{"checks":[2],"items":[3]}});
+        assert_eq!(
+            body(&report),
+            json!({"template":"virtual-delivery.v1","simulation":true,
+            "run_id":"old","items":[1],"evidence":[2]})
+        );
+        report["template"] = json!("virtual-review.v2");
+        assert_eq!(
+            body(&report),
+            json!({"template":"virtual-delivery.v2","simulation":true,
+            "run_id":"old","items":[1],"groups":[3]})
+        );
+    }
+
+    #[test]
+    fn support_uses_only_the_matched_group() {
+        let rows = json!([{"subject":"private","verdict":"allow","capped":0,
+            "checks":[{"role":"support","status":"hit","rule":"action","premises":["p"],
+              "readings":[{"input_id":"p","valid":true,"mapping_sources":["proof"]},
+                          {"input_id":"q","valid":false,"mapping_sources":["unused"]}]}]}]);
+        let items = super::super::allowed_items(rows.as_array().unwrap()).unwrap();
+        assert_eq!(items[0]["candidate"], "action");
+        assert_eq!(items[0]["evidence"]["sources"], json!(["proof"]));
+    }
 }

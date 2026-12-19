@@ -291,6 +291,7 @@ fn compute_inner(m: &Value, profile: Option<&ProfileInputs<'_>>) -> AppResult<Va
             effects,
             units,
             constraints,
+            ..
         }) => {
             groups = Some(constraints);
             (effects, units, true)

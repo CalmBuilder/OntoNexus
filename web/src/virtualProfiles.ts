@@ -62,7 +62,12 @@ type Check = {
   role: string;
   readings: Reading[];
 };
-type Item = { name: string; rule: string; conclusion: { value: unknown } };
+type Item = {
+  evidence?: { rule_sha256: string; sources: string[] };
+  name: string;
+  rule: string;
+  conclusion: { value: unknown };
+};
 type Receipt = {
   decision: string;
   review_id: string;
@@ -84,6 +89,8 @@ export type Content = {
 export type Report = {
   history?: { submitted: string; created: string; published: string };
   report: {
+    input_sha256?: string;
+    result_sha256?: string;
     profile_version: string;
     snapshot_sha256: string;
     decision: { checks?: Check[]; verdict?: string; items?: Candidate[] };

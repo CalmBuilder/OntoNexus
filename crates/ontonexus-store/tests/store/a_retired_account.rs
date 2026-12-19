@@ -113,7 +113,7 @@ async fn the_last_admin_and_oneself_are_protected() -> anyhow::Result<()> {
         ontonexus_store::accounts::deactivate_user(&pool, b, a).await?;
 
         // 恢复之后一切照旧
-        ontonexus_store::accounts::reactivate_user(&pool, b).await?;
+        ontonexus_store::accounts::reactivate_user(&pool, b, a).await?;
         assert!(
             ontonexus_store::accounts::find_user_by_id(&pool, b)
                 .await?

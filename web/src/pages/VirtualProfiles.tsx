@@ -677,6 +677,38 @@ function ProfileDialog({
     ).join("");
   });
   const g = grants(data, p, purpose);
+  useEffect(() => {
+    if (!values || !g.read || values.grant !== g.read) return;
+    const controller = new AbortController();
+    let timer: number;
+    async function check() {
+      try {
+        await api.virtualCommand(
+          kb,
+          "",
+          {
+            command: "read",
+            subject_id: p.subject_id,
+            profile_version: p.profile_version,
+            purpose,
+            grant_version: g.read,
+          },
+          AbortSignal.any([controller.signal, AbortSignal.timeout(4000)]),
+        );
+        if (!controller.signal.aborted) timer = window.setTimeout(check, 4000);
+      } catch {
+        if (!controller.signal.aborted) {
+          setValues(undefined);
+          toast.error(w.changed);
+        }
+      }
+    }
+    timer = window.setTimeout(check, 4000);
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [values, g.read, kb, p.subject_id, p.profile_version, purpose]);
   const scope = {
     subject_id: p.subject_id,
     profile_version: p.profile_version,
@@ -1036,6 +1068,26 @@ function ContentView({ content }: { content: Content }) {
         <p className="text-ink-2">{w.none}</p>
       )}
       <h3 className="font-medium text-body">{w.proof}</h3>
+      {!content.evidence &&
+        content.items.map(
+          (i) =>
+            i.evidence && (
+              <details key={i.rule} className="break-all text-ink-2">
+                <summary className="cursor-pointer">
+                  {i.name} · {short(i.rule)}
+                </summary>
+                <p>
+                  {w.rule} · {i.rule}
+                </p>
+                <p>SHA-256 · {i.evidence.rule_sha256}</p>
+                {i.evidence.sources.map((source) => (
+                  <p key={source}>
+                    {w.mapping} · {source}
+                  </p>
+                ))}
+              </details>
+            ),
+        )}
       {content.evidence?.map((check) => (
         <div key={check.rule} className="space-y-2">
           <div className="flex gap-2 flex-wrap items-center">
@@ -1162,15 +1214,31 @@ function ReportDialog({
               <Chip>{label(receipt?.decision ?? "pending")}</Chip>
             </div>
             <ContentView
-              content={
-                saved.body ?? {
-                  items: saved.report.candidates,
-                  evidence: saved.report.decision.checks,
-                  groups: saved.report.decision.items,
-                }
-              }
+              content={{
+                items: saved.report.candidates,
+                evidence: saved.report.decision.checks,
+                groups: saved.report.decision.verdict
+                  ? undefined
+                  : saved.report.decision.items,
+              }}
             />
-            {!saved.report.decision.items && (
+            {saved.body && (
+              <section className="border-t border-line pt-3 space-y-2">
+                <h3 className="font-medium">{w.body}</h3>
+                <ContentView content={saved.body} />
+              </section>
+            )}
+            {saved.report.input_sha256 && (
+              <div className="text-fine text-ink-2 break-all">
+                <p>
+                  {w.input} SHA-256 · {saved.report.input_sha256}
+                </p>
+                <p>
+                  {w.digest} SHA-256 · {saved.report.result_sha256}
+                </p>
+              </div>
+            )}
+            {saved.report.decision.verdict && (
               <>
                 <p>
                   {w.limits} ·{" "}

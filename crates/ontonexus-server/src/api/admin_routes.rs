@@ -193,7 +193,7 @@ pub async fn reactivate_user(
     Path(target): Path<Uuid>,
 ) -> ApiResult<Json<serde_json::Value>> {
     require_admin(&user)?;
-    ontonexus_store::accounts::reactivate_user(&state.pool, target).await?;
+    ontonexus_store::accounts::reactivate_user(&state.pool, target, user.id).await?;
     let _ = ontonexus_store::audit::record(
         &state.pool,
         None,

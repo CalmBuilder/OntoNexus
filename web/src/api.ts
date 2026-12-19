@@ -1900,7 +1900,7 @@ export type KnowledgeDraft = {
 };
 export type KnowledgeItem = {
   target_sha256: string;
-  target: { kind: string; origin?: string; document?: string; version?: number;
+  target: { kind: string; predicate?: string; origin?: string; document?: string; version?: number;
     source_evidence?: { chunk?: string; seq?: number }[]; fact?: string; correction?: { previous_fact?: string | null }; rule?: string; key?: string; name?: string; subject_name?: string;
     predicate_key?: string; object_name?: string; value?: { value?: unknown }; unit?: string };
   state: "pending" | "approved" | "inactive" | "rejected" | "expired" | "revoked";
@@ -3202,6 +3202,10 @@ export const api = {
       }),
     });
   },
+  saveCandidatePolicy: (kb:string, context:KnowledgeContext, previous_id:string|undefined, required:string[], signoff:string, decision:unknown) =>
+    request<KnowledgePolicy>(`/api/v1/kbs/${kb}/knowledge-policies`, {
+      method:"POST", body:JSON.stringify({purpose:context.purpose,scope:context.scope,previous_id,required,signoff,decision}),
+    }),
   addKnowledgeRequirement: (kb: string, context: KnowledgeContext, policy: KnowledgePolicy | null,
     required: string, signoff: string, replace?: string) => request<KnowledgePolicy>(`/api/v1/kbs/${kb}/knowledge-policies`, {
       method: "POST", body: JSON.stringify({ purpose: context.purpose, scope: context.scope,

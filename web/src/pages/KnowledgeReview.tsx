@@ -1,3 +1,4 @@
+import { CandidatePolicy } from "./CandidatePolicy";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -214,6 +215,10 @@ function Items({ kb, context, owner }: { kb: string; context: KnowledgeContext; 
               </div>}
             </div>}
         </details>
+        {context.scope.startsWith("virtual:") && list.data.decision_preview &&
+          <CandidatePolicy key={JSON.stringify([context,list.data.policy?.id,list.data.items.map(i=>i.target_sha256)])}
+            kb={kb} context={context} items={list.data.items} total={list.data.total} policy={list.data.policy} busy={busy}
+            saved={async()=>{ draft.reset(); publish.reset(); await list.refetch(); }} />}
         <Button disabled={busy} onClick={() => { publish.reset(); draft.mutate(); }}>{word.draft}</Button>
         {draft.data && <p role="status" className="break-all">
           {word.support} {draft.data.supported_objects} · {word.excluded} {draft.data.excluded_sources} · {draft.data.id}

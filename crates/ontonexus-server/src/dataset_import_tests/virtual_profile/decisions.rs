@@ -36,21 +36,51 @@ async fn release(
             "conditions":[{"group":0,"predicate":field,"op":op,"operand":operand}],
             "conclusion":{"kind":"attribute","predicate":"tag","value":"threshold"}}]
     });
-    let multiple = matches!(role, "mixed" | "all_allowed");
+    let four = matches!(
+        role,
+        "c35" | "global_missing" | "global_review" | "global_prohibit"
+    );
+    let multiple = four || matches!(role, "mixed" | "all_allowed");
     if multiple {
-        let mixed = role == "mixed";
+        let mixed = matches!(role, "mixed" | "c35" | "global_missing");
         if mixed {
             bundle["attributes"].as_array_mut().unwrap().push(json!({"key":"extra","label":"Extra","datatype":"number","unit":"min","domains":["sample"]}));
             bundle["attribute_facts"].as_array_mut().unwrap().push(json!({"record_id":"EX2","subject":"mapping-example","subject_type":"sample","attribute":"extra","value":45,"phrase":"extra mapping"}));
         }
         let mut rules = vec![];
-        for (name, key, value) in [
-            ("A", field, 20),
-            ("B", field, 25),
-            ("C", if mixed { "extra" } else { field }, 28),
-            ("Guard", field, if mixed { 30 } else { 50 }),
-            ("Shared", field, 60),
-        ] {
+        let definitions = if four {
+            vec![
+                ("A", field, 20),
+                ("B", field, 25),
+                ("C", field, 28),
+                ("D", field, 29),
+                (
+                    "A2",
+                    if role == "global_missing" {
+                        "extra"
+                    } else {
+                        field
+                    },
+                    if matches!(role, "global_review" | "global_prohibit") {
+                        30
+                    } else {
+                        50
+                    },
+                ),
+                ("B2", field, if role == "c35" { 30 } else { 50 }),
+                ("C2", if role == "c35" { "extra" } else { field }, 50),
+                ("D2", field, 50),
+            ]
+        } else {
+            vec![
+                ("A", field, 20),
+                ("B", field, 25),
+                ("C", if mixed { "extra" } else { field }, 28),
+                ("Guard", field, if mixed { 30 } else { 50 }),
+                ("Shared", field, 60),
+            ]
+        };
+        for (name, key, value) in definitions {
             rules.push(json!({"rule_key":name,"name":name,"subject_type":"sample",
                "conditions":[{"group":0,"predicate":key,"op":"gte","operand":value}],
                "conclusion":{"kind":"attribute","predicate":"tag","value":name}}));
@@ -81,7 +111,13 @@ async fn release(
     .await?;
     assert_eq!(
         list["total"],
-        if role == "mixed" {
+        if four {
+            if matches!(role, "global_missing" | "c35") {
+                10
+            } else {
+                9
+            }
+        } else if role == "mixed" {
             7
         } else if multiple {
             6
@@ -112,7 +148,8 @@ async fn release(
             hashes[name] = json!(sha);
             effects[sha] = if multiple {
                 json!(match name {
-                    "Guard" => "prohibit",
+                    "A2" if role == "global_review" => "review",
+                    "Guard" | "A2" | "B2" | "C2" | "D2" => "prohibit",
                     "Shared" => "review",
                     _ => "support",
                 })
@@ -129,28 +166,51 @@ async fn release(
         "decision":{"schema":schema,"effects":effects,"units":units}});
     if multiple {
         let mut groups = json!({});
-        for key in ["A", "B", "C"] {
-            let support = hashes[key].as_str().unwrap();
-            groups[support] = json!([hashes["Shared"]]);
-            if key == "A" {
-                groups[support]
-                    .as_array_mut()
-                    .unwrap()
-                    .push(hashes["Guard"].clone());
+        if four {
+            for key in ["A", "B", "C", "D"] {
+                let support = hashes[key].as_str().unwrap();
+                groups[support] = json!([hashes[format!("{key}2")]]);
+                if role != "c35" && key != "A" {
+                    groups[support]
+                        .as_array_mut()
+                        .unwrap()
+                        .push(hashes["A2"].clone());
+                }
+            }
+        } else {
+            for key in ["A", "B", "C"] {
+                let support = hashes[key].as_str().unwrap();
+                groups[support] = json!([hashes["Shared"]]);
+                if key == "A" {
+                    groups[support]
+                        .as_array_mut()
+                        .unwrap()
+                        .push(hashes["Guard"].clone());
+                }
             }
         }
         policy["decision"]["schema"] = json!("candidates.v1");
         policy["decision"]["constraints"] = groups;
-        for invalid in [
-            json!([]),
-            json!([hashes["Guard"], hashes["Guard"]]),
-            json!([hashes["B"]]),
-            json!(["0".repeat(64)]),
-        ] {
-            let mut bad = policy.clone();
-            bad["decision"]["constraints"][hashes["A"].as_str().unwrap()] = invalid;
-            let (code, _) = knowledge_call(ctx, "policies", Some(bad)).await?;
-            assert!(code.is_client_error(), "{code}");
+        if role.starts_with("global_") {
+            policy["decision"]["global"] = json!([hashes["A2"]]);
+            let mut incomplete = policy.clone();
+            incomplete["decision"]["constraints"][hashes["D"].as_str().unwrap()] =
+                json!([hashes["D2"]]);
+            let (code, _) = knowledge_call(ctx, "policies", Some(incomplete)).await?;
+            assert!(code.is_client_error());
+        }
+        if !four {
+            for invalid in [
+                json!([]),
+                json!([hashes["Guard"], hashes["Guard"]]),
+                json!([hashes["B"]]),
+                json!(["0".repeat(64)]),
+            ] {
+                let mut bad = policy.clone();
+                bad["decision"]["constraints"][hashes["A"].as_str().unwrap()] = invalid;
+                let (code, _) = knowledge_call(ctx, "policies", Some(bad)).await?;
+                assert!(code.is_client_error(), "{code}");
+            }
         }
     }
     let (code, res) = knowledge_call(ctx, "policies", Some(policy)).await?;

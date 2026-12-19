@@ -119,6 +119,9 @@ async fn independent_review_binds_report_and_body() -> anyhow::Result<()> {
     fake["review_grant"] = fake["read_grant"].clone();
     c.review(fake, S::FORBIDDEN).await?;
     let seen = c.review(c.preview.clone(), S::OK).await?;
+    assert!(!seen["body"]
+        .to_string()
+        .contains(c.s.profile["subject_id"].as_str().unwrap()));
     assert_eq!(seen["can_approve"], true);
     let sign = c.sign(&seen, "approved", "verified");
     for key in ["body_sha256", "report_sha256"] {
@@ -559,15 +562,17 @@ async fn candidates_isolate_guards_inputs_and_signed_delivery() -> anyhow::Resul
                 checks.len()
             );
         }
-        assert_eq!(seen["can_approve"], !mixed);
-        assert_eq!(seen["body"]["groups"], report["decision"]["items"]);
+        assert!(!seen["body"]
+            .to_string()
+            .contains(c.s.profile["subject_id"].as_str().unwrap()));
+        assert_eq!(seen["can_approve"], true);
+        assert_eq!(seen["body"]["items"], report["candidates"]);
         let sign = c.sign(&seen, "approved", "verified");
         if mixed {
             assert_eq!(report["limits"][0]["candidate"], get("A")["subject"]);
             assert_eq!(report["missing"][0]["candidate"], get("C")["subject"]);
             assert_eq!(report["candidates"].as_array().unwrap().len(), 1);
             assert_eq!(report["candidates"][0]["name"], "B");
-            c.review(sign, S::CONFLICT).await?;
             let r = c
                 .review(c.sign(&seen, "returned", "missing_input"), S::OK)
                 .await?;
@@ -584,4 +589,126 @@ async fn candidates_isolate_guards_inputs_and_signed_delivery() -> anyhow::Resul
         c.cleanup().await?;
     }
     Ok(())
+}
+
+#[tokio::test]
+async fn candidates_c35_and_global_guards() -> anyhow::Result<()> {
+    for mode in ["c35", "global_missing", "global_review", "global_prohibit"] {
+        let Some(c) = Case::new(mode).await? else {
+            return Ok(());
+        };
+        let seen = c.review(c.preview.clone(), S::OK).await?;
+        let report = &seen["report"];
+        let rows = report["decision"]["items"].as_array().unwrap();
+        assert_eq!(rows.len(), 4);
+        let body = &seen["body"];
+        let sign = c.sign(&seen, "approved", "verified");
+        if mode == "c35" {
+            for (name, verdict) in [
+                ("A", "allow"),
+                ("B", "exclude"),
+                ("C", "needs_data"),
+                ("D", "allow"),
+            ] {
+                let row = rows.iter().find(|r| r["name"] == name).unwrap();
+                assert_eq!(row["verdict"], verdict);
+                assert_eq!(row["checks"][1]["name"], format!("{name}2"));
+            }
+            assert!(!seen["body"]
+                .to_string()
+                .contains(c.s.profile["subject_id"].as_str().unwrap()));
+            assert_eq!(seen["can_approve"], true);
+            let items = body["items"].as_array().unwrap();
+            assert_eq!(items.len(), 2);
+            assert_eq!(items[0]["name"], "A");
+            assert_eq!(items[1]["name"], "D");
+            for name in ["A", "D"] {
+                let item = items.iter().find(|i| i["name"] == name).unwrap();
+                let hit = &rows.iter().find(|r| r["name"] == name).unwrap()["checks"][0];
+                assert_eq!(item["rule"], hit["rule"]);
+                assert_eq!(item["evidence"]["rule_sha256"], hit["sha256"]);
+                assert_eq!(
+                    item["evidence"]["sources"],
+                    hit["readings"][0]["mapping_sources"]
+                );
+            }
+            assert!(body.get("groups").is_none());
+            assert!(!body.to_string().contains("readings"));
+            assert_eq!(report["input_sha256"].as_str().unwrap().len(), 64);
+            let mut tampered = sign.clone();
+            let mut reversed = body.clone();
+            reversed["items"].as_array_mut().unwrap().reverse();
+            tampered["body_sha256"] =
+                json!(ontonexus_ingest::structured::canonical_sha256(&reversed));
+            c.review(tampered, S::CONFLICT).await?;
+            let receipt = c.review(sign, S::OK).await?;
+            c.owner(c.publish(&receipt), S::OK).await?;
+            assert_eq!(c.owner(c.delivery(&receipt), S::OK).await?["body"], *body);
+            let history = c.s.issue("history", 300).await?;
+            let replay=call(&c.s.ctx,&c.s.ctx.session,json!({"command":"history","run_id":c.preview["run_id"],"history_grant":history["grant_version"]}),S::OK).await?;
+            assert_eq!(replay["report"], *report);
+            c.s.admin(
+                json!({"command":"revoke","grant_version":c.preview["review_grant"]}),
+                S::OK,
+            )
+            .await?;
+            c.owner(c.delivery(&receipt), S::FORBIDDEN).await?;
+        } else {
+            let expected = match mode {
+                "global_missing" => "needs_data",
+                "global_review" => "needs_review",
+                _ => "exclude",
+            };
+            assert!(rows.iter().all(|row| row["verdict"] == expected));
+            assert_eq!(body["items"], json!([]));
+            assert_eq!(seen["can_approve"], false);
+            c.review(sign, S::CONFLICT).await?;
+        }
+        eprintln!(
+            "{mode}: 4 reviewed, {} deliverable",
+            body["items"].as_array().unwrap().len()
+        );
+        c.cleanup().await?;
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn publication_wins_over_waiting_preview() -> anyhow::Result<()> {
+    let Some(c) = Case::new("support").await? else {
+        return Ok(());
+    };
+    let seen = c.review(c.preview.clone(), S::OK).await?;
+    let receipt = c
+        .review(c.sign(&seen, "approved", "verified"), S::OK)
+        .await?;
+    let ctx = &c.s.ctx;
+    let run: Uuid = serde_json::from_value(c.preview["run_id"].clone())?;
+    let mut tx = ctx.pool.begin().await?;
+    let pid:i32=sqlx::query_scalar("SELECT pg_backend_pid() FROM virtual_decision_requests WHERE kb_id=$1 AND run_id=$2 FOR UPDATE")
+        .bind(ctx.kb).bind(run).fetch_one(&mut *tx).await?;
+    sqlx::query("INSERT INTO virtual_decision_publications(kb_id,run_id,review_id,publisher_id,publish_grant) VALUES($1,$2,$3,$4,$5)")
+        .bind(ctx.kb).bind(run).bind(serde_json::from_value::<Uuid>(receipt["review_id"].clone())?).bind(ctx.user)
+        .bind(serde_json::from_value::<Uuid>(c.publish_grant.clone())?).execute(&mut *tx).await?;
+    let (denied, ()) = tokio::try_join!(
+        c.review(c.preview.clone(), S::CONFLICT),
+        commit_revocation_after_wait(&c.s, (tx, pid))
+    )?;
+    assert!(denied.get("report").is_none());
+    c.review(c.preview.clone(), S::FORBIDDEN).await?;
+    c.cleanup().await
+}
+
+#[tokio::test]
+async fn reactivation_cannot_reopen_previous_review_grants() -> anyhow::Result<()> {
+    let Some(c) = Case::new("support").await? else {
+        return Ok(());
+    };
+    let ctx = &c.s.ctx;
+    c.review(c.preview.clone(), S::OK).await?;
+    ontonexus_store::accounts::deactivate_user(&ctx.pool, c.reviewer, ctx.user).await?;
+    ontonexus_store::accounts::reactivate_user(&ctx.pool, c.reviewer, ctx.user).await?;
+    let fresh = crate::auth::issue_token(&ctx.state, c.reviewer)?;
+    c.send(&fresh, c.preview.clone(), S::FORBIDDEN).await?;
+    c.cleanup().await
 }

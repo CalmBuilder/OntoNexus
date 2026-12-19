@@ -201,8 +201,9 @@ async function clickPost(p, button, command) {
       const table = dialog(owner).getByRole("table").first();
       for (const [name, verdict] of [
         ["A", mode === "mixed" ? "排除" : "允许"],
-        ["B", "允许"],
-        ["C", mode === "mixed" ? "待补资料" : "允许"],
+        ["B", mode === "c35" ? "排除" : "允许"],
+        ["C", ["c35", "mixed"].includes(mode) ? "待补资料" : "允许"],
+        ...(mode === "c35" ? [["D", "允许"]] : []),
       ]) {
         await table
           .getByRole("row")
@@ -217,9 +218,9 @@ async function clickPost(p, button, command) {
         .click();
       await dialog(owner)
         .locator("details[open]")
-        .getByText("Shared", { exact: true })
+        .getByText(mode === "c35" ? "B2" : "Shared", { exact: true })
         .waitFor();
-      console.log("three independent outcomes and B evidence visible", mode);
+      console.log("independent outcomes and B evidence visible", mode);
     }
     if (custom)
       await dialog(owner)
@@ -257,30 +258,28 @@ async function clickPost(p, button, command) {
         "movement_v1 duration -> walk_minutes, approved mapping and sample verified",
       );
     }
-    if (mode === "mixed") {
-      assert.equal(preview.can_approve, false);
-      await dialog(reviewer)
-        .getByText(/当前结果不可通过/)
-        .waitFor();
-      await shot(reviewer, "blocked");
-      await dialog(reviewer)
-        .getByText("请选择", { exact: true })
-        .first()
-        .click();
-      const option = (name) =>
-        reviewer.getByRole("menuitemradio", { name, exact: true });
-      await option("退回 · 缺少资料").waitFor();
-      assert.equal(await option("通过 · 已核实").count(), 0);
-      await option("退回 · 缺少资料").click();
-      const returned = await clickPost(
-        reviewer,
-        btn(dialog(reviewer), "确认模拟签署"),
-        "sign",
+    if (mode) {
+      assert.equal(preview.can_approve, true);
+      assert.deepEqual(
+        preview.body.items.map((i) => i.name),
+        mode === "c35"
+          ? ["A", "D"]
+          : mode === "mixed"
+            ? ["B"]
+            : ["A", "B", "C"],
       );
-      assert.equal(returned.decision, "returned");
-      assert.deepEqual(errors, []);
-      console.log("mixed approval absent, returned", returned.review_id);
-      return;
+      assert(!preview.body.groups && !preview.body.evidence);
+      assert(preview.body.items.every((i) => i.evidence.sources.length > 0));
+      assert.equal(preview.report.input_sha256.length, 64);
+      if (mode === "c35") {
+        assert.equal(preview.report.decision.items.length, 4);
+        await dialog(reviewer).getByText("交付正文", { exact: true }).waitFor();
+        await shot(reviewer, "complete-review");
+      }
+      console.log(
+        "signed subset preview",
+        preview.body.items.map((i) => i.name).join(","),
+      );
     }
     await choose(reviewer, "通过 · 已核实");
     await shot(reviewer, "sign");
@@ -311,6 +310,8 @@ async function clickPost(p, button, command) {
       "delivery",
     );
     assert.deepEqual(delivery.body, preview.body);
+    assert(!JSON.stringify(delivery.body).includes(profile.subject_id));
+    assert(!JSON.stringify(delivery.body).includes("readings"));
     assert.equal(delivery.body_sha256, preview.body_sha256);
     await dialog(owner)
       .getByRole("heading", { name: "规则与证据", exact: true })
@@ -393,6 +394,27 @@ async function clickPost(p, button, command) {
     assert.equal((await denied).status(), 403);
     await owner.getByText(/当前无权访问/).waitFor();
     assert.equal(await owner.getByRole("dialog").count(), 0);
+    if (mode === "c35") {
+      await area(owner)
+        .getByRole("tab", { name: /档案与授权/ })
+        .click();
+      await btn(row(owner), "查看档案").click();
+      await clickPost(owner, btn(dialog(owner), "查看档案"), "read");
+      const reading = dialog(owner).getByText(/散步时长.*30/);
+      await reading.waitFor();
+      await issuer.keyboard.press("Escape");
+      await btn(row(issuer), "管理授权").click();
+      await btn(
+        dialog(issuer)
+          .getByRole("row")
+          .filter({ hasText: "提交人" })
+          .filter({ hasText: "读取" }),
+        "撤销",
+      ).click();
+      await clickPost(issuer, btn(dialog(issuer), "撤销"), "revoke");
+      await reading.waitFor({ state: "hidden", timeout: 11000 });
+      console.log("raw reading cleared after revocation");
+    }
     assert.deepEqual(errors, []);
     console.log(
       "published, exact content, KB isolation, revoked delivery denied",
