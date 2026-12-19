@@ -1,6 +1,6 @@
 # 知识审核与决策的开工及验收条件
 
-**2026-12-19 当前结论：项目负责人确认模拟签署可替代正式业务验收。阶段 1、2 已按项目口径通过。阶段 3 已完成 C35 虚拟流程整改，公开行走记录工程核对及老年人问卷统计核对已通过，康养真实个案业务验收仍待完成。按项目负责人要求停在阶段 3，不启动后续阶段。** 各阶段仍须用真实案例核对预期与结果。模拟记录保留标识，不授予真实个人决策或生产发布权限。此前关于等待签字和暂缓启动的结论仅作历史记录。
+**2026-12-19 当前结论：项目负责人确认模拟签署可替代正式业务验收。阶段 1、2 已按项目口径通过。阶段 3 已完成 C35 虚拟流程整改，已核对公开行走记录、老年人问卷统计及髋部骨折康复记录，康养真实个案业务验收仍待完成。按项目负责人要求停在阶段 3，不启动后续阶段。** 各阶段仍须用真实案例核对预期与结果。模拟记录保留标识，不授予真实个人决策或生产发布权限。此前关于等待签字和暂缓启动的结论仅作历史记录。
 
 ## 源码参考与交接
 
@@ -859,4 +859,36 @@ for name in DEMO DIQ PAQ PFQ; do
 done
 python3 scripts/bench/nhanes_activity.py "$private" > "$private/stats.json" || exit 1
 NHANES_STATS="$private/stats.json" cargo test --locked --offline -p ontonexus-reason --test nhanes -- --ignored --nocapture
+```
+
+## 2026-12-19 第三阶段髋部骨折康复记录逐份核对
+
+使用 Costa、Ramírez、Perea、Velásquez、Otero、Rocon 与 Raya 发布的 [RawData_HipFractureRehab](https://doi.org/10.5281/zenodo.4549307)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。原始工作表 1 共 34 份编号记录，年龄均至少 65 岁。仅离线处理，去掉编号、年龄等列，按结果字段排序，保留重复组合。未与其他数据集关联。使用 openpyxl 3.1.5 和项目 decision::decide，未建立业务档案。
+
+### 原始记录和外部依据
+
+- 27 份有恢复行走天数，均对应恢复标记 1。按原表两组复算，对照组 120.33 ± 53.64 天，干预组 67.11 ± 51.07 天，与[发表论文摘要](https://pubmed.ncbi.nlm.nih.gov/35580104/)一致。只能核对群组统计。
+- [研究登记第 4 页](https://www.isrctn.com/pdf/ISRCTN28049001#page=4)的完全独立行走定义包含不需要器具或人员支持。原表未单列人员支持，器具列与结果列的时间口径也需确认。不得据此确定个人完全独立行走。
+- J、K 列标题均以 1 表示是、2 表示否，实际值为 0、1。0 暂按未知。L 列明确将 0 定义为无器具。未跨字段套用编码。
+
+|核对范围|实测结果|
+|---|---|
+|仅筛选无辅助器具记录|2 份入组，32 份有器具记录，排除在该组外。|
+|恢复和独立行走均明确为是，且未记载器具|2 份符合筛选条件，16 份独立标记与器具记录需复核，16 份含未说明编码，待补资料。|
+|助行器步行训练的证据覆盖|读取 KY-CONTRA-000296、000299、000328，均待审。测试明确标记缺少急性期患肢负重许可，34 份均待补资料。未从骨折史推断当前处于急性期。|
+
+Python 预期由查看过源表分布后制定的记录筛选规则生成，Rust 逐份比对。直接读取工作表 XML 后在内存 SQLite 复算，汇总数一致。重复生成输入字节一致，错误文件被拒。默认推理模块 120 项通过，另单跑髋部骨折测试 1 项通过。NHANES 统计测试本次未重跑。
+
+筛选结果不能充当临床允许或禁忌结论。实际 J、K 没有编码 2，该分支仅以合成单测验证。本轮未核对慢病共存、个体运动处方或个人交付。业务验收仍缺与同一时点的慢病、功能、禁忌和医嘱匹配的独立逐案预期。后续阶段保持关闭。
+
+### 离线复跑
+
+在受限目录运行，完成后清理原表和逐份输入。项目只保留脚本和汇总。
+
+```sh
+umask 077
+private=$(mktemp -d)
+curl -fsSL https://zenodo.org/records/4549307/files/RawData_hipfracture.xlsx -o "$private/rehab.xlsx" || exit 1
+python3 scripts/bench/hip_rehab.py "$private/rehab.xlsx" "$private/input.json" || exit 1
+HIP_REHAB_INPUT="$private/input.json" cargo test --locked --offline -p ontonexus-reason --test hip_rehab -- --ignored --nocapture
 ```
