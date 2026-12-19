@@ -246,7 +246,8 @@ function History({ kb, releases }: { kb: string; releases: KnowledgeRelease[] })
         <Button disabled={busy} onClick={() => { check.reset(); replay.mutate(); }}>{word.replay}</Button>
         <Button disabled={busy} onClick={() => check.mutate()}>{word.validate}</Button>
       </div>
-      <RuleChecks key={id} kb={kb} release={current} />
+      {current.revision ? <RevisionCheck key={id} kb={kb} release={current} />
+        : <RuleChecks key={id} kb={kb} release={current} />}
       {replay.error && <p role="alert" className="text-danger">{replay.error.message}</p>}
       {check.error && <p role="alert" className="text-danger">
         {check.error instanceof ApiError && check.error.status === 409 ? word.stale : check.error.message}
@@ -325,14 +326,26 @@ function TraceDetails({ trace }: { trace: KnowledgeTrace }) {
           {row.checks.map(check => (
             <details key={check.rule}>
               <summary className="cursor-pointer break-all">
-                {check.name} · {word.ruleStatus[check.status]} · {check.field} {check.value} {check.unit}
-                {" · "}{operators[check.condition.op] ?? check.condition.op} {JSON.stringify(check.condition.operand)}
+                {check.name} · {word.ruleStatus[check.status]} · {word.ruleStatus[check.role ?? "review"]}
               </summary>
-              <p className="text-fine break-all">{check.record_key} · {check.version}</p>
-              {check.evidence?.map((ev, n) => (
-                <p className="text-fine break-all" key={n}>
-                  {[ev.knowledge_id, ev.locator, ev.source_version].filter(v => typeof v === "string").join(" · ")}
-                </p>
+              <p className="text-fine break-all">{check.version}</p>
+              {(check.readings?.length ?? 0) > 1 && <p>{word.groupNote}</p>}
+              {(check.readings ?? [check]).map((input, index) => (
+                <div className="mt-2 break-all" key={index}>
+                  <p>{word.groupLabel} {input.condition.group}
+                    {check.proofs?.some(p => p.group === input.condition.group) && " · " + word.ruleStatus.hit}
+                    {" · "}{input.field ?? input.condition.predicate_id} {input.value} {input.unit}
+                    {" · "}{operators[input.condition.op] ?? input.condition.op} {JSON.stringify(input.condition.operand)}
+                  </p>
+                  {input.valid === false && <p className="text-danger">{word.ruleStatus.missing}
+                    {input.expected_unit && " · " + word.expectedUnit + " " + input.expected_unit}</p>}
+                  <p className="text-fine">{input.record_key}</p>
+                  {input.evidence?.map((ev, n) => (
+                    <p className="text-fine" key={n}>
+                      {[ev.knowledge_id, ev.locator, ev.source_version].filter(v => typeof v === "string").join(" · ")}
+                    </p>
+                  ))}
+                </div>
               ))}
               <details>
                 <summary className="cursor-pointer">{word.detail}</summary>
@@ -349,5 +362,34 @@ function TraceDetails({ trace }: { trace: KnowledgeTrace }) {
         <p className="text-fine break-all">{trace.result.snapshot_id} · {trace.result.snapshot_sha256} · {trace.result_sha256}</p>
       </details>
     </div>
+  );
+}
+
+function RevisionCheck({ kb, release }: { kb: string; release: KnowledgeRelease }) {
+  const plan = release.revision!;
+  const [day, setDay] = useState(plan.verified_through);
+  const query = useMutation({
+    mutationFn: () => api.revisionAt(kb, release, day),
+    gcTime: 0, retry: false,
+  });
+  return (
+    <section className="space-y-2">
+      <p>{plan.candidate} · {plan.predicate} · {word.verifiedThrough} {plan.verified_through}</p>
+      <div className="flex flex-wrap gap-2">
+        <Input type="date" aria-label={word.queryDay} max={plan.verified_through} value={day}
+          disabled={query.isPending} onChange={e => { setDay(e.target.value); query.reset(); }} />
+        <Button disabled={query.isPending || !day || day > plan.verified_through}
+          onClick={() => query.mutate()}>{word.lookupRevision}</Button>
+      </div>
+      {query.error && <p className="text-danger" role="alert">
+        {query.error instanceof ApiError && query.error.status === 409 ? word.stale : query.error.message}
+      </p>}
+      {query.data && <>
+        <p role="status" className="font-medium">{query.data.day} → {query.data.value ?? word.ruleStatus.needs_review}</p>
+        {query.data.trace.map(t => <p key={t.target_sha256} className="break-all text-fine">
+          {word.revisionStatus[t.status]} · {t.target_sha256}
+        </p>)}
+      </>}
+    </section>
   );
 }

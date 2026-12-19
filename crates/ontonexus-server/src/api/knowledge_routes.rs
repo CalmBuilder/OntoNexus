@@ -184,3 +184,50 @@ pub async fn trace_history(
         knowledge_snapshots::traces::historical(&s.pool, kb, u.id, id).await?,
     ))
 }
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DateQuery {
+    snapshot_sha256: String,
+    day: chrono::NaiveDate,
+}
+
+pub async fn as_of(
+    State(s): State<AppState>,
+    AuthUser(u): AuthUser,
+    Path((kb, id)): Path<(Uuid, Uuid)>,
+    Json(q): Json<DateQuery>,
+) -> ApiResult<Json<Value>> {
+    use ontonexus_reason::decision::{Finding, Verdict};
+    use serde_json::json;
+    require_kb(&s, &u, kb, Role::Admin).await?;
+    let d = knowledge_snapshots::preview_revisions(
+        &s.pool,
+        kb,
+        u.id,
+        id,
+        knowledge_snapshots::Version {
+            snapshot_sha256: q.snapshot_sha256.clone(),
+        },
+        q.day,
+    )
+    .await?;
+    let trace = d
+        .trace
+        .iter()
+        .map(|c| {
+            let status = match c.finding {
+                Finding::Support(_) => "active",
+                Finding::NotYetEffective => "future",
+                Finding::Superseded => "superseded",
+                _ => "unresolved",
+            };
+            json!({"key":c.id,"target_sha256":c.version,"status":status})
+        })
+        .collect::<Vec<_>>();
+    Ok(Json(
+        json!({"snapshot_id":id,"snapshot_sha256":q.snapshot_sha256,"day":q.day,
+        "candidate":d.candidate,"trace":trace,"value":d.effect,
+        "verdict":if d.verdict==Verdict::Allow {"allow"} else {"needs_review"}}),
+    ))
+}

@@ -1,4 +1,4 @@
-//! Diagnostic only. A numeric tag or caution never constitutes a prohibition
+//! Diagnostic only. An unmapped numeric tag never constitutes a prohibition
 //! or permission. Only the frozen definition and supported inputs participate.
 use super::*;
 use ontonexus_reason::{
@@ -7,7 +7,7 @@ use ontonexus_reason::{
 };
 use std::collections::HashMap;
 
-const ENGINE: &str = "numeric-check.v1";
+const ENGINE: &str = "numeric-check.v2";
 
 fn uid(v: &Value) -> AppResult<Uuid> {
     v.as_str().and_then(|s| s.parse().ok()).ok_or_else(conflict)
@@ -15,20 +15,31 @@ fn uid(v: &Value) -> AppResult<Uuid> {
 
 fn numeric_rule(t: &Value) -> Option<BusinessRule> {
     let d = &t["definition"];
-    let [c] = d["conditions"].as_array()?.as_slice() else {
-        return None;
-    };
-    if t["enabled"] != true
+    let raw = d["conditions"].as_array()?;
+    if raw.is_empty()
+        || t["enabled"] != true
         || !d["join_predicate_id"].is_null()
         || d["conclusion"] != "attribute"
-        || Side::parse(c["side"].as_str()?)? != Side::X
     {
         return None;
     }
-    let op = Op::parse(c["op"].as_str()?)?;
-    let operand = crate::reasoning::parse_operand(op, Some(&c["operand"]))?;
-    if !matches!(operand, Operand::Num(_) | Operand::Range(..)) {
-        return None;
+    let mut conditions = Vec::new();
+    for c in raw {
+        if Side::parse(c["side"].as_str()?)? != Side::X {
+            return None;
+        }
+        let op = Op::parse(c["op"].as_str()?)?;
+        let operand = crate::reasoning::parse_operand(op, Some(&c["operand"]))?;
+        if !matches!(operand, Operand::Num(_) | Operand::Range(..)) {
+            return None;
+        }
+        conditions.push(Condition {
+            group: i32::try_from(c["group"].as_i64()?).ok()?,
+            side: Side::X,
+            predicate: uid(&c["predicate_id"]).ok()?,
+            op,
+            operand,
+        });
     }
     Some(BusinessRule {
         id: uid(&t["rule"]).ok()?,
@@ -37,17 +48,131 @@ fn numeric_rule(t: &Value) -> Option<BusinessRule> {
             predicate: uid(&d["conclude_predicate_id"]).ok()?,
             value: d["conclude_value"].clone(),
         },
-        conditions: vec![Condition {
-            group: 0,
-            side: Side::X,
-            predicate: uid(&c["predicate_id"]).ok()?,
-            op,
-            operand,
-        }],
+        conditions,
     })
 }
 
-fn compute(m: &Value) -> AppResult<Value> {
+type Inputs<'a> = BTreeMap<(Uuid, Uuid), (&'a Value, Vec<&'a Value>)>;
+
+fn bound(v: &Value) -> AppResult<Option<i64>> {
+    if v.is_null() {
+        return Ok(None);
+    }
+    let date: DateTime<Utc> = serde_json::from_value(v.clone()).map_err(|_| conflict())?;
+    Ok(Some(date.timestamp_micros()))
+}
+
+// The evaluator normally deduplicates equal conclusions across OR groups.
+// Evaluate each group separately to retain every independent proof.
+fn evaluate(
+    subject: Uuid,
+    rule: &BusinessRule,
+    t: &Value,
+    inputs: &Inputs<'_>,
+    units: &BTreeMap<Uuid, String>,
+    role: Role,
+    report: &mut rules::RuleReport,
+) -> AppResult<(Value, Finding)> {
+    let mut groups = BTreeMap::<i32, Vec<Condition>>::new();
+    let mut facts = BTreeMap::new();
+    let mut spans = HashMap::new();
+    let mut readings = Vec::new();
+    let mut missing = BTreeSet::new();
+    let mut sources = BTreeSet::new();
+    for (index, c) in rule.conditions.iter().enumerate() {
+        groups.entry(c.group).or_default().push(c.clone());
+        let expected = units.get(&c.predicate);
+        let mut reading = json!({"condition":t["definition"]["conditions"][index],"expected_unit":expected,"valid":false});
+        if let Some((fact, refs)) = inputs.get(&(subject, c.predicate)) {
+            let value = &fact["value"]["value"];
+            let unit = &fact["unit"];
+            let valid = value.is_number()
+                && unit
+                    .as_str()
+                    .is_some_and(|u| !u.trim().is_empty() && expected.is_none_or(|e| e == u));
+            reading = json!({"condition":reading["condition"],"expected_unit":expected,"valid":valid,
+                "sources":refs,"record_key":fact["key"],"evidence":fact["source_evidence"],"field":fact["predicate_key"],
+                "value":value,"unit":unit,"fact":fact["fact"],"from":fact["from"],"until":fact["until"]});
+            for sha in refs {
+                sources.insert(sha.as_str().ok_or_else(conflict)?);
+            }
+            if valid {
+                let id = uid(&fact["fact"])?;
+                facts.insert(
+                    c.predicate,
+                    AttrFact {
+                        id,
+                        subject,
+                        predicate: c.predicate,
+                        value: value.clone(),
+                    },
+                );
+                spans.insert(id, (bound(&fact["from"])?, bound(&fact["until"])?));
+            }
+        }
+        if reading["valid"] != true {
+            missing.insert(c.predicate);
+        }
+        readings.push(reading);
+    }
+    let facts = facts.into_values().collect::<Vec<_>>();
+    let mut proofs = Vec::new();
+    let mut premises = BTreeSet::new();
+    let mut capped = 0;
+    for (group, conditions) in groups {
+        let part = BusinessRule {
+            conditions,
+            id: rule.id,
+            conclusion: rule.conclusion.clone(),
+            join_predicate: None,
+        };
+        let (hits, stats) = rules::evaluate(&[part], &facts, &spans, &[]);
+        capped += stats.capped;
+        for hit in hits {
+            premises.extend(hit.premises.iter().copied());
+            proofs.push(json!({"group":group,"premises":hit.premises}));
+        }
+    }
+    report.capped += capped;
+    let (status, finding) = if !proofs.is_empty() {
+        (
+            "hit",
+            match role {
+                Role::Support => Finding::Support(subject.to_string()),
+                Role::Prohibit => Finding::Prohibit,
+                Role::Review => Finding::Uncertain,
+            },
+        )
+    } else if !missing.is_empty() {
+        ("missing", Finding::Missing(json!(missing).to_string()))
+    } else if capped > 0 {
+        ("truncated", Finding::Uncertain)
+    } else {
+        ("not_triggered", Finding::NotTriggered)
+    };
+    let mut detail = readings[0].clone();
+    let extra = json!({"rule":rule.id,"name":t["name"],"version":t["version"],"role":role,
+        "premises":premises,"proofs":proofs,"sources":sources,"status":status,"readings":readings,"missing":missing});
+    detail
+        .as_object_mut()
+        .unwrap()
+        .extend(extra.as_object().unwrap().clone());
+    Ok((detail, finding))
+}
+
+pub(super) fn compute(m: &Value) -> AppResult<Value> {
+    let (effects, units) = match plan(m)? {
+        Some(DecisionPlan::Numeric { effects, units }) => (effects, units),
+        Some(DecisionPlan::Revision { .. }) => return Err(conflict()),
+        None => Default::default(),
+    };
+    let configured = !effects.is_empty();
+    let required_keys: BTreeSet<_> = m["policy"]["required"]
+        .as_array()
+        .ok_or_else(conflict)?
+        .iter()
+        .filter_map(Value::as_str)
+        .collect();
     let mut inputs = BTreeMap::new();
     let mut rules = Vec::new();
     let mut skipped = Vec::new();
@@ -69,6 +194,9 @@ fn compute(m: &Value) -> AppResult<Value> {
             }
             continue;
         }
+        if configured && !required_keys.contains(key.as_str()) {
+            return Err(conflict());
+        }
         if is_rule {
             let Some(rule) = numeric_rule(t) else {
                 skipped.push(json!({"rule":id,"reason":"unsupported"}));
@@ -84,6 +212,22 @@ fn compute(m: &Value) -> AppResult<Value> {
             entry.1.push(sha);
         }
     }
+    if configured {
+        let predicates: BTreeSet<_> = rules
+            .iter()
+            .flat_map(|(r, _, _)| r.conditions.iter().map(|c| c.predicate))
+            .collect();
+        if !skipped.is_empty()
+            || rules.len() != effects.len()
+            || inputs.is_empty()
+            || rules
+                .iter()
+                .any(|(_, _, sha)| !sha.as_str().is_some_and(|s| effects.contains_key(s)))
+            || predicates.into_iter().ne(units.keys().copied())
+        {
+            return Err(conflict());
+        }
+    }
     let names: BTreeMap<_, _> = inputs
         .iter()
         .map(|((subject, _), (t, _))| (*subject, &t["subject_name"]))
@@ -93,12 +237,17 @@ fn compute(m: &Value) -> AppResult<Value> {
     if names.keys().any(|id| !types.contains_key(id)) {
         return Err(conflict());
     }
-    if names.len().saturating_mul(rules.len()) > 10000 {
+    if names
+        .len()
+        .saturating_mul(rules.iter().map(|(r, _, _)| r.conditions.len()).sum())
+        > 10000
+    {
         return Err(AppError::Validation(
-            "At most 10000 subject-rule pairs per preview".into(),
+            "At most 10000 subject-condition pairs per preview".into(),
         ));
     }
     let mut rows = Vec::new();
+    let mut allowed = Vec::new();
     for (subject, name) in names {
         let mut checks = vec![];
         let mut required = vec![];
@@ -111,68 +260,22 @@ fn compute(m: &Value) -> AppResult<Value> {
             }
             let id = t["rule"].as_str().ok_or_else(conflict)?;
             required.push(id);
-            let condition = &rule.conditions[0];
-            let mut detail = json!({"rule":id,"name":t["name"],"version":t["version"],"sha256":sha,
-                "condition":t["definition"]["conditions"][0],"premises":[],"sources":[],"status":"missing"});
-            let finding = if let Some((fact, sources)) = inputs.get(&(subject, condition.predicate))
-            {
-                detail["sources"] = json!(sources);
-                detail["record_key"] = fact["key"].clone();
-                detail["evidence"] = fact["source_evidence"].clone();
-                detail["field"] = fact["predicate_key"].clone();
-                detail["value"] = fact["value"]["value"].clone();
-                detail["unit"] = fact["unit"].clone();
-                detail["fact"] = fact["fact"].clone();
-                if !detail["value"].is_number()
-                    || !detail["unit"]
-                        .as_str()
-                        .is_some_and(|s| !s.trim().is_empty())
-                {
-                    Finding::Missing("number_or_unit".into())
-                } else {
-                    let f = AttrFact {
-                        id: uid(&fact["fact"])?,
-                        subject,
-                        predicate: condition.predicate,
-                        value: detail["value"].clone(),
-                    };
-                    // No entry means invalid premises. Explicit null bounds mean open ends.
-                    let bound = |v: &Value| -> AppResult<Option<i64>> {
-                        if v.is_null() {
-                            return Ok(None);
-                        }
-                        let date: DateTime<Utc> =
-                            serde_json::from_value(v.clone()).map_err(|_| conflict())?;
-                        Ok(Some(date.timestamp_micros()))
-                    };
-                    let span = (bound(&fact["from"])?, bound(&fact["until"])?);
-                    let spans = HashMap::from([(f.id, span)]);
-                    detail["from"] = fact["from"].clone();
-                    detail["until"] = fact["until"].clone();
-                    let (hits, stats) =
-                        rules::evaluate(std::slice::from_ref(rule), &[f], &spans, &[]);
-                    report.capped += stats.capped;
-                    if let Some(hit) = hits.first() {
-                        detail["premises"] = json!(hit.premises);
-                        detail["status"] = json!("hit");
-                        Finding::Uncertain
-                    } else if stats.capped > 0 {
-                        detail["status"] = json!("truncated");
-                        Finding::Uncertain
-                    } else {
-                        detail["status"] = json!("not_triggered");
-                        Finding::NotTriggered
-                    }
-                }
-            } else {
-                Finding::Missing(condition.predicate.to_string())
-            };
+            let role = effects
+                .get(sha.as_str().ok_or_else(conflict)?)
+                .copied()
+                .unwrap_or(Role::Review);
+            let (mut detail, finding) =
+                evaluate(subject, rule, t, &inputs, &units, role, &mut report)?;
+            detail["sha256"] = (*sha).clone();
             checks.push(Check {
                 id: id.into(),
                 version: sha.as_str().ok_or_else(conflict)?.into(),
                 finding,
             });
             reasons.push(detail);
+        }
+        if configured && checks.len() != effects.len() {
+            return Err(conflict());
         }
         if checks.is_empty() {
             continue;
@@ -181,21 +284,33 @@ fn compute(m: &Value) -> AppResult<Value> {
         let verdict = match d.verdict {
             Verdict::NeedsData => "needs_data",
             Verdict::NeedsReview => "needs_review",
-            _ => return Err(conflict()),
+            Verdict::Allow => {
+                allowed.push(subject);
+                "allow"
+            }
+            Verdict::Exclude => "exclude",
         };
-        rows.push(json!({"subject":subject,"name":name,"verdict":verdict,"checks":reasons,"capped":d.capped}));
+        rows.push(json!({"subject":subject,"name":name,"verdict":verdict,"checks":reasons,"capped":d.capped,"effect":d.effect}));
     }
-    Ok(json!({"engine":ENGINE,"diagnostic_only":true,"items":rows,"skipped":skipped,"allowed":[]}))
+    Ok(
+        json!({"engine":ENGINE,"diagnostic_only":true,"items":rows,"skipped":skipped,"allowed":allowed,"policy_id":m["policy"]["id"]}),
+    )
 }
 
-async fn load(conn: &mut PgConnection, kb: Uuid, id: Uuid, sha: &str) -> AppResult<Option<Value>> {
+async fn load(
+    conn: &mut PgConnection,
+    kb: Uuid,
+    id: Uuid,
+    sha: &str,
+    engine: &str,
+) -> AppResult<Option<Value>> {
     let row:Option<Value>=sqlx::query_scalar("SELECT to_jsonb(t) FROM knowledge_rule_traces t WHERE kb_id=$1 AND snapshot_id=$2 AND engine=$3")
-        .bind(kb).bind(id).bind(ENGINE).fetch_optional(conn).await?;
+        .bind(kb).bind(id).bind(engine).fetch_optional(conn).await?;
     if let Some(r) = &row {
         if r["result_sha256"] != canonical_sha256(&r["result"])
             || r["result"]["snapshot_sha256"] != sha
             || r["result"]["snapshot_id"] != json!(id)
-            || r["result"]["engine"] != ENGINE
+            || r["result"]["engine"] != engine
         {
             return Err(conflict());
         }
@@ -228,7 +343,9 @@ pub async fn run(pool: &PgPool, kb: Uuid, actor: Uuid, id: Uuid, v: Version) -> 
         )
         .await?;
     }
-    let row = load(&mut tx, kb, id, &sha).await?.ok_or_else(conflict)?;
+    let row = load(&mut tx, kb, id, &sha, ENGINE)
+        .await?
+        .ok_or_else(conflict)?;
     if row["result_sha256"] != hash {
         return Err(conflict());
     }
@@ -240,13 +357,11 @@ pub async fn run(pool: &PgPool, kb: Uuid, actor: Uuid, id: Uuid, v: Version) -> 
 pub async fn historical(pool: &PgPool, kb: Uuid, actor: Uuid, id: Uuid) -> AppResult<Value> {
     let mut tx = begin(pool, kb, actor).await?;
     let snapshot = read(&mut tx, kb, id).await?;
-    let row = load(
-        &mut tx,
-        kb,
-        id,
-        snapshot["snapshot_sha256"].as_str().ok_or_else(conflict)?,
-    )
-    .await?;
+    let sha = snapshot["snapshot_sha256"].as_str().ok_or_else(conflict)?;
+    let mut row = load(&mut tx, kb, id, sha, ENGINE).await?;
+    if row.is_none() {
+        row = load(&mut tx, kb, id, sha, "numeric-check.v1").await?;
+    }
     tx.commit().await?;
     Ok(row.unwrap_or(Value::Null))
 }

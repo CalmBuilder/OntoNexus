@@ -312,6 +312,10 @@ pub fn router(state: AppState, cfg: &AppConfig) -> Router {
             post(knowledge_routes::validate),
         )
         .route(
+            "/kbs/{id}/knowledge-snapshots/{sid}/as-of",
+            post(knowledge_routes::as_of),
+        )
+        .route(
             "/kbs/{id}/knowledge-snapshots/{sid}/rule-trace",
             get(knowledge_routes::trace_history).post(knowledge_routes::trace),
         )

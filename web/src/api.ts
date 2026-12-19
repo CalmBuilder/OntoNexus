@@ -1868,24 +1868,31 @@ export interface DatasetImportDetail {
 }
 
 export type KnowledgeContext = { import_id?: string; document_ids?: string[]; additional_import_ids?: string[]; purpose: string; scope: string };
+type NumericReading = {
+  condition: { group: number; op: string; operand: number | number[]; predicate_id: string };
+  record_key?: string; evidence?: { knowledge_id?: string; locator?: string; source_version?: string }[];
+  field?: string; value?: number; unit?: string; expected_unit?: string; valid?: boolean;
+};
 export type KnowledgeTrace = {
   id: string; recorded_at: string; result_sha256: string;
   result: {
     engine: string; snapshot_id: string; snapshot_sha256: string;
     skipped: { rule: string; reason: "unapproved" | "unsupported" }[];
     items: {
-      subject: string; name: string; verdict: "needs_review" | "needs_data";
-      checks: {
+      subject: string; name: string; verdict: "needs_review" | "needs_data" | "allow" | "exclude";
+      checks: (NumericReading & {
+        readings?: NumericReading[]; proofs?: { group: number; premises: string[] }[];
+        role?: "support" | "prohibit" | "review";
         rule: string; name: string; version: string; sources: string[]; premises: string[];
         status: "hit" | "not_triggered" | "missing" | "truncated";
-        record_key?: string; evidence?: { knowledge_id?: string; locator?: string; source_version?: string }[];
-        condition: { op: string; operand: number | number[] }; field?: string; value?: number; unit?: string;
-      }[];
+      })[];
     }[];
   };
 };
-export type KnowledgeRelease = { id: string; snapshot_sha256: string; recorded_at: string };
-export type KnowledgePolicy = { id: string; required: string[]; signoff: string };
+export type KnowledgeRelease = {
+  revision?: { candidate: string; predicate: string; verified_through: string } | null;
+  id: string; snapshot_sha256: string; recorded_at: string };
+export type KnowledgePolicy = { decision?: unknown; id: string; required: string[]; signoff: string };
 export type KnowledgeDraft = {
   id: string; snapshot_sha256: string; supported_objects: number; excluded_sources: number;
   warnings: { code: "knowledge_conflict" | "simulation_only" | "critical_missing" | "critical_unapproved" | "critical_constraints_not_verified" | "no_approved_support"; key?: string }[];
@@ -3191,7 +3198,7 @@ export const api = {
   addKnowledgeRequirement: (kb: string, context: KnowledgeContext, policy: KnowledgePolicy | null,
     required: string, signoff: string, replace?: string) => request<KnowledgePolicy>(`/api/v1/kbs/${kb}/knowledge-policies`, {
       method: "POST", body: JSON.stringify({ purpose: context.purpose, scope: context.scope,
-        previous_id: policy?.id, required: [...(policy?.required ?? []).filter(key => key !== replace && key !== required), required], signoff }),
+        previous_id: policy?.id, decision: policy?.decision, required: [...(policy?.required ?? []).filter(key => key !== replace && key !== required), required], signoff }),
     }),
   publishKnowledge: (kb: string, draft: KnowledgeDraft) =>
     request<KnowledgeDraft>(`/api/v1/kbs/${kb}/knowledge-snapshots/${draft.id}/publish`, {
@@ -3206,6 +3213,12 @@ export const api = {
       excluded: Record<string, string> }>(
       `/api/v1/kbs/${kb}/knowledge-snapshots/${id}/replay`, { cache: "no-store" },
     ),
+  revisionAt: (kb: string, release: KnowledgeRelease, day: string) =>
+    request<{ day: string; value: string | null; trace: {
+      target_sha256: string; status: "active" | "future" | "superseded" | "unresolved";
+    }[] }>(`/api/v1/kbs/${kb}/knowledge-snapshots/${release.id}/as-of`, {
+      method: "POST", body: JSON.stringify({ snapshot_sha256: release.snapshot_sha256, day }),
+    }),
   ruleTrace: (kb: string, release: KnowledgeRelease, history: boolean) =>
     request<KnowledgeTrace | null>(`/api/v1/kbs/${kb}/knowledge-snapshots/${release.id}/rule-trace`,
       history ? { cache: "no-store" } : {

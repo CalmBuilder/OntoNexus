@@ -6,7 +6,7 @@ use chrono::{DateTime, NaiveDate, Utc};
 use ontonexus_core::{AppError, AppResult};
 use ontonexus_ingest::structured::canonical_sha256;
 use ontonexus_reason::decision::{as_of, Check, Decision, Finding, Revision};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sqlx::{PgConnection, PgPool};
 use std::collections::{BTreeMap, BTreeSet};
@@ -20,6 +20,67 @@ pub struct Policy {
     required: Vec<String>,
     signoff: String,
     previous_id: Option<Uuid>,
+    decision: Option<DecisionPlan>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Copy)]
+#[serde(rename_all = "snake_case")]
+enum Role {
+    Support,
+    Prohibit,
+    Review,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(tag = "schema", deny_unknown_fields)]
+enum DecisionPlan {
+    #[serde(rename = "numeric.v1")]
+    Numeric {
+        effects: BTreeMap<String, Role>,
+        units: BTreeMap<Uuid, String>,
+    },
+    #[serde(rename = "revision.v1")]
+    Revision {
+        candidate: String,
+        predicate: String,
+        verified_through: NaiveDate,
+        dates: BTreeMap<String, NaiveDate>,
+    },
+}
+
+fn plan(m: &Value) -> AppResult<Option<DecisionPlan>> {
+    serde_json::from_value(m["policy"]["decision"].clone()).map_err(|_| conflict())
+}
+
+impl DecisionPlan {
+    fn valid(&self) -> bool {
+        let sha = |s: &String| {
+            s.len() == 64
+                && s.bytes()
+                    .all(|b| b.is_ascii_digit() || matches!(b, b'a'..=b'f'))
+        };
+        match self {
+            Self::Numeric { effects, units } => {
+                !effects.is_empty()
+                    && effects.keys().all(sha)
+                    && !units.is_empty()
+                    && units.iter().all(|(id, u)| !id.is_nil() && field(u, 128))
+            }
+            Self::Revision {
+                candidate,
+                predicate,
+                verified_through,
+                dates,
+            } => {
+                field(candidate, 256)
+                    && field(predicate, 128)
+                    && !dates.is_empty()
+                    && dates.keys().all(sha)
+                    && dates.values().all(|d| d <= verified_through)
+                    && dates.values().collect::<BTreeSet<_>>().len() == dates.len()
+            }
+        }
+    }
 }
 
 pub(crate) fn write_error(e: sqlx::Error) -> AppError {
@@ -37,7 +98,7 @@ pub(crate) fn write_error(e: sqlx::Error) -> AppError {
 
 pub(crate) async fn policy(conn: &mut PgConnection, kb: Uuid, c: &Context) -> AppResult<Value> {
     Ok(sqlx::query_scalar(
-        "SELECT to_jsonb(p) FROM knowledge_policies p
+        "SELECT CASE WHEN p.decision IS NULL THEN to_jsonb(p)-'decision' ELSE to_jsonb(p) END FROM knowledge_policies p
         WHERE p.kb_id=$1 AND p.purpose=$2 AND p.scope=$3 AND NOT EXISTS
         (SELECT 1 FROM knowledge_policies n WHERE n.kb_id=p.kb_id AND n.previous_id=p.id)",
     )
@@ -68,6 +129,7 @@ pub async fn set_policy(pool: &PgPool, kb: Uuid, actor: Uuid, mut p: Policy) -> 
     if !field(&p.purpose, 128)
         || !field(&p.scope, 256)
         || !field(&p.signoff, 512)
+        || p.decision.as_ref().is_some_and(|d| !d.valid())
         || p.required.is_empty()
         || p.required.iter().any(|key| {
             !key.split_once(':').is_some_and(|(kind, id)| {
@@ -82,9 +144,9 @@ pub async fn set_policy(pool: &PgPool, kb: Uuid, actor: Uuid, mut p: Policy) -> 
     }
     let id = Uuid::now_v7();
     let row:Value=sqlx::query_scalar("INSERT INTO knowledge_policies AS p
-        (id,kb_id,purpose,scope,required,signoff,actor_id,previous_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8)
+        (id,kb_id,purpose,scope,required,signoff,actor_id,previous_id,decision) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)
         RETURNING to_jsonb(p)").bind(id).bind(kb).bind(p.purpose).bind(p.scope).bind(p.required)
-        .bind(p.signoff).bind(actor).bind(p.previous_id).fetch_one(&mut *tx).await.map_err(write_error)?;
+        .bind(p.signoff).bind(actor).bind(p.previous_id).bind(p.decision.map(|d|json!(d))).fetch_one(&mut *tx).await.map_err(write_error)?;
     crate::audit::record_on(
         &mut tx,
         Some(kb),
@@ -355,7 +417,9 @@ pub(crate) async fn history(
     kb: Uuid,
     c: &Context,
 ) -> AppResult<Vec<Value>> {
-    Ok(sqlx::query_scalar("SELECT jsonb_build_object('id',id,'recorded_at',recorded_at,'snapshot_sha256',snapshot_sha256)
+    Ok(sqlx::query_scalar("SELECT jsonb_build_object('id',id,'recorded_at',recorded_at,'snapshot_sha256',snapshot_sha256,
+        'revision',CASE WHEN manifest#>>'{policy,decision,schema}'='revision.v1'
+          THEN (manifest#>'{policy,decision}')-'dates' END)
         FROM knowledge_snapshots WHERE kb_id=$1 AND status='ready' AND manifest->'context'=$2
         ORDER BY recorded_at DESC,id DESC LIMIT 30")
         .bind(kb).bind(json!(c)).fetch_all(conn).await?)
@@ -412,6 +476,17 @@ pub async fn publish(
 ) -> AppResult<Value> {
     let mut tx = begin(pool, kb, actor).await?;
     let mut manifest = checked(&mut tx, kb, id, v, "knowledge.draft.v2").await?;
+    match plan(&manifest)? {
+        Some(DecisionPlan::Numeric { .. }) => {
+            traces::compute(&manifest)?;
+        }
+        Some(DecisionPlan::Revision {
+            verified_through, ..
+        }) => {
+            revision_at(&manifest, verified_through)?;
+        }
+        None => {}
+    }
     manifest["schema"] = json!("knowledge.ready.v1");
     let result = save(&mut tx, kb, actor, Some(id), &manifest).await?;
     check_clocks(&mut tx, kb, id).await?;
@@ -493,17 +568,6 @@ async fn lock_ready(tx: &mut PgConnection, kb: Uuid, id: Uuid, v: Version) -> Ap
     Ok(live)
 }
 
-/// Trusted, server-side mapping for a single replacement chain. Never accept
-/// this mapping from a preview client. Each date is pinned to an exact target.
-pub struct RevisionPlan<'a> {
-    pub purpose: &'a str,
-    pub scope: &'a str,
-    pub candidate: &'a str,
-    pub predicate: &'a str,
-    pub verified_through: NaiveDate,
-    pub dates: BTreeMap<String, NaiveDate>,
-}
-
 /// Read-only engineering preview for a policy covering exactly one chain.
 /// No archived snapshot, user-supplied approval or fallback to a revoked fact.
 pub async fn preview_revisions(
@@ -512,50 +576,82 @@ pub async fn preview_revisions(
     actor: Uuid,
     id: Uuid,
     v: Version,
-    plan: &RevisionPlan<'_>,
     day: NaiveDate,
 ) -> AppResult<Decision> {
-    with_ready(pool, kb, actor, id, v, |m| {
-        let required = m["policy"]["required"].as_array().ok_or_else(conflict)?;
-        let items = m["items"].as_array().ok_or_else(conflict)?;
-        if day > plan.verified_through
-            || m["context"]["purpose"] != plan.purpose
-            || m["context"]["scope"] != plan.scope
-            || required.len() != plan.dates.len()
-            || items.len() != required.len()
+    with_ready(pool, kb, actor, id, v, |m| revision_at(m, day)).await
+}
+
+fn revision_at(m: &Value, day: NaiveDate) -> AppResult<Decision> {
+    let Some(DecisionPlan::Revision {
+        candidate,
+        predicate,
+        verified_through,
+        dates,
+    }) = plan(m)?
+    else {
+        return Err(conflict());
+    };
+    let required = m["policy"]["required"].as_array().ok_or_else(conflict)?;
+    let items = m["items"].as_array().ok_or_else(conflict)?;
+    if day > verified_through || required.len() != dates.len() || items.len() != required.len() {
+        return Err(conflict());
+    }
+    let mut chain = Vec::new();
+    for item in items {
+        let t = &item["target"];
+        let sha = item["target_sha256"].as_str().ok_or_else(conflict)?;
+        let key = format!(
+            "attribute_fact:{}",
+            t["fact"].as_str().ok_or_else(conflict)?
+        );
+        if t["kind"] != "attribute_fact"
+            || t["predicate_key"] != predicate
+            || m["support"][&key] != json!([sha])
         {
             return Err(conflict());
         }
-        let mut chain = Vec::new();
-        for item in items {
-            let t = &item["target"];
-            let sha = item["target_sha256"].as_str().ok_or_else(conflict)?;
-            let key = format!(
-                "attribute_fact:{}",
-                t["fact"].as_str().ok_or_else(conflict)?
-            );
-            if t["kind"] != "attribute_fact"
-                || t["predicate_key"] != plan.predicate
-                || m["support"][&key] != json!([sha])
-            {
-                return Err(conflict());
-            }
-            let value = t["value"]["value"].as_str().ok_or_else(conflict)?;
-            chain.push(Revision {
-                candidate: plan.candidate.into(),
-                effective: *plan.dates.get(sha).ok_or_else(conflict)?,
-                check: Check {
-                    id: key,
-                    version: sha.into(),
-                    finding: Finding::Support(value.into()),
-                },
-            });
-        }
-        let keys = required
-            .iter()
-            .map(|k| k.as_str().ok_or_else(conflict))
-            .collect::<AppResult<Vec<_>>>()?;
-        as_of(plan.candidate, day, &keys, chain).map_err(|_| conflict())
-    })
-    .await
+        let value = t["value"]["value"].as_str().ok_or_else(conflict)?;
+        chain.push(Revision {
+            candidate: candidate.clone(),
+            effective: *dates.get(sha).ok_or_else(conflict)?,
+            check: Check {
+                id: key,
+                version: sha.into(),
+                finding: Finding::Support(value.into()),
+            },
+        });
+    }
+    let keys = required
+        .iter()
+        .map(|k| k.as_str().ok_or_else(conflict))
+        .collect::<AppResult<Vec<_>>>()?;
+    as_of(&candidate, day, &keys, chain).map_err(|_| conflict())
+}
+
+#[cfg(test)]
+mod revision_tests {
+    use super::*;
+
+    #[test]
+    fn revision_plan_requires_exact_field_and_target() {
+        let sha = "a".repeat(64);
+        let day = "2020-06-01".parse().unwrap();
+        let mut m = json!({
+            "policy":{"required":["attribute_fact:one"],"decision":{
+                "schema":"revision.v1","candidate":"HQ/13.2","predicate":"exercise_deadline",
+                "verified_through":"2020-06-15","dates":{(sha.clone()):"2020-05-26"}}},
+            "items":[{"target_sha256":sha,"target":{"kind":"attribute_fact","fact":"one",
+                "predicate_key":"exercise_deadline","value":{"value":"2020-06-09"}}}],
+            "support":{"attribute_fact:one":[sha]}
+        });
+        assert_eq!(
+            revision_at(&m, day).unwrap().effect.as_deref(),
+            Some("2020-06-09")
+        );
+        m["policy"]["decision"]["predicate"] = json!("exercise_dead");
+        assert!(revision_at(&m, day).is_err());
+        m["policy"]["decision"]["predicate"] = json!("exercise_deadline");
+        m["policy"]["decision"]["dates"] = json!({("b".repeat(64)):"2020-05-26"});
+        assert!(revision_at(&m, day).is_err());
+    }
 }

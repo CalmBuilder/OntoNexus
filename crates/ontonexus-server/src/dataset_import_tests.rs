@@ -6000,7 +6000,7 @@ async fn knowledge_contract_amendments_keep_separate_citations() -> anyhow::Resu
     assert_eq!(list["total"], 2, "{list}");
     let mut required = Vec::new();
     use ontonexus_reason::decision::{Finding, Verdict};
-    use ontonexus_store::knowledge_snapshots::{preview_revisions, RevisionPlan, Version};
+    use ontonexus_store::knowledge_snapshots::{preview_revisions, Version};
     let mut dates = std::collections::BTreeMap::new();
     let mut ids = Vec::new();
     for (name, exhibit, date, url) in rows {
@@ -6023,7 +6023,7 @@ async fn knowledge_contract_amendments_keep_separate_citations() -> anyhow::Resu
         };
         dates.insert(
             item["target_sha256"].as_str().unwrap().to_owned(),
-            effective.parse()?,
+            effective,
         );
         required.push(format!("attribute_fact:{}", t["fact"].as_str().unwrap()));
         let (status, approval) = knowledge_call(
@@ -6036,7 +6036,8 @@ async fn knowledge_contract_amendments_keep_separate_citations() -> anyhow::Resu
         assert_eq!(status, StatusCode::OK, "{approval}");
         ids.push(approval["id"].as_str().unwrap().to_owned());
     }
-    let (code,policy)=knowledge_call(&ctx,"policies",Some(json!({"purpose":"qa","scope":"lease","required":required,"signoff":"engineering fixture only"}))).await?;
+    let config = json!({"schema":"revision.v1","candidate":"Blackbaud HQ/13.2","predicate":"exercise_deadline","verified_through":"2020-06-15","dates":dates});
+    let (code,policy)=knowledge_call(&ctx,"policies",Some(json!({"purpose":"qa","scope":"lease","required":required,"signoff":"engineering fixture only","decision":config}))).await?;
     assert_eq!(code, StatusCode::OK, "{policy}");
     let (_, draft) = knowledge_call(&ctx, "snapshots", Some(json!({"context":c}))).await?;
     assert_eq!(draft["supported_objects"], 2);
@@ -6046,16 +6047,28 @@ async fn knowledge_contract_amendments_keep_separate_citations() -> anyhow::Resu
         snapshot_action(&ctx, &ready, "validate").await?.0,
         StatusCode::OK
     );
-    let plan = RevisionPlan {
-        purpose: "qa",
-        scope: "lease",
-        candidate: "Blackbaud HQ/13.2",
-        predicate: "exercise_deadline",
-        verified_through: "2020-06-15".parse()?,
-        dates,
-    };
+    let (_, frozen) = knowledge_call(
+        &ctx,
+        &format!("snapshots/{}", ready["id"].as_str().unwrap()),
+        None,
+    )
+    .await?;
+    assert_eq!(frozen["manifest"]["policy"]["decision"], config);
     let sid = ready["id"].as_str().unwrap().parse()?;
-    let run = |plan, day| {
+    let path = format!("snapshots/{sid}/as-of");
+    let query_day = |day: &str| json!({"snapshot_sha256":ready["snapshot_sha256"],"day":day});
+    let (_, with_history) = knowledge_call(&ctx, &query, None).await?;
+    assert_eq!(
+        with_history["history"][0]["revision"]["candidate"],
+        config["candidate"]
+    );
+    let mut forged = query_day("2020-06-01");
+    forged["dates"] = json!({});
+    assert!(!knowledge_call(&ctx, &path, Some(forged))
+        .await?
+        .0
+        .is_success());
+    let run = |day| {
         preview_revisions(
             &ctx.pool,
             ctx.kb,
@@ -6064,7 +6077,6 @@ async fn knowledge_contract_amendments_keep_separate_citations() -> anyhow::Resu
             Version {
                 snapshot_sha256: ready["snapshot_sha256"].as_str().unwrap().into(),
             },
-            plan,
             day,
         )
     };
@@ -6073,7 +6085,19 @@ async fn knowledge_contract_amendments_keep_separate_citations() -> anyhow::Resu
         ("2020-06-08", "2020-06-23", 1, Finding::Superseded),
         ("2020-06-15", "2020-06-23", 1, Finding::Superseded),
     ] {
-        let result = run(&plan, day.parse()?).await?;
+        let result = run(day.parse()?).await?;
+        let (status, reply) = knowledge_call(&ctx, &path, Some(query_day(day))).await?;
+        assert_eq!(status, StatusCode::OK, "{reply}");
+        assert_eq!(reply["value"], expected);
+        assert_eq!(
+            reply["trace"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|r| r["status"] == "active")
+                .count(),
+            1
+        );
         assert_eq!(result.verdict, Verdict::Allow);
         assert_eq!(result.effect.as_deref(), Some(expected));
         assert_eq!(result.trace.len(), 2);
@@ -6084,7 +6108,7 @@ async fn knowledge_contract_amendments_keep_separate_citations() -> anyhow::Resu
             .unwrap();
         assert_eq!(source.finding, Finding::Support(expected.into()));
         assert_eq!(
-            plan.dates[&source.version].to_string(),
+            dates[&source.version].to_string(),
             ["2020-05-26", "2020-06-08"][index]
         );
         assert!(result
@@ -6096,19 +6120,16 @@ async fn knowledge_contract_amendments_keep_separate_citations() -> anyhow::Resu
             rows[index].1
         );
     }
-    let wrong_scope = RevisionPlan {
-        scope: "lea",
-        dates: plan.dates.clone(),
-        ..plan
-    };
-    assert!(run(&plan, "2020-06-16".parse()?).await.is_err());
-    let wrong_field = RevisionPlan {
-        predicate: "exercise_dead",
-        dates: plan.dates.clone(),
-        ..plan
-    };
-    assert!(run(&wrong_field, "2020-06-01".parse()?).await.is_err());
-    assert!(run(&wrong_scope, "2020-06-01".parse()?).await.is_err());
+    assert!(run("2020-06-16".parse()?).await.is_err());
+    let (_, early) = knowledge_call(&ctx, &path, Some(query_day("2020-05-25"))).await?;
+    assert_eq!(early["verdict"], "needs_review");
+    assert!(early["value"].is_null());
+    assert_eq!(
+        knowledge_call(&ctx, &path, Some(query_day("2020-06-16")))
+            .await?
+            .0,
+        StatusCode::CONFLICT
+    );
     let (code, old) = snapshot_action(&ctx, &ready, "replay").await?;
     assert_eq!(code, StatusCode::OK);
     assert_eq!(
@@ -6125,7 +6146,13 @@ async fn knowledge_contract_amendments_keep_separate_citations() -> anyhow::Resu
         snapshot_action(&ctx, &ready, "validate").await?.0,
         StatusCode::CONFLICT
     );
-    assert!(run(&plan, "2020-06-15".parse()?).await.is_err());
+    assert!(run("2020-06-15".parse()?).await.is_err());
+    assert_eq!(
+        knowledge_call(&ctx, &path, Some(query_day("2020-06-15")))
+            .await?
+            .0,
+        StatusCode::CONFLICT
+    );
     let (_, next) = knowledge_call(&ctx, "snapshots", Some(json!({"context":c}))).await?;
     assert_eq!(next["supported_objects"], 1);
     assert_eq!(next["warnings"][0]["key"], required[0]);
@@ -7341,5 +7368,180 @@ async fn knowledge_sodium_trace_uses_only_released_inputs() -> anyhow::Result<()
         StatusCode::CONFLICT
     );
     assert_eq!(knowledge_call(&ctx, &path, None).await?.1, trace);
+    ctx.cleanup().await
+}
+
+#[tokio::test]
+async fn knowledge_mixed_numeric_candidates() -> anyhow::Result<()> {
+    let Some(ctx) = Ctx::new().await? else {
+        return Ok(());
+    };
+    let mut facts = vec![];
+    for (name, score, risk) in [
+        ("item-A", Some(95), 1),
+        ("item-B", None, 9),
+        ("item-C", None, 2),
+        ("item-D", Some(80), 3),
+        ("item-E", Some(60), 2),
+    ] {
+        for (field, value) in [("score", score), ("risk", Some(risk))] {
+            if let Some(v) = value {
+                facts.push(json!({"record_id":format!("{name}-{field}"),"subject":name,"subject_type":"product","attribute":field,"value":v,"phrase":field}));
+            }
+        }
+    }
+    let bundle = json!({
+        "classes":[{"key":"product","label":"Product"}],
+        "attributes":[{"key":"score","label":"Score","datatype":"number","unit":"pt","domains":["product"]},
+            {"key":"risk","label":"Risk","datatype":"number","unit":"pt","domains":["product"]},
+            {"key":"tag","label":"Tag","datatype":"text","domains":["product"]}],
+        "entities":(["item-A","item-B","item-C","item-D","item-E"].map(|name|json!({"name":name,"type_key":"product"}))),
+        "attribute_facts":facts,
+        "business_rules":[
+            {"rule_key":"X1","name":"Eligibility","subject_type":"product","conditions":[
+                {"group":0,"predicate":"score","op":"gte","operand":80},
+                {"group":0,"predicate":"risk","op":"lte","operand":3},
+                {"group":1,"predicate":"score","op":"gte","operand":90}],
+             "conclusion":{"kind":"attribute","predicate":"tag","value":"eligible"}},
+            {"rule_key":"X2","name":"Stop","subject_type":"product","conditions":[
+                {"group":0,"predicate":"risk","op":"gte","operand":9}],
+             "conclusion":{"kind":"attribute","predicate":"tag","value":"stop"}}]
+    });
+    let id = ctx
+        .upload(
+            "mixed",
+            Some("mapped"),
+            vec![("bundle.json".into(), serde_json::to_vec(&bundle)?)],
+        )
+        .await?;
+    let preview = ctx.preview(&id).await?;
+    assert_eq!(
+        preview["validation"]["valid"], true,
+        "{}",
+        preview["validation"]
+    );
+    ctx.commit(&id).await?;
+    sqlx::query("UPDATE users SET is_admin=true WHERE id=$1")
+        .bind(ctx.user)
+        .execute(&ctx.pool)
+        .await?;
+    let c = json!({"import_id":id,"purpose":"engineering","scope":"mixed"});
+    let (_, list) = knowledge_call(
+        &ctx,
+        &format!("reviews?import_id={id}&purpose=engineering&scope=mixed"),
+        None,
+    )
+    .await?;
+    assert_eq!(list["total"], 10, "{list}");
+    let mut required = vec![];
+    let mut units = json!({});
+    let mut effects = json!({});
+    for item in list["items"].as_array().unwrap() {
+        let t = &item["target"];
+        let sha = item["target_sha256"].as_str().unwrap();
+        let (code,res)=knowledge_call(&ctx,"reviews",Some(json!({"context":c,"decision":"approved","target_sha256":sha,"reason":"isolated mixed fixture"}))).await?;
+        assert_eq!(code, StatusCode::OK, "{res}");
+        if t["kind"] == "rule" {
+            required.push(format!("rule:{}", t["rule"].as_str().unwrap()));
+            effects[sha] = match t["name"].as_str().unwrap() {
+                "Eligibility" => json!("support"),
+                "Stop" => json!("prohibit"),
+                _ => unreachable!(),
+            };
+        } else {
+            required.push(format!("attribute_fact:{}", t["fact"].as_str().unwrap()));
+            units[t["predicate"].as_str().unwrap()] = json!("pt");
+        }
+    }
+    let mut policy = json!({"purpose":"engineering","scope":"mixed","required":required,"signoff":"isolated fixture",
+        "decision":{"schema":"numeric.v1","effects":effects,"units":units}});
+    let mut bad = policy.clone();
+    bad["decision"]["schema"] = json!("unknown");
+    assert!(!knowledge_call(&ctx, "policies", Some(bad))
+        .await?
+        .0
+        .is_success());
+    let (code, p) = knowledge_call(&ctx, "policies", Some(policy.clone())).await?;
+    assert_eq!(code, StatusCode::OK, "{p}");
+    let (_, draft) = knowledge_call(&ctx, "snapshots", Some(json!({"context":c}))).await?;
+    let (code, ready) = snapshot_action(&ctx, &draft, "publish").await?;
+    assert_eq!(code, StatusCode::OK, "{draft} {ready}");
+    let (code, trace) = snapshot_action(&ctx, &ready, "rule-trace").await?;
+    assert_eq!(code, StatusCode::OK, "{trace}");
+    eprintln!("mixed import={id} trace={trace}");
+    let result = &trace["result"];
+    let rows = result["items"].as_array().unwrap();
+    assert_eq!(rows.len(), 5);
+    assert_eq!(result["allowed"].as_array().unwrap().len(), 2);
+    for (name, verdict) in [
+        ("item-A", "allow"),
+        ("item-B", "exclude"),
+        ("item-C", "needs_data"),
+        ("item-D", "allow"),
+        ("item-E", "needs_review"),
+    ] {
+        let row = rows.iter().find(|r| r["name"] == name).unwrap();
+        assert_eq!(row["verdict"], verdict, "{row}");
+        assert_eq!(
+            result["allowed"]
+                .as_array()
+                .unwrap()
+                .contains(&row["subject"]),
+            verdict == "allow"
+        );
+        assert_eq!(row["effect"].is_null(), verdict != "allow");
+        let checks = row["checks"].as_array().unwrap();
+        assert_eq!(checks.len(), 2);
+        let x1 = checks.iter().find(|r| r["role"] == "support").unwrap();
+        let x2 = checks.iter().find(|r| r["role"] == "prohibit").unwrap();
+        if name == "item-A" {
+            assert_eq!(x1["proofs"].as_array().unwrap().len(), 2);
+        }
+        if name == "item-B" {
+            assert_eq!(x1["status"], "missing");
+            assert_eq!(x2["status"], "hit");
+        }
+        if name == "item-D" {
+            assert_eq!(x1["premises"].as_array().unwrap().len(), 2);
+        }
+    }
+    policy["previous_id"] = p["id"].clone();
+    for unit in policy["decision"]["units"]
+        .as_object_mut()
+        .unwrap()
+        .values_mut()
+    {
+        *unit = json!("kg");
+    }
+    let (code, next) = knowledge_call(&ctx, "policies", Some(policy.clone())).await?;
+    assert_eq!(code, StatusCode::OK, "{next}");
+    assert_eq!(
+        snapshot_action(&ctx, &ready, "rule-trace").await?.0,
+        StatusCode::CONFLICT
+    );
+    let path = format!("snapshots/{}/rule-trace", ready["id"].as_str().unwrap());
+    assert_eq!(knowledge_call(&ctx, &path, None).await?.1, trace);
+    let (_, draft) = knowledge_call(&ctx, "snapshots", Some(json!({"context":c}))).await?;
+    let (_, new) = snapshot_action(&ctx, &draft, "publish").await?;
+    let (_, new_trace) = snapshot_action(&ctx, &new, "rule-trace").await?;
+    assert_eq!(new_trace["result"]["allowed"], json!([]));
+    assert!(new_trace["result"]["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|r| r["verdict"] == "needs_data"));
+    policy["previous_id"] = next["id"].clone();
+    let map = policy["decision"]["effects"].as_object_mut().unwrap();
+    let key = map.keys().next().unwrap().clone();
+    map.remove(&key);
+    assert_eq!(
+        knowledge_call(&ctx, "policies", Some(policy)).await?.0,
+        StatusCode::OK
+    );
+    let (_, draft) = knowledge_call(&ctx, "snapshots", Some(json!({"context":c}))).await?;
+    assert_eq!(
+        snapshot_action(&ctx, &draft, "publish").await?.0,
+        StatusCode::CONFLICT
+    );
     ctx.cleanup().await
 }

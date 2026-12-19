@@ -748,7 +748,8 @@ async function main() {
       attribute_facts: [{ record_id: "W120", subject: "Test product", subject_type: "product",
         attribute: "weight", value: 120, phrase: "Weight", evidence: { locator: "sheet 1" } }],
       business_rules: [{ rule_key: "R1", name: "Weight check", subject_type: "product",
-        conditions: [{ group: 0, predicate: "weight", op: "gte", operand: 120 }],
+        conditions: [{ group: 0, predicate: "weight", op: "gte", operand: 120 },
+          { group: 1, predicate: "weight", op: "gt", operand: 119 }],
         conclusion: { kind: "attribute", predicate: "tag", value: "check" } }],
     }));
     const up = await uploadUi(page, kb, [file], "Rule fixture");
@@ -766,7 +767,11 @@ async function main() {
       required.push(target.kind + ":" + (target.fact || target.rule));
       if (target.rule) ruleReview = approval.id;
     }
-    await api("POST", base + "policies", { purpose: "qa", scope: "fixture", required, signoff: "fixture" });
+    const weight = list.items.find(i => i.target.fact);
+    const rule = list.items.find(i => i.target.rule);
+    const decision = { schema: "numeric.v1", effects: { [rule.target_sha256]: "support" },
+      units: { [weight.target.predicate]: "kg" } };
+    await api("POST", base + "policies", { purpose: "qa", scope: "fixture", required, signoff: "fixture", decision });
     const draft = await api("POST", base + "snapshots", { context });
     await api("POST", base + "snapshots/" + draft.id + "/publish", { snapshot_sha256: draft.snapshot_sha256 });
     await page.goto(`${BASE}/kb/${kb}/review`);
@@ -782,7 +787,9 @@ async function main() {
     await panel.getByText("Check numeric rules").click();
     const match = panel.getByText(/Weight check · Matched/);
     await match.click();
-    await panel.getByText("sheet 1", { exact: true }).waitFor();
+    await panel.getByText("Test product · Allowed").waitFor();
+    await panel.getByText("sheet 1", { exact: true }).first().waitFor();
+    check(await panel.getByText(/Group [01] · Matched/).count() === 2, "both matching groups retained");
     await panel.getByText("Source and version", { exact: true }).last().click();
     const fact = list.items.find(i => i.target.fact);
     check(await panel.locator("pre").filter({ hasText: fact.target_sha256 }).isVisible(), "matched evidence linked");
@@ -794,6 +801,64 @@ async function main() {
     await match.waitFor();
     await panel.getByText(/This evidence describes the past/).waitFor();
     check(true, "saved rule evidence survives withdrawal");
+  });
+
+  if (process.env.E2E_KNOWLEDGE_RELEASE === "1") await scenario("knowledge_revision_dates", async () => {
+    const kb = await newWorkspaceKb("revision-dates");
+    const file = path.join(tmp, "bundle.json");
+    const rows = [
+      ["Amendment 8", "2020-05-26", "2020-06-09", "10.4"],
+      ["Amendment 9", "2020-06-08", "2020-06-23", "10.5"],
+    ];
+    await gotoImport(page, kb);
+    fs.writeFileSync(file, JSON.stringify({
+      classes: [{ key: "amendment", label: "Amendment" }],
+      attributes: [{ key: "exercise_deadline", label: "Deadline", datatype: "date", domains: ["amendment"] }],
+      entities: rows.map(([name]) => ({ name, type_key: "amendment" })),
+      attribute_facts: rows.map(([subject, , value, exhibit]) => ({
+        record_id: "0001280058-20-000038-" + exhibit, subject, subject_type: "amendment",
+        attribute: "exercise_deadline", phrase: "Deadline", value, evidence: { source_version: exhibit, locator: "Section 13.2" },
+      })),
+    }));
+    const up = await uploadUi(page, kb, [file], "Lease fixture");
+    await clickPreview(page, kb, up.id);
+    await clickCommit(page, kb, up.id);
+    const context = { import_id: up.id, purpose: "qa", scope: "lease" };
+    const base = `/kbs/${kb}/knowledge-`;
+    const list = await api("GET", base + "reviews?" + new URLSearchParams(context));
+    const dates = {};
+    const required = [];
+    for (const { target, target_sha256 } of list.items) {
+      await api("POST", base + "reviews", {
+        context, target_sha256, decision: "approved", reason: "isolated browser test",
+      });
+      required.push("attribute_fact:" + target.fact);
+      dates[target_sha256] = rows.find(row => row[0] === target.subject_name)[1];
+    }
+    const decision = { schema: "revision.v1", candidate: "Blackbaud HQ/13.2", predicate: "exercise_deadline",
+      verified_through: "2020-06-15", dates };
+    await api("POST", base + "policies", { purpose: "qa", scope: "lease", required, signoff: "fixture", decision });
+    const draft = await api("POST", base + "snapshots", { context });
+    await api("POST", base + "snapshots/" + draft.id + "/publish", { snapshot_sha256: draft.snapshot_sha256 });
+    await page.goto(`${BASE}/kb/${kb}/review`);
+    await page.getByText("Review knowledge by purpose", { exact: true }).click();
+    const panel = page.locator("details").filter({ hasText: "Review knowledge by purpose" }).first();
+    await panel.getByRole("combobox").first().click();
+    await page.getByRole("option").first().click();
+    await panel.getByPlaceholder("Purpose", { exact: true }).fill("qa");
+    await panel.getByPlaceholder("Scope", { exact: true }).fill("lease");
+    await panel.getByText("Load items").click();
+    const input = panel.getByLabel("Query date");
+    const lookup = panel.getByText("Look up by date");
+    for (const [day, value] of [["01", "09"], ["08", "23"], ["15", "23"]]) {
+      await input.fill("2020-06-" + day);
+      await lookup.click();
+      await panel.getByText(`2020-06-${day} → 2020-06-${value}`).waitFor();
+      check(await panel.getByText(/^Active · /).count() === 1, "single effective lease on June " + day);
+    }
+    await input.fill("2020-06-16");
+    check(await lookup.isDisabled() && await panel.getByText(/→ 2020-06-/).count() === 0,
+      "unverified day clears previous deadline and blocks lookup");
   });
 
   await scenario("knowledge_review_draft", async () => {
