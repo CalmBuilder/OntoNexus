@@ -1869,10 +1869,10 @@ export interface DatasetImportDetail {
 }
 
 export type KnowledgeContext = { import_id?: string; document_ids?: string[]; additional_import_ids?: string[]; purpose: string; scope: string };
-type NumericReading = {
-  condition: { group: number; op: string; operand: number | number[]; predicate_id: string };
+type RuleReading = {
+  condition: { group: number; op: string; operand: number | number[] | string[] | boolean[]; predicate_id: string };
   record_key?: string; evidence?: { knowledge_id?: string; locator?: string; source_version?: string }[];
-  field?: string; value?: number; unit?: string; expected_unit?: string; valid?: boolean;
+  field?: string; value?: number | string | boolean; unit?: string; expected_unit?: string; valid?: boolean;
 };
 export type KnowledgeTrace = {
   id: string; recorded_at: string; result_sha256: string;
@@ -1881,8 +1881,8 @@ export type KnowledgeTrace = {
     skipped: { rule: string; reason: "unapproved" | "unsupported" }[];
     items: {
       subject: string; name: string; verdict: "needs_review" | "needs_data" | "allow" | "exclude";
-      checks: (NumericReading & {
-        readings?: NumericReading[]; proofs?: { group: number; premises: string[] }[];
+      checks: (RuleReading & {
+        readings?: RuleReading[]; proofs?: { group: number; premises: string[] }[];
         role?: "support" | "prohibit" | "review";
         rule: string; name: string; version: string; sources: string[]; premises: string[];
         status: "hit" | "not_triggered" | "missing" | "truncated";

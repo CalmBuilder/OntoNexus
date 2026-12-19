@@ -6,13 +6,50 @@ import { Field } from "../ui/field";
 import type { Workspace } from "../virtualProfiles";
 
 const w = S.virtual;
-const blank = { source: "", target: "", unit: "", sample: "missing" };
-const samples = [
-  { value: "missing", label: w.sampleMissing },
-  { value: "zero", label: "0" },
-  { value: "low", label: "5" },
-  { value: "high", label: "30" },
+const blank = {
+  source: "",
+  target: "",
+  unit: "",
+  target_unit: "",
+  kind: "integer",
+  sample: "missing",
+};
+const kinds = [
+  { value: "integer", label: w.integer },
+  { value: "decimal", label: w.decimal },
+  { value: "boolean", label: w.boolean },
+  { value: "enum", label: w.enum },
 ];
+const samples: Record<string, [string, string][]> = {
+  integer: [
+    ["zero", "0"],
+    ["low", "5"],
+    ["high", "30"],
+  ],
+  decimal: [
+    ["zero", "0"],
+    ["tenth", "0.1"],
+    ["half", "0.5"],
+    ["fraction", "2.75"],
+  ],
+  boolean: [
+    ["yes", w.boolTrue],
+    ["no", w.boolFalse],
+  ],
+  enum: [
+    ["idle", w.idle],
+    ["running", w.running],
+    ["fault", w.fault],
+  ],
+};
+const conversions = new Map([
+  ["h", "min"],
+  ["min", "s"],
+  ["kg", "g"],
+  ["g", "mg"],
+  ["l", "ml"],
+  ["m", "cm"],
+]);
 const keyPattern = /^[a-z][a-z0-9_]{0,63}$/;
 
 export function VirtualTemplateDialog({
@@ -51,7 +88,20 @@ export function VirtualTemplateDialog({
     );
   const update = (index: number, key: keyof typeof blank, value: string) =>
     setFields((rows) =>
-      rows.map((r, i) => (index === i ? { ...r, [key]: value } : r)),
+      rows.map((r, i) => {
+        if (i !== index) return r;
+        if (key === "kind")
+          return {
+            ...r,
+            kind: value,
+            sample: "missing",
+            unit:
+              value === "boolean" ? "bool" : value === "enum" ? "state_v1" : "",
+            target_unit: "",
+          };
+        if (key === "unit") return { ...r, unit: value, target_unit: "" };
+        return { ...r, [key]: value };
+      }),
     );
   return (
     <Dialog
@@ -67,7 +117,16 @@ export function VirtualTemplateDialog({
           busy={busy}
           disabled={!ready}
           onClick={() =>
-            save({ command: "define", scenario, domain, purpose, fields })
+            save({
+              command: "define",
+              scenario,
+              domain,
+              purpose,
+              fields: fields.map((f) => ({
+                ...f,
+                target_unit: f.target_unit || f.unit,
+              })),
+            })
           }
         >
           {w.saveTemplate}
@@ -112,7 +171,7 @@ export function VirtualTemplateDialog({
       {fields.map((row, i) => (
         <div
           key={i}
-          className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 border-t border-line pt-3"
+          className="grid grid-cols-2 sm:grid-cols-3 gap-x-3 border-t border-line pt-3"
         >
           <Field label={w.sourceKey}>
             <Input
@@ -130,18 +189,51 @@ export function VirtualTemplateDialog({
               onChange={(e) => update(i, "target", e.target.value)}
             />
           </Field>
+          <Field label={w.fieldType}>
+            <Dropdown
+              className="w-full"
+              options={kinds}
+              value={row.kind}
+              onChange={(v) => update(i, "kind", v)}
+            />
+          </Field>
           <Field label={w.unitKey}>
             <Input
               maxLength={32}
+              readOnly={["enum", "boolean"].includes(row.kind)}
               value={row.unit}
               placeholder="min"
               onChange={(e) => update(i, "unit", e.target.value)}
             />
           </Field>
+          <Field label={w.ruleUnit}>
+            {conversions.has(row.unit) ? (
+              <Dropdown
+                className="w-full"
+                value={row.target_unit || row.unit}
+                options={[
+                  { value: row.unit, label: row.unit },
+                  {
+                    value: conversions.get(row.unit)!,
+                    label: conversions.get(row.unit)!,
+                  },
+                ]}
+                onChange={(v) => update(i, "target_unit", v)}
+              />
+            ) : (
+              <Input readOnly value={row.unit} placeholder="—" />
+            )}
+          </Field>
           <Field label={w.sample}>
             <Dropdown
               className="w-full"
-              options={samples}
+              options={[
+                { value: "missing", label: w.sampleMissing },
+                ...samples[row.kind].map(([value, label]) => ({
+                  value,
+                  label,
+                })),
+              ]}
               value={row.sample}
               onChange={(value) => update(i, "sample", value)}
             />

@@ -13,7 +13,13 @@ fn uid(v: &Value) -> AppResult<Uuid> {
     v.as_str().and_then(|s| s.parse().ok()).ok_or_else(conflict)
 }
 
-fn numeric_rule(t: &Value) -> Option<BusinessRule> {
+const TYPED_ENGINE: &str = "typed-check.v1";
+
+fn state(value: &Value) -> bool {
+    matches!(value.as_str(), Some("idle" | "running" | "fault"))
+}
+
+fn approved_rule(t: &Value, typed: bool, units: &BTreeMap<Uuid, String>) -> Option<BusinessRule> {
     let d = &t["definition"];
     let raw = d["conditions"].as_array()?;
     if raw.is_empty()
@@ -30,13 +36,29 @@ fn numeric_rule(t: &Value) -> Option<BusinessRule> {
         }
         let op = Op::parse(c["op"].as_str()?)?;
         let operand = crate::reasoning::parse_operand(op, Some(&c["operand"]))?;
-        if !matches!(operand, Operand::Num(_) | Operand::Range(..)) {
+        let predicate = uid(&c["predicate_id"]).ok()?;
+        let unit = units.get(&predicate).map(String::as_str);
+        if typed && matches!(unit, Some("bool" | "state_v1")) {
+            // Check the original JSON before parse_operand can stringify or trim it.
+            let allowed = c["operand"].as_array()?;
+            if !matches!(op, Op::In | Op::NotIn)
+                || !allowed.iter().all(|v| {
+                    if unit == Some("bool") {
+                        v.is_boolean()
+                    } else {
+                        state(v)
+                    }
+                })
+            {
+                return None;
+            }
+        } else if !matches!(operand, Operand::Num(_) | Operand::Range(..)) {
             return None;
         }
         conditions.push(Condition {
             group: i32::try_from(c["group"].as_i64()?).ok()?,
             side: Side::X,
-            predicate: uid(&c["predicate_id"]).ok()?,
+            predicate,
             op,
             operand,
         });
@@ -64,6 +86,7 @@ fn bound(v: &Value) -> AppResult<Option<i64>> {
 
 struct Evaluation<'a> {
     inputs: &'a Inputs<'a>,
+    typed: bool,
     profile: Option<&'a ProfileInputs<'a>>,
     units: &'a BTreeMap<Uuid, String>,
 }
@@ -80,6 +103,7 @@ fn evaluate(
 ) -> AppResult<(Value, Finding)> {
     let Evaluation {
         inputs,
+        typed,
         profile,
         units,
     } = *context;
@@ -99,7 +123,13 @@ fn evaluate(
             let anchor = inputs.get(&(subject, c.predicate));
             let key = anchor.and_then(|(t, _)| t["predicate_key"].as_str());
             let sample = key.and_then(|k| profile.fields.get(k));
-            let (source, unit, quantity) = sample.copied().unwrap_or_default();
+            let unit = sample.map(|s| s.target_unit);
+            let quantity = sample.and_then(|s| s.value);
+            let compatible = match (typed, expected.map(String::as_str)) {
+                (true, Some("bool")) => "boolean",
+                (true, Some("state_v1")) => "enum",
+                _ => "number",
+            };
             let issue = if sample.is_none() {
                 Some("unmapped")
             } else if unit.is_none()
@@ -107,6 +137,11 @@ fn evaluate(
                 || anchor.and_then(|(t, _)| t["unit"].as_str()) != unit
             {
                 Some("unit_mismatch")
+            } else if sample.is_some_and(|s| match s.kind {
+                "integer" | "decimal" => compatible != "number",
+                kind => kind != compatible,
+            }) {
+                Some("type_mismatch")
             } else if quantity.is_none() {
                 Some("missing_value")
             } else {
@@ -116,8 +151,15 @@ fn evaluate(
                 "field":key,"unit":unit,"value":quantity,"issue":issue,"valid":issue.is_none(),
                 "mapping_sources":anchor.map(|(_,refs)|refs),"origin":"virtual_profile",
                 "input_id":c.predicate});
-            if sample.is_some() && Some(source) != key {
-                reading["source_field"] = json!(source);
+            if let Some(s) = sample {
+                if Some(s.source) != key {
+                    reading["source_field"] = json!(s.source);
+                }
+                if s.kind != "integer" || s.unit != unit {
+                    reading["kind"] = json!(s.kind);
+                    reading["source_unit"] = json!(s.unit);
+                    reading["source_value"] = json!(s.raw);
+                }
             }
             if issue.is_none() {
                 facts.insert(
@@ -134,10 +176,22 @@ fn evaluate(
         } else if let Some((fact, refs)) = inputs.get(&(subject, c.predicate)) {
             let value = &fact["value"]["value"];
             let unit = &fact["unit"];
-            let valid = value.is_number()
+            let valid_type = if typed {
+                match expected.map(String::as_str) {
+                    Some("bool") => fact["datatype"] == "bool" && value.is_boolean(),
+                    Some("state_v1") => fact["datatype"] == "text" && state(value),
+                    _ => fact["datatype"] == "number" && value.is_number(),
+                }
+            } else {
+                value.is_number()
+            };
+            let valid = valid_type
                 && unit
                     .as_str()
                     .is_some_and(|u| !u.trim().is_empty() && expected.is_none_or(|e| e == u));
+            if typed && !valid {
+                return Err(conflict());
+            }
             reading = json!({"condition":reading["condition"],"expected_unit":expected,"valid":valid,
                 "sources":refs,"record_key":fact["key"],"evidence":fact["source_evidence"],"field":fact["predicate_key"],
                 "value":value,"unit":unit,"fact":fact["fact"],"from":fact["from"],"until":fact["until"]});
@@ -212,7 +266,7 @@ fn evaluate(
 
 pub(crate) struct ProfileInputs<'a> {
     pub subject: Uuid,
-    pub fields: BTreeMap<&'a str, (&'a str, Option<&'a str>, Option<i64>)>,
+    pub fields: BTreeMap<&'a str, crate::virtual_profiles::Measurement<'a>>,
 }
 
 pub(super) fn compute(m: &Value) -> AppResult<Value> {
@@ -224,11 +278,13 @@ pub(crate) fn compute_profile(m: &Value, profile: &ProfileInputs<'_>) -> AppResu
 }
 
 fn compute_inner(m: &Value, profile: Option<&ProfileInputs<'_>>) -> AppResult<Value> {
-    let (effects, units) = match plan(m)? {
-        Some(DecisionPlan::Numeric { effects, units }) => (effects, units),
+    let (effects, units, typed) = match plan(m)? {
+        Some(DecisionPlan::Typed { effects, units }) => (effects, units, true),
+        Some(DecisionPlan::Numeric { effects, units }) => (effects, units, false),
         Some(DecisionPlan::Revision { .. }) => return Err(conflict()),
         None => Default::default(),
     };
+    let engine = if typed { TYPED_ENGINE } else { ENGINE };
     let configured = !effects.is_empty();
     let required_keys: BTreeSet<_> = m["policy"]["required"]
         .as_array()
@@ -261,7 +317,7 @@ fn compute_inner(m: &Value, profile: Option<&ProfileInputs<'_>>) -> AppResult<Va
             return Err(conflict());
         }
         if is_rule {
-            let Some(rule) = numeric_rule(t) else {
+            let Some(rule) = approved_rule(t, typed, &units) else {
                 skipped.push(json!({"rule":id,"reason":"unsupported"}));
                 continue;
             };
@@ -315,6 +371,7 @@ fn compute_inner(m: &Value, profile: Option<&ProfileInputs<'_>>) -> AppResult<Va
     }
     let context = Evaluation {
         inputs: &inputs,
+        typed,
         profile,
         units: &units,
     };
@@ -369,13 +426,13 @@ fn compute_inner(m: &Value, profile: Option<&ProfileInputs<'_>>) -> AppResult<Va
         if profile.is_some() {
             // A candidate is never a delivery authorization. Keep this out of
             // the public diagnostic cache and do not return the example name.
-            return Ok(json!({"engine":ENGINE,"policy_id":m["policy"]["id"],
+            return Ok(json!({"engine":engine,"policy_id":m["policy"]["id"],
                 "candidate":subject,"verdict":verdict,"checks":reasons,"capped":d.capped}));
         }
         rows.push(json!({"subject":subject,"name":name,"verdict":verdict,"checks":reasons,"capped":d.capped,"effect":d.effect}));
     }
     Ok(
-        json!({"engine":ENGINE,"diagnostic_only":true,"items":rows,"skipped":skipped,"allowed":allowed,"policy_id":m["policy"]["id"]}),
+        json!({"engine":engine,"diagnostic_only":true,"items":rows,"skipped":skipped,"allowed":allowed,"policy_id":m["policy"]["id"]}),
     )
 }
 
@@ -407,11 +464,12 @@ pub async fn run(pool: &PgPool, kb: Uuid, actor: Uuid, id: Uuid, v: Version) -> 
     let mut result = compute(&live)?;
     result["snapshot_sha256"] = json!(sha);
     result["snapshot_id"] = json!(id);
+    let engine = result["engine"].as_str().ok_or_else(conflict)?;
     let hash = canonical_sha256(&result);
     let run = Uuid::now_v7();
     let insert=sqlx::query("INSERT INTO knowledge_rule_traces(id,kb_id,snapshot_id,actor_id,engine,result,result_sha256)
         VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT DO NOTHING")
-        .bind(run).bind(kb).bind(id).bind(actor).bind(ENGINE).bind(&result).bind(&hash)
+        .bind(run).bind(kb).bind(id).bind(actor).bind(engine).bind(&result).bind(&hash)
         .execute(&mut *tx).await.map_err(write_error)?;
     if insert.rows_affected() == 1 {
         crate::audit::record_on(
@@ -425,7 +483,7 @@ pub async fn run(pool: &PgPool, kb: Uuid, actor: Uuid, id: Uuid, v: Version) -> 
         )
         .await?;
     }
-    let row = load(&mut tx, kb, id, &sha, ENGINE)
+    let row = load(&mut tx, kb, id, &sha, engine)
         .await?
         .ok_or_else(conflict)?;
     if row["result_sha256"] != hash {
@@ -440,10 +498,48 @@ pub async fn historical(pool: &PgPool, kb: Uuid, actor: Uuid, id: Uuid) -> AppRe
     let mut tx = begin(pool, kb, actor).await?;
     let snapshot = read(&mut tx, kb, id).await?;
     let sha = snapshot["snapshot_sha256"].as_str().ok_or_else(conflict)?;
-    let mut row = load(&mut tx, kb, id, sha, ENGINE).await?;
+    let mut row = load(&mut tx, kb, id, sha, TYPED_ENGINE).await?;
+    if row.is_none() {
+        row = load(&mut tx, kb, id, sha, ENGINE).await?;
+    }
     if row.is_none() {
         row = load(&mut tx, kb, id, sha, "numeric-check.v1").await?;
     }
     tx.commit().await?;
     Ok(row.unwrap_or(Value::Null))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn typed_sets_never_coerce_or_widen_numeric_plans() {
+        let predicate = Uuid::now_v7();
+        for (unit, op, operand, accepted) in [
+            ("bool", "in", json!([false]), true),
+            ("bool", "not_in", json!([true]), true),
+            ("bool", "in", json!(["false"]), false),
+            ("bool", "in", json!([0]), false),
+            ("bool", "gte", json!(1), false),
+            ("state_v1", "not_in", json!(["fault", "idle"]), true),
+            ("state_v1", "in", json!(["running", "other"]), false),
+            ("state_v1", "in", json!([" running "]), false),
+            ("state_v1", "in", json!([]), false),
+        ] {
+            let units = BTreeMap::from([(predicate, unit.to_owned())]);
+            let rule = json!({"enabled":true,"rule":Uuid::now_v7(),
+                "definition":{"conclusion":"attribute","conclude_predicate_id":Uuid::now_v7(),
+                    "conditions":[{"side":"x","group":0,"predicate_id":predicate,
+                      "op":op,"operand":operand}]}});
+            assert_eq!(
+                approved_rule(&rule, true, &units).is_some(),
+                accepted,
+                "{rule}"
+            );
+            if matches!(op, "in" | "not_in") {
+                assert!(approved_rule(&rule, false, &units).is_none());
+            }
+        }
+    }
 }

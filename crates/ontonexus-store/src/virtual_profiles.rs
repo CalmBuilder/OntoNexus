@@ -15,6 +15,7 @@ pub mod decisions;
 mod synthetic;
 pub mod workspace;
 pub use catalog::Key;
+pub(crate) use catalog::Measurement;
 
 #[derive(Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -221,7 +222,7 @@ pub async fn apply(pool: &PgPool, kb: Uuid, actor: Uuid, cmd: Command) -> AppRes
             crate::knowledge_reviews::check_admin(&mut tx, kb, actor).await?;
             let rows: Vec<Value> = sqlx::query_scalar(
                 "SELECT jsonb_build_object('purpose',purpose,'source',field_key,
-               'target',predicate_key,'unit',unit) FROM virtual_scoped_features
+               'target',predicate_key,'unit',unit,'kind',kind,'target_unit',target_unit) FROM virtual_scoped_features
                WHERE kb_id=$1 AND scenario=$2 ORDER BY purpose,field_key",
             )
             .bind(kb)

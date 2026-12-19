@@ -12,6 +12,7 @@ const {
 assert.match(E2E_BASE, /^http:\/\/127\.0\.0\.1:\d+$/);
 assert(BROWSER_KB && OTHER_KB && VIRTUAL_TEST_PASSWORD);
 const custom = process.env.VIRTUAL_TEMPLATE_TEST === "1";
+const typed = custom && process.env.VIRTUAL_TYPED_TEST === "1";
 const route = (id) => "/kb/" + id + "/review";
 const btn = (p, name) => p.getByRole("button", { name, exact: true }).first();
 const dialog = (p) => p.getByRole("dialog").last();
@@ -100,21 +101,37 @@ async function clickPost(p, button, command) {
       ]) {
         await d.getByLabel(key, { exact: true }).fill(value);
       }
-      await d.getByText("缺失", { exact: true }).click();
-      await issuer
-        .getByRole("menuitemradio", { name: "30", exact: true })
-        .click();
+      async function selectLast(label, choice) {
+        await d.getByText(label, { exact: true }).last().click();
+        await issuer
+          .getByRole("menuitemradio", { name: choice, exact: true })
+          .click();
+      }
+      if (typed) {
+        await selectLast("整数", "小数");
+        await d.getByLabel("单位代号", { exact: true }).fill("h");
+        await selectLast("h", "min");
+        await selectLast("缺失", "0.5");
+      } else {
+        await selectLast("缺失", "30");
+      }
       await btn(d, "添加字段").click();
       await d.getByLabel("档案字段", { exact: true }).last().fill("duration");
       await d.getByText(/档案字段或规则字段重复/).waitFor();
       assert(await btn(d, "保存模板").isDisabled());
       await d.getByRole("button", { name: "移除此行" }).last().click();
-      await d.getByLabel("档案字段", { exact: true }).first().fill("duration");
-      await d
-        .getByLabel("规则字段", { exact: true })
-        .first()
-        .fill("walk_minutes");
-      await d.getByLabel("单位代号", { exact: true }).first().fill("min");
+      if (typed) {
+        for (const [key, kind, choice] of [
+          ["enabled", "布尔值", "否（false）"],
+          ["mode", "枚举", "运行（running）"],
+        ]) {
+          await btn(d, "添加字段").click();
+          await d.getByLabel("档案字段", { exact: true }).last().fill(key);
+          await d.getByLabel("规则字段", { exact: true }).last().fill(key);
+          await selectLast("整数", kind);
+          await selectLast("缺失", choice);
+        }
+      }
       await shot(issuer, "template");
       const version = await clickPost(issuer, btn(d, "保存模板"), "define");
       assert.equal(version.scenario, "movement_v1");
@@ -160,14 +177,29 @@ async function clickPost(p, button, command) {
     await btn(row(owner), "查看档案").click();
     await clickPost(owner, btn(dialog(owner), "查看档案"));
     await dialog(owner)
-      .getByText(custom ? /duration.*30/ : /散步时长.*30/)
+      .getByText(
+        typed ? /duration.*0\.5/ : custom ? /duration.*30/ : /散步时长.*30/,
+      )
       .waitFor();
+    if (typed) {
+      await dialog(owner)
+        .getByText(/enabled.*否（false）/)
+        .waitFor();
+      await dialog(owner)
+        .getByText(/mode.*运行（running）/)
+        .waitFor();
+      await shot(owner, "typed-read");
+    }
     const run = await clickPost(owner, btn(dialog(owner), "提交决策"));
     const receipt = await clickPost(owner, btn(row(owner), "执行任务"));
     await dialog(owner).getByText("规则与证据", { exact: true }).waitFor();
     if (custom)
       await dialog(owner)
         .getByText(/duration → 散步时长/)
+        .waitFor();
+    if (typed)
+      await dialog(owner)
+        .getByText(/0\.5 h → 30 min/)
         .waitFor();
     await shot(owner, "report");
     await owner.keyboard.press("Escape");
@@ -183,6 +215,13 @@ async function clickPost(p, button, command) {
       assert.equal(reading.source_field, "duration");
       assert.equal(reading.field, "walk_minutes");
       assert.equal(reading.value, 30);
+      if (typed) {
+        assert.equal(reading.kind, "decimal");
+        assert.equal(reading.source_unit, "h");
+        assert.equal(reading.source_value, 0.5);
+        assert.equal(reading.unit, "min");
+        console.log("0.5 h -> 30 min, false and running rendered");
+      }
       console.log(
         "movement_v1 duration -> walk_minutes, approved mapping and sample verified",
       );

@@ -40,6 +40,10 @@ pub struct Mapping {
     target: Key,
     unit: Key,
     sample: Sample,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    kind: Option<Key>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    target_unit: Option<Key>,
 }
 
 #[derive(Deserialize, serde::Serialize)]
@@ -49,6 +53,14 @@ enum Sample {
     Low,
     High,
     Missing,
+    Tenth,
+    Half,
+    Fraction,
+    Yes,
+    No,
+    Idle,
+    Running,
+    Fault,
 }
 
 pub(super) async fn define(
@@ -76,9 +88,10 @@ pub(super) async fn define(
     .await
     .map_err(
         |e| match e.as_database_error().and_then(|d| d.code()).as_deref() {
-            Some("23514") => {
-                AppError::Validation("Invalid template version, unit or duplicate field".into())
-            }
+            Some("23514") => AppError::Validation(
+                "Invalid template version, field type, sample, unit conversion or duplicate field"
+                    .into(),
+            ),
             _ => e.into(),
         },
     )?;
@@ -123,7 +136,10 @@ pub(super) struct Feature {
     field_key: String,
     predicate_key: String,
     unit: Option<String>,
-    quantity: Option<i64>,
+    kind: String,
+    target_unit: String,
+    raw_value: Option<Value>,
+    converted: Option<Value>,
 }
 
 impl Feature {
@@ -131,10 +147,19 @@ impl Feature {
     // be used as a measurement and must never be silently converted to zero.
     fn value(&self) -> Value {
         match self.unit.as_deref() {
-            Some(_) => json!(self.quantity),
+            Some(_) => json!(self.raw_value),
             None => Value::Null,
         }
     }
+}
+
+pub(crate) struct Measurement<'a> {
+    pub source: &'a str,
+    pub kind: &'a str,
+    pub unit: Option<&'a str>,
+    pub target_unit: &'a str,
+    pub value: Option<&'a Value>,
+    pub raw: Option<&'a Value>,
 }
 
 pub(super) struct Projection(pub(super) Vec<Feature>);
@@ -148,15 +173,20 @@ impl Projection {
                 .collect(),
         )
     }
-    pub(super) fn measurements(
-        &self,
-    ) -> std::collections::BTreeMap<&str, (&str, Option<&str>, Option<i64>)> {
+    pub(super) fn measurements(&self) -> std::collections::BTreeMap<&str, Measurement<'_>> {
         self.0
             .iter()
             .map(|f| {
                 (
                     f.predicate_key.as_str(),
-                    (f.field_key.as_str(), f.unit.as_deref(), f.quantity),
+                    Measurement {
+                        source: &f.field_key,
+                        kind: &f.kind,
+                        unit: f.unit.as_deref(),
+                        target_unit: &f.target_unit,
+                        value: f.converted.as_ref(),
+                        raw: f.raw_value.as_ref(),
+                    },
                 )
             })
             .collect()
@@ -177,13 +207,16 @@ mod tests {
             field_key: "reading".into(),
             predicate_key: "reading".into(),
             unit: None,
-            quantity: Some(12),
+            kind: "integer".into(),
+            target_unit: "min".into(),
+            raw_value: Some(json!(12)),
+            converted: None,
         };
         assert_eq!(field.value(), Value::Null);
         field.unit = Some("min".into());
-        field.quantity = None;
+        field.raw_value = None;
         assert_eq!(field.value(), Value::Null);
-        field.quantity = Some(0);
+        field.raw_value = Some(json!(0));
         assert_eq!(field.value(), json!(0));
     }
 }

@@ -40,10 +40,14 @@ export type Workspace = {
     created_at: string;
   }[];
 };
+export type VirtualValue = number | string | boolean | null;
 type Reading = {
+  kind?: string;
+  source_unit?: string;
+  source_value?: VirtualValue;
   source_field?: string;
   field: string | null;
-  value: number | null;
+  value: VirtualValue;
   unit: string | null;
   expected_unit: string;
   mapping_sources: string[] | null;

@@ -20,6 +20,7 @@ import { Field } from "../ui/field";
 import { Table, THead, TBody, Tr, Th, Td } from "../ui/table";
 import {
   grants,
+  type VirtualValue,
   type Profile,
   type Run,
   type Workspace,
@@ -29,6 +30,18 @@ import {
 } from "../virtualProfiles";
 
 const w = S.virtual;
+const displayReading = (v: VirtualValue | undefined) =>
+  v === true
+    ? w.boolTrue
+    : v === false
+      ? w.boolFalse
+      : v === "running"
+        ? w.running
+        : v === "idle"
+          ? w.idle
+          : v === "fault"
+            ? w.fault
+            : (v ?? "—");
 const label = (key: string) =>
   Object.hasOwn(w, key) ? w[key as keyof typeof w] : key;
 // User-defined keys may coincide with unrelated UI strings such as "duration".
@@ -588,7 +601,14 @@ function MappingSummary({
   scenario: string;
   purpose?: string;
 }) {
-  type Row = { purpose: string; source: string; target: string; unit: string };
+  type Row = {
+    purpose: string;
+    source: string;
+    target: string;
+    unit: string;
+    target_unit: string;
+    kind: string;
+  };
   const { data, error } = useQuery({
     queryKey: ["virtualMapping", kb, scenario],
     queryFn: ({ signal }) =>
@@ -608,7 +628,8 @@ function MappingSummary({
         ?.filter((m) => !purpose || m.purpose === purpose)
         .map((m) => (
           <p key={m.purpose + "." + m.source}>
-            {m.purpose} · {m.source} → {m.target} · {m.unit}
+            {m.purpose} · {m.source} → {m.target} · {label(m.kind)} · {m.unit}
+            {m.target_unit !== m.unit && " → " + m.target_unit}
           </p>
         ))}
     </div>
@@ -640,7 +661,7 @@ function ProfileDialog({
   const [confirm, setConfirm] = useState<Grant | "revise">();
   const [values, setValues] = useState<{
     grant: string;
-    readings: Record<string, number | null>;
+    readings: Record<string, VirtualValue>;
   }>();
   const [selected, setSelected] = useState("");
   const [requestId] = useState(() => {
@@ -815,7 +836,7 @@ function ProfileDialog({
                   setValues({
                     grant: g.read,
                     readings: await api.virtualCommand<
-                      Record<string, number | null>
+                      Record<string, VirtualValue>
                     >(kb, "", {
                       command: "read",
                       ...scope,
@@ -833,7 +854,7 @@ function ProfileDialog({
             values.grant === g.read &&
             Object.entries(values.readings).map(([k, v]) => (
               <p key={k}>
-                {fieldName(k)} · {v ?? "—"}
+                {fieldName(k)} · {displayReading(v)}
               </p>
             ))}
           {g.read &&
@@ -972,7 +993,13 @@ function ContentView({ content }: { content: Content }) {
                     {r.field ? fieldName(r.field) : "—"}
                   </Td>
                   <Td>
-                    {r.value ?? "—"} {r.unit} {r.issue && label(r.issue)}
+                    {r.source_unit && r.source_unit !== r.unit && (
+                      <>
+                        {displayReading(r.source_value)} {r.source_unit} →{" "}
+                      </>
+                    )}
+                    {displayReading(r.value)} {r.unit}{" "}
+                    {r.issue && label(r.issue)}
                   </Td>
                   <Td>
                     {(
@@ -982,6 +1009,8 @@ function ContentView({ content }: { content: Content }) {
                         lt: "<",
                         lte: "≤",
                         eq: "=",
+                        in: "∈",
+                        not_in: "∉",
                       } as Record<string, string>
                     )[r.condition.op] ?? r.condition.op}{" "}
                     {JSON.stringify(r.condition.operand)} {r.expected_unit}

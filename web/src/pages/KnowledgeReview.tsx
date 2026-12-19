@@ -314,7 +314,7 @@ function RuleChecks({ kb, release, preview }: { kb: string; release: KnowledgeRe
 function TraceDetails({ trace }: { trace: KnowledgeTrace }) {
   const [page, setPage] = useState(0);
   const { items, skipped } = trace.result;
-  const operators: Record<string, string> = { gte: "≥", gt: ">", lt: "<", lte: "≤", between: "∈" };
+  const operators: Record<string, string> = { gte: "≥", gt: ">", lt: "<", lte: "≤", between: "∈", in: "∈", not_in: "∉" };
   return (
     <div className="space-y-2 text-body">
       <p role="status">{word.previewNote}</p>
@@ -334,7 +334,7 @@ function TraceDetails({ trace }: { trace: KnowledgeTrace }) {
                 <div className="mt-2 break-all" key={index}>
                   <p>{word.groupLabel} {input.condition.group}
                     {check.proofs?.some(p => p.group === input.condition.group) && " · " + word.ruleStatus.hit}
-                    {" · "}{input.field ?? input.condition.predicate_id} {input.value} {input.unit}
+                    {" · "}{input.field ?? input.condition.predicate_id} {input.value == null ? "—" : String(input.value)} {input.unit}
                     {" · "}{operators[input.condition.op] ?? input.condition.op} {JSON.stringify(input.condition.operand)}
                   </p>
                   {input.valid === false && <p className="text-danger">{word.ruleStatus.missing}

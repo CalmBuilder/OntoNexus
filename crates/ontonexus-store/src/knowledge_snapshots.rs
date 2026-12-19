@@ -34,6 +34,11 @@ enum Role {
 #[derive(Serialize, Deserialize)]
 #[serde(tag = "schema", deny_unknown_fields)]
 enum DecisionPlan {
+    #[serde(rename = "typed.v1")]
+    Typed {
+        effects: BTreeMap<String, Role>,
+        units: BTreeMap<Uuid, String>,
+    },
     #[serde(rename = "numeric.v1")]
     Numeric {
         effects: BTreeMap<String, Role>,
@@ -60,7 +65,7 @@ impl DecisionPlan {
                     .all(|b| b.is_ascii_digit() || matches!(b, b'a'..=b'f'))
         };
         match self {
-            Self::Numeric { effects, units } => {
+            Self::Numeric { effects, units } | Self::Typed { effects, units } => {
                 !effects.is_empty()
                     && effects.keys().all(sha)
                     && !units.is_empty()
@@ -491,7 +496,7 @@ pub async fn publish(
     let mut tx = begin(pool, kb, actor).await?;
     let mut manifest = checked(&mut tx, kb, id, v, "knowledge.draft.v2").await?;
     match plan(&manifest)? {
-        Some(DecisionPlan::Numeric { .. }) => {
+        Some(DecisionPlan::Numeric { .. } | DecisionPlan::Typed { .. }) => {
             traces::compute(&manifest)?;
         }
         Some(DecisionPlan::Revision {

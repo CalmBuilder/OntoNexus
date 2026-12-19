@@ -20,15 +20,20 @@ async fn release(
     unit: &str,
     role: &str,
 ) -> anyhow::Result<(Value, Value)> {
+    let (datatype, reference, op, operand, schema) = match unit {
+        "bool" => ("bool", json!(true), "in", json!([false]), "typed.v1"),
+        "state_v1" => ("text", json!("idle"), "in", json!(["running"]), "typed.v1"),
+        _ => ("number", json!(5), "gte", json!(25), "numeric.v1"),
+    };
     let bundle = json!({
         "classes":[{"key":"sample","label":"Sample"}],
-        "attributes":[{"key":field,"label":"Measured","datatype":"number","unit":unit,"domains":["sample"]},
+        "attributes":[{"key":field,"label":"Measured","datatype":datatype,"unit":unit,"domains":["sample"]},
             {"key":"tag","label":"Tag","datatype":"text","domains":["sample"]}],
         "entities":[{"name":"mapping-example","type_key":"sample"}],
         "attribute_facts":[{"record_id":"EX","subject":"mapping-example","subject_type":"sample",
-            "attribute":field,"value":5,"phrase":"mapping example"}],
+            "attribute":field,"value":reference,"phrase":"mapping example"}],
         "business_rules":[{"rule_key":"T1","name":"Threshold","subject_type":"sample",
-            "conditions":[{"group":0,"predicate":field,"op":"gte","operand":25}],
+            "conditions":[{"group":0,"predicate":field,"op":op,"operand":operand}],
             "conclusion":{"kind":"attribute","predicate":"tag","value":"threshold"}}]
     });
     let id = ctx
@@ -79,7 +84,7 @@ async fn release(
         }
     }
     let policy = json!({"purpose":purpose,"scope":scope,"required":required,"signoff":"isolated engineering fixture",
-        "decision":{"schema":"numeric.v1","effects":effects,"units":units}});
+        "decision":{"schema":schema,"effects":effects,"units":units}});
     let (code, res) = knowledge_call(ctx, "policies", Some(policy)).await?;
     assert_eq!(code, S::OK, "{res}");
     let (_, draft) = knowledge_call(ctx, "snapshots", Some(json!({"context":context}))).await?;
@@ -551,4 +556,152 @@ async fn configured_template_maps_only_to_approved_predicate() -> anyhow::Result
         s.cleanup().await?;
     }
     Ok(())
+}
+
+#[tokio::test]
+async fn typed_virtual_measurements_follow_published_rules() -> anyhow::Result<()> {
+    for (kind, unit, target, sample, raw, value, issue) in [
+        ("decimal", "h", "min", "half", json!(0.5), json!(30.0), ""),
+        ("decimal", "kg", "g", "tenth", json!(0.1), json!(100.0), ""),
+        (
+            "boolean",
+            "bool",
+            "bool",
+            "no",
+            json!(false),
+            json!(false),
+            "",
+        ),
+        (
+            "enum",
+            "state_v1",
+            "state_v1",
+            "running",
+            json!("running"),
+            json!("running"),
+            "",
+        ),
+        (
+            "enum",
+            "state_v1",
+            "state_v1",
+            "missing",
+            Value::Null,
+            Value::Null,
+            "missing_value",
+        ),
+        (
+            "integer",
+            "bool",
+            "bool",
+            "zero",
+            json!(0),
+            json!(0),
+            "type_mismatch",
+        ),
+    ] {
+        let Some(s) = Setup::new().await? else {
+            return Ok(());
+        };
+        let c = &s.ctx;
+        let field = json!({"source":"sensor","target":"measured","kind":kind,"unit":unit,"target_unit":target,"sample":sample});
+        let command = json!({"command":"define","scenario":"demo_v1","domain":"equipment","purpose":"service","fields":[field]});
+        s.admin(command, S::OK).await?;
+        let (ready, _) = release(c, "demo_v1", "service", "measured", target, "support").await?;
+        if matches!(target, "bool" | "state_v1") {
+            let (code, trace) = snapshot_action(c, &ready, "rule-trace").await?;
+            assert_eq!(code, S::OK, "{trace}");
+            assert_eq!(trace["result"]["engine"], "typed-check.v1");
+            assert_eq!(trace["result"]["allowed"], json!([]));
+            let path = format!("snapshots/{}/rule-trace", ready["id"].as_str().unwrap());
+            assert_eq!(knowledge_call(c, &path, None).await?.1, trace);
+        }
+        let profile = s
+            .admin(json!({"command":"create","scenario":"demo_v1"}), S::OK)
+            .await?;
+        let submit = request(&s, &profile, "service", &ready).await?;
+        let mut read = profile.clone();
+        read["command"] = json!("read");
+        read["purpose"] = json!("service");
+        read["grant_version"] = submit["read_grant"].clone();
+        assert_eq!(s.user(read, S::OK).await?, json!({"sensor":raw}));
+        let run = call(c, &c.session, submit, S::OK).await?;
+        call(
+            c,
+            &c.session,
+            json!({"command":"execute","run_id":run["run_id"]}),
+            S::OK,
+        )
+        .await?;
+        let saved = call(
+            c,
+            &c.session,
+            json!({"command":"report","run_id":run["run_id"]}),
+            S::OK,
+        )
+        .await?;
+        let result = &saved["report"]["decision"];
+        let r = &result["checks"][0]["readings"][0];
+        assert_eq!(r["value"], value, "{r}");
+        if issue.is_empty() {
+            assert_eq!(r["source_value"], raw);
+            assert_eq!(r["source_unit"], unit);
+            assert_eq!(r["unit"], target);
+            assert_eq!(result["verdict"], "allow", "{result}");
+        } else {
+            assert_eq!(r["issue"], issue);
+            assert_eq!(result["verdict"], "needs_data");
+        }
+        eprintln!(
+            "typed {kind} {sample} {unit} -> {target} {} {}",
+            result["verdict"], run["run_id"]
+        );
+        s.cleanup().await?;
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn typed_virtual_fields_reject_invalid_pairs_and_samples() -> anyhow::Result<()> {
+    let Some(s) = Setup::new().await? else {
+        return Ok(());
+    };
+    for (kind, unit, target, sample) in [
+        ("decimal", "h", "kg", "half"),
+        ("integer", "min", "h", "low"),
+        ("boolean", "min", "min", "yes"),
+        ("boolean", "bool", "bool", "zero"),
+        ("enum", "state_v1", "state_v1", "yes"),
+        ("enum", "state_v1", "bool", "idle"),
+        ("integer", "min", "min", "half"),
+        ("unknown", "min", "min", "missing"),
+    ] {
+        let value = json!({"command":"define","scenario":"invalid_v1","domain":"care","purpose":"activity",
+            "fields":[{"source":"duration","target":"walk_minutes","kind":kind,"sample":sample,"unit":unit,"target_unit":target}]});
+        s.admin(value, S::UNPROCESSABLE_ENTITY).await?;
+    }
+    let invalid = json!({"command":"define","scenario":"invalid_v1","domain":"care","purpose":"activity",
+        "fields":[{"source":"duration","target":"walk_minutes","kind":"decimal","sample":0.5,"unit":"h","target_unit":"min"}]});
+    s.admin(invalid, S::UNPROCESSABLE_ENTITY).await?;
+    s.admin(
+        json!({"command":"create","scenario":"invalid_v1"}),
+        S::UNPROCESSABLE_ENTITY,
+    )
+    .await?;
+    for (from, to, factor) in [
+        ("h", "min", 60),
+        ("min", "s", 60),
+        ("kg", "g", 1000),
+        ("g", "mg", 1000),
+        ("l", "ml", 1000),
+        ("m", "cm", 100),
+    ] {
+        let actual: i32 = sqlx::query_scalar("SELECT virtual_unit_factor($1,$2)")
+            .bind(from)
+            .bind(to)
+            .fetch_one(&s.ctx.pool)
+            .await?;
+        assert_eq!(actual, factor);
+    }
+    s.cleanup().await
 }

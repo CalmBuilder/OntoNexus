@@ -336,7 +336,10 @@ async fn lock_context(
     .await?;
     if live["policy"]["purpose"] != r.purpose
         || live["policy"]["scope"] != format!("virtual:{scenario}")
-        || live["policy"]["decision"]["schema"] != "numeric.v1"
+        || !matches!(
+            live["policy"]["decision"]["schema"].as_str(),
+            Some("numeric.v1" | "typed.v1")
+        )
         || !live["rule_subject_types"]
             .as_object()
             .is_some_and(|types| types.len() == 1)

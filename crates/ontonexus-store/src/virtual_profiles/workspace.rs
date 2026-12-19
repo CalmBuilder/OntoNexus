@@ -62,7 +62,7 @@ pub async fn list(pool: &PgPool, kb: Uuid, actor: Uuid) -> AppResult<Value> {
         FROM knowledge_snapshots s JOIN knowledge_policies p ON p.kb_id=s.kb_id
         AND p.id::text=s.manifest->'policy'->>'id'
         WHERE s.kb_id=$1 AND s.status='ready' AND p.scope LIKE 'virtual:%'
-        AND p.decision->>'schema'='numeric.v1'
+        AND p.decision->>'schema' IN ('numeric.v1','typed.v1')
         AND NOT EXISTS(SELECT FROM knowledge_policies n WHERE n.kb_id=p.kb_id AND n.previous_id=p.id)
         ORDER BY s.recorded_at DESC",
     ).bind(kb).fetch_all(&mut *tx).await?;
