@@ -1,0 +1,298 @@
+use super::*;
+
+struct Case {
+    s: Setup,
+    reviewer: Uuid,
+    token: String,
+    preview: Value,
+    publish_grant: Value,
+    rule_review: Value,
+}
+
+impl Case {
+    async fn new(role: &str) -> anyhow::Result<Option<Self>> {
+        let Some(s) = Setup::new().await? else {
+            return Ok(None);
+        };
+        let c = &s.ctx;
+        let (ready, rule_review) =
+            release(c, "walk", "activity", "walk_minutes", "min", role).await?;
+        let submit = request(&s, &s.profile, "activity", &ready).await?;
+        let run = call(c, &c.session, submit, S::OK).await?;
+        call(
+            c,
+            &c.session,
+            json!({"command":"execute","run_id":run["run_id"]}),
+            S::OK,
+        )
+        .await?;
+        let reviewer = Uuid::now_v7();
+        sqlx::query(
+            "INSERT INTO users(id,org_id,email,display_name,password_hash)
+            VALUES($1,$2,$3,'reviewer','unused')",
+        )
+        .bind(reviewer)
+        .bind(c.org)
+        .bind(format!("{reviewer}@di.test"))
+        .execute(&c.pool)
+        .await?;
+        sqlx::query("INSERT INTO kb_members(kb_id,user_id,role) VALUES($1,$2,'admin')")
+            .bind(c.kb)
+            .bind(reviewer)
+            .execute(&c.pool)
+            .await?;
+        let token = crate::auth::issue_token(&c.state, reviewer)?;
+        let mut preview = json!({"command":"preview","run_id":run["run_id"]});
+        for action in ["read", "review"] {
+            let grant = s
+                .admin(
+                    json!({"command":"issue","operation":action,"recipient":reviewer,
+                "subject_id":s.profile["subject_id"],"profile_version":s.profile["profile_version"],
+                "purpose":"activity","ttl_seconds":300}),
+                    S::OK,
+                )
+                .await?;
+            preview[format!("{action}_grant")] = grant["grant_version"].clone();
+        }
+        let publish_grant = s.issue("publish", 300).await?["grant_version"].clone();
+        Ok(Some(Self {
+            s,
+            reviewer,
+            token,
+            preview,
+            publish_grant,
+            rule_review,
+        }))
+    }
+    async fn send(&self, token: &str, body: Value, status: S) -> anyhow::Result<Value> {
+        let c = &self.s.ctx;
+        let req = Request::post(format!(
+            "/api/v1/kbs/{}/virtual-profiles/decisions/reviews",
+            c.kb
+        ))
+        .header(header::AUTHORIZATION, format!("Bearer {token}"))
+        .header(header::CONTENT_TYPE, "application/json")
+        .body(Body::from(body.to_string()))?;
+        let (actual, out) = send_json(&c.app, req).await?;
+        assert_eq!(actual, status, "{body} -> {out}");
+        Ok(out)
+    }
+    async fn review(&self, body: Value, status: S) -> anyhow::Result<Value> {
+        self.send(&self.token, body, status).await
+    }
+    async fn owner(&self, body: Value, status: S) -> anyhow::Result<Value> {
+        self.send(&self.s.ctx.session, body, status).await
+    }
+    fn sign(&self, seen: &Value, decision: &str, opinion: &str) -> Value {
+        let mut cmd = self.preview.clone();
+        cmd["command"] = json!("sign");
+        cmd["decision"] = json!(decision);
+        cmd["opinion"] = json!(opinion);
+        cmd["report_sha256"] = seen["report_sha256"].clone();
+        cmd["body_sha256"] = seen["body_sha256"].clone();
+        cmd
+    }
+    fn publish(&self, receipt: &Value) -> Value {
+        json!({"command":"publish","run_id":self.preview["run_id"],"review_id":receipt["review_id"],
+            "publish_grant":self.publish_grant})
+    }
+    fn delivery(&self, receipt: &Value) -> Value {
+        json!({"command":"delivery","run_id":self.preview["run_id"],"review_id":receipt["review_id"]})
+    }
+    async fn cleanup(self) -> anyhow::Result<()> {
+        sqlx::query("DELETE FROM users WHERE id=$1")
+            .bind(self.reviewer)
+            .execute(&self.s.ctx.pool)
+            .await?;
+        self.s.cleanup().await
+    }
+}
+
+#[tokio::test]
+async fn independent_review_binds_report_and_body() -> anyhow::Result<()> {
+    let Some(c) = Case::new("support").await? else {
+        return Ok(());
+    };
+    c.owner(c.preview.clone(), S::FORBIDDEN).await?;
+    c.send(&c.s.token, c.preview.clone(), S::FORBIDDEN).await?;
+    let mut fake = c.preview.clone();
+    fake["review_grant"] = fake["read_grant"].clone();
+    c.review(fake, S::FORBIDDEN).await?;
+    let seen = c.review(c.preview.clone(), S::OK).await?;
+    assert_eq!(seen["can_approve"], true);
+    let sign = c.sign(&seen, "approved", "verified");
+    for key in ["body_sha256", "report_sha256"] {
+        let mut changed = sign.clone();
+        changed[key] = json!("0".repeat(64));
+        c.review(changed, S::CONFLICT).await?;
+    }
+    let receipt = c.review(sign.clone(), S::OK).await?;
+    assert_eq!(receipt, c.review(sign, S::OK).await?);
+    assert_eq!(receipt["reviewer_id"], json!(c.reviewer));
+    assert_eq!(receipt["simulation"], true);
+    assert!(receipt["signed_at"].is_string());
+    c.review(c.sign(&seen, "rejected", "unsupported"), S::CONFLICT)
+        .await?;
+    let status = call(
+        &c.s.ctx,
+        &c.s.ctx.session,
+        json!({"command":"report","run_id":c.preview["run_id"]}),
+        S::OK,
+    )
+    .await?;
+    assert_eq!(status["review_status"], receipt);
+    let again = c.review(c.preview.clone(), S::OK).await?;
+    assert_eq!(again["can_approve"], false);
+    let retried = call(
+        &c.s.ctx,
+        &c.s.ctx.session,
+        json!({"command":"execute","run_id":c.preview["run_id"]}),
+        S::OK,
+    )
+    .await?;
+    assert_eq!(retried["status"], "approved");
+    let publish = c.publish(&receipt);
+    let delivery = c.delivery(&receipt);
+    c.owner(delivery.clone(), S::FORBIDDEN).await?;
+    c.review(publish.clone(), S::FORBIDDEN).await?;
+    let mut wrong = publish.clone();
+    wrong["publish_grant"] = c.preview["review_grant"].clone();
+    c.owner(wrong, S::FORBIDDEN).await?;
+    let registered = c.owner(publish.clone(), S::OK).await?;
+    assert_eq!(registered, c.owner(publish, S::OK).await?);
+    let result = c.owner(delivery.clone(), S::OK).await?;
+    assert_eq!(result["body"], seen["body"]);
+    assert_eq!(result["body_sha256"], receipt["body_sha256"]);
+    c.s.admin(
+        json!({"command":"revoke","grant_version":c.preview["review_grant"]}),
+        S::OK,
+    )
+    .await?;
+    c.owner(delivery, S::FORBIDDEN).await?;
+    c.cleanup().await
+}
+
+#[tokio::test]
+async fn rejected_returned_and_excluded_are_not_deliverable() -> anyhow::Result<()> {
+    for (role, decision, opinion) in [
+        ("support", "rejected", "out_of_scope"),
+        ("prohibit", "returned", "check_evidence"),
+    ] {
+        let Some(c) = Case::new(role).await? else {
+            return Ok(());
+        };
+        let seen = c.review(c.preview.clone(), S::OK).await?;
+        if role == "prohibit" {
+            assert_eq!(seen["can_approve"], false);
+            c.review(c.sign(&seen, "approved", "verified"), S::CONFLICT)
+                .await?;
+        }
+        let receipt = c.review(c.sign(&seen, decision, opinion), S::OK).await?;
+        c.review(c.sign(&seen, "approved", "verified"), S::CONFLICT)
+            .await?;
+        c.owner(c.publish(&receipt), S::FORBIDDEN).await?;
+        c.owner(c.delivery(&receipt), S::FORBIDDEN).await?;
+        c.cleanup().await?;
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn changed_inputs_or_publication_grant_block_delivery() -> anyhow::Result<()> {
+    for cause in ["profile", "rule", "publish", "account", "owner_read"] {
+        let Some(c) = Case::new("support").await? else {
+            return Ok(());
+        };
+        let seen = c.review(c.preview.clone(), S::OK).await?;
+        let receipt = c
+            .review(c.sign(&seen, "approved", "verified"), S::OK)
+            .await?;
+        c.owner(c.publish(&receipt), S::OK).await?;
+        let status = match cause {
+            "profile" => {
+                let mut revise = c.s.profile.clone();
+                revise["command"] = json!("revise");
+                revise["scenario"] = json!("walk");
+                c.s.admin(revise, S::OK).await?;
+                S::FORBIDDEN
+            }
+            "rule" => {
+                let path = format!("reviews/{}/revoke", c.rule_review.as_str().unwrap());
+                assert_eq!(
+                    knowledge_call(&c.s.ctx, &path, Some(json!({"reason":"withdrawn"})))
+                        .await?
+                        .0,
+                    S::OK
+                );
+                S::CONFLICT
+            }
+            "owner_read" => {
+                c.s.admin(
+                    json!({"command":"revoke","grant_version":seen["report"]["read_grant"]}),
+                    S::OK,
+                )
+                .await?;
+                S::FORBIDDEN
+            }
+            "publish" => {
+                c.s.admin(
+                    json!({"command":"revoke","grant_version":c.publish_grant}),
+                    S::OK,
+                )
+                .await?;
+                c.s.issue("publish", 300).await?;
+                S::FORBIDDEN
+            }
+            _ => {
+                sqlx::query("UPDATE users SET deactivated_at=clock_timestamp() WHERE id=$1")
+                    .bind(c.reviewer)
+                    .execute(&c.s.ctx.pool)
+                    .await?;
+                S::FORBIDDEN
+            }
+        };
+        c.owner(c.delivery(&receipt), status).await?;
+        c.cleanup().await?;
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn concurrent_revocation_prevents_signature() -> anyhow::Result<()> {
+    let Some(c) = Case::new("support").await? else {
+        return Ok(());
+    };
+    let seen = c.review(c.preview.clone(), S::OK).await?;
+    let locked = lock_revocation(&c.s, c.preview["review_grant"].clone()).await?;
+    tokio::try_join!(
+        c.review(c.sign(&seen, "approved", "verified"), S::CONFLICT),
+        commit_revocation_after_wait(&c.s, locked)
+    )?;
+    let count: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM virtual_decision_reviews WHERE kb_id=$1")
+            .bind(c.s.ctx.kb)
+            .fetch_one(&c.s.ctx.pool)
+            .await?;
+    assert_eq!(count, 0);
+    c.cleanup().await
+}
+
+#[tokio::test]
+async fn publication_revoked_during_delivery_does_not_return_body() -> anyhow::Result<()> {
+    let Some(c) = Case::new("support").await? else {
+        return Ok(());
+    };
+    let seen = c.review(c.preview.clone(), S::OK).await?;
+    let receipt = c
+        .review(c.sign(&seen, "approved", "verified"), S::OK)
+        .await?;
+    c.owner(c.publish(&receipt), S::OK).await?;
+    let locked = lock_revocation(&c.s, c.publish_grant.clone()).await?;
+    tokio::try_join!(
+        c.owner(c.delivery(&receipt), S::CONFLICT),
+        commit_revocation_after_wait(&c.s, locked)
+    )?;
+    let denied = c.owner(c.delivery(&receipt), S::FORBIDDEN).await?;
+    assert!(denied.get("body").is_none());
+    c.cleanup().await
+}

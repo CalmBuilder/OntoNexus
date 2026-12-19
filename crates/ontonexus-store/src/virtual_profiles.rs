@@ -20,6 +20,8 @@ pub use catalog::Key;
 pub enum Operation {
     Read,
     Execute,
+    Review,
+    Publish,
 }
 
 #[derive(Deserialize)]
@@ -141,6 +143,8 @@ async fn check(c: &mut PgConnection, request: Binding<'_>) -> AppResult<()> {
     let action = match g.operation.as_str() {
         "read" => Action::Read,
         "execute" => Action::Execute,
+        "review" => Action::Review,
+        "publish" => Action::Publish,
         _ => return Err(AppError::Forbidden),
     };
     let grant = Grant {
@@ -267,6 +271,8 @@ pub async fn apply(pool: &PgPool, kb: Uuid, actor: Uuid, cmd: Command) -> AppRes
             let action = match operation {
                 Operation::Read => "read",
                 Operation::Execute => "execute",
+                Operation::Review => "review",
+                Operation::Publish => "publish",
             };
             let expires: DateTime<Utc> = sqlx::query_scalar(
                 "INSERT INTO virtual_profile_grants

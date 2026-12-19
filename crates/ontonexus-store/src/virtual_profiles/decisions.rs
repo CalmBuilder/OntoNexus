@@ -1,4 +1,5 @@
 //! Private virtual previews. Never write a profile result to knowledge_rule_traces.
+pub mod reviews;
 use super::{check, synthetic, Key};
 use crate::{
     knowledge_reviews::{begin, conflict},
@@ -170,7 +171,9 @@ async fn execute(
     if saved["report_sha256"] != digest {
         return Err(conflict());
     }
-    Ok(json!({"run_id":r.run_id,"status":"pending_review","report_sha256":digest}))
+    let review = reviews::status(c, kb, r.run_id).await?;
+    let status = review["decision"].as_str().unwrap_or("pending_review");
+    Ok(json!({"run_id":r.run_id,"status":status,"report_sha256":digest}))
 }
 
 async fn read_report(c: &mut PgConnection, kb: Uuid, id: Uuid) -> AppResult<Value> {
@@ -223,9 +226,31 @@ pub async fn apply(pool: &PgPool, kb: Uuid, actor: Uuid, cmd: Command) -> AppRes
             load(&mut tx, kb, actor, run_id).await?
         }
     };
+    let live = lock_context(&mut tx, kb, actor, &r).await?;
+    let output = if submit {
+        json!({"run_id":r.enqueue(&mut tx,kb,actor).await?})
+    } else if run {
+        execute(&mut tx, kb, actor, &r, &live).await?
+    } else {
+        let mut saved = read_report(&mut tx, kb, r.run_id).await?;
+        saved["review_status"] = reviews::status(&mut tx, kb, r.run_id).await?;
+        saved
+    };
+    check_clocks(&mut tx, kb, r.snapshot_id).await?;
     r.authorize(&mut tx, kb, actor).await?;
+    tx.commit().await.map_err(write_error)?;
+    Ok(output)
+}
+
+async fn lock_context(
+    c: &mut PgConnection,
+    kb: Uuid,
+    actor: Uuid,
+    r: &Request,
+) -> AppResult<Value> {
+    r.authorize(&mut *c, kb, actor).await?;
     let live = lock_ready(
-        &mut tx,
+        &mut *c,
         kb,
         r.snapshot_id,
         Version {
@@ -240,7 +265,7 @@ pub async fn apply(pool: &PgPool, kb: Uuid, actor: Uuid, cmd: Command) -> AppRes
     .bind(kb)
     .bind(r.subject_id)
     .bind(r.profile_version)
-    .fetch_one(&mut *tx)
+    .fetch_one(&mut *c)
     .await?;
     if live["policy"]["purpose"] != r.purpose
         || live["policy"]["scope"] != format!("virtual:{scenario}")
@@ -251,15 +276,5 @@ pub async fn apply(pool: &PgPool, kb: Uuid, actor: Uuid, cmd: Command) -> AppRes
     {
         return Err(conflict());
     }
-    let output = if submit {
-        json!({"run_id":r.enqueue(&mut tx,kb,actor).await?})
-    } else if run {
-        execute(&mut tx, kb, actor, &r, &live).await?
-    } else {
-        read_report(&mut tx, kb, r.run_id).await?
-    };
-    check_clocks(&mut tx, kb, r.snapshot_id).await?;
-    r.authorize(&mut tx, kb, actor).await?;
-    tx.commit().await.map_err(write_error)?;
-    Ok(output)
+    Ok(live)
 }

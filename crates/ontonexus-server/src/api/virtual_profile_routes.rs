@@ -15,6 +15,7 @@ pub(super) fn routes() -> Router<AppState> {
     Router::new()
         .route("/kbs/{id}/virtual-profiles", post(handle))
         .route("/kbs/{id}/virtual-profiles/decisions", post(decisions))
+        .route("/kbs/{id}/virtual-profiles/decisions/reviews", post(review))
 }
 
 async fn handle(
@@ -39,5 +40,19 @@ async fn decisions(
     }
     require_kb(&s, &user, kb, Role::Admin).await?;
     let result = decisions::apply(&s.pool, kb, user.id, cmd).await?;
+    Ok(([(header::CACHE_CONTROL, "no-store")], Json(result)))
+}
+
+async fn review(
+    State(s): State<AppState>,
+    AuthUser(user): AuthUser,
+    Path(kb): Path<Uuid>,
+    Json(cmd): Json<decisions::reviews::Command>,
+) -> ApiResult<impl IntoResponse> {
+    if !s.decision_preview {
+        return Err(ontonexus_core::AppError::NotFound.into());
+    }
+    require_kb(&s, &user, kb, Role::Admin).await?;
+    let result = decisions::reviews::apply(&s.pool, kb, user.id, cmd).await?;
     Ok(([(header::CACHE_CONTROL, "no-store")], Json(result)))
 }
