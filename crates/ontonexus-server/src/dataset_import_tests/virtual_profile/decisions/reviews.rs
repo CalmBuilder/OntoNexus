@@ -14,9 +14,12 @@ impl Case {
         let Some(s) = Setup::new().await? else {
             return Ok(None);
         };
+        Self::run(s, "walk", role).await.map(Some)
+    }
+    async fn run(s: Setup, scenario: &str, role: &str) -> anyhow::Result<Self> {
         let c = &s.ctx;
         let (ready, rule_review) =
-            release(c, "walk", "activity", "walk_minutes", "min", role).await?;
+            release(c, scenario, "activity", "walk_minutes", "min", role).await?;
         let submit = request(&s, &s.profile, "activity", &ready).await?;
         let run = call(c, &c.session, submit, S::OK).await?;
         call(
@@ -55,14 +58,14 @@ impl Case {
             preview[format!("{action}_grant")] = grant["grant_version"].clone();
         }
         let publish_grant = s.issue("publish", 300).await?["grant_version"].clone();
-        Ok(Some(Self {
+        Ok(Self {
             s,
             reviewer,
             token,
             preview,
             publish_grant,
             rule_review,
-        }))
+        })
     }
     async fn send(&self, token: &str, body: Value, status: S) -> anyhow::Result<Value> {
         let c = &self.s.ctx;
@@ -711,4 +714,134 @@ async fn reactivation_cannot_reopen_previous_review_grants() -> anyhow::Result<(
     let fresh = crate::auth::issue_token(&ctx.state, c.reviewer)?;
     c.send(&fresh, c.preview.clone(), S::FORBIDDEN).await?;
     c.cleanup().await
+}
+
+#[cfg(feature = "uci287-bench")]
+#[tokio::test]
+#[ignore = "requires the pinned UCI 287 manifest and a disposable local database"]
+async fn uci287_public_walk() -> anyhow::Result<()> {
+    use ontonexus_store::virtual_profiles::uci287::{Observation, OBSERVATION};
+    use sha2::{Digest, Sha256};
+    let url = std::env::var("ONTONEXUS_DATABASE_URL")?;
+    let target = url.rsplit('@').next().unwrap_or_default();
+    anyhow::ensure!(target.starts_with("127.0.0.1:") && target.ends_with("/uci287_test"));
+    let bytes = std::fs::read(std::env::var("ONTONEXUS_UCI287_MANIFEST")?)?;
+    anyhow::ensure!(
+        Sha256::digest(&bytes)
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect::<String>()
+            == "c7c26987617b934b650c3fbf7d11c1f33a60a73d9b9aa6985bc5ccf192e3dc5f",
+        "unexpected benchmark manifest"
+    );
+    let input: Value = serde_json::from_slice(&bytes)?;
+    let cases = input["cases"].as_array().unwrap();
+    assert_eq!(cases.len(), 15);
+    let mut totals = std::collections::BTreeMap::new();
+    // Fixed prefix controls from one walk, never counted as additional participants.
+    let mut short = cases[0].clone();
+    let mut medium = short.clone();
+    assert!(short["samples"].as_u64().unwrap() > 4680);
+    short["samples"] = json!(1560);
+    short["expected"] = json!(["allow", "allow", "needs_data", "allow"]);
+    medium["samples"] = json!(4680);
+    medium["expected"] = json!(["exclude", "allow", "needs_data", "allow"]);
+    for (index, case) in cases.iter().chain([&short, &medium]).enumerate() {
+        let mut s = Setup::new().await?.expect("local database");
+        let scenario = "uci287_v1";
+        s.admin(json!({"command":"define","scenario":scenario,"domain":"care","purpose":"activity",
+             "fields":[{"source":"uci287_duration","target":"walk_minutes","kind":"decimal","unit":"min","sample":"missing"}]}),S::OK).await?;
+        s.profile = s
+            .admin(json!({"command":"create","scenario":scenario}), S::OK)
+            .await?;
+        let samples = case["samples"].as_u64().unwrap();
+        let observation = Observation {
+            kb: s.ctx.kb,
+            subject: serde_json::from_value(s.profile["subject_id"].clone())?,
+            version: serde_json::from_value(s.profile["profile_version"].clone())?,
+            actor: s.ctx.user,
+            samples,
+            prefix: index >= cases.len(),
+            source_sha256: case["source_sha256"].as_str().unwrap().into(),
+        };
+        let c = OBSERVATION
+            .scope(observation, Case::run(s, scenario, "uci287"))
+            .await?;
+        let seen = c.review(c.preview.clone(), S::OK).await?;
+        let decision = &seen["report"]["decision"];
+        assert_eq!(
+            decision["benchmark"]["source_sha256"],
+            case["source_sha256"]
+        );
+        let rows = decision["items"].as_array().unwrap();
+        assert_eq!(rows.len(), 4);
+        let mut allowed = vec![];
+        for (idx, name) in ["A", "B", "C", "D"].into_iter().enumerate() {
+            let row = &rows[idx];
+            assert_eq!(row["name"], name);
+            assert_eq!(row["verdict"], case["expected"][idx]);
+            if index < cases.len() {
+                *totals
+                    .entry(row["verdict"].as_str().unwrap().to_owned())
+                    .or_insert(0) += 1;
+            }
+            let checks = row["checks"].as_array().unwrap();
+            assert_eq!(checks.len(), 2);
+            assert_eq!(checks[1]["name"], format!("{name}2"));
+            let reading = &checks[0]["readings"][0];
+            assert_eq!(reading["source_field"], "uci287_duration");
+            assert_eq!(reading["unit"], "min");
+            assert!((reading["value"].as_f64().unwrap() * 3120.0 - samples as f64).abs() < 2e-6);
+            if name == "C" {
+                let missing = &checks[1]["readings"][0];
+                assert_eq!(missing["field"], "activity_hour");
+                assert_eq!(missing["issue"], "unmapped");
+                assert!(missing["value"].is_null());
+            }
+            if case["expected"][idx] == "allow" {
+                let item = &seen["body"]["items"][allowed.len()];
+                assert_eq!(item["evidence"]["rule_sha256"], checks[0]["sha256"]);
+                assert_eq!(item["evidence"]["sources"], reading["mapping_sources"]);
+                allowed.push(name);
+            }
+        }
+        assert_eq!(seen["can_approve"], true);
+        let receipt = c
+            .review(c.sign(&seen, "approved", "verified"), S::OK)
+            .await?;
+        assert_eq!(receipt["simulation"], true);
+        c.owner(c.publish(&receipt), S::OK).await?;
+        let delivery = c.owner(c.delivery(&receipt), S::OK).await?;
+        assert_eq!(delivery["body"], seen["body"]);
+        assert_eq!(delivery["body_sha256"], receipt["body_sha256"]);
+        let items = delivery["body"]["items"].as_array().unwrap();
+        assert!(items
+            .iter()
+            .map(|i| i["name"].as_str().unwrap())
+            .eq(allowed));
+        assert!(!delivery.to_string().contains("samples"));
+        assert!(!delivery.to_string().contains("readings"));
+        let hg = c.s.issue("history", 300).await?;
+        let history = json!({"command":"history","run_id":c.preview["run_id"],"history_grant":hg["grant_version"]});
+        let ctx = &c.s.ctx;
+        let replay = call(ctx, &ctx.session, history.clone(), S::OK).await?;
+        assert_eq!(replay["report"], seen["report"]);
+        c.s.admin(
+            json!({"command":"revoke","grant_version":c.preview["review_grant"]}),
+            S::OK,
+        )
+        .await?;
+        c.owner(c.delivery(&receipt), S::FORBIDDEN).await?;
+        call(ctx, &ctx.session, history, S::FORBIDDEN).await?;
+        eprintln!(
+            "verified run={} review={}",
+            c.preview["run_id"], receipt["review_id"]
+        );
+        if index >= cases.len() {
+            eprintln!("prefix control {}s passed", samples / 52);
+        }
+        // Retain the private rows only until the local post-run audit destroys the database.
+    }
+    eprintln!("UCI287 results {totals:?}");
+    Ok(())
 }

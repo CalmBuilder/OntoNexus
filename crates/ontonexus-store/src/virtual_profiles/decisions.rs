@@ -241,6 +241,8 @@ async fn execute(
         );
     }
     let data = synthetic::load(c, r.binding(kb, actor, Action::Execute)).await?;
+    #[cfg(feature = "uci287-bench")]
+    let data = super::uci287::project(r.binding(kb, actor, Action::Execute), data)?;
     let mut result = traces::compute_profile(
         live,
         &traces::ProfileInputs {
@@ -248,6 +250,10 @@ async fn execute(
             fields: data.measurements(),
         },
     )?;
+    #[cfg(feature = "uci287-bench")]
+    if let Some(origin) = super::uci287::provenance() {
+        result["benchmark"] = origin;
+    }
     let grouped = result.get("items").is_some();
     if grouped {
         // Freeze display and delivery order independently of digest order.

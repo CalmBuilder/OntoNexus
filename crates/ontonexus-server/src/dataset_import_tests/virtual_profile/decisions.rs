@@ -36,19 +36,36 @@ async fn release(
             "conditions":[{"group":0,"predicate":field,"op":op,"operand":operand}],
             "conclusion":{"kind":"attribute","predicate":"tag","value":"threshold"}}]
     });
-    let four = matches!(
-        role,
-        "c35" | "global_missing" | "global_review" | "global_prohibit"
-    );
+    let public = role == "uci287";
+    let four = public
+        || matches!(
+            role,
+            "c35" | "global_missing" | "global_review" | "global_prohibit"
+        );
     let multiple = four || matches!(role, "mixed" | "all_allowed");
     if multiple {
-        let mixed = matches!(role, "mixed" | "c35" | "global_missing");
+        let mixed = public || matches!(role, "mixed" | "c35" | "global_missing");
         if mixed {
             bundle["attributes"].as_array_mut().unwrap().push(json!({"key":"extra","label":"Extra","datatype":"number","unit":"min","domains":["sample"]}));
             bundle["attribute_facts"].as_array_mut().unwrap().push(json!({"record_id":"EX2","subject":"mapping-example","subject_type":"sample","attribute":"extra","value":45,"phrase":"extra mapping"}));
         }
         let mut rules = vec![];
-        let definitions = if four {
+        let definitions = if public {
+            bundle["attributes"][2]["key"] = json!("activity_hour");
+            bundle["attributes"][2]["unit"] = json!("h");
+            bundle["attribute_facts"][1]["attribute"] = json!("activity_hour");
+            bundle["attribute_facts"][1]["value"] = json!(9);
+            vec![
+                ("A", field, 0),
+                ("B", field, 0),
+                ("C", field, 0),
+                ("D", field, 0),
+                ("A2", field, 1),
+                ("B2", field, 2),
+                ("C2", "activity_hour", 0),
+                ("D2", field, 1440),
+            ]
+        } else if four {
             vec![
                 ("A", field, 20),
                 ("B", field, 25),
@@ -112,7 +129,7 @@ async fn release(
     assert_eq!(
         list["total"],
         if four {
-            if matches!(role, "global_missing" | "c35") {
+            if public || matches!(role, "global_missing" | "c35") {
                 10
             } else {
                 9
@@ -159,7 +176,7 @@ async fn release(
             review = res["id"].clone();
         } else {
             required.push(format!("attribute_fact:{}", t["fact"].as_str().unwrap()));
-            units[t["predicate"].as_str().unwrap()] = json!(unit);
+            units[t["predicate"].as_str().unwrap()] = t["unit"].clone();
         }
     }
     let mut policy = json!({"purpose":purpose,"scope":scope,"required":required,"signoff":"isolated engineering fixture",
@@ -170,7 +187,7 @@ async fn release(
             for key in ["A", "B", "C", "D"] {
                 let support = hashes[key].as_str().unwrap();
                 groups[support] = json!([hashes[format!("{key}2")]]);
-                if role != "c35" && key != "A" {
+                if !public && role != "c35" && key != "A" {
                     groups[support]
                         .as_array_mut()
                         .unwrap()

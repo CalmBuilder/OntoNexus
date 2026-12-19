@@ -13,6 +13,8 @@ use uuid::Uuid;
 mod catalog;
 pub mod decisions;
 mod synthetic;
+#[cfg(feature = "uci287-bench")]
+pub mod uci287;
 pub mod workspace;
 pub use catalog::Key;
 pub(crate) use catalog::Measurement;

@@ -220,3 +220,23 @@ mod tests {
         assert_eq!(field.value(), json!(0));
     }
 }
+
+#[cfg(feature = "uci287-bench")]
+impl Projection {
+    pub(super) fn bind_walk(&mut self, value: Value) -> AppResult<()> {
+        let f = &mut self.0[0];
+        if f.field_key != "uci287_duration"
+            || f.predicate_key != "walk_minutes"
+            || f.kind != "decimal"
+            || f.unit.as_deref() != Some("min")
+            || f.target_unit != "min"
+            || f.raw_value.is_some()
+            || f.converted.is_some()
+        {
+            return Err(AppError::Forbidden);
+        }
+        f.raw_value = Some(value.clone());
+        f.converted = Some(value);
+        Ok(())
+    }
+}
