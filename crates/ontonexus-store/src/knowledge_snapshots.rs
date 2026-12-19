@@ -311,6 +311,7 @@ async fn lock_sources(conn: &mut PgConnection, kb: Uuid, batch: Uuid) -> AppResu
         JOIN entities e ON e.kb_id=i.kb_id AND e.id IN (a.subject_id,a.object_id)
         JOIN fact_evidence fe ON fe.fact_id=s.id
         JOIN chunks ch ON ch.id=fe.chunk_id AND ch.document_id=d.id
+        JOIN document_versions v ON v.document_id=d.id AND v.version=ch.doc_version
         WHERE i.kb_id=$1 AND i.import_id=$2 FOR SHARE",
     )
     .bind(kb)

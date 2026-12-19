@@ -1897,8 +1897,29 @@ pub(crate) async fn verified_fact_batch_on(
         document_id: Uuid,
         digest: Vec<u8>,
     }
+    // Structured imports store one pretty-printed JSON payload per document.
+    // ingest::normalize appends exactly one LF. Verify once per document, not
+    // once per fact, and never trim arbitrary bytes from the original payload.
     let links = sqlx::query_as::<_,Link>(
-        "SELECT b.fact_input_count,i.resource_id,i.row_number,i.record_type,i.record_key,
+        "WITH passages AS MATERIALIZED (
+            SELECT d.id,d.source_id,d.sha256,c.id AS chunk_id,c.doc_version
+            FROM (SELECT DISTINCT document_id FROM dataset_import_fact_inputs
+                  WHERE kb_id=$1 AND import_id=$2) selected
+            JOIN documents d ON d.id=selected.document_id AND d.kb_id=$1
+            JOIN chunks c ON c.document_id=d.id AND c.kb_id=d.kb_id
+                AND c.superseded_at IS NULL AND c.seq=0
+            JOIN document_versions v ON v.document_id=d.id AND v.version=c.doc_version
+                AND v.sha256=d.sha256
+            WHERE d.deleted_at IS NULL AND d.purged_at IS NULL AND d.missing_since IS NULL
+              AND d.status='ready' AND d.graph_status='done'
+              AND NOT EXISTS (SELECT 1 FROM document_versions newer
+                  WHERE newer.document_id=d.id AND newer.version>v.version)
+              AND NOT EXISTS (SELECT 1 FROM chunks extra WHERE extra.document_id=d.id
+                  AND extra.superseded_at IS NULL AND extra.id<>c.id)
+              AND right(c.text,1)=chr(10)
+              AND encode(sha256(convert_to(left(c.text,-1),'UTF8')),'hex')=d.sha256
+         )
+         SELECT b.fact_input_count,i.resource_id,i.row_number,i.record_type,i.record_key,
                 decode(i.content_sha256,'hex') AS content,i.origin_resource_id,i.statement_id,
                 i.fact_id,i.document_id,decode(i.evidence_sha256,'hex') AS digest
            FROM dataset_imports b
@@ -1911,17 +1932,16 @@ pub(crate) async fn verified_fact_batch_on(
             AND m.content_sha256=i.content_sha256 AND m.statement_id=i.statement_id
             AND m.evidence_document_id=i.document_id AND m.evidence_sha256=i.evidence_sha256
            JOIN dataset_imports src ON src.id=m.import_id AND src.kb_id=b.kb_id
-           JOIN documents d ON d.id=i.document_id AND d.sha256=i.evidence_sha256
-            AND d.kb_id=b.kb_id AND d.source_id=src.source_id
-            AND d.deleted_at IS NULL AND d.purged_at IS NULL
+           JOIN passages d ON d.id=i.document_id AND d.sha256=i.evidence_sha256
+            AND d.source_id=src.source_id
+           JOIN fact_evidence e ON e.fact_id=i.statement_id AND e.chunk_id=d.chunk_id
+            AND e.document_id=d.id AND e.doc_version=d.doc_version
            JOIN facts s ON s.id=i.statement_id AND s.kb_id=b.kb_id
             AND s.layer='open' AND s.invalidated_at IS NULL
            JOIN typed_fact_sources t ON t.statement_id=s.id AND t.fact_id=i.fact_id
            JOIN facts a ON a.id=t.fact_id AND a.kb_id=b.kb_id
             AND a.layer='typed' AND a.invalidated_at IS NULL
-          WHERE b.kb_id=$1 AND b.id=$2 AND b.status='completed' AND b.fact_input_count>0
-            AND EXISTS (SELECT 1 FROM fact_evidence e JOIN chunks c ON c.id=e.chunk_id
-                         WHERE e.fact_id=s.id AND c.document_id=d.id AND c.superseded_at IS NULL)",
+          WHERE b.kb_id=$1 AND b.id=$2 AND b.status='completed' AND b.fact_input_count>0",
     ).bind(kb).bind(batch).fetch_all(conn).await?;
     let invalid = || AppError::Conflict("Incomplete or stale fact provenance".into());
     if links

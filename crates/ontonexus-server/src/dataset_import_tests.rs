@@ -5848,6 +5848,63 @@ async fn knowledge_publish_two_sources_revoke_and_replay() -> anyhow::Result<()>
     // The document and statement still exist, but the sole evidence chunk
     // of the remaining approval is no longer current.
     let document = target(1)["document"].as_str().unwrap().parse::<Uuid>()?;
+    // Changing the passage alone must not retain the earlier approval.
+    let original_text: String = sqlx::query_scalar("SELECT text FROM chunks WHERE document_id=$1")
+        .bind(document)
+        .fetch_one(&ctx.pool)
+        .await?;
+    sqlx::query("UPDATE chunks SET text=text||' changed' WHERE document_id=$1")
+        .bind(document)
+        .execute(&ctx.pool)
+        .await?;
+    let status = snapshot_action(&ctx, &next, "validate").await?.0;
+    eprintln!("structured chunk changed, validate={status}");
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(snapshot_action(&ctx, &next, "replay").await?.1, new);
+    sqlx::query("UPDATE chunks SET text=$2 WHERE document_id=$1")
+        .bind(document)
+        .bind(original_text)
+        .execute(&ctx.pool)
+        .await?;
+    assert_eq!(
+        snapshot_action(&ctx, &next, "validate").await?.0,
+        StatusCode::OK
+    );
+    // A version mismatch or a missing upstream document must block new use
+    // even if the old payload and its digest are still intact.
+    for (change, restore) in [
+        (
+            "UPDATE fact_evidence SET doc_version=doc_version+1 WHERE document_id=$1",
+            "UPDATE fact_evidence SET doc_version=doc_version-1 WHERE document_id=$1",
+        ),
+        (
+            "UPDATE documents SET missing_since=now() WHERE id=$1",
+            "UPDATE documents SET missing_since=NULL WHERE id=$1",
+        ),
+    ] {
+        assert!(
+            sqlx::query(change)
+                .bind(document)
+                .execute(&ctx.pool)
+                .await?
+                .rows_affected()
+                > 0
+        );
+        assert_eq!(
+            snapshot_action(&ctx, &next, "validate").await?.0,
+            StatusCode::CONFLICT
+        );
+        assert_eq!(draft().await?.0, StatusCode::CONFLICT);
+        assert_eq!(snapshot_action(&ctx, &next, "replay").await?.1, new);
+        sqlx::query(restore)
+            .bind(document)
+            .execute(&ctx.pool)
+            .await?;
+        assert_eq!(
+            snapshot_action(&ctx, &next, "validate").await?.0,
+            StatusCode::OK
+        );
+    }
     let replaced = sqlx::query("UPDATE chunks SET superseded_at=now() WHERE document_id=$1")
         .bind(document)
         .execute(&ctx.pool)
