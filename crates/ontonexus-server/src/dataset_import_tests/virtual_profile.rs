@@ -54,16 +54,26 @@ impl Setup {
         post(&self.ctx.app, self.ctx.kb, &self.ctx.session, cmd, status).await
     }
     async fn issue(&self, op: &str, ttl: i32) -> anyhow::Result<Value> {
-        let mut issue = self.profile.clone();
+        self.issue_for(&self.profile, "activity", op, ttl).await
+    }
+
+    async fn issue_for(
+        &self,
+        profile: &Value,
+        purpose: &str,
+        op: &str,
+        ttl: i32,
+    ) -> anyhow::Result<Value> {
+        let mut issue = profile.clone();
         issue["command"] = json!("issue");
-        issue["purpose"] = json!("activity");
+        issue["purpose"] = json!(purpose);
         issue["operation"] = json!(op);
         issue["ttl_seconds"] = json!(ttl);
         issue["recipient"] = json!(self.ctx.user);
         let grant = self.admin(issue, S::OK).await?;
-        let mut req = self.profile.clone();
+        let mut req = profile.clone();
         req["grant_version"] = grant["grant_version"].clone();
-        req["purpose"] = json!("activity");
+        req["purpose"] = json!(purpose);
         req["command"] = json!(if op == "read" { "read" } else { "submit" });
         Ok(req)
     }
@@ -213,5 +223,99 @@ async fn expired_queue_and_removed_membership() -> anyhow::Result<()> {
         .execute(&s.ctx.pool)
         .await?;
     s.user(read, S::UNAUTHORIZED).await?;
+    s.cleanup().await
+}
+
+#[tokio::test]
+async fn shared_platform_separates_domains_and_purposes() -> anyhow::Result<()> {
+    let Some(s) = Setup::new().await? else {
+        return Ok(());
+    };
+    for scenario in ["unregistered", "pump v1", ""] {
+        s.admin(
+            json!({"command":"create","scenario":scenario}),
+            S::UNPROCESSABLE_ENTITY,
+        )
+        .await?;
+    }
+    let walk = s.issue("read", 60).await?;
+    let mut revise = s.profile.clone();
+    revise["command"] = json!("revise");
+    revise["scenario"] = json!("pump_v1");
+    s.admin(revise, S::CONFLICT).await?;
+    assert_eq!(s.user(walk, S::OK).await?, json!({"walk_minutes":30}));
+    let meal = s
+        .admin(json!({"command":"create","scenario":"meal"}), S::OK)
+        .await?;
+    let diet = s.issue_for(&meal, "diet", "read", 60).await?;
+    assert_eq!(s.user(diet, S::OK).await?, json!({"meal_servings":1}));
+
+    let pump = s
+        .admin(json!({"command":"create","scenario":"pump_v1"}), S::OK)
+        .await?;
+    let mut invalid = pump.clone();
+    invalid["command"] = json!("issue");
+    invalid["recipient"] = json!(s.ctx.user);
+    invalid["operation"] = json!("read");
+    invalid["ttl_seconds"] = json!(60);
+    for purpose in ["activity", "unknown"] {
+        invalid["purpose"] = json!(purpose);
+        s.admin(invalid.clone(), S::CONFLICT).await?;
+    }
+    let maintenance = s.issue_for(&pump, "maintenance", "read", 60).await?;
+    let energy = s.issue_for(&pump, "energy", "read", 60).await?;
+    assert_eq!(
+        s.user(maintenance.clone(), S::OK).await?,
+        json!({"runtime_hours":120,"last_service_hours":null})
+    );
+    assert_eq!(s.user(energy, S::OK).await?, json!({"consumption_kwh":18}));
+    let mut forged = maintenance;
+    forged["purpose"] = json!("energy");
+    s.user(forged, S::FORBIDDEN).await?;
+
+    let submit = s.issue_for(&pump, "maintenance", "execute", 60).await?;
+    let run = s.user(submit, S::OK).await?;
+    s.user(json!({"command":"execute","run_id":run["run_id"]}), S::OK)
+        .await?;
+    let count: i32 = sqlx::query_scalar(
+        "SELECT field_count FROM virtual_profile_runs WHERE kb_id=$1 AND run_id=$2",
+    )
+    .bind(s.ctx.kb)
+    .bind(serde_json::from_value::<Uuid>(run["run_id"].clone())?)
+    .fetch_one(&s.ctx.pool)
+    .await?;
+    assert_eq!(count, 2);
+    s.cleanup().await
+}
+
+#[tokio::test]
+async fn frozen_catalog_and_direct_grant_constraints() -> anyhow::Result<()> {
+    let Some(s) = Setup::new().await? else {
+        return Ok(());
+    };
+    let result=sqlx::query(
+        "INSERT INTO virtual_profile_grants
+         (kb_id,grant_version,subject_id,profile_version,actor_id,purpose,operation,issued_by,expires_at)
+         SELECT kb_id,$2,subject_id,profile_version,$3,'energy','read',$4,clock_timestamp()+interval '1 hour'
+         FROM virtual_profile_heads WHERE kb_id=$1",
+    ).bind(s.ctx.kb).bind(Uuid::now_v7()).bind(s.ctx.user).bind(s.admin)
+    .execute(&s.ctx.pool).await.unwrap_err();
+    assert_eq!(
+        result.as_database_error().unwrap().code().as_deref(),
+        Some("23514")
+    );
+    for query in [
+        "UPDATE virtual_profile_features SET sample_value=0 WHERE scenario='walk'",
+        "INSERT INTO virtual_profile_features VALUES ('walk','activity','extra','min',1)",
+        "DELETE FROM virtual_profile_scenarios WHERE scenario='meal'",
+    ] {
+        let mut tx = s.ctx.pool.begin().await?;
+        let error = sqlx::query(query).execute(&mut *tx).await.unwrap_err();
+        assert_eq!(
+            error.as_database_error().unwrap().message(),
+            "virtual profile catalog is read-only"
+        );
+        tx.rollback().await?;
+    }
     s.cleanup().await
 }

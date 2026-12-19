@@ -10,26 +10,10 @@ use serde_json::{json, Value};
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
-#[derive(Deserialize, Clone, Copy)]
-#[serde(rename_all = "snake_case")]
-pub enum Scenario {
-    Walk,
-    Meal,
-}
-#[derive(Deserialize, Clone, Copy)]
-#[serde(rename_all = "snake_case")]
-pub enum Purpose {
-    Activity,
-    Diet,
-}
-impl Purpose {
-    fn name(&self) -> &'static str {
-        match self {
-            Self::Activity => "activity",
-            Self::Diet => "diet",
-        }
-    }
-}
+mod catalog;
+mod synthetic;
+pub use catalog::Key;
+
 #[derive(Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Operation {
@@ -41,18 +25,18 @@ pub enum Operation {
 #[serde(tag = "command", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Command {
     Create {
-        scenario: Scenario,
+        scenario: Key,
     },
     Revise {
         subject_id: Uuid,
         profile_version: Uuid,
-        scenario: Scenario,
+        scenario: Key,
     },
     Issue {
         subject_id: Uuid,
         profile_version: Uuid,
         recipient: Uuid,
-        purpose: Purpose,
+        purpose: Key,
         operation: Operation,
         ttl_seconds: i32,
     },
@@ -63,13 +47,13 @@ pub enum Command {
         subject_id: Uuid,
         profile_version: Uuid,
         grant_version: Uuid,
-        purpose: Purpose,
+        purpose: Key,
     },
     Submit {
         subject_id: Uuid,
         profile_version: Uuid,
         grant_version: Uuid,
-        purpose: Purpose,
+        purpose: Key,
     },
     Execute {
         run_id: Uuid,
@@ -191,23 +175,6 @@ async fn check(c: &mut PgConnection, request: Binding<'_>) -> AppResult<()> {
     Ok(())
 }
 
-async fn fixture(c: &mut PgConnection, b: Binding<'_>) -> AppResult<Value> {
-    let scenario: String = sqlx::query_scalar(
-        "SELECT scenario FROM virtual_profile_versions
-         WHERE kb_id=$1 AND subject_id=$2 AND profile_version=$3",
-    )
-    .bind(b.scope.kb)
-    .bind(b.scope.subject)
-    .bind(b.profile_version)
-    .fetch_one(c)
-    .await?;
-    match (scenario.as_str(), b.scope.purpose) {
-        ("walk", "activity") => Ok(json!({"walk_minutes":30})),
-        ("meal", "diet") => Ok(json!({"meal_servings":1})),
-        _ => Err(AppError::Forbidden),
-    }
-}
-
 pub async fn apply(pool: &PgPool, kb: Uuid, actor: Uuid, cmd: Command) -> AppResult<Value> {
     use Command::*;
     let mut tx = pool.begin().await?;
@@ -226,10 +193,18 @@ pub async fn apply(pool: &PgPool, kb: Uuid, actor: Uuid, cmd: Command) -> AppRes
         .ok_or(AppError::Forbidden)?;
     }
     let result = match cmd {
-        Create { scenario } | Revise { scenario, .. } => {
+        Create { ref scenario } | Revise { ref scenario, .. } => {
+            let domain = catalog::domain(&mut tx, scenario).await?;
             let version = Uuid::now_v7();
             let subject = match cmd {
-                Revise { subject_id, .. } => subject_id,
+                Revise {
+                    subject_id,
+                    profile_version,
+                    ..
+                } => {
+                    catalog::same_domain(&mut tx, kb, subject_id, profile_version, &domain).await?;
+                    subject_id
+                }
                 _ => Uuid::now_v7(),
             };
             sqlx::query(
@@ -239,10 +214,7 @@ pub async fn apply(pool: &PgPool, kb: Uuid, actor: Uuid, cmd: Command) -> AppRes
             .bind(kb)
             .bind(subject)
             .bind(version)
-            .bind(match scenario {
-                Scenario::Walk => "walk",
-                Scenario::Meal => "meal",
-            })
+            .bind(scenario.name())
             .bind(actor)
             .execute(&mut *tx)
             .await?;
@@ -293,17 +265,25 @@ pub async fn apply(pool: &PgPool, kb: Uuid, actor: Uuid, cmd: Command) -> AppRes
                 Operation::Read => "read",
                 Operation::Execute => "execute",
             };
-            let expires:DateTime<Utc>=sqlx::query_scalar(
+            let expires: DateTime<Utc> = sqlx::query_scalar(
                 "INSERT INTO virtual_profile_grants
                  (kb_id,grant_version,subject_id,profile_version,actor_id,purpose,operation,issued_by,expires_at)
                  SELECT $1,$2,$3,$4,$5,$6,$7,$8,clock_timestamp()+make_interval(secs=>$9::int)
-                 FROM virtual_profile_versions WHERE kb_id=$1 AND subject_id=$3 AND profile_version=$4
-                   AND (scenario,$6::text) IN (('walk','activity'),('meal','diet'))
+                 FROM virtual_profile_purposes WHERE kb_id=$1 AND subject_id=$3 AND profile_version=$4
+                   AND purpose=$6
                  ON CONFLICT DO NOTHING RETURNING expires_at",
             )
             .bind(kb)
             .bind(grant)
-            .bind(subject_id).bind(profile_version).bind(recipient).bind(purpose.name()).bind(action).bind(actor).bind(ttl_seconds).fetch_optional(&mut *tx).await?
+            .bind(subject_id)
+            .bind(profile_version)
+            .bind(recipient)
+            .bind(purpose.name())
+            .bind(action)
+            .bind(actor)
+            .bind(ttl_seconds)
+            .fetch_optional(&mut *tx)
+            .await?
             .ok_or_else(|| {
                 AppError::Conflict("Check purpose or revoke previous grant first".into())
             })?;
@@ -321,13 +301,13 @@ pub async fn apply(pool: &PgPool, kb: Uuid, actor: Uuid, cmd: Command) -> AppRes
             subject_id,
             profile_version,
             grant_version,
-            purpose,
+            ref purpose,
         }
         | Submit {
             subject_id,
             profile_version,
             grant_version,
-            purpose,
+            ref purpose,
         } => {
             let action = if matches!(cmd, Read { .. }) {
                 Action::Read
@@ -347,7 +327,7 @@ pub async fn apply(pool: &PgPool, kb: Uuid, actor: Uuid, cmd: Command) -> AppRes
             };
             check(&mut tx, b).await?;
             let out = if action == Action::Read {
-                fixture(&mut tx, b).await?
+                synthetic::load(&mut tx, b).await?.read()
             } else {
                 let id = Uuid::now_v7();
                 sqlx::query("INSERT INTO virtual_profile_runs(kb_id,run_id,grant_version) VALUES ($1,$2,$3)")
@@ -379,8 +359,7 @@ pub async fn apply(pool: &PgPool, kb: Uuid, actor: Uuid, cmd: Command) -> AppRes
             };
             check(&mut tx, b).await?;
             if !done {
-                let data = fixture(&mut tx, b).await?;
-                let count = data.as_object().ok_or(AppError::Forbidden)?.len() as i32;
+                let count = synthetic::load(&mut tx, b).await?.field_count();
                 sqlx::query(
                     "UPDATE virtual_profile_runs SET finished_at=clock_timestamp(), field_count=$3
                      WHERE kb_id=$1 AND run_id=$2",
