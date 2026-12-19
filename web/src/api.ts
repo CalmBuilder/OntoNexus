@@ -1867,7 +1867,7 @@ export interface DatasetImportDetail {
   resources: DatasetImportResource[];
 }
 
-export type KnowledgeContext = { import_id: string; additional_import_ids?: string[]; purpose: string; scope: string };
+export type KnowledgeContext = { import_id?: string; document_ids?: string[]; additional_import_ids?: string[]; purpose: string; scope: string };
 export type KnowledgeRelease = { id: string; snapshot_sha256: string; recorded_at: string };
 export type KnowledgePolicy = { id: string; required: string[]; signoff: string };
 export type KnowledgeDraft = {
@@ -1876,7 +1876,8 @@ export type KnowledgeDraft = {
 };
 export type KnowledgeItem = {
   target_sha256: string;
-  target: { kind: string; fact?: string; correction?: { previous_fact?: string | null }; rule?: string; key?: string; name?: string; subject_name?: string;
+  target: { kind: string; origin?: string; document?: string; version?: number;
+    source_evidence?: { chunk?: string; seq?: number }[]; fact?: string; correction?: { previous_fact?: string | null }; rule?: string; key?: string; name?: string; subject_name?: string;
     predicate_key?: string; object_name?: string; value?: { value?: unknown }; unit?: string };
   state: "pending" | "approved" | "inactive" | "rejected" | "expired" | "revoked";
   review: { id: string; decision: string; reason: string } | null;
@@ -3144,9 +3145,15 @@ export const api = {
     request<{ ok: boolean }>(`/api/v1/admin/oidc/identities/${userId}`, {
       method: "DELETE",
     }),
+  knowledgeDocuments: (kb: string, page: number) =>
+    request<{ total: number; documents: { id: string; filename: string; kind: string; version: number }[] }>(
+      `/api/v1/kbs/${kb}/knowledge-documents?offset=${page * 50}`, { cache: "no-store" },
+    ),
   knowledgeItems: (kb: string, context: KnowledgeContext, page: number) => {
-    const { additional_import_ids, ...base } = context;
+    const { import_id, additional_import_ids, document_ids, ...base } = context;
     const query = new URLSearchParams({ ...base, offset: String(page * 100) });
+    if (import_id) query.set("import_id", import_id);
+    if (document_ids?.length) query.set("document_ids", document_ids.join(","));
     if (additional_import_ids?.length) query.set("additional_import_ids", additional_import_ids.join(","));
     return request<{ total: number; items: KnowledgeItem[]; policy: KnowledgePolicy | null; history: KnowledgeRelease[] }>(
       `/api/v1/kbs/${kb}/knowledge-reviews?${query}`, { cache: "no-store" },

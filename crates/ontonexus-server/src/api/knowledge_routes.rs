@@ -17,7 +17,8 @@ use uuid::Uuid;
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Page {
-    import_id: Uuid,
+    import_id: Option<Uuid>,
+    document_ids: Option<String>,
     additional_import_ids: Option<String>,
     purpose: String,
     scope: String,
@@ -33,13 +34,8 @@ pub async fn list(
     require_kb(&s, &u, kb, Role::Admin).await?;
     let c = Context {
         import_id: p.import_id,
-        additional_import_ids: p
-            .additional_import_ids
-            .iter()
-            .flat_map(|s| s.split(','))
-            .map(Uuid::parse_str)
-            .collect::<Result<Vec<_>, _>>()
-            .map_err(|_| ontonexus_core::AppError::Validation("Invalid import ID".into()))?,
+        additional_import_ids: parse_ids(p.additional_import_ids)?,
+        document_ids: parse_ids(p.document_ids)?,
         purpose: p.purpose,
         scope: p.scope,
     };
@@ -137,5 +133,31 @@ pub async fn replay(
     require_kb(&s, &u, kb, Role::Admin).await?;
     Ok(Json(
         knowledge_snapshots::replay(&s.pool, kb, u.id, id).await?,
+    ))
+}
+
+fn parse_ids(csv: Option<String>) -> Result<Vec<Uuid>, ontonexus_core::AppError> {
+    csv.iter()
+        .flat_map(|s| s.split(','))
+        .map(Uuid::parse_str)
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|_| ontonexus_core::AppError::Validation("Invalid source ID".into()))
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default, deny_unknown_fields)]
+pub struct DocumentPage {
+    offset: u32,
+}
+
+pub async fn documents(
+    State(s): State<AppState>,
+    AuthUser(u): AuthUser,
+    Path(kb): Path<Uuid>,
+    Query(p): Query<DocumentPage>,
+) -> ApiResult<Json<Value>> {
+    require_kb(&s, &u, kb, Role::Admin).await?;
+    Ok(Json(
+        ontonexus_store::knowledge_documents::list(&s.pool, kb, u.id, p.offset).await?,
     ))
 }

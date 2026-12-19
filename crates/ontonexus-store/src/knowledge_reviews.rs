@@ -11,7 +11,10 @@ use uuid::Uuid;
 #[derive(Deserialize, Serialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct Context {
-    pub import_id: Uuid,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub import_id: Option<Uuid>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub document_ids: Vec<Uuid>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub additional_import_ids: Vec<Uuid>,
     pub purpose: String,
@@ -20,7 +23,9 @@ pub struct Context {
 
 impl Context {
     pub(crate) fn batches(&self) -> impl Iterator<Item = Uuid> + '_ {
-        std::iter::once(self.import_id).chain(self.additional_import_ids.iter().copied())
+        self.import_id
+            .into_iter()
+            .chain(self.additional_import_ids.iter().copied())
     }
 
     // A batch selection is a set. Keep the original single-batch wire format.
@@ -28,8 +33,10 @@ impl Context {
         let mut ids: Vec<_> = self.batches().collect();
         ids.sort_unstable();
         ids.dedup();
-        self.import_id = ids[0];
-        self.additional_import_ids = ids.split_off(1);
+        self.import_id = ids.first().copied();
+        self.additional_import_ids = ids.into_iter().skip(1).collect();
+        self.document_ids.sort_unstable();
+        self.document_ids.dedup();
         self
     }
 }
@@ -109,6 +116,9 @@ pub(crate) async fn items(conn: &mut PgConnection, kb: Uuid, c: &Context) -> App
     }
     let mut remaining = HashMap::new();
     let batches: Vec<_> = c.batches().collect();
+    if batches.is_empty() && c.document_ids.is_empty() {
+        return Err(AppError::Validation("Select an import or document".into()));
+    }
     for &batch in &batches {
         let verified = crate::dataset_imports::verified_fact_batch_on(conn, kb, batch).await?;
         remaining.insert(batch, verified.evidence_count());
@@ -117,7 +127,7 @@ pub(crate) async fn items(conn: &mut PgConnection, kb: Uuid, c: &Context) -> App
     let now: DateTime<Utc> = sqlx::query_scalar("SELECT transaction_timestamp()")
         .fetch_one(&mut *conn)
         .await?;
-    let rows: Vec<(Option<Uuid>, Value, bool)> = sqlx::query_as(&format!(
+    let mut rows: Vec<(Option<Uuid>, Value, bool)> = sqlx::query_as(&format!(
         "SELECT DISTINCT i.import_id, jsonb_build_object(
              'kb_id',i.kb_id,'kind',i.record_type,'key',i.record_key,'content_sha256',i.content_sha256,
              'source_import',i.origin_import_id,'resource',i.origin_resource_id,'row',i.origin_row_number,
@@ -175,6 +185,9 @@ pub(crate) async fn items(conn: &mut PgConnection, kb: Uuid, c: &Context) -> App
     }
     if remaining.values().any(|n| *n != 0) {
         return Err(conflict());
+    }
+    if !c.document_ids.is_empty() {
+        rows.extend(crate::knowledge_documents::targets(conn, kb, &c.document_ids, now).await?);
     }
     let reviews:HashMap<String,(Value,String)>=sqlx::query_as::<_,(String,Value,String)>(
         "SELECT r.target_sha256,to_jsonb(r)-'target',
@@ -253,8 +266,8 @@ pub async fn decide(pool: &PgPool, kb: Uuid, actor: Uuid, d: Decision) -> AppRes
     {
         return Err(conflict());
     }
-    if let Some(batch) = item.selected_import {
-        d.context.import_id = batch;
+    if item.target["kind"] != "rule" {
+        d.context.import_id = item.selected_import;
     }
     append(tx, kb, actor, d, item.target).await
 }
@@ -268,16 +281,21 @@ pub async fn revoke(
 ) -> AppResult<Value> {
     let mut tx = begin(pool, kb, actor).await?;
     // A stale/deleted source must not prevent revocation.
-    let (import_id, purpose, scope, target_sha256, target): (Uuid, String, String, String, Value) =
-        sqlx::query_as(
-            "SELECT import_id,purpose,scope,target_sha256,target FROM knowledge_reviews
+    let (import_id, purpose, scope, target_sha256, target): (
+        Option<Uuid>,
+        String,
+        String,
+        String,
+        Value,
+    ) = sqlx::query_as(
+        "SELECT import_id,purpose,scope,target_sha256,target FROM knowledge_reviews
           WHERE kb_id=$1 AND id=$2 AND decision='approved'",
-        )
-        .bind(kb)
-        .bind(rid)
-        .fetch_optional(&mut *tx)
-        .await?
-        .ok_or(AppError::NotFound)?;
+    )
+    .bind(kb)
+    .bind(rid)
+    .fetch_optional(&mut *tx)
+    .await?
+    .ok_or(AppError::NotFound)?;
     append(
         tx,
         kb,
@@ -285,6 +303,7 @@ pub async fn revoke(
         Decision {
             context: Context {
                 additional_import_ids: Vec::new(),
+                document_ids: Vec::new(),
                 import_id,
                 purpose,
                 scope,

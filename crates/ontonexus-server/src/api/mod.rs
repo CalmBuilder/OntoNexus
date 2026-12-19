@@ -280,6 +280,10 @@ pub fn router(state: AppState, cfg: &AppConfig) -> Router {
             post(datasource_routes::explore),
         )
         .route(
+            "/kbs/{id}/knowledge-documents",
+            get(knowledge_routes::documents),
+        )
+        .route(
             "/kbs/{id}/knowledge-reviews",
             get(knowledge_routes::list).post(knowledge_routes::decide),
         )

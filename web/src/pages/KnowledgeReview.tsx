@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { api, ApiError, type KnowledgeContext, type KnowledgeItem, type KnowledgeRelease } from "../api";
@@ -25,6 +26,15 @@ export function KnowledgeReview({ kbId }: { kbId: string }) {
 
 function Scope({ kb, owner }: { kb: string; owner: boolean }) {
   const [page, setPage] = useState(0);
+  const [docPage, setDocPage] = useState(0);
+  const [documents, setDocuments] = useState<{ id: string; name: string }[]>([]);
+  const [showDocs, setShowDocs] = useState(false);
+  const docs = useQuery({
+    queryKey: ["knowledgeDocuments", kb, docPage],
+    queryFn: () => api.knowledgeDocuments(kb, docPage),
+    enabled: showDocs,
+    gcTime: 0,
+  });
   const [batches, setBatches] = useState<{ id: string; name: string }[]>([]);
   const [purpose, setPurpose] = useState("");
   const [scope, setScope] = useState("");
@@ -48,10 +58,29 @@ function Scope({ kb, owner }: { kb: string; owner: boolean }) {
         options={(imports.data?.imports ?? []).filter(i => i.status === "completed" && !batches.some(b => b.id === i.id))
           .map(i => ({ value: i.id, label: i.name, hint: i.id }))} />
       <Pager total={imports.data?.total ?? 0} pageSize={50} page={page} onPage={setPage} />
-      {batches.map(b => (
+      <details onToggle={e => setShowDocs(e.currentTarget.open)}>
+        <summary className="cursor-pointer">{word.documents}</summary>
+        {docs.error && <p className="text-danger">{docs.error.message}</p>}
+        {docs.data && !docs.data.total && <p>{word.noDocuments}</p>}
+        <SearchSelect placeholder={word.documents} value=""
+          onChange={id => {
+            const doc = docs.data?.documents.find(d => d.id === id);
+            if (!doc || documents.some(d => d.id === id)) return;
+            setDocuments([...documents, { id, name: `${doc.filename} · ${doc.kind} · v${doc.version}` }]);
+            setContext(undefined);
+          }}
+          options={(docs.data?.documents ?? []).filter(d => !documents.some(i => i.id === d.id))
+            .map(d => ({ value: d.id, label: d.filename, hint: `${d.kind} · v${d.version} · ${d.id}` }))} />
+        <Pager total={docs.data?.total ?? 0} pageSize={50} page={docPage} onPage={setDocPage} />
+      </details>
+      {[...batches, ...documents].map(b => (
         <div key={b.id} className="flex items-center justify-between gap-2">
           <span className="break-all">{b.name} · {b.id}</span>
-          <Button onClick={() => { setBatches(batches.filter(i => i.id !== b.id)); setContext(undefined); }}>
+          <Button onClick={() => {
+            setBatches(batches.filter(i => i.id !== b.id));
+            setDocuments(documents.filter(i => i.id !== b.id));
+            setContext(undefined);
+          }}>
             {word.removeBatch}
           </Button>
         </div>
@@ -61,10 +90,10 @@ function Scope({ kb, owner }: { kb: string; owner: boolean }) {
           onChange={e => { setPurpose(e.target.value); setContext(undefined); }} />
         <Input className="flex-1" placeholder={word.scope} value={scope} maxLength={256}
           onChange={e => { setScope(e.target.value); setContext(undefined); }} />
-        <Button disabled={!batches.length || !scope.trim() || !purpose.trim()}
+        <Button disabled={(!batches.length && !documents.length) || !scope.trim() || !purpose.trim()}
           onClick={() => {
             const [import_id, ...additional_import_ids] = batches.map(b => b.id).sort();
-            setContext({ import_id, additional_import_ids, purpose: purpose.trim(), scope: scope.trim() });
+            setContext({ import_id, additional_import_ids, document_ids: documents.map(d => d.id).sort(), purpose: purpose.trim(), scope: scope.trim() });
           }}>
           {word.open}
         </Button>
@@ -129,6 +158,12 @@ function Items({ kb, context, owner }: { kb: string; context: KnowledgeContext; 
           onPage={p => { if (!busy) { setPage(p); reset(""); } }} />
         {item && <div className="space-y-2">
           <p>{word[item.state]} · {item.target.key ?? item.target.name} · {item.review?.reason}</p>
+          {item.target.origin === "document" && item.target.source_evidence?.map(e =>
+            e.chunk && e.seq !== undefined && item.target.document && <Link key={e.chunk} className="u-inline-link block"
+              to="/kb/$kbId/doc/$docId" params={{ kbId: kb, docId: item.target.document }}
+              search={{ chunk: e.chunk }} target="_blank" rel="noopener noreferrer">
+              {word.original} · v{item.target.version} · #{e.seq + 1}
+            </Link>)}
           <details>
             <summary className="cursor-pointer text-ink-2">{word.detail}</summary>
             <pre className="text-fine whitespace-pre-wrap break-all">{JSON.stringify(item.target, null, 2)}</pre>

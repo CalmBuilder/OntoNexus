@@ -6603,3 +6603,267 @@ async fn knowledge_relation_correction_rechecks_authority_and_parent() -> anyhow
     eprintln!("route correction kb={} original={original} winner={} permission loss and stale proposal blocked",ctx.kb,proposals[1]);
     ctx.cleanup().await
 }
+
+#[tokio::test]
+async fn knowledge_document_push_and_batch_share_only_the_fact() -> anyhow::Result<()> {
+    let Some(ctx) = Ctx::new().await? else {
+        return Ok(());
+    };
+    let bundle = json!({
+        "classes":[{"key":"food","label":"食物"}],
+        "attributes":[{"key":"taste","label":"味道","datatype":"text","domains":["food"]}],
+        "entities":[{"name":"苹果","type_key":"food"}],
+        "attribute_facts":[{"record_id":"A","subject":"苹果","subject_type":"food",
+            "attribute":"taste","phrase":"味道","value":"甜","evidence":{"locator":"A"}}]
+    });
+    let batch = ctx
+        .upload(
+            "fruit",
+            Some("mapped"),
+            vec![("bundle.json".into(), serde_json::to_vec(&bundle)?)],
+        )
+        .await?;
+    ctx.preview(&batch).await?;
+    ctx.commit(&batch).await?;
+    assert_eq!(
+        knowledge_call(&ctx, "documents", None).await?.0,
+        StatusCode::FORBIDDEN
+    );
+    sqlx::query("UPDATE users SET is_admin=true WHERE id=$1")
+        .bind(ctx.user)
+        .execute(&ctx.pool)
+        .await?;
+    let (_, empty) = knowledge_call(&ctx, "documents", None).await?;
+    assert_eq!(empty["total"], 0, "{empty}");
+    let source = Uuid::now_v7();
+    let token = Uuid::now_v7().to_string();
+    sqlx::query("INSERT INTO sources(id,kb_id,kind,name,ingest_token) VALUES($1,$2,'statements','fixture',$3)")
+        .bind(source).bind(ctx.kb).bind(&token).execute(&ctx.pool).await?;
+    let payload = json!({"external_id":"apple","e":[["苹果","食物",true]],
+        "s":[[null,"苹果","味道",null,"甜",{},null,null]],"n":[]});
+    let (code, response) = send_json(
+        &ctx.app,
+        Request::post(format!("/api/v1/sources/{source}/statements"))
+            .header(header::AUTHORIZATION, format!("Bearer {token}"))
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(payload.to_string()))?,
+    )
+    .await?;
+    assert_eq!(code, StatusCode::OK, "{response}");
+    let doc =
+        ontonexus_store::documents::find_by_external_key(&ctx.pool, source, "statements:apple")
+            .await?
+            .unwrap()
+            .id;
+    crate::pipeline::process_document(&ctx.state, doc).await?;
+    crate::extraction::extract_document(
+        &ctx.state,
+        doc,
+        ontonexus_core::models::Proposer {
+            user_id: None,
+            token_id: None,
+        },
+    )
+    .await?;
+    align_fruit_fixture(&ctx, doc).await?;
+    let (_, docs) = knowledge_call(&ctx, "documents", None).await?;
+    assert_eq!(docs["documents"][0]["id"], json!(doc), "{docs}");
+    let query = format!("reviews?document_ids={doc},{doc}&purpose=qa&scope=fruit");
+    let (_, one) = knowledge_call(&ctx, &query, None).await?;
+    assert_eq!(one["total"], 1, "{one}");
+    let (_, mixed) = knowledge_call(&ctx, &format!("{query}&import_id={batch}"), None).await?;
+    assert_eq!(mixed["total"], 2, "{mixed}");
+    let item = &one["items"][0];
+    let target = &item["target"];
+    assert_eq!(target["source_kind"], "statements");
+    let key = format!("attribute_fact:{}", target["fact"].as_str().unwrap());
+    let original = mixed["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|i| i["target"]["source_import"] == batch)
+        .unwrap();
+    assert_eq!(target["fact"], original["target"]["fact"]);
+    for id in [
+        original["target"]["document"].clone(),
+        json!(Uuid::now_v7()),
+    ] {
+        assert_eq!(
+            knowledge_call(
+                &ctx,
+                &format!(
+                    "reviews?document_ids={doc},{}&purpose=qa&scope=fruit",
+                    id.as_str().unwrap()
+                ),
+                None
+            )
+            .await?
+            .0,
+            StatusCode::CONFLICT
+        );
+    }
+    let (code,approved)=knowledge_call(&ctx,"reviews",Some(json!({"context":mixed["context"],"target_sha256":item["target_sha256"],"decision":"approved","reason":"fixture"}))).await?;
+    assert_eq!(code, StatusCode::OK, "{approved}");
+    assert!(approved["import_id"].is_null());
+    let policy = json!({"purpose":"qa","scope":"fruit","required":[key],"signoff":"fixture only"});
+    assert_eq!(
+        knowledge_call(&ctx, "policies", Some(policy)).await?.0,
+        StatusCode::OK
+    );
+    let (_, draft) =
+        knowledge_call(&ctx, "snapshots", Some(json!({"context":one["context"]}))).await?;
+    let (code, ready) = snapshot_action(&ctx, &draft, "publish").await?;
+    assert_eq!(code, StatusCode::OK, "{ready}");
+    assert_eq!(
+        snapshot_action(&ctx, &ready, "validate").await?.0,
+        StatusCode::OK
+    );
+    let (_, old) = snapshot_action(&ctx, &ready, "replay").await?;
+    let upload = extract_fruit_fixture(&ctx).await?;
+    align_fruit_fixture(&ctx, upload).await?;
+    let all_query =
+        format!("reviews?document_ids={upload},{doc}&import_id={batch}&purpose=qa&scope=fruit");
+    let (_, all) = knowledge_call(&ctx, &all_query, None).await?;
+    assert_eq!(all["total"], 3, "{all}");
+    let items = all["items"].as_array().unwrap();
+    assert!(items.iter().all(|i| i["target"]["fact"] == target["fact"]));
+    let paper = items
+        .iter()
+        .find(|i| i["target"]["document"] == json!(upload))
+        .unwrap();
+    assert_eq!(paper["target"]["source_kind"], "upload");
+    assert_eq!(paper["state"], "pending");
+    assert_eq!(items.iter().filter(|i| i["state"] == "approved").count(), 1);
+    let (code,_)=knowledge_call(&ctx,"reviews",Some(json!({"context":all["context"],"target_sha256":paper["target_sha256"],"decision":"approved","reason":"fixture"}))).await?;
+    assert_eq!(code, StatusCode::OK);
+    let (_, combined) =
+        knowledge_call(&ctx, "snapshots", Some(json!({"context":all["context"]}))).await?;
+    let (code, sealed) = snapshot_action(&ctx, &combined, "publish").await?;
+    assert_eq!(code, StatusCode::OK, "{sealed}");
+    let (_, combined_history) = snapshot_action(&ctx, &sealed, "replay").await?;
+    assert_eq!(
+        combined_history["support"][&key].as_array().unwrap().len(),
+        2
+    );
+    sqlx::query("UPDATE documents SET missing_since=now() WHERE id=$1")
+        .bind(upload)
+        .execute(&ctx.pool)
+        .await?;
+    assert_eq!(
+        snapshot_action(&ctx, &sealed, "validate").await?.0,
+        StatusCode::CONFLICT
+    );
+    assert_eq!(
+        snapshot_action(&ctx, &ready, "validate").await?.0,
+        StatusCode::OK
+    );
+    sqlx::query("UPDATE chunks SET text=text||' ' WHERE document_id=$1")
+        .bind(doc)
+        .execute(&ctx.pool)
+        .await?;
+    let (_, changed) = knowledge_call(&ctx, &query, None).await?;
+    assert_eq!(changed["items"][0]["state"], "pending");
+    assert_eq!(
+        snapshot_action(&ctx, &ready, "validate").await?.0,
+        StatusCode::CONFLICT
+    );
+    sqlx::query("UPDATE documents SET deleted_at=now() WHERE id=$1")
+        .bind(doc)
+        .execute(&ctx.pool)
+        .await?;
+    assert_eq!(
+        knowledge_call(&ctx, &query, None).await?.0,
+        StatusCode::CONFLICT
+    );
+    assert_eq!(snapshot_action(&ctx, &ready, "replay").await?.1, old);
+    assert_eq!(
+        knowledge_call(
+            &ctx,
+            &format!("reviews/{}/revoke", approved["id"].as_str().unwrap()),
+            Some(json!({"reason":"fixture"}))
+        )
+        .await?
+        .0,
+        StatusCode::OK
+    );
+    ctx.cleanup().await
+}
+
+async fn align_fruit_fixture(ctx: &Ctx, doc: Uuid) -> anyhow::Result<()> {
+    let (incoming, canonical): (Uuid, Uuid) = sqlx::query_as(
+        "SELECT st.subject_id,a.subject_id
+        FROM fact_evidence fe JOIN facts st ON st.id=fe.fact_id AND st.layer='open'
+        JOIN dataset_import_fact_inputs i ON i.kb_id=st.kb_id JOIN facts a ON a.id=i.fact_id
+        WHERE fe.document_id=$1",
+    )
+    .bind(doc)
+    .fetch_one(&ctx.pool)
+    .await?;
+    if incoming != canonical {
+        ontonexus_store::resolution::merge_entities(
+            &ctx.pool,
+            ctx.kb,
+            incoming,
+            canonical,
+            Some(ctx.user),
+            "fixture",
+        )
+        .await?;
+    }
+    ontonexus_store::materialize::materialize(&ctx.pool, ctx.kb).await?;
+    Ok(())
+}
+
+// Exercise the real plain-text ingestion and extraction pipeline with a local scripted response.
+async fn extract_fruit_fixture(ctx: &Ctx) -> anyhow::Result<Uuid> {
+    let text = "苹果的味道是甜。";
+    let sha = ontonexus_ingest::structured::canonical::sha256_hex(text.as_bytes());
+    ctx.state.blob.put(&sha, text.as_bytes()).await?;
+    let doc = ontonexus_store::documents::create_with_version_and_processing(
+        &ctx.pool,
+        ctx.kb,
+        "fruit.txt",
+        "text/plain",
+        text.len() as i64,
+        &sha,
+        None,
+        None,
+        None,
+    )
+    .await?
+    .id;
+    crate::pipeline::process_document(&ctx.state, doc).await?;
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+    let endpoint = format!("http://{}", listener.local_addr()?);
+    let router=Router::new().route("/chat/completions",any(||async {
+        let output=json!({"e":[["苹果","食物",true]],"s":[["苹果的味道是甜。","苹果","味道",null,"甜",{},null,null]],"n":[]});
+        let frame=json!({"choices":[{"delta":{"content":output.to_string()}}]});
+        let done=json!({"choices":[{"delta":{},"finish_reason":"stop"}]});
+        ([("content-type","text/event-stream")],format!("data: {frame}\n\ndata: {done}\n\ndata: [DONE]\n\n"))
+    }));
+    let task = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    ontonexus_store::settings::upsert(
+        &ctx.pool,
+        ctx.ws,
+        Some(&endpoint),
+        None,
+        Some("scripted"),
+        None,
+        None,
+        None,
+        None,
+    )
+    .await?;
+    let result = crate::extraction::extract_document(
+        &ctx.state,
+        doc,
+        ontonexus_core::models::Proposer {
+            user_id: None,
+            token_id: None,
+        },
+    )
+    .await;
+    task.abort();
+    result?;
+    Ok(doc)
+}

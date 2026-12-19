@@ -19,7 +19,7 @@ pub struct Policy {
     previous_id: Option<Uuid>,
 }
 
-fn write_error(e: sqlx::Error) -> AppError {
+pub(crate) fn write_error(e: sqlx::Error) -> AppError {
     match &e {
         sqlx::Error::Database(db)
             if db.is_unique_violation()
@@ -307,11 +307,6 @@ async fn lock_sources(conn: &mut PgConnection, kb: Uuid, batch: Uuid) -> AppResu
     .execute(&mut *conn)
     .await
     .map_err(write_error)?;
-    sqlx::query("SELECT 1 FROM attribute_rules WHERE kb_id=$1 FOR SHARE")
-        .bind(kb)
-        .execute(conn)
-        .await
-        .map_err(write_error)?;
     Ok(())
 }
 
@@ -346,6 +341,11 @@ async fn checked(
     for batch in c.batches() {
         lock_sources(conn, kb, batch).await?;
     }
+    sqlx::query("SELECT 1 FROM attribute_rules WHERE kb_id=$1 FOR SHARE")
+        .bind(kb)
+        .execute(&mut *conn)
+        .await
+        .map_err(write_error)?;
     let live = current(conn, kb, &c).await?;
     for key in ["policy", "items", "support", "excluded", "warnings"] {
         if live[key] != m[key] {
@@ -383,12 +383,9 @@ async fn check_clocks(conn: &mut PgConnection, kb: Uuid, id: Uuid) -> AppResult<
             SELECT 1 FROM jsonb_array_elements(s.manifest->'items') i
             WHERE i->>'state'='approved' AND (i->'review'->>'valid_until')::timestamptz <= $4
          ) OR EXISTS(
-            SELECT 1 FROM dataset_import_fact_inputs f
-            JOIN facts a ON a.id=f.fact_id AND a.kb_id=f.kb_id
-            WHERE f.kb_id=s.kb_id AND (f.import_id=(s.manifest->'context'->>'import_id')::uuid
-                OR f.import_id IN (SELECT value::uuid FROM jsonb_array_elements_text(
-                    s.manifest->'context'->'additional_import_ids')))
-              AND ({before}) IS DISTINCT FROM ({after})
+            SELECT 1 FROM jsonb_array_elements(s.manifest->'items') i
+            JOIN facts a ON a.id=(i->'target'->>'fact')::uuid AND a.kb_id=s.kb_id
+            WHERE ({before}) IS DISTINCT FROM ({after})
          ) FROM knowledge_snapshots s WHERE s.kb_id=$1 AND s.id=$2",
         before = crate::world_axis::facts_hold_at("a", 3),
         after = crate::world_axis::facts_hold_at("a", 4)

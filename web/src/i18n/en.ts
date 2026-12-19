@@ -3057,11 +3057,13 @@ export const en = {
     // 左栏分类导航
     knowledge: {
       replaceRequired: "Replace previous requirement with new signoff",
+      documents: "Add documents or API pushes", noDocuments: "No extracted documents linked to typed facts yet.",
+      original: "Check current passage",
       addBatch: "Add another completed import (optional)", removeBatch: "Remove from selection",
       critical_missing: "Missing required object", critical_unapproved: "Required object lacks valid approval",
       critical_constraints_not_verified: "No requirements registered", no_approved_support: "No approved support",
       signoff: "Business signoff reference", addRequired: "Add required object", required: "Required objects",
-      policyNote: "Requirements apply to all batches with this purpose and scope in this knowledge base. Use the signed business requirements.",
+      policyNote: "Requirements apply to all sources with this purpose and scope in this knowledge base. Use the signed business requirements.",
       publish: "Publish within knowledge base", published: "Knowledge snapshot published", history: "Recent releases",
       replay: "Replay history", validate: "Check current validity", valid: "Check passed", stale: "Version changed or expired",
       historicalOnly: "This evidence describes the past. Check current validity separately.",
