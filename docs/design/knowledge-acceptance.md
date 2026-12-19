@@ -1,6 +1,6 @@
 # 知识审核与决策的开工及验收条件
 
-**2026-12-19 当前结论：项目负责人确认模拟签署可替代正式业务验收。阶段 1、2 已按项目口径通过。阶段 3 已完成 C35 虚拟流程整改，公开行走记录的工程核对已通过，康养真实个案业务验收仍待完成。按项目负责人要求停在阶段 3，不启动后续阶段。** 各阶段仍须用真实案例核对预期与结果。模拟记录保留标识，不授予真实个人决策或生产发布权限。此前关于等待签字和暂缓启动的结论仅作历史记录。
+**2026-12-19 当前结论：项目负责人确认模拟签署可替代正式业务验收。阶段 1、2 已按项目口径通过。阶段 3 已完成 C35 虚拟流程整改，公开行走记录工程核对及老年人问卷统计核对已通过，康养真实个案业务验收仍待完成。按项目负责人要求停在阶段 3，不启动后续阶段。** 各阶段仍须用真实案例核对预期与结果。模拟记录保留标识，不授予真实个人决策或生产发布权限。此前关于等待签字和暂缓启动的结论仅作历史记录。
 
 ## 源码参考与交接
 
@@ -824,4 +824,39 @@ GET /api/v1/kbs/{id}/virtual-profiles 根据当前登录人返回导航信息。
 python3 scripts/bench/uci287_walk.py "$PRIVATE/public.zip" "$PRIVATE/cases.json"
 export ONTONEXUS_UCI287_MANIFEST="$PRIVATE/cases.json" ONTONEXUS_TEST_REQUIRE_DB=1
 cargo test --locked --offline -p ontonexus-server --features uci287-bench uci287_public_walk -- --ignored --nocapture --test-threads=1
+```
+
+## 2026-12-19 第三阶段老年人问卷统计核对
+
+按 [CDC/NCHS 数据使用约定](https://www.cdc.gov/nchs/data_access/restrictions.htm)，仅做统计分析和汇总报告。使用 NHANES 2017–2018 同一调查周期的[人口资料](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/DEMO_J.htm)、[糖尿病](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/DIQ_J.htm)、[身体活动](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/PAQ_J.htm)和[身体功能](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/PFQ_J.htm)。仅在内存中用 SEQN 关联，不查身份，不连接业务库。按 RIDAGEYR ≥ 65 选出 1,500 名受访者。以下为未加权样本计数，不推算总体比例。
+
+|问卷统计项|是|否|不能确定|
+|---|---:|---:|---:|
+|DIQ010 自报曾被医务人员告知患糖尿病，排除仅妊娠期间的情况|453|986|61|
+|PAQ635 通常一周有连续至少十分钟的步行或骑车出行|265|1235|0|
+|PFQ061B 独自不用特殊设备步行四分之一英里有困难或无法完成|278|754|468|
+|PFQ061L 独自不用特殊设备穿衣有困难或无法完成|320|1174|6|
+
+跳题、未回答、拒答、不知道、未做该活动及糖尿病临界回答均不推断为否。出行方式无法单独识别步行。穿衣一项不能代替完整生活自理评估。统计分组中的允许和排除仅表示是否属于肯定回答组。
+
+### 步行知识覆盖检查
+
+从仓库读取 KY-EXERCISE-000252 和步行的全部四条 HAS_CONTRAINDICATION 记录 KY-CONTRA-000009、000063、000065、000155，逐条确认待审。Python 按问卷编码统计，Rust 测试把汇总分组映射成检查项，调用现有 ontonexus_reason::decision::decide。测试显式标记这四个条件的证据缺失。未自动抽取医学条件。
+
+- 453 名糖尿病肯定回答者中，三项活动与功能问题均有明确回答的 268 人对应待复核，另 185 人对应资料不足。内存 SQLite 独立关联复算总数、去重数、肯定回答数及完整数一致。
+- 加入四条注意事项所需的证据检查后，453 人均对应资料不足，允许数为零。这只说明所选字段无法核清这些条件。没有评估个体运动适宜性。
+- 四项统计分布均与 Python 一致。推理模块原有 118 项、新增编码测试 1 项和单独运行的统计测试 1 项通过。两次生成的临时统计表一致。未向系统导入个人记录，未运行个人签署、发布或浏览器流程。该统计核对不能替代逐案业务验收。仍需允许逐案验证的数据、获批知识与独立预期清单。
+
+### 隔离复跑
+
+在符合上述使用约定的环境使用 pandas 3.0.2。临时目录只对操作者开放。统计输入包含细分计数，勿发布。完成后删除临时数据，仅保留汇总报告。
+
+```sh
+umask 077
+private=$(mktemp -d)
+for name in DEMO DIQ PAQ PFQ; do
+  curl -fsSL "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/${name}_J.xpt" -o "$private/$name.xpt" || exit 1
+done
+python3 scripts/bench/nhanes_activity.py "$private" > "$private/stats.json" || exit 1
+NHANES_STATS="$private/stats.json" cargo test --locked --offline -p ontonexus-reason --test nhanes -- --ignored --nocapture
 ```
