@@ -3130,6 +3130,8 @@ export const en = {
     read: "Read",
     executeGrant: "Execute",
     review: "Review",
+    history: "History",
+    reportCreated: "Report created",
     publishGrant: "Publish",
     queued: "Queued",
     pending: "Pending review",

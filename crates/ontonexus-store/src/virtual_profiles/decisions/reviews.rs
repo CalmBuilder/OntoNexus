@@ -1,8 +1,8 @@
 //! Separate, append-only simulation receipts. A signed report never changes
 //! its original pending template, and publication never dispatches a message.
 use super::{
-    begin, canonical_sha256, check, check_clocks, conflict, load, lock_context, read_report,
-    write_error, Action, AppError, AppResult, Binding, Request, Scope,
+    begin, canonical_sha256, check_clocks, conflict, grant, load, lock_context, read_report,
+    write_error, Action, AppError, AppResult, Request,
 };
 use crate::knowledge_reviews::check_admin;
 use serde::Deserialize;
@@ -52,30 +52,22 @@ impl Reviewer {
     }
 }
 
-async fn grant(
+// Replay depends on the original reviewers and publisher even when the
+// requesting user has a separate, still-active history grant.
+pub(super) async fn check_history(
     c: &mut PgConnection,
     kb: Uuid,
     r: &Request,
-    actor: Uuid,
-    action: Action,
-    grant_version: Uuid,
+    owner: Uuid,
 ) -> AppResult<()> {
-    let scope = Scope {
-        kb,
-        subject: r.subject_id,
-        actor,
-        purpose: &r.purpose,
-        action,
-    };
-    check(
-        c,
-        Binding {
-            scope,
-            profile_version: r.profile_version,
-            grant_version,
-        },
-    )
-    .await
+    let (id,read,review,publish):(Uuid,Uuid,Uuid,Uuid)=sqlx::query_as(
+        "SELECT v.reviewer_id,v.read_grant,v.review_grant,p.publish_grant
+         FROM virtual_decision_reviews v JOIN virtual_decision_publications p USING(kb_id,run_id,review_id)
+         WHERE v.kb_id=$1 AND v.run_id=$2 AND v.submitted_by=$3 AND p.publisher_id=$3
+         AND v.decision='approved' AND v.reviewer_id<>$3")
+        .bind(kb).bind(r.run_id).bind(owner).fetch_optional(&mut *c).await?.ok_or(AppError::Forbidden)?;
+    Reviewer { id, read, review }.authorize(c, kb, r).await?;
+    grant(c, kb, r, owner, Action::Publish, publish).await
 }
 
 pub(super) async fn status(c: &mut PgConnection, kb: Uuid, run: Uuid) -> AppResult<Value> {
@@ -92,7 +84,7 @@ pub(super) async fn status(c: &mut PgConnection, kb: Uuid, run: Uuid) -> AppResu
     Ok(row.unwrap_or(Value::Null))
 }
 
-fn body(report: &Value) -> Value {
+pub(super) fn body(report: &Value) -> Value {
     json!({"template":"virtual-delivery.v1","simulation":true,"run_id":report["run_id"],
         "items":report["candidates"],"evidence":report["decision"]["checks"]})
 }

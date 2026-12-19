@@ -51,9 +51,9 @@ const message = (e: unknown) =>
         : w.unavailable;
 const decisions = "/decisions",
   reviews = "/decisions/reviews";
-type Detail =
-  | { run: Run; saved: Report }
-  | { run: Run; body: Content; body_sha256: string };
+type Detail = { reload: (signal: AbortSignal) => Promise<string> } & (
+  { run: Run; saved: Report } | { run: Run; body: Content; body_sha256: string }
+);
 type Tab = "profiles" | "runs" | "inbox";
 type Action = (fn: () => Promise<void>) => void;
 
@@ -90,6 +90,7 @@ function WorkspaceView({ kb }: { kb: string }) {
   const [create, setCreate] = useState(false);
   const [scenario, setScenario] = useState("");
   const epoch = useRef(0);
+  const pending = useRef<AbortController | null>(null);
   const query = useQuery({
     queryKey: ["virtualWorkspace", kb],
     queryFn: ({ signal }) => api.virtualWorkspace(kb, signal),
@@ -101,6 +102,7 @@ function WorkspaceView({ kb }: { kb: string }) {
   const data = query.data;
   function close() {
     epoch.current++;
+    pending.current?.abort();
     setDetail(undefined);
     setProfile(undefined);
     setCreate(false);
@@ -113,6 +115,7 @@ function WorkspaceView({ kb }: { kb: string }) {
     document.addEventListener("visibilitychange", clear);
     return () => {
       epoch.current++;
+      pending.current?.abort();
       window.removeEventListener("pagehide", close);
       document.removeEventListener("visibilitychange", clear);
     };
@@ -125,12 +128,38 @@ function WorkspaceView({ kb }: { kb: string }) {
     )
       setDetail(undefined);
   }, [detail, current, query.error]);
+  // Workspace metadata may stay unchanged after a reviewer loses access.
+  // Repeat only the original read, never execute, sign or publish.
+  useEffect(() => {
+    if (!detail) return;
+    const controller = new AbortController();
+    const expected =
+      "saved" in detail ? detail.saved.report_sha256 : detail.body_sha256;
+    const version = epoch.current;
+    let timer: number;
+    async function verify() {
+      const digest = await detail!.reload(controller.signal).catch(() => null);
+      if (controller.signal.aborted || epoch.current !== version) return;
+      if (digest !== expected) {
+        close();
+        toast.error(w.changed);
+        return;
+      }
+      timer = window.setTimeout(verify, 4000);
+    }
+    timer = window.setTimeout(verify, 4000);
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [detail]);
   const perform: Action = async (fn) => {
     if (busy) return;
     setBusy(true);
     try {
       await fn();
     } catch (e) {
+      if (e instanceof Error && e.name === "AbortError") return;
       close();
       toast.error(message(e));
       await query.refetch();
@@ -159,7 +188,16 @@ function WorkspaceView({ kb }: { kb: string }) {
   const size = 8;
   const total = tab === "profiles" ? data.profiles.length : runs.length;
   const index = Math.min(page, Math.max(0, Math.ceil(total / size) - 1));
-  function openRun(run: Run) {
+  function canReplay(run: Run) {
+    const source = data!.profiles.find((p) => p.subject_id === run.subject_id);
+    return (
+      run.mine &&
+      run.state === "published" &&
+      source &&
+      grants(data!, source, run.purpose).history
+    );
+  }
+  function openRun(run: Run, history = false) {
     const version = epoch.current;
     const source = data!.profiles.find(
       (item) => item.subject_id === run.subject_id,
@@ -174,34 +212,49 @@ function WorkspaceView({ kb }: { kb: string }) {
         });
         await query.refetch();
       }
-      if (run.mine && run.state === "published") {
-        const result = await api.virtualCommand<{
-          body: Content;
-          body_sha256: string;
-        }>(kb, reviews, {
-          command: "delivery",
-          ...args,
-          review_id: run.review_id,
-        });
-        if (epoch.current === version) setDetail({ run, ...result });
+      if (epoch.current !== version) return;
+      const controller = new AbortController();
+      pending.current = controller;
+      if (!history && run.mine && run.state === "published") {
+        const read = (signal: AbortSignal) =>
+          api.virtualCommand<{ body: Content; body_sha256: string }>(
+            kb,
+            reviews,
+            { command: "delivery", ...args, review_id: run.review_id },
+            signal,
+          );
+        const result = await read(controller.signal);
+        if (epoch.current === version)
+          setDetail({
+            run,
+            ...result,
+            reload: async (signal) => (await read(signal)).body_sha256,
+          });
         return;
       }
-      const saved = await api.virtualCommand<Report>(
-        kb,
-        run.mine ? decisions : reviews,
-        run.mine
+      const payload = history
+        ? { command: "history", ...args, history_grant: g.history }
+        : run.mine
           ? { command: "report", ...args }
           : {
               command: "preview",
               ...args,
               read_grant: g.read,
               review_grant: g.review,
-            },
-      );
+            };
+      const read = (signal: AbortSignal) =>
+        api.virtualCommand<Report>(
+          kb,
+          run.mine ? decisions : reviews,
+          payload,
+          signal,
+        );
+      const saved = await read(controller.signal);
       if (epoch.current === version)
         setDetail({
           run: run.state === "queued" ? { ...run, state: "pending" } : run,
           saved,
+          reload: async (signal) => (await read(signal)).report_sha256,
         });
     });
   }
@@ -370,15 +423,30 @@ function WorkspaceView({ kb }: { kb: string }) {
                   )}
                 </Td>
                 <Td>
-                  <Button size="sm" disabled={busy} onClick={() => openRun(r)}>
-                    {!r.mine
-                      ? w.reviewTask
-                      : r.state === "queued"
-                        ? w.execute
-                        : r.state === "published"
-                          ? w.delivery
-                          : w.report}
-                  </Button>
+                  <div className="flex flex-wrap gap-1">
+                    {canReplay(r) && (
+                      <Button
+                        size="sm"
+                        disabled={busy}
+                        onClick={() => openRun(r, true)}
+                      >
+                        {w.history}
+                      </Button>
+                    )}
+                    <Button
+                      size="sm"
+                      disabled={busy}
+                      onClick={() => openRun(r)}
+                    >
+                      {!r.mine
+                        ? w.reviewTask
+                        : r.state === "queued"
+                          ? w.execute
+                          : r.state === "published"
+                            ? w.delivery
+                            : w.report}
+                    </Button>
+                  </div>
                 </Td>
               </Tr>
             ))}
@@ -512,7 +580,7 @@ function ProfileDialog({
   const snap =
     snapshots.find((s) => s.id === selected) ??
     (snapshots.length === 1 ? snapshots[0] : undefined);
-  const operations = ["read", "execute", "review", "publish"].filter(
+  const operations = ["read", "execute", "review", "publish", "history"].filter(
     (k) =>
       !p.grants.some(
         (gr) =>
@@ -867,7 +935,15 @@ function ReportDialog({
   return (
     <Dialog
       open
-      title={!saved ? w.delivery : run.mine ? w.report : w.reviewTask}
+      title={
+        !saved
+          ? w.delivery
+          : saved.history
+            ? w.history
+            : run.mine
+              ? w.report
+              : w.reviewTask
+      }
       width="lg"
       closeLabel={w.close}
       description={[
@@ -914,6 +990,25 @@ function ReportDialog({
                 .join(" · ") || w.none}
             </p>
             <div className="space-y-1 text-fine text-ink-2 break-all">
+              {saved.history && (
+                <>
+                  <p>
+                    {w.time} · {localDateTime(saved.history.submitted)}
+                  </p>
+                  <p>
+                    {w.reportCreated} · {localDateTime(saved.history.created)}
+                  </p>
+                  <p>
+                    {w.published} · {localDateTime(saved.history.published)}
+                  </p>
+                  <p>
+                    {w.version} · {saved.report.profile_version}
+                  </p>
+                  <p>
+                    {w.snapshot} SHA-256 · {saved.report.snapshot_sha256}
+                  </p>
+                </>
+              )}
               <p>
                 {w.snapshot} · {run.snapshot}
               </p>
@@ -982,6 +1077,7 @@ function ReportDialog({
               </div>
             )}
             {run.mine &&
+              !saved.history &&
               receipt?.decision === "approved" &&
               (g.publish ? (
                 <Button

@@ -23,6 +23,7 @@ pub enum Operation {
     Execute,
     Review,
     Publish,
+    History,
 }
 
 #[derive(Deserialize)]
@@ -146,6 +147,7 @@ async fn check(c: &mut PgConnection, request: Binding<'_>) -> AppResult<()> {
         "execute" => Action::Execute,
         "review" => Action::Review,
         "publish" => Action::Publish,
+        "history" => Action::History,
         _ => return Err(AppError::Forbidden),
     };
     let grant = Grant {
@@ -274,6 +276,7 @@ pub async fn apply(pool: &PgPool, kb: Uuid, actor: Uuid, cmd: Command) -> AppRes
                 Operation::Execute => "execute",
                 Operation::Review => "review",
                 Operation::Publish => "publish",
+                Operation::History => "history",
             };
             let expires: DateTime<Utc> = sqlx::query_scalar(
                 "INSERT INTO virtual_profile_grants

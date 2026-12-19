@@ -31,6 +31,10 @@ pub enum Command {
     Execute {
         run_id: Uuid,
     },
+    History {
+        run_id: Uuid,
+        history_grant: Uuid,
+    },
     Report {
         run_id: Uuid,
     },
@@ -96,6 +100,32 @@ impl Request {
             .bind(kb).bind(actor).bind(self.request_id).bind(self.read_grant).bind(self.execute_grant)
             .bind(self.snapshot_id).bind(&self.snapshot_sha256).fetch_optional(c).await?.ok_or_else(conflict)
     }
+}
+
+async fn grant(
+    c: &mut PgConnection,
+    kb: Uuid,
+    r: &Request,
+    actor: Uuid,
+    action: Action,
+    grant_version: Uuid,
+) -> AppResult<()> {
+    let scope = Scope {
+        kb,
+        subject: r.subject_id,
+        actor,
+        purpose: &r.purpose,
+        action,
+    };
+    check(
+        c,
+        Binding {
+            scope,
+            profile_version: r.profile_version,
+            grant_version,
+        },
+    )
+    .await
 }
 
 async fn load(c: &mut PgConnection, kb: Uuid, actor: Uuid, id: Uuid) -> AppResult<Request> {
@@ -196,6 +226,10 @@ pub async fn apply(pool: &PgPool, kb: Uuid, actor: Uuid, cmd: Command) -> AppRes
     let mut tx = begin(pool, kb, actor).await?;
     let submit = matches!(cmd, Command::Submit { .. });
     let run = matches!(cmd, Command::Execute { .. });
+    let history = match &cmd {
+        Command::History { history_grant, .. } => Some(*history_grant),
+        _ => None,
+    };
     let r = match cmd {
         Command::Submit {
             request_id,
@@ -222,10 +256,14 @@ pub async fn apply(pool: &PgPool, kb: Uuid, actor: Uuid, cmd: Command) -> AppRes
                 snapshot_sha256,
             }
         }
-        Command::Execute { run_id } | Command::Report { run_id } => {
-            load(&mut tx, kb, actor, run_id).await?
-        }
+        Command::Execute { run_id }
+        | Command::Report { run_id }
+        | Command::History { run_id, .. } => load(&mut tx, kb, actor, run_id).await?,
     };
+    if let Some(g) = history {
+        grant(&mut tx, kb, &r, actor, Action::History, g).await?;
+        reviews::check_history(&mut tx, kb, &r, actor).await?;
+    }
     let live = lock_context(&mut tx, kb, actor, &r).await?;
     let output = if submit {
         json!({"run_id":r.enqueue(&mut tx,kb,actor).await?})
@@ -234,10 +272,39 @@ pub async fn apply(pool: &PgPool, kb: Uuid, actor: Uuid, cmd: Command) -> AppRes
     } else {
         let mut saved = read_report(&mut tx, kb, r.run_id).await?;
         saved["review_status"] = reviews::status(&mut tx, kb, r.run_id).await?;
+        let publication: Option<Value> = sqlx::query_scalar(
+            "SELECT jsonb_build_object('submitted',q.submitted_at,'created',d.created_at,
+             'published',p.published_at,'review_id',p.review_id)
+             FROM virtual_decision_requests q JOIN virtual_decision_reports d USING(kb_id,run_id)
+             JOIN virtual_decision_publications p USING(kb_id,run_id)
+             WHERE q.kb_id=$1 AND q.run_id=$2",
+        )
+        .bind(kb)
+        .bind(r.run_id)
+        .fetch_optional(&mut *tx)
+        .await?;
+        match (history, publication) {
+            (Some(_), Some(record)) => {
+                if saved["review_status"]["report_sha256"] != saved["report_sha256"]
+                    || saved["review_status"]["review_id"] != record["review_id"]
+                    || saved["review_status"]["body_sha256"]
+                        != canonical_sha256(&reviews::body(&saved["report"]))
+                {
+                    return Err(conflict());
+                }
+                saved["history"] = record;
+            }
+            (None, None) => {}
+            _ => return Err(AppError::Forbidden),
+        }
         saved
     };
     check_clocks(&mut tx, kb, r.snapshot_id).await?;
     r.authorize(&mut tx, kb, actor).await?;
+    if let Some(g) = history {
+        grant(&mut tx, kb, &r, actor, Action::History, g).await?;
+        reviews::check_history(&mut tx, kb, &r, actor).await?;
+    }
     tx.commit().await.map_err(write_error)?;
     Ok(output)
 }

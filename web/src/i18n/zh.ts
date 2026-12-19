@@ -2869,6 +2869,8 @@ export const zh: Strings = {
     read: "读取",
     executeGrant: "执行",
     review: "复核",
+    history: "历史回放",
+    reportCreated: "生成报告",
     publishGrant: "发布",
     queued: "待执行",
     pending: "待复核",

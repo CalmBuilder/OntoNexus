@@ -67,7 +67,10 @@ type Receipt = {
 };
 export type Content = { items: Item[]; evidence: Check[] };
 export type Report = {
+  history?: { submitted: string; created: string; published: string };
   report: {
+    profile_version: string;
+    snapshot_sha256: string;
     decision: { checks: Check[]; verdict: string };
     candidates: Item[];
     limits: Item[];

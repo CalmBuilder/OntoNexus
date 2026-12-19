@@ -3171,9 +3171,9 @@ export const api = {
     }),
   virtualWorkspace: (kb: string, signal: AbortSignal) =>
     request<import("./virtualProfiles").Workspace>(`/api/v1/kbs/${kb}/virtual-profiles`, { cache: "no-store", signal }),
-  virtualCommand: <T>(kb: string, endpoint: "" | "/decisions" | "/decisions/reviews", body: object) =>
+  virtualCommand: <T>(kb: string, endpoint: "" | "/decisions" | "/decisions/reviews", body: object, signal?: AbortSignal) =>
     request<T>(`/api/v1/kbs/${kb}/virtual-profiles${endpoint}`, {
-      method: "POST", body: JSON.stringify(body), cache: "no-store",
+      signal, method: "POST", body: JSON.stringify(body), cache: "no-store",
     }),
   knowledgeDocuments: (kb: string, page: number) =>
     request<{ total: number; documents: { id: string; filename: string; kind: string; version: number }[] }>(

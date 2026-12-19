@@ -61,6 +61,12 @@ async function clickPost(p, button, command) {
       viewport: { width: 1440, height: 940 },
     });
     p.setDefaultTimeout(6500);
+    // Keep the fixture offline, including optional web fonts.
+    await p.route("**/*", (route) =>
+      new URL(route.request().url()).origin === E2E_BASE
+        ? route.continue()
+        : route.abort(),
+    );
     p.on("pageerror", (e) => errors.push(e.message));
     await p.addInitScript(
       (t) => localStorage.setItem("ontonexus.theme", t),
@@ -93,7 +99,7 @@ async function clickPost(p, button, command) {
         .filter({ hasText: profile.subject_id.slice(-8) });
     await btn(row(issuer), "管理授权").click();
     for (const [name, ops] of [
-      ["提交人", ["读取", "执行", "发布"]],
+      ["提交人", ["读取", "执行", "发布", "历史回放"]],
       ["复核人", ["读取", "复核"]],
     ]) {
       await dialog(issuer).getByRole("combobox").click();
@@ -111,7 +117,7 @@ async function clickPost(p, button, command) {
     }
     await shot(issuer, "grants");
     await issuer.keyboard.press("Escape");
-    console.log("created profile and five grants");
+    console.log("created profile and six grants");
     const owner = await login("owner", "light");
     assert.equal(await btn(area(owner), "新建档案").count(), 0);
     await btn(row(owner), "查看档案").click();
@@ -156,6 +162,20 @@ async function clickPost(p, button, command) {
     await shot(owner, "delivery");
     await owner.keyboard.press("Escape");
     await shot(owner, "published");
+    const replay = await clickPost(
+      owner,
+      btn(row(owner), "历史回放"),
+      "history",
+    );
+    assert.deepEqual(replay.report, preview.report);
+    assert.equal(replay.review_status.review_id, signed.review_id);
+    assert(!replay.body);
+    await dialog(owner)
+      .getByText(/生成报告/)
+      .waitFor();
+    assert.equal(await btn(dialog(owner), "登记发布").count(), 0);
+    await shot(owner, "history");
+    await owner.keyboard.press("Escape");
     await owner.setViewportSize({ width: 900, height: 780 });
     await shot(owner, "narrow");
     assert(
@@ -182,6 +202,8 @@ async function clickPost(p, button, command) {
       .getByRole("tab", { name: /决策任务/ })
       .click();
     await row(owner).getByText("已登记发布", { exact: true }).waitFor();
+    await clickPost(owner, btn(row(owner), "查看交付"), "delivery");
+    await dialog(owner).getByText("规则与证据", { exact: true }).waitFor();
     page = issuer;
     await btn(row(issuer), "管理授权").click();
     await btn(
@@ -193,6 +215,10 @@ async function clickPost(p, button, command) {
     ).click();
     await clickPost(issuer, btn(dialog(issuer), "撤销"));
     page = owner;
+    await dialog(owner).waitFor({ state: "hidden", timeout: 12000 });
+    console.log(
+      "history matched, open delivery automatically closed after revocation",
+    );
     const denied = owner.waitForResponse(
       (r) =>
         r.url().endsWith("/decisions/reviews") &&
