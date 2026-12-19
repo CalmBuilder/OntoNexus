@@ -670,6 +670,70 @@ async function main() {
     }
   });
 
+  await scenario("knowledge_conflict", async () => {
+    const kb = await newWorkspaceKb("conflict");
+    const file = path.join(tmp, "bundle.json");
+    await gotoImport(page, kb);
+    fs.writeFileSync(file, JSON.stringify({
+      classes: [{ key: "product", label: "Product" }],
+      attributes: [{ key: "weight", label: "Weight", datatype: "number", domains: ["product"] }],
+      entities: [{ name: "Test product", type_key: "product" }],
+      attribute_facts: [120, 125].map(value => ({
+        record_id: "W" + value, subject: "Test product", subject_type: "product",
+        attribute: "weight", value, phrase: "Weight", evidence: { locator: "sheet " + value },
+      })),
+    }));
+    const up = await uploadUi(page, kb, [file], "Conflict fixture");
+    await clickPreview(page, kb, up.id);
+    await clickCommit(page, kb, up.id);
+    const selection = { import_id: up.id, purpose: "qa", scope: "fixture" };
+    const base = `/kbs/${kb}/knowledge-`;
+    const list = await api("GET", base + "reviews?" + new URLSearchParams(selection));
+    check(list.warnings[0].sources.length === 2, "active sources flagged before review");
+    for (const item of list.items) {
+      await api("POST", base + "reviews", {
+        context: selection, target_sha256: item.target_sha256, decision: "approved", reason: "fixture",
+      });
+    }
+    const release = process.env.E2E_KNOWLEDGE_RELEASE === "1";
+    if (release) {
+      const required = "attribute_fact:" + list.items.find(i => i.target.key === "W120").target.fact;
+      await api("POST", base + "policies", { purpose: "qa", scope: "fixture", required: [required], signoff: "fixture" });
+    }
+    const draft = await api("POST", base + "snapshots", { context: selection });
+    const blocked = await api("POST", base + "snapshots/" + draft.id + "/publish",
+      { snapshot_sha256: draft.snapshot_sha256 }, true);
+    check(blocked.status === 409 && draft.supported_objects === 0 && draft.excluded_sources === 2,
+      "conflicting approvals cannot publish");
+    await page.goto(`${BASE}/kb/${kb}/review`);
+    await page.getByText("Review knowledge by purpose", { exact: true }).click();
+    const panel = page.locator("details").filter({ hasText: "Review knowledge by purpose" }).first();
+    await panel.getByRole("combobox").first().click();
+    await page.getByRole("option").first().click();
+    await panel.getByPlaceholder("Purpose", { exact: true }).fill("qa");
+    await panel.getByPlaceholder("Scope", { exact: true }).fill("fixture");
+    await panel.getByText("Load items").click();
+    const conflict = panel.getByText(/Conflicting sources block publication/);
+    await conflict.click();
+    await panel.getByRole("button", { name: /W125/ }).click();
+    await panel.getByPlaceholder("Review rationale").fill("Outside fixture scope");
+    await panel.getByRole("button", { name: "Reject", exact: true }).click();
+    await conflict.waitFor({ state: "detached" });
+    await panel.getByText("Save snapshot draft").click();
+    await panel.getByText(/Supported objects 1/).waitFor();
+    check(true, "rejecting one alternative restores only the retained value");
+    if (release) {
+      await panel.getByText("Publish within knowledge base").click();
+      await panel.getByText("Check current validity").click();
+      await panel.getByText("Check passed").waitFor();
+      check(true, "resolved fixture passes live validation");
+    }
+    await panel.getByPlaceholder("Purpose", { exact: true }).fill("SIMULATION:demo");
+    await panel.getByText("Load items").click();
+    await panel.getByText(/Simulation only/).waitFor();
+    check(true, "simulation is clearly marked");
+  });
+
   await scenario("knowledge_review_draft", async () => {
     const kb = await newWorkspaceKb("knowledge-review");
     await gotoImport(page, kb);

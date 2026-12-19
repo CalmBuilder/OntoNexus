@@ -1872,7 +1872,7 @@ export type KnowledgeRelease = { id: string; snapshot_sha256: string; recorded_a
 export type KnowledgePolicy = { id: string; required: string[]; signoff: string };
 export type KnowledgeDraft = {
   id: string; snapshot_sha256: string; supported_objects: number; excluded_sources: number;
-  warnings: { code: "critical_missing" | "critical_unapproved" | "critical_constraints_not_verified" | "no_approved_support"; key?: string }[];
+  warnings: { code: "knowledge_conflict" | "simulation_only" | "critical_missing" | "critical_unapproved" | "critical_constraints_not_verified" | "no_approved_support"; key?: string }[];
 };
 export type KnowledgeItem = {
   target_sha256: string;
@@ -3155,7 +3155,8 @@ export const api = {
     if (import_id) query.set("import_id", import_id);
     if (document_ids?.length) query.set("document_ids", document_ids.join(","));
     if (additional_import_ids?.length) query.set("additional_import_ids", additional_import_ids.join(","));
-    return request<{ total: number; items: KnowledgeItem[]; policy: KnowledgePolicy | null; history: KnowledgeRelease[] }>(
+    return request<{ total: number; items: KnowledgeItem[]; policy: KnowledgePolicy | null; history: KnowledgeRelease[];
+      warnings: ({ code: "simulation_only" } | { code: "knowledge_conflict"; key: string; sources: string[]; offsets: number[] })[] }>(
       `/api/v1/kbs/${kb}/knowledge-reviews?${query}`, { cache: "no-store" },
     );
   },

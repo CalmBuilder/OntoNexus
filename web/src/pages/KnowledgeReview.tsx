@@ -150,6 +150,24 @@ function Items({ kb, context, owner }: { kb: string; context: KnowledgeContext; 
       {error && <p role="alert" className="text-danger">{error.message}</p>}
       {list.isPending && <p>{S.nav.loading}</p>}
       {list.data && !list.isError && <>
+        {list.data.warnings?.map(w => w.code === "simulation_only"
+          ? <p role="alert" key={w.code} className="text-danger">{word.simulation_only}</p>
+          : <details key={w.key} className="rounded-panel border border-line p-3">
+              <summary className="cursor-pointer text-danger">{word.knowledge_conflict} · {w.sources.length} · {w.sources[0].slice(0, 10)}</summary>
+              <p className="my-2 text-ink-2">{word.resolveConflict}</p>
+              <div className="flex flex-wrap gap-2">
+                {w.sources.map((hash, i) => {
+                  const offset = w.offsets[i];
+                  const entry = list.data.items[offset - page * 100];
+                  return <Button key={hash} disabled={busy} onClick={() => {
+                    setPage(Math.floor(offset / 100));
+                    reset(hash);
+                  }}>
+                    {entry ? [label(entry), entry.target.key, word[entry.state]].join(" · ") : hash.slice(0, 10)} · #{offset + 1}
+                  </Button>;
+                })}
+              </div>
+            </details>)}
         <SearchSelect value={key} placeholder={word.pick}
           onChange={v => { if (!busy) reset(v); }}
           options={list.data.items.map(i => ({ value: i.target_sha256, label: label(i),

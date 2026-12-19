@@ -1,0 +1,24 @@
+{
+  "simulation_only": true,
+  "purpose": "SIMULATION:FIB-01",
+  "scope": "isolated-source-review",
+  "signoff": "SIMULATION:FIB-01-20261219-01",
+  "role": "虚拟复核员，仅模拟流程，无真实签字人或资质",
+  "restriction": "仅用于隔离测试，禁止用于正式审批、个人建议或阶段验收。",
+  "comparison_sha256": "5922935e01747086432fe0c033b121a923a8130e2ed0140268ae755d5c21c352",
+  "input_manifest_sha256": "a9dfb43e1f47f4f4be31e1221cf48cb32e0ffbb72e383a4b3f91399582450d7d",
+  "unit": "g/100g",
+  "assumptions": [
+    "将两条猕猴桃记录映射至同一测试对象，仅演练撤回，不认定样品可比或来源独立。",
+    "把两条西兰花记录映射至同一测试对象以触发冲突。模拟限定到 USDA 原记录，驳回范围外的对照值，不裁定哪种采样正确。"
+  ],
+  "required_test_record": "US-327046",
+  "expected_support_counts": [2, 1, 0],
+  "expected_ready_count": 0,
+  "rows": [
+    ["US-327046", "猕猴桃", 3.0, "USDA Foundation Foods", "FDC 327046", "https://fdc.nal.usda.gov/food-details/327046/nutrients"],
+    ["NZ-L1026", "猕猴桃", 3.0, "NZ FOODfiles 2010 v2", "L1026 FIBTG 64231", "https://foodcomposition.co.nz/foodfiles/"],
+    ["US-747447", "西兰花", 2.4, "USDA Foundation Foods", "FDC 747447", "https://fdc.nal.usda.gov/food-details/747447/nutrients"],
+    ["AU-F001905", "西兰花", 3.5, "AFCD Release 3", "F001905 L1384", "https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd/search/food/F001905"]
+  ]
+}

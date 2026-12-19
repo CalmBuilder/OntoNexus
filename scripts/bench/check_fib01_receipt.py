@@ -24,6 +24,21 @@ OPTIONS = {
 }
 
 
+def simulation_attachment(content):
+    if content.lstrip().upper().startswith(b"SIMULATION:"):
+        return True
+    if not content.lstrip().startswith(b"{"):
+        return False
+    try:
+        record = json.loads(content)
+    except (ValueError, RecursionError):
+        return False
+    return isinstance(record, dict) and (
+        record.get("simulation_only") is True
+        or str(record.get("signoff", "")).strip().upper().startswith("SIMULATION:")
+    )
+
+
 def inspect_receipt(pack, receipt, signature=None, second_source=None):
     archive = pack.read_bytes()
     if sha256(archive).hexdigest() != PACK_SHA:
@@ -82,7 +97,7 @@ def inspect_receipt(pack, receipt, signature=None, second_source=None):
             continue
         content = path.read_bytes()
         digest = sha256(content).hexdigest()
-        if not content.strip() or digest in seen:
+        if not content.strip() or digest in seen or simulation_attachment(content):
             invalid.append(label)
         hashes[label] = digest
         seen.add(digest)

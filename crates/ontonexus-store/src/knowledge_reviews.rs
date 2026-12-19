@@ -236,9 +236,30 @@ pub async fn list(
     let total = all.len();
     let policy = crate::knowledge_snapshots::policy(&mut tx, kb, &c).await?;
     let history = crate::knowledge_snapshots::history(&mut tx, kb, &c).await?;
+    let checks = crate::knowledge_checks::Checks::load(&mut tx, kb, &all).await?;
+    let mut warnings = checks.warnings(&c, &policy, &all);
+    if !warnings.is_empty() {
+        // Keep pagination out of immutable manifests. Every decision still uses the full hash.
+        let offsets: HashMap<_, _> = all
+            .iter()
+            .enumerate()
+            .map(|(n, i)| (i.target_sha256.as_str(), n))
+            .collect();
+        for warning in &mut warnings {
+            if let Some(sources) = warning["sources"].as_array() {
+                let positions: Vec<_> = sources
+                    .iter()
+                    .map(|s| s.as_str().and_then(|id| offsets.get(id)))
+                    .collect();
+                warning["offsets"] = json!(positions);
+            }
+        }
+    }
     let page: Vec<_> = all.into_iter().skip(offset).take(100).collect();
     tx.commit().await?;
-    Ok(json!({"context":c,"total":total,"items":page,"policy":policy,"history":history}))
+    Ok(
+        json!({"context":c,"total":total,"items":page,"policy":policy,"history":history,"warnings":warnings}),
+    )
 }
 
 pub async fn decide(pool: &PgPool, kb: Uuid, actor: Uuid, d: Decision) -> AppResult<Value> {

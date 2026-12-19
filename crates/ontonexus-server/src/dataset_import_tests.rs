@@ -6867,3 +6867,169 @@ async fn extract_fruit_fixture(ctx: &Ctx) -> anyhow::Result<Uuid> {
     result?;
     Ok(doc)
 }
+
+#[tokio::test]
+async fn knowledge_simulation_conflict_ruling_and_withdrawal() -> anyhow::Result<()> {
+    let Some(ctx) = Ctx::new().await? else {
+        return Ok(());
+    };
+    let sim: Value = serde_json::from_str(include_str!(
+        "../../../scripts/bench/fixtures/fib01-simulation.json"
+    ))?;
+    assert_eq!(sim["simulation_only"], true);
+    let mut ids = Vec::new();
+    for r in sim["rows"].as_array().unwrap() {
+        // Preserve the source's own field name before mapping to the shared predicate.
+        let phrase = match r[0].as_str().unwrap() {
+            "NZ-L1026" => "FIBTG",
+            "AU-F001905" => "Total dietary fibre",
+            _ => "Fiber, total dietary",
+        };
+        let bundle = json!({
+            "classes":[{"key":"food","label":"食物"}],
+            "attributes":[{"key":"fiber_g","label":"纤维","datatype":"number","unit":sim["unit"],"domains":["food"]}],
+            "entities":[{"name":r[1],"type_key":"food"}],
+            "attribute_facts":[{"record_id":r[0],"subject":r[1],"subject_type":"food","attribute":"fiber_g",
+                "phrase":phrase,"value":r[2],"evidence":{"source_name":r[3],"locator":r[4],"source_url":r[5]}}]
+        });
+        let id = ctx
+            .upload(
+                r[0].as_str().unwrap(),
+                Some("mapped"),
+                vec![("bundle.json".into(), serde_json::to_vec(&bundle)?)],
+            )
+            .await?;
+        let preview = ctx.preview(&id).await?;
+        assert_eq!(
+            preview["validation"]["valid"], true,
+            "{}",
+            preview["validation"]
+        );
+        ctx.commit(&id).await?;
+        ids.push(id);
+    }
+    sqlx::query("UPDATE users SET is_admin=true WHERE id=$1")
+        .bind(ctx.user)
+        .execute(&ctx.pool)
+        .await?;
+    let query = format!(
+        "reviews?import_id={}&additional_import_ids={}&purpose={}&scope={}",
+        ids[0],
+        ids[1..].join(","),
+        sim["purpose"].as_str().unwrap(),
+        sim["scope"].as_str().unwrap()
+    );
+    let (_, list) = knowledge_call(&ctx, &query, None).await?;
+    assert_eq!(list["total"], 4, "{list}");
+    let context = &list["context"];
+    let item = |name: &str| {
+        list["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|i| i["target"]["key"] == name)
+            .unwrap()
+    };
+    let key = format!(
+        "attribute_fact:{}",
+        item(sim["required_test_record"].as_str().unwrap())["target"]["fact"]
+            .as_str()
+            .unwrap()
+    );
+    let mut policy =
+        json!({"purpose":"qa","scope":sim["scope"],"signoff":sim["signoff"],"required":[key]});
+    assert!(!knowledge_call(&ctx, "policies", Some(policy.clone()))
+        .await?
+        .0
+        .is_success());
+    policy["purpose"] = sim["purpose"].clone();
+    assert_eq!(
+        knowledge_call(&ctx, "policies", Some(policy)).await?.0,
+        StatusCode::OK
+    );
+    let draft = || knowledge_call(&ctx, "snapshots", Some(json!({"context":context})));
+    let decide = |name: &str, decision: &str, previous: Value| {
+        knowledge_call(
+            &ctx,
+            "reviews",
+            Some(json!({
+                "context":context,"target_sha256":item(name)["target_sha256"],"decision":decision,
+                "previous_id":previous,"reason":format!("{} {name} {decision} - isolated fixture",sim["signoff"])
+            })),
+        )
+    };
+    let mut reviews = Vec::new();
+    for name in ["US-327046", "NZ-L1026", "US-747447", "AU-F001905"] {
+        let (status, review) = decide(name, "approved", Value::Null).await?;
+        assert_eq!(status, StatusCode::OK, "{review}");
+        reviews.push(review["id"].clone());
+    }
+    let (_, blocked) = draft().await?;
+    let (_, original) = snapshot_action(&ctx, &blocked, "replay").await?;
+    let clash = original["warnings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|w| w["code"] == "knowledge_conflict")
+        .unwrap();
+    assert_eq!(clash["sources"].as_array().unwrap().len(), 2);
+    assert_eq!(blocked["excluded_sources"], 2);
+    assert_eq!(
+        snapshot_action(&ctx, &blocked, "publish").await?.0,
+        StatusCode::CONFLICT
+    );
+    let (code, _) = decide("AU-F001905", "rejected", reviews[3].clone()).await?;
+    assert_eq!(code, StatusCode::OK);
+    let mut counts = Vec::new();
+    for step in 0..3 {
+        if step > 0 {
+            let path = format!("reviews/{}/revoke", reviews[step - 1].as_str().unwrap());
+            assert_eq!(
+                knowledge_call(&ctx, &path, Some(json!({"reason":"SIMULATION:withdraw"})))
+                    .await?
+                    .0,
+                StatusCode::OK
+            );
+        }
+        let (_, d) = draft().await?;
+        let (_, frozen) = snapshot_action(&ctx, &d, "replay").await?;
+        let count = frozen["support"][&key].as_array().map_or(0, Vec::len);
+        counts.push(count);
+        let warnings = d["warnings"].as_array().unwrap();
+        assert!(warnings.iter().all(|w| w["code"] != "knowledge_conflict"));
+        assert_eq!(warnings.len(), if step == 2 { 2 } else { 1 });
+        assert_eq!(warnings[0]["code"], "simulation_only");
+        if step == 2 {
+            assert_eq!(warnings[1]["code"], "critical_unapproved");
+        }
+        assert_eq!(
+            snapshot_action(&ctx, &d, "publish").await?.0,
+            StatusCode::CONFLICT
+        );
+        eprintln!(
+            "SIMULATION ONLY kb={} draft={} hash={} support={count} warnings={} publish=409",
+            ctx.kb, d["id"], d["snapshot_sha256"], d["warnings"]
+        );
+    }
+    assert_eq!(json!(counts), sim["expected_support_counts"]);
+    assert_eq!(snapshot_action(&ctx, &blocked, "replay").await?.1, original);
+    let (_, normal) = knowledge_call(&ctx, &query.replace("SIMULATION:FIB-01", "qa"), None).await?;
+    assert!(normal["policy"].is_null());
+    assert!(normal["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|i| i["state"] == "pending"));
+    assert_eq!(
+        json!(
+            ctx.count("SELECT count(*) FROM knowledge_snapshots WHERE kb_id=$1 AND status='ready'")
+                .await?
+        ),
+        sim["expected_ready_count"]
+    );
+    eprintln!(
+        "SIMULATION ONLY batches={ids:?} conflict_draft={} conflict={} ready=0",
+        blocked["id"], clash
+    );
+    ctx.cleanup().await
+}

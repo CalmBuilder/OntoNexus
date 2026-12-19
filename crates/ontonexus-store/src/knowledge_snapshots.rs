@@ -1,4 +1,5 @@
 //! A draft and its release are distinct immutable records. A replay never authorizes use.
+use crate::knowledge_checks::{simulated, Checks};
 use crate::knowledge_reviews::{begin, conflict, field, items, Context, Item};
 use chrono::{DateTime, Utc};
 use ontonexus_core::{AppError, AppResult};
@@ -55,6 +56,11 @@ pub async fn set_policy(pool: &PgPool, kb: Uuid, actor: Uuid, mut p: Policy) -> 
     {
         return Err(AppError::Forbidden);
     }
+    if simulated(&p.signoff) && !simulated(&p.purpose) {
+        return Err(AppError::Validation(
+            "Simulation signoff requires a SIMULATION: purpose".into(),
+        ));
+    }
     p.required.sort();
     p.required.dedup();
     if !field(&p.purpose, 128)
@@ -97,10 +103,21 @@ fn assemble(
     candidates: &[Item],
     policy: &Value,
     at: DateTime<Utc>,
+    checks: Option<&Checks>,
 ) -> AppResult<Value> {
     let mut support: BTreeMap<String, Vec<&str>> = BTreeMap::new();
     let mut excluded = BTreeMap::new();
     let mut present = BTreeSet::new();
+    // Legacy records predate the checks. Only replay can omit them.
+    let mut warnings = checks
+        .map(|v| v.warnings(c, policy, candidates))
+        .unwrap_or_default();
+    let blocked: BTreeSet<&str> = warnings
+        .iter()
+        .filter_map(|w| w["sources"].as_array())
+        .flatten()
+        .filter_map(Value::as_str)
+        .collect();
     for item in candidates {
         let id = item.target["fact"]
             .as_str()
@@ -112,16 +129,18 @@ fn assemble(
             id
         );
         present.insert(key.clone());
-        if item.state == "approved" {
+        if blocked.contains(item.target_sha256.as_str()) {
+            excluded.insert(&item.target_sha256, "conflict");
+        } else if item.state == "approved" {
             support
                 .entry(key)
                 .or_default()
                 .push(item.target_sha256.as_str());
         } else {
-            excluded.insert(&item.target_sha256, &item.state);
+            excluded.insert(&item.target_sha256, item.state.as_str());
         }
     }
-    let mut warnings = Vec::new();
+
     if let Some(keys) = policy["required"].as_array().filter(|v| !v.is_empty()) {
         for required in keys {
             let key = required.as_str().ok_or_else(conflict)?;
@@ -143,7 +162,7 @@ fn assemble(
     Ok(
         json!({"schema":"knowledge.draft.v2","kb_id":kb,"context":c,"world_at":at,
         "recorded_at":at,"items":candidates,"support":support,"excluded":excluded,
-        "policy":policy,"warnings":warnings}),
+        "policy":policy,"warnings":warnings,"checks_v1":checks}),
     )
 }
 
@@ -153,7 +172,8 @@ async fn current(conn: &mut PgConnection, kb: Uuid, c: &Context) -> AppResult<Va
         .await?;
     let candidates = items(conn, kb, c).await?;
     let rules = policy(conn, kb, c).await?;
-    assemble(kb, c, &candidates, &rules, at)
+    let checks = Checks::load(conn, kb, &candidates).await?;
+    assemble(kb, c, &candidates, &rules, at, Some(&checks))
 }
 
 async fn save(
@@ -255,7 +275,9 @@ pub async fn replay(pool: &PgPool, kb: Uuid, actor: Uuid, id: Uuid) -> AppResult
     let c = serde_json::from_value(m["context"].clone()).map_err(|_| conflict())?;
     let frozen: Vec<Item> = serde_json::from_value(m["items"].clone()).map_err(|_| conflict())?;
     let at = serde_json::from_value(m["world_at"].clone()).map_err(|_| conflict())?;
-    let rebuilt = assemble(kb, &c, &frozen, &m["policy"], at)?;
+    let checks: Option<Checks> =
+        serde_json::from_value(m["checks_v1"].clone()).map_err(|_| conflict())?;
+    let rebuilt = assemble(kb, &c, &frozen, &m["policy"], at, checks.as_ref())?;
     if rebuilt["support"] != m["support"]
         || rebuilt["excluded"] != m["excluded"]
         || (m["schema"] != "knowledge.draft.v1" && rebuilt["warnings"] != m["warnings"])
