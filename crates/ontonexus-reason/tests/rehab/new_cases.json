@@ -1,0 +1,5 @@
+[
+  {"case":"R7","target":"KY-CONTRA-000155","evidence":{"age":86,"injury":"hip_fracture","procedure":"primary_fixation","phase":"immediate_postop","window":"index_postop","from":0,"until":1}},
+  {"case":"R8","target":"KY-CONTRA-000155","evidence":{"age":87,"injury":"hip_fracture","procedure":"primary_fixation","phase":"immediate_postop","window":"index_postop","from":0,"until":1}},
+  {"case":"R8","target":"KY-CONTRA-000299","evidence":{"age":87,"injury":"hip_fracture","phase":"postop_day_one","task":"assisted_mobility","window":"postop_day_one","from":0,"until":1}}
+]

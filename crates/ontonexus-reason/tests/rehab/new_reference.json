@@ -1,0 +1,5 @@
+[
+  {"case":"R7","target":"KY-CONTRA-000155","source":"https://pmc.ncbi.nlm.nih.gov/articles/PMC8333165/","location":"Klima, case with Fig. 1, initial postoperative period","observed":"walker_assisted_wbat","not_supplied":["specific_restriction"]},
+  {"case":"R8","target":"KY-CONTRA-000155","source":"https://pmc.ncbi.nlm.nih.gov/articles/PMC13495498/","location":"Sato et al., case presentation after index procedure, Fig. 2","observed":"exact_load_unspecified","not_supplied":["specific_restriction"]},
+  {"case":"R8","target":"KY-CONTRA-000299","source":"https://pmc.ncbi.nlm.nih.gov/articles/PMC13495498/","location":"Sato et al., case presentation after index procedure, Fig. 2","observed":"weight_bearing_training_day_one","not_supplied":["medical_restriction","surgical_restriction"]}
+]

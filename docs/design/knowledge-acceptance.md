@@ -922,3 +922,7 @@ HIP_REHAB_INPUT="$private/input.json" cargo test --locked --offline -p ontonexus
 ## 2026-12-19 步行知识模拟复核
 
 [8 条来源复核和 9 个时点的对照结果](rehab-source-review.md)。原句均退回补证。隐去医嘱后只得到 3 条资料提示，5 个有明确安排的时点均无个人决定。阶段三业务验收仍待完成。
+
+## 2026-12-19 步行知识第二次模拟审核
+
+[修订版及新病例核对](walking-review-v2.md)。8 条限于离线复核，新增 2 例 3 项均待补资料。未批准个人运动建议。

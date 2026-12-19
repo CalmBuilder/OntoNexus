@@ -1,0 +1,36 @@
+{
+  "version":"SIM-WALK-2", "scope":"offline_review_only", "review":"simulated", "minimum_age":65,
+  "sources":{
+    "ADA":["https://pmc.ncbi.nlm.nih.gov/articles/PMC6908414/","Types and classifications of physical activity / exercise precautions"],
+    "HF":["https://pmc.ncbi.nlm.nih.gov/articles/PMC10847087/","Exercise screening and contraindications table"],
+    "AAOS":["https://new.aaos.org/globalassets/quality-and-practice-resources/hip-fractures-in-the-elderly/hipfxcpg.pdf#page=50","Weight bearing, limited strength"],
+    "NICE":["https://www.nice.org.uk/guidance/CG124/chapter/recommendations","CG124 1.7.1"],
+    "FALL":["https://academic.oup.com/ageing/article/51/9/afac205/6730755","Exercise intervention and cognition assessment"]
+  },
+  "rules":[
+    {"id":"KY-EXERCISE-000252","source":"ADA","action":"activity_review",
+     "when":{"diabetes":"type2","task":"walking"},"unless":{"medical_restriction":"yes"},
+     "window":"current_assessment","text":"2 型糖尿病老年人的步行计划可进入个体化活动评估。不能据此授予步行许可。"},
+    {"id":"KY-CONTRA-000009","source":"HF","action":"hold",
+     "when":{"heart_failure":"acutely_decompensated","task":"exercise_training"},"unless":{"specialist_pathway":"yes"},
+     "window":"current_assessment","text":"急性失代偿心衰的常规训练暂停自动处理。专科照护路径另行复核，不能按严重程度直接裁定。"},
+    {"id":"KY-CONTRA-000063","source":"HF","action":"hold",
+     "when":{"setting":"heart_failure_rehab","angina":"ongoing_unstable","task":"exercise_training"},"unless":{"assessment_replaced":"yes"},
+     "window":"current_assessment","text":"心衰康复训练评估中正在发生的不稳定心绞痛触发拦截。既往史不代替当前状态。"},
+    {"id":"KY-CONTRA-000065","source":"HF","action":"hold",
+     "when":{"setting":"heart_failure_rehab","fever":"present","task":"exercise_training"},"unless":{"assessment_replaced":"yes"},
+     "window":"current_assessment","text":"心衰康复训练评估中当前发热触发拦截。感染史不代替当前发热，复评后重新判断。"},
+    {"id":"KY-CONTRA-000155","source":"AAOS","action":"consider_wbat",
+     "when":{"injury":"hip_fracture","procedure":"primary_fixation","phase":"immediate_postop"},"unless":{"specific_restriction":"yes"},
+     "window":"index_postop","text":"老年髋部骨折初次固定术后即刻，可提交按耐受程度负重选项供复核。证据有限，不能替代个体医嘱。"},
+    {"id":"KY-CONTRA-000299","source":"NICE","action":"mobility_assessment",
+     "when":{"injury":"hip_fracture","phase":"postop_day_one","task":"assisted_mobility"},"unless":{"medical_restriction":"yes","surgical_restriction":"yes"},
+     "window":"postop_day_one","text":"髋部骨折术后次日的辅助活动需核实物理治疗评估和内外科限制。该条不决定助行器型号或负重级别。"},
+    {"id":"KY-CONTRA-000296","source":"FALL","action":"supervision_review",
+     "when":{"fall_risk":"high","task":"fall_prevention_exercise"},"unless":{"individual_plan":"yes"},
+     "window":"current_assessment","text":"跌倒高风险者的防跌倒锻炼应复核监督强度或小组规模。优先核对已有个体计划。"},
+    {"id":"KY-CONTRA-000328","source":"FALL","action":"caregiver_review",
+     "when":{"cognitive_impairment":"confirmed","task":"fall_prevention_plan"},"unless":{"individual_plan":"yes"},
+     "window":"current_assessment","text":"认知受损老年人的防跌倒计划需纳入本人和照护者意见。不能直接推出必须全程陪护。"}
+  ]
+}
