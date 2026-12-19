@@ -18,15 +18,39 @@ pub(crate) fn simulated(s: &str) -> bool {
 pub(crate) struct Checks {
     functional: BTreeSet<String>,
     inverse: BTreeSet<String>,
+    // Only categorical predicates declared by the frozen decision policy are
+    // single-valued. Older snapshots did not enforce this constraint.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    categories: BTreeSet<String>,
 }
 
 impl Checks {
-    pub(crate) async fn load(conn: &mut PgConnection, kb: Uuid, items: &[Item]) -> AppResult<Self> {
+    fn for_policy(policy: &Value) -> Self {
+        let mut checks = Self::default();
+        let decision = &policy["decision"];
+        if decision["schema"] == "typed.v1" {
+            if let Some(units) = decision["units"].as_object() {
+                for (predicate, unit) in units {
+                    if matches!(unit.as_str(), Some("bool" | "state_v1")) {
+                        checks.categories.insert(predicate.clone());
+                    }
+                }
+            }
+        }
+        checks
+    }
+
+    pub(crate) async fn load(
+        conn: &mut PgConnection,
+        kb: Uuid,
+        items: &[Item],
+        policy: &Value,
+    ) -> AppResult<Self> {
         let ids: BTreeSet<_> = items
             .iter()
             .filter_map(|i| i.target["predicate"].as_str())
             .collect();
-        let mut checks = Checks::default();
+        let mut checks = Checks::for_policy(policy);
         for (id, forward, inverse) in sqlx::query_as::<_, (String, bool, bool)>(
             "SELECT id::text,functional,inverse_functional FROM relation_types
              WHERE kb_id=$1 AND (functional OR inverse_functional)",
@@ -68,7 +92,8 @@ impl Checks {
                 continue;
             };
             let object = t["object"].as_str();
-            let numeric = t["kind"] == "attribute_fact" && t["datatype"] == "number";
+            let single_attribute = t["kind"] == "attribute_fact"
+                && (t["datatype"] == "number" || self.categories.contains(predicate));
             let mut add = |key: String, value: String| {
                 groups
                     .entry(key)
@@ -77,7 +102,7 @@ impl Checks {
                     .or_default()
                     .push(&item.target_sha256);
             };
-            if numeric || self.functional.contains(predicate) {
+            if single_attribute || self.functional.contains(predicate) {
                 let value = match object {
                     Some(id) => id.to_owned(),
                     None => {
@@ -122,6 +147,44 @@ mod tests {
     fn warnings(checks: &Checks, items: &[Item]) -> Vec<Value> {
         let context = serde_json::from_value(json!({"purpose":"qa","scope":"fixture"})).unwrap();
         checks.warnings(&context, &Value::Null, items)
+    }
+
+    #[test]
+    fn typed_conflicts_block_unresolved_alternatives_only_for_configured_fields() {
+        let context = serde_json::from_value(json!({"purpose":"qa","scope":"fixture"})).unwrap();
+        for (kind, unit, first, second) in [
+            ("bool", "bool", json!(false), json!(true)),
+            ("text", "state_v1", json!("running"), json!("fault")),
+        ] {
+            let mut items = [item("one", "s", "a"), item("two", "s", "b")];
+            for i in &mut items {
+                i.target = json!({"kind":"attribute_fact","subject":"s","predicate":"p","datatype":kind,
+                    "unit":unit,"value":{"value":first}});
+            }
+            let policy = json!({"decision":{"schema":"typed.v1","units":{"p":unit}}});
+            let checks = Checks::for_policy(&policy);
+            items[1].state = "pending".into();
+            assert!(checks.warnings(&context, &policy, &items).is_empty());
+            items[1].target["value"]["value"] = second;
+            let legacy: Checks =
+                serde_json::from_value(json!({"functional":[],"inverse":[]})).unwrap();
+            assert!(legacy.warnings(&context, &policy, &items).is_empty());
+            assert!(Checks::for_policy(&Value::Null)
+                .warnings(&context, &Value::Null, &items)
+                .is_empty());
+            let other = json!({"decision":{"schema":"typed.v1","units":{"other":unit}}});
+            assert!(Checks::for_policy(&other)
+                .warnings(&context, &other, &items)
+                .is_empty());
+            let warning = checks.warnings(&context, &policy, &items);
+            assert_eq!(warning.len(), 1, "{kind}");
+            assert_eq!(warning[0]["code"], "knowledge_conflict");
+            assert_eq!(warning[0]["sources"].as_array().unwrap().len(), 2);
+            let frozen: Checks = serde_json::from_value(json!(&checks)).unwrap();
+            assert_eq!(frozen.warnings(&context, &policy, &items), warning);
+            items[1].state = "rejected".into();
+            assert!(checks.warnings(&context, &policy, &items).is_empty());
+        }
     }
 
     #[test]

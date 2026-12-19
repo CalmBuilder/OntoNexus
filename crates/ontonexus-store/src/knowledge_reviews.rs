@@ -238,7 +238,7 @@ pub async fn list(
     let total = all.len();
     let policy = crate::knowledge_snapshots::policy(&mut tx, kb, &c).await?;
     let history = crate::knowledge_snapshots::history(&mut tx, kb, &c).await?;
-    let checks = crate::knowledge_checks::Checks::load(&mut tx, kb, &all).await?;
+    let checks = crate::knowledge_checks::Checks::load(&mut tx, kb, &all, &policy).await?;
     let mut warnings = checks.warnings(&c, &policy, &all);
     if !warnings.is_empty() {
         // Keep pagination out of immutable manifests. Every decision still uses the full hash.

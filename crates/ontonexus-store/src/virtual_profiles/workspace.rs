@@ -81,7 +81,7 @@ pub async fn list(pool: &PgPool, kb: Uuid, actor: Uuid) -> AppResult<Value> {
         LEFT JOIN virtual_decision_reports d ON d.kb_id=r.kb_id AND d.run_id=r.run_id
         LEFT JOIN virtual_decision_reviews v ON v.kb_id=r.kb_id AND v.run_id=r.run_id
         LEFT JOIN virtual_decision_publications p ON p.kb_id=r.kb_id AND p.run_id=r.run_id
-        WHERE r.kb_id=$1 AND (r.actor_id=$2 OR (d.run_id IS NOT NULL
+        WHERE r.kb_id=$1 AND (r.actor_id=$2 OR (d.run_id IS NOT NULL AND p.run_id IS NULL
           AND (v.run_id IS NULL OR v.reviewer_id=$2)
           AND (SELECT count(DISTINCT g.operation) FROM active g WHERE g.subject_id=x.subject_id
             AND g.actor_id=$2 AND g.purpose=x.purpose AND g.operation IN ('read','review')

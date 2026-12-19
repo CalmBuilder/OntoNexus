@@ -235,11 +235,17 @@ async function clickPost(p, button, command) {
     assert(signed.simulation);
     await row(reviewer).getByText("已通过", { exact: true }).waitFor();
     console.log("signed", signed.review_id);
+    await clickPost(reviewer, btn(row(reviewer), "查看复核"), "preview");
+    await dialog(reviewer).getByText("规则与证据", { exact: true }).waitFor();
     page = owner;
     await btn(area(owner), "刷新").click();
     await row(owner).getByText("已通过", { exact: true }).waitFor();
     await clickPost(owner, btn(row(owner), "查看报告"), "report");
     await clickPost(owner, btn(dialog(owner), "登记发布"), "publish");
+    await dialog(reviewer).waitFor({ state: "hidden", timeout: 12000 });
+    await btn(area(reviewer), "刷新").click();
+    await row(reviewer).waitFor({ state: "hidden" });
+    console.log("publication closed reviewer preview and removed the task");
     const delivery = await clickPost(
       owner,
       btn(row(owner), "查看交付"),

@@ -279,6 +279,29 @@ pub async fn apply(pool: &PgPool, kb: Uuid, actor: Uuid, cmd: Command) -> AppRes
     if let Some((_, g)) = publication {
         grant(&mut tx, kb, &r, owner, Action::Publish, g).await?
     }
+    // Preview is a work queue operation. Once signed, only the original
+    // reviewer and original grant versions may reopen it until publication.
+    // An identical sign retry returns just its receipt, never a preview.
+    if matches!(cmd, Command::Preview { .. }) {
+        let closed: bool = sqlx::query_scalar(
+            "SELECT EXISTS (
+                SELECT FROM virtual_decision_reviews v
+                LEFT JOIN virtual_decision_publications p USING(kb_id,run_id)
+                WHERE v.kb_id=$1 AND v.run_id=$2
+                  AND (p.run_id IS NOT NULL OR v.reviewer_id<>$3
+                       OR v.read_grant<>$4 OR v.review_grant<>$5))",
+        )
+        .bind(kb)
+        .bind(run)
+        .bind(reviewer.id)
+        .bind(reviewer.read)
+        .bind(reviewer.review)
+        .fetch_one(&mut *tx)
+        .await?;
+        if closed {
+            return Err(AppError::Forbidden);
+        }
+    }
     lock_context(&mut tx, kb, owner, &r).await?;
     let saved = read_report(&mut tx, kb, run).await?;
     let report = &saved["report"];

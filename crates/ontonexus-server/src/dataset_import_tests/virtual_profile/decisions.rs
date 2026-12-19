@@ -705,3 +705,78 @@ async fn typed_virtual_fields_reject_invalid_pairs_and_samples() -> anyhow::Resu
     }
     s.cleanup().await
 }
+
+// A second source is pending, so it is not itself a rule input. It still
+// contradicts the approved single-valued mapping in this selected context.
+#[tokio::test]
+async fn typed_pending_alternative_blocks_release_but_preserves_replay() -> anyhow::Result<()> {
+    for (kind, unit, alternate) in [
+        ("bool", "bool", json!(false)),
+        ("text", "state_v1", json!("fault")),
+    ] {
+        let Some(s) = Setup::new().await? else {
+            return Ok(());
+        };
+        let c = &s.ctx;
+        let (ready, _) = release(c, "sensor_v1", "service", "reading", unit, "support").await?;
+        let original: Value = sqlx::query_scalar(
+            "SELECT manifest->'context' FROM knowledge_snapshots WHERE kb_id=$1 AND id=$2",
+        )
+        .bind(c.kb)
+        .bind(serde_json::from_value::<Uuid>(ready["id"].clone())?)
+        .fetch_one(&c.pool)
+        .await?;
+        let bundle = json!({
+            "classes":[{"key":"sample","label":"Sample"}],
+            "attributes":[{"key":"reading","label":"Measured","datatype":kind,"unit":unit,"domains":["sample"]}],
+            "entities":[{"name":"mapping-example","type_key":"sample"}],
+            "attribute_facts":[{"record_id":"ALT","subject":"mapping-example","subject_type":"sample",
+                "attribute":"reading","value":alternate,"phrase":"alternate example"}]
+        });
+        let id = c
+            .upload(
+                "alternate",
+                Some("mapped"),
+                vec![("bundle.json".into(), serde_json::to_vec(&bundle)?)],
+            )
+            .await?;
+        let preview = c.preview(&id).await?;
+        assert_eq!(preview["validation"]["valid"], true, "{preview}");
+        c.commit(&id).await?;
+        let mut context = original;
+        context["additional_import_ids"] = json!([id]);
+        let draft = || knowledge_call(c, "snapshots", Some(json!({"context":context})));
+        let (code, blocked) = draft().await?;
+        assert_eq!(code, S::OK, "{blocked}");
+        let (code, frozen) = snapshot_action(c, &blocked, "replay").await?;
+        assert_eq!(code, S::OK);
+        let clash = frozen["warnings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|w| w["code"] == "knowledge_conflict")
+            .expect("pending category must block");
+        assert_eq!(clash["sources"].as_array().unwrap().len(), 2);
+        assert_eq!(blocked["excluded_sources"], 2);
+        assert_eq!(
+            snapshot_action(c, &blocked, "publish").await?.0,
+            S::CONFLICT
+        );
+        let path = format!("reviews?import_id={id}&purpose=service&scope=virtual:sensor_v1");
+        let (_, list) = knowledge_call(c, &path, None).await?;
+        let sha = &list["items"][0]["target_sha256"];
+        assert!(clash["sources"].as_array().unwrap().contains(sha));
+        let (code,res)=knowledge_call(c,"reviews",Some(json!({"context":context,"decision":"rejected","target_sha256":sha,"reason":"isolated alternate rejected"}))).await?;
+        assert_eq!(code, S::OK, "{res}");
+        let (_, fresh) = draft().await?;
+        assert_eq!(fresh["warnings"], json!([]));
+        assert_eq!(snapshot_action(c, &fresh, "publish").await?.0, S::OK);
+        assert_eq!(snapshot_action(c, &blocked, "replay").await?.1, frozen);
+        eprintln!(
+            "typed conflict {unit} blocked={} corrected={} frozen replay unchanged",
+            blocked["id"], fresh["id"]
+        );
+        s.cleanup().await?;
+    }
+    Ok(())
+}

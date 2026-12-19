@@ -466,3 +466,52 @@ async fn published_history_and_public_channels_are_separate() -> anyhow::Result<
     call(ctx, &ctx.session, renewed, S::FORBIDDEN).await?;
     c.cleanup().await
 }
+
+#[tokio::test]
+async fn reviewer_preview_ends_at_publication() -> anyhow::Result<()> {
+    let Some(c) = Case::new("support").await? else {
+        return Ok(());
+    };
+    let seen = c.review(c.preview.clone(), S::OK).await?;
+    let sign = c.sign(&seen, "approved", "verified");
+    let receipt = c.review(sign.clone(), S::OK).await?;
+    c.review(c.preview.clone(), S::OK).await?;
+    c.owner(c.publish(&receipt), S::OK).await?;
+    let denied = c.review(c.preview.clone(), S::FORBIDDEN).await?;
+    assert!(denied.get("body").is_none() && denied.get("report").is_none());
+    assert_eq!(directory(&c, &c.token).await?["runs"], json!([]));
+    assert_eq!(c.review(sign, S::OK).await?, receipt);
+    assert_eq!(
+        c.owner(c.delivery(&receipt), S::OK).await?["body"],
+        seen["body"]
+    );
+    c.cleanup().await
+}
+
+#[tokio::test]
+async fn reviewer_preview_cannot_reopen_signed_run_with_new_grant() -> anyhow::Result<()> {
+    let Some(c) = Case::new("support").await? else {
+        return Ok(());
+    };
+    let seen = c.review(c.preview.clone(), S::OK).await?;
+    c.review(c.sign(&seen, "returned", "check_evidence"), S::OK)
+        .await?;
+    c.s.admin(
+        json!({"command":"revoke","grant_version":c.preview["review_grant"]}),
+        S::OK,
+    )
+    .await?;
+    let grant =
+        c.s.admin(
+            json!({"command":"issue","operation":"review","recipient":c.reviewer,
+         "subject_id":c.s.profile["subject_id"],"profile_version":c.s.profile["profile_version"],
+         "purpose":"activity","ttl_seconds":300}),
+            S::OK,
+        )
+        .await?;
+    let mut cmd = c.preview.clone();
+    cmd["review_grant"] = grant["grant_version"].clone();
+    assert_eq!(directory(&c, &c.token).await?["runs"], json!([]));
+    c.review(cmd, S::FORBIDDEN).await?;
+    c.cleanup().await
+}

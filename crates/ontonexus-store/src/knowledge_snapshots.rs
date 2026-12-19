@@ -241,7 +241,7 @@ async fn current(conn: &mut PgConnection, kb: Uuid, c: &Context) -> AppResult<Va
         .await?;
     let candidates = items(conn, kb, c).await?;
     let rules = policy(conn, kb, c).await?;
-    let checks = Checks::load(conn, kb, &candidates).await?;
+    let checks = Checks::load(conn, kb, &candidates, &rules).await?;
     let mut m = assemble(kb, c, &candidates, &rules, at, Some(&checks))?;
     // Rule applicability is part of this snapshot, not a live lookup at replay.
     let ids: BTreeSet<Uuid> = candidates
