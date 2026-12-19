@@ -11,6 +11,7 @@ const {
 } = process.env;
 assert.match(E2E_BASE, /^http:\/\/127\.0\.0\.1:\d+$/);
 assert(BROWSER_KB && OTHER_KB && VIRTUAL_TEST_PASSWORD);
+const mode = process.env.VIRTUAL_CANDIDATE_TEST;
 const custom = process.env.VIRTUAL_TEMPLATE_TEST === "1";
 const typed = custom && process.env.VIRTUAL_TYPED_TEST === "1";
 const route = (id) => "/kb/" + id + "/review";
@@ -192,7 +193,34 @@ async function clickPost(p, button, command) {
     }
     const run = await clickPost(owner, btn(dialog(owner), "提交决策"));
     const receipt = await clickPost(owner, btn(row(owner), "执行任务"));
-    await dialog(owner).getByText("规则与证据", { exact: true }).waitFor();
+    await dialog(owner)
+      .getByRole("heading", { name: "规则与证据", exact: true })
+      .first()
+      .waitFor();
+    if (mode) {
+      const table = dialog(owner).getByRole("table").first();
+      for (const [name, verdict] of [
+        ["A", mode === "mixed" ? "排除" : "允许"],
+        ["B", "允许"],
+        ["C", mode === "mixed" ? "待补资料" : "允许"],
+      ]) {
+        await table
+          .getByRole("row")
+          .filter({ hasText: name + " ·" })
+          .getByText(verdict, { exact: true })
+          .waitFor();
+      }
+      await dialog(owner)
+        .locator("summary")
+        .filter({ hasText: "B ·" })
+        .first()
+        .click();
+      await dialog(owner)
+        .locator("details[open]")
+        .getByText("Shared", { exact: true })
+        .waitFor();
+      console.log("three independent outcomes and B evidence visible", mode);
+    }
     if (custom)
       await dialog(owner)
         .getByText(/duration → 散步时长/)
@@ -211,7 +239,10 @@ async function clickPost(p, button, command) {
     const preview = await clickPost(reviewer, btn(row(reviewer), "查看复核"));
     assert.equal(preview.report_sha256, receipt.report_sha256);
     if (custom) {
-      const reading = preview.report.decision.checks[0].readings[0];
+      const decision = preview.report.decision;
+      const reading = (
+        mode ? decision.items.find((row) => row.name === "B") : decision
+      ).checks[0].readings[0];
       assert.equal(reading.source_field, "duration");
       assert.equal(reading.field, "walk_minutes");
       assert.equal(reading.value, 30);
@@ -226,6 +257,31 @@ async function clickPost(p, button, command) {
         "movement_v1 duration -> walk_minutes, approved mapping and sample verified",
       );
     }
+    if (mode === "mixed") {
+      assert.equal(preview.can_approve, false);
+      await dialog(reviewer)
+        .getByText(/当前结果不可通过/)
+        .waitFor();
+      await shot(reviewer, "blocked");
+      await dialog(reviewer)
+        .getByText("请选择", { exact: true })
+        .first()
+        .click();
+      const option = (name) =>
+        reviewer.getByRole("menuitemradio", { name, exact: true });
+      await option("退回 · 缺少资料").waitFor();
+      assert.equal(await option("通过 · 已核实").count(), 0);
+      await option("退回 · 缺少资料").click();
+      const returned = await clickPost(
+        reviewer,
+        btn(dialog(reviewer), "确认模拟签署"),
+        "sign",
+      );
+      assert.equal(returned.decision, "returned");
+      assert.deepEqual(errors, []);
+      console.log("mixed approval absent, returned", returned.review_id);
+      return;
+    }
     await choose(reviewer, "通过 · 已核实");
     await shot(reviewer, "sign");
     const signed = await clickPost(
@@ -236,7 +292,10 @@ async function clickPost(p, button, command) {
     await row(reviewer).getByText("已通过", { exact: true }).waitFor();
     console.log("signed", signed.review_id);
     await clickPost(reviewer, btn(row(reviewer), "查看复核"), "preview");
-    await dialog(reviewer).getByText("规则与证据", { exact: true }).waitFor();
+    await dialog(reviewer)
+      .getByRole("heading", { name: "规则与证据", exact: true })
+      .first()
+      .waitFor();
     page = owner;
     await btn(area(owner), "刷新").click();
     await row(owner).getByText("已通过", { exact: true }).waitFor();
@@ -253,7 +312,10 @@ async function clickPost(p, button, command) {
     );
     assert.deepEqual(delivery.body, preview.body);
     assert.equal(delivery.body_sha256, preview.body_sha256);
-    await dialog(owner).getByText("规则与证据", { exact: true }).waitFor();
+    await dialog(owner)
+      .getByRole("heading", { name: "规则与证据", exact: true })
+      .first()
+      .waitFor();
     await shot(owner, "delivery");
     await owner.keyboard.press("Escape");
     await shot(owner, "published");
@@ -303,7 +365,10 @@ async function clickPost(p, button, command) {
       .click();
     await row(owner).getByText("已登记发布", { exact: true }).waitFor();
     await clickPost(owner, btn(row(owner), "查看交付"), "delivery");
-    await dialog(owner).getByText("规则与证据", { exact: true }).waitFor();
+    await dialog(owner)
+      .getByRole("heading", { name: "规则与证据", exact: true })
+      .first()
+      .waitFor();
     page = issuer;
     await btn(row(issuer), "管理授权").click();
     await btn(

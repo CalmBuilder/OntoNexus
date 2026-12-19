@@ -70,13 +70,23 @@ type Receipt = {
   reviewer_id: string;
   signed_at: string;
 };
-export type Content = { items: Item[]; evidence: Check[] };
+type Candidate = {
+  subject: string;
+  name: string;
+  verdict: string;
+  checks: Check[];
+};
+export type Content = {
+  items: Item[];
+  evidence?: Check[];
+  groups?: Candidate[];
+};
 export type Report = {
   history?: { submitted: string; created: string; published: string };
   report: {
     profile_version: string;
     snapshot_sha256: string;
-    decision: { checks: Check[]; verdict: string };
+    decision: { checks?: Check[]; verdict?: string; items?: Candidate[] };
     candidates: Item[];
     limits: Item[];
     missing: { field: string | null; issue: string }[];

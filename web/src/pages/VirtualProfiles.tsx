@@ -954,6 +954,72 @@ function ProfileDialog({
 }
 
 function ContentView({ content }: { content: Content }) {
+  if (content.groups) {
+    return (
+      <>
+        <Table>
+          <THead>
+            <Tr>
+              <Th>{w.candidates}</Th>
+              <Th>{w.state}</Th>
+              <Th>{w.limits}</Th>
+              <Th>{w.missing}</Th>
+            </Tr>
+          </THead>
+          <TBody>
+            {content.groups.map((group) => (
+              <Tr key={group.subject}>
+                <Td>
+                  {group.name} · {short(group.subject)}
+                </Td>
+                <Td>
+                  <Chip>{rule(group.verdict)}</Chip>
+                </Td>
+                <Td>
+                  {group.checks
+                    .filter((c) => c.role !== "support" && c.status === "hit")
+                    .map((c) => c.name)
+                    .join(" · ") || w.none}
+                </Td>
+                <Td>
+                  {group.checks
+                    .flatMap((c) =>
+                      c.readings
+                        .filter((r) => r.issue)
+                        .map((r) =>
+                          [
+                            r.field && fieldName(r.field),
+                            r.issue && label(r.issue),
+                          ]
+                            .filter(Boolean)
+                            .join(" "),
+                        ),
+                    )
+                    .join(" · ") || w.none}
+                </Td>
+              </Tr>
+            ))}
+          </TBody>
+        </Table>
+        <h3 className="font-medium text-body">{w.proof}</h3>
+        {content.groups.map((group) => (
+          <details key={group.subject} className="border-t border-line pt-3">
+            <summary className="cursor-pointer break-words">
+              {group.name} · {short(group.subject)} · {rule(group.verdict)}
+            </summary>
+            <div className="space-y-3 pt-3">
+              <ContentView
+                content={{
+                  items: content.items.filter((i) => i.rule === group.subject),
+                  evidence: group.checks,
+                }}
+              />
+            </div>
+          </details>
+        ))}
+      </>
+    );
+  }
   return (
     <>
       <h3 className="font-medium text-body">{w.candidates}</h3>
@@ -970,7 +1036,7 @@ function ContentView({ content }: { content: Content }) {
         <p className="text-ink-2">{w.none}</p>
       )}
       <h3 className="font-medium text-body">{w.proof}</h3>
-      {content.evidence.map((check) => (
+      {content.evidence?.map((check) => (
         <div key={check.rule} className="space-y-2">
           <div className="flex gap-2 flex-wrap items-center">
             <span className="font-medium">{check.name}</span>
@@ -1090,7 +1156,9 @@ function ReportDialog({
         {saved && (
           <>
             <div className="flex gap-2">
-              <Chip>{rule(saved.report.decision.verdict)}</Chip>
+              {saved.report.decision.verdict && (
+                <Chip>{rule(saved.report.decision.verdict)}</Chip>
+              )}
               <Chip>{label(receipt?.decision ?? "pending")}</Chip>
             </div>
             <ContentView
@@ -1098,21 +1166,26 @@ function ReportDialog({
                 saved.body ?? {
                   items: saved.report.candidates,
                   evidence: saved.report.decision.checks,
+                  groups: saved.report.decision.items,
                 }
               }
             />
-            <p>
-              {w.limits} ·{" "}
-              {saved.report.limits.map((i) => i.name).join(" · ") || w.none}
-            </p>
-            <p>
-              {w.missing} ·{" "}
-              {saved.report.missing
-                .map((i) =>
-                  [i.field && fieldName(i.field), label(i.issue)].join(" "),
-                )
-                .join(" · ") || w.none}
-            </p>
+            {!saved.report.decision.items && (
+              <>
+                <p>
+                  {w.limits} ·{" "}
+                  {saved.report.limits.map((i) => i.name).join(" · ") || w.none}
+                </p>
+                <p>
+                  {w.missing} ·{" "}
+                  {saved.report.missing
+                    .map((i) =>
+                      [i.field && fieldName(i.field), label(i.issue)].join(" "),
+                    )
+                    .join(" · ") || w.none}
+                </p>
+              </>
+            )}
             <div className="space-y-1 text-fine text-ink-2 break-all">
               {saved.history && (
                 <>

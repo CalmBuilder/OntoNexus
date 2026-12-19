@@ -34,6 +34,13 @@ enum Role {
 #[derive(Serialize, Deserialize)]
 #[serde(tag = "schema", deny_unknown_fields)]
 enum DecisionPlan {
+    #[serde(rename = "candidates.v1")]
+    Candidates {
+        effects: BTreeMap<String, Role>,
+        units: BTreeMap<Uuid, String>,
+        // Each support digest identifies one action. A constraint may be shared.
+        constraints: BTreeMap<String, Vec<String>>,
+    },
     #[serde(rename = "typed.v1")]
     Typed {
         effects: BTreeMap<String, Role>,
@@ -65,7 +72,27 @@ impl DecisionPlan {
                     .all(|b| b.is_ascii_digit() || matches!(b, b'a'..=b'f'))
         };
         match self {
-            Self::Numeric { effects, units } | Self::Typed { effects, units } => {
+            Self::Numeric { effects, units }
+            | Self::Typed { effects, units }
+            | Self::Candidates { effects, units, .. } => {
+                if let Self::Candidates { constraints, .. } = self {
+                    let mut covered = BTreeSet::new();
+                    for (support, guards) in constraints {
+                        if !matches!(effects.get(support), Some(Role::Support))
+                            || guards.iter().collect::<BTreeSet<_>>().len() != guards.len()
+                            || guards.iter().any(|g| {
+                                !matches!(effects.get(g), Some(Role::Prohibit | Role::Review))
+                            })
+                        {
+                            return false;
+                        }
+                        covered.insert(support);
+                        covered.extend(guards);
+                    }
+                    if constraints.is_empty() || covered.len() != effects.len() {
+                        return false;
+                    }
+                }
                 !effects.is_empty()
                     && effects.keys().all(sha)
                     && !units.is_empty()
@@ -134,6 +161,8 @@ pub async fn set_policy(pool: &PgPool, kb: Uuid, actor: Uuid, mut p: Policy) -> 
     if !field(&p.purpose, 128)
         || !field(&p.scope, 256)
         || !field(&p.signoff, 512)
+        || (matches!(p.decision, Some(DecisionPlan::Candidates { .. }))
+            && !p.scope.starts_with("virtual:"))
         || p.decision.as_ref().is_some_and(|d| !d.valid())
         || p.required.is_empty()
         || p.required.iter().any(|key| {
@@ -496,7 +525,11 @@ pub async fn publish(
     let mut tx = begin(pool, kb, actor).await?;
     let mut manifest = checked(&mut tx, kb, id, v, "knowledge.draft.v2").await?;
     match plan(&manifest)? {
-        Some(DecisionPlan::Numeric { .. } | DecisionPlan::Typed { .. }) => {
+        Some(
+            DecisionPlan::Numeric { .. }
+            | DecisionPlan::Typed { .. }
+            | DecisionPlan::Candidates { .. },
+        ) => {
             traces::compute(&manifest)?;
         }
         Some(DecisionPlan::Revision {

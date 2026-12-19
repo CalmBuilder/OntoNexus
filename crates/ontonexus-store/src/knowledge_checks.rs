@@ -28,7 +28,10 @@ impl Checks {
     fn for_policy(policy: &Value) -> Self {
         let mut checks = Self::default();
         let decision = &policy["decision"];
-        if decision["schema"] == "typed.v1" {
+        if matches!(
+            decision["schema"].as_str(),
+            Some("typed.v1" | "candidates.v1")
+        ) {
             if let Some(units) = decision["units"].as_object() {
                 for (predicate, unit) in units {
                     if matches!(unit.as_str(), Some("bool" | "state_v1")) {

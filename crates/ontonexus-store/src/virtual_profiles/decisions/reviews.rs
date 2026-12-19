@@ -85,14 +85,33 @@ pub(super) async fn status(c: &mut PgConnection, kb: Uuid, run: Uuid) -> AppResu
 }
 
 pub(super) fn body(report: &Value) -> Value {
+    if report["template"] == "virtual-review.v2" {
+        return json!({"template":"virtual-delivery.v2","simulation":true,"run_id":report["run_id"],
+            "items":report["candidates"],"groups":report["decision"]["items"]});
+    }
     json!({"template":"virtual-delivery.v1","simulation":true,"run_id":report["run_id"],
         "items":report["candidates"],"evidence":report["decision"]["checks"]})
 }
 
 fn eligible(report: &Value) -> bool {
-    report["template"] == "virtual-review.v1"
-        && report["decision"]["verdict"] == "allow"
-        && report["decision"]["capped"] == 0
+    let complete = match report["template"].as_str() {
+        Some("virtual-review.v1") => {
+            report["decision"]["verdict"] == "allow" && report["decision"]["capped"] == 0
+        }
+        Some("virtual-review.v2") => report["decision"]["items"].as_array().is_some_and(|rows| {
+            report["candidates"].as_array().is_some_and(|items| {
+                rows.len() == items.len()
+                    && rows.iter().zip(items).all(|(row, item)| {
+                        row["verdict"] == "allow"
+                            && row["capped"] == 0
+                            && row["subject"] == item["candidate"]
+                            && item["rule"] == row["subject"]
+                    })
+            })
+        }),
+        _ => false,
+    };
+    complete
         && report["candidates"]
             .as_array()
             .is_some_and(|v| !v.is_empty())

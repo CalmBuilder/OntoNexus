@@ -13,6 +13,7 @@ fn uid(v: &Value) -> AppResult<Uuid> {
     v.as_str().and_then(|s| s.parse().ok()).ok_or_else(conflict)
 }
 
+const CANDIDATE_ENGINE: &str = "candidate-check.v1";
 const TYPED_ENGINE: &str = "typed-check.v1";
 
 fn state(value: &Value) -> bool {
@@ -278,13 +279,34 @@ pub(crate) fn compute_profile(m: &Value, profile: &ProfileInputs<'_>) -> AppResu
 }
 
 fn compute_inner(m: &Value, profile: Option<&ProfileInputs<'_>>) -> AppResult<Value> {
-    let (effects, units, typed) = match plan(m)? {
+    let plan = plan(m)?;
+    let mut groups = None;
+    if matches!(plan, Some(DecisionPlan::Candidates { .. }))
+        && !plan.as_ref().is_some_and(DecisionPlan::valid)
+    {
+        return Err(conflict());
+    }
+    let (effects, units, typed) = match plan {
+        Some(DecisionPlan::Candidates {
+            effects,
+            units,
+            constraints,
+        }) => {
+            groups = Some(constraints);
+            (effects, units, true)
+        }
         Some(DecisionPlan::Typed { effects, units }) => (effects, units, true),
         Some(DecisionPlan::Numeric { effects, units }) => (effects, units, false),
         Some(DecisionPlan::Revision { .. }) => return Err(conflict()),
         None => Default::default(),
     };
-    let engine = if typed { TYPED_ENGINE } else { ENGINE };
+    let engine = if groups.is_some() {
+        CANDIDATE_ENGINE
+    } else if typed {
+        TYPED_ENGINE
+    } else {
+        ENGINE
+    };
     let configured = !effects.is_empty();
     let required_keys: BTreeSet<_> = m["policy"]["required"]
         .as_array()
@@ -354,7 +376,7 @@ fn compute_inner(m: &Value, profile: Option<&ProfileInputs<'_>>) -> AppResult<Va
     let types: BTreeMap<Uuid, Option<Uuid>> =
         serde_json::from_value(m["rule_subject_types"].clone()).map_err(|_| conflict())?;
     // Only one approved example may define a virtual subject's field map.
-    if profile.is_some() && (!configured || names.len() != 1) {
+    if (profile.is_some() || groups.is_some()) && (!configured || names.len() != 1) {
         return Err(conflict());
     }
     if names.keys().any(|id| !types.contains_key(id)) {
@@ -377,59 +399,111 @@ fn compute_inner(m: &Value, profile: Option<&ProfileInputs<'_>>) -> AppResult<Va
     };
     let mut rows = Vec::new();
     let mut allowed = Vec::new();
-    for (subject, name) in names {
-        let mut checks = vec![];
-        let mut required = vec![];
-        let mut reasons = vec![];
-        let mut report = rules::RuleReport::default();
-        for (rule, t, sha) in &rules {
-            let ty = uid(&t["definition"]["subject_type_id"])?;
-            if types[&subject] != Some(ty) {
-                continue;
-            }
-            let id = t["rule"].as_str().ok_or_else(conflict)?;
-            required.push(id);
-            let role = effects
-                .get(sha.as_str().ok_or_else(conflict)?)
-                .copied()
-                .unwrap_or(Role::Review);
-            let (mut detail, finding) = evaluate(subject, rule, t, &context, role, &mut report)?;
-            detail["sha256"] = (*sha).clone();
-            if profile.is_some() && detail["status"] == "hit" {
-                detail["conclusion"] = json!({"predicate":t["definition"]["conclude_predicate_id"],
-                    "value":t["definition"]["conclude_value"]});
-            }
-            checks.push(Check {
-                id: id.into(),
-                version: sha.as_str().ok_or_else(conflict)?.into(),
-                finding,
-            });
-            reasons.push(detail);
-        }
-        if configured && checks.len() != effects.len() {
+    // Resolve only frozen rule digests, never labels or caller-supplied subsets.
+    let by_sha: BTreeMap<_, _> = rules
+        .iter()
+        .map(|r| (r.2.as_str().unwrap_or_default(), r))
+        .collect();
+    let mut batches = Vec::new();
+    if let Some(groups) = &groups {
+        if rules.iter().map(|r| r.0.id).collect::<BTreeSet<_>>().len() != rules.len() {
             return Err(conflict());
         }
-        if checks.is_empty() {
-            continue;
-        }
-        let subject = profile.map_or(subject, |p| p.subject);
-        let d = decide(&subject.to_string(), &required, checks, &report).map_err(|_| conflict())?;
-        let verdict = match d.verdict {
-            Verdict::NeedsData => "needs_data",
-            Verdict::NeedsReview => "needs_review",
-            Verdict::Allow => {
-                allowed.push(subject);
-                "allow"
+        let mut pairs = 0usize;
+        for (support, guards) in groups {
+            let mut batch = Vec::new();
+            for sha in std::iter::once(support).chain(guards) {
+                let rule = *by_sha.get(sha.as_str()).ok_or_else(conflict)?;
+                pairs = pairs.saturating_add(rule.0.conditions.len());
+                if pairs > 10000 {
+                    return Err(conflict());
+                }
+                batch.push(rule);
             }
-            Verdict::Exclude => "exclude",
-        };
-        if profile.is_some() {
-            // A candidate is never a delivery authorization. Keep this out of
-            // the public diagnostic cache and do not return the example name.
-            return Ok(json!({"engine":engine,"policy_id":m["policy"]["id"],
-                "candidate":subject,"verdict":verdict,"checks":reasons,"capped":d.capped}));
+            batches.push(batch);
         }
-        rows.push(json!({"subject":subject,"name":name,"verdict":verdict,"checks":reasons,"capped":d.capped,"effect":d.effect}));
+    } else {
+        batches.push(rules.iter().collect());
+    }
+    for (subject, name) in names {
+        for batch in &batches {
+            let candidate = if groups.is_some() {
+                batch[0].0.id
+            } else {
+                profile.map_or(subject, |p| p.subject)
+            };
+            let mut checks = vec![];
+            let mut required = vec![];
+            let mut reasons = vec![];
+            let mut report = rules::RuleReport::default();
+            for &(rule, t, sha) in batch {
+                let ty = uid(&t["definition"]["subject_type_id"])?;
+                if types[&subject] != Some(ty) {
+                    continue;
+                }
+                let id = t["rule"].as_str().ok_or_else(conflict)?;
+                required.push(id);
+                let role = effects
+                    .get(sha.as_str().ok_or_else(conflict)?)
+                    .copied()
+                    .unwrap_or(Role::Review);
+                let (mut detail, finding) =
+                    evaluate(subject, rule, t, &context, role, &mut report)?;
+                detail["sha256"] = (*sha).clone();
+                if profile.is_some() && detail["status"] == "hit" {
+                    detail["conclusion"] = json!({"predicate":t["definition"]["conclude_predicate_id"],
+                    "value":t["definition"]["conclude_value"]});
+                }
+                checks.push(Check {
+                    id: id.into(),
+                    version: sha.as_str().ok_or_else(conflict)?.into(),
+                    finding: match finding {
+                        Finding::Support(_) if groups.is_some() => {
+                            Finding::Support(candidate.to_string())
+                        }
+                        other => other,
+                    },
+                });
+                reasons.push(detail);
+            }
+            if configured && checks.len() != batch.len() {
+                return Err(conflict());
+            }
+            if checks.is_empty() {
+                continue;
+            }
+            let subject = candidate;
+            let d =
+                decide(&subject.to_string(), &required, checks, &report).map_err(|_| conflict())?;
+            let verdict = match d.verdict {
+                Verdict::NeedsData => "needs_data",
+                Verdict::NeedsReview => "needs_review",
+                Verdict::Allow => {
+                    allowed.push(subject);
+                    "allow"
+                }
+                Verdict::Exclude => "exclude",
+            };
+            if groups.is_some() {
+                rows.push(
+                    json!({"subject":subject,"name":batch[0].1["name"],"verdict":verdict,
+                "checks":reasons,"capped":d.capped,"effect":d.effect}),
+                );
+                continue;
+            }
+            if profile.is_some() {
+                // A candidate is never a delivery authorization. Keep this out of
+                // the public diagnostic cache and do not return the example name.
+                return Ok(json!({"engine":engine,"policy_id":m["policy"]["id"],
+                "candidate":subject,"verdict":verdict,"checks":reasons,"capped":d.capped}));
+            }
+            rows.push(json!({"subject":subject,"name":name,"verdict":verdict,"checks":reasons,"capped":d.capped,"effect":d.effect}));
+        }
+    }
+    if let (Some(profile), Some(_)) = (profile, groups) {
+        return Ok(
+            json!({"engine":engine,"policy_id":m["policy"]["id"],"profile":profile.subject,"items":rows}),
+        );
     }
     Ok(
         json!({"engine":engine,"diagnostic_only":true,"items":rows,"skipped":skipped,"allowed":allowed,"policy_id":m["policy"]["id"]}),
@@ -498,7 +572,10 @@ pub async fn historical(pool: &PgPool, kb: Uuid, actor: Uuid, id: Uuid) -> AppRe
     let mut tx = begin(pool, kb, actor).await?;
     let snapshot = read(&mut tx, kb, id).await?;
     let sha = snapshot["snapshot_sha256"].as_str().ok_or_else(conflict)?;
-    let mut row = load(&mut tx, kb, id, sha, TYPED_ENGINE).await?;
+    let mut row = load(&mut tx, kb, id, sha, CANDIDATE_ENGINE).await?;
+    if row.is_none() {
+        row = load(&mut tx, kb, id, sha, TYPED_ENGINE).await?;
+    }
     if row.is_none() {
         row = load(&mut tx, kb, id, sha, ENGINE).await?;
     }

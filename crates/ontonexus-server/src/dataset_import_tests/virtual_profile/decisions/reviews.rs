@@ -515,3 +515,73 @@ async fn reviewer_preview_cannot_reopen_signed_run_with_new_grant() -> anyhow::R
     c.review(cmd, S::FORBIDDEN).await?;
     c.cleanup().await
 }
+
+#[tokio::test]
+async fn candidates_isolate_guards_inputs_and_signed_delivery() -> anyhow::Result<()> {
+    for mode in ["mixed", "all_allowed"] {
+        let Some(c) = Case::new(mode).await? else {
+            return Ok(());
+        };
+        let seen = c.review(c.preview.clone(), S::OK).await?;
+        let report = &seen["report"];
+        let rows = report["decision"]["items"].as_array().unwrap();
+        assert_eq!(rows.len(), 3);
+        let get = |name: &str| rows.iter().find(|row| row["name"] == name).unwrap();
+        let mixed = mode == "mixed";
+        for (name, expected) in [
+            ("A", if mixed { "exclude" } else { "allow" }),
+            ("B", "allow"),
+            ("C", if mixed { "needs_data" } else { "allow" }),
+        ] {
+            let row = get(name);
+            assert_eq!(row["verdict"], expected);
+            let checks = row["checks"].as_array().unwrap();
+            assert_eq!(row["subject"], checks[0]["rule"]);
+            assert_eq!(checks.len(), if name == "A" { 3 } else { 2 });
+            assert!(checks.iter().any(|check| check["name"] == "Shared"));
+            assert_eq!(
+                checks.iter().any(|check| check["name"] == "Guard"),
+                name == "A"
+            );
+            for check in checks {
+                assert_eq!(check["sha256"].as_str().unwrap().len(), 64);
+                assert_eq!(
+                    check["readings"][0]["mapping_sources"]
+                        .as_array()
+                        .unwrap()
+                        .len(),
+                    1
+                );
+            }
+            eprintln!(
+                "candidate {name} {} {expected} checks={}",
+                row["subject"],
+                checks.len()
+            );
+        }
+        assert_eq!(seen["can_approve"], !mixed);
+        assert_eq!(seen["body"]["groups"], report["decision"]["items"]);
+        let sign = c.sign(&seen, "approved", "verified");
+        if mixed {
+            assert_eq!(report["limits"][0]["candidate"], get("A")["subject"]);
+            assert_eq!(report["missing"][0]["candidate"], get("C")["subject"]);
+            assert_eq!(report["candidates"].as_array().unwrap().len(), 1);
+            assert_eq!(report["candidates"][0]["name"], "B");
+            c.review(sign, S::CONFLICT).await?;
+            let r = c
+                .review(c.sign(&seen, "returned", "missing_input"), S::OK)
+                .await?;
+            c.owner(c.publish(&r), S::FORBIDDEN).await?;
+        } else {
+            let r = c.review(sign, S::OK).await?;
+            c.owner(c.publish(&r), S::OK).await?;
+            let delivery = c.owner(c.delivery(&r), S::OK).await?;
+            assert_eq!(delivery["body"], seen["body"]);
+            let history = c.s.issue("history", 300).await?;
+            let replay=call(&c.s.ctx,&c.s.ctx.session,json!({"command":"history","run_id":c.preview["run_id"],"history_grant":history["grant_version"]}),S::OK).await?;
+            assert_eq!(replay["report"], *report);
+        }
+        c.cleanup().await?;
+    }
+    Ok(())
+}

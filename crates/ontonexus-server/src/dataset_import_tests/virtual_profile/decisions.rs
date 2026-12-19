@@ -25,7 +25,7 @@ async fn release(
         "state_v1" => ("text", json!("idle"), "in", json!(["running"]), "typed.v1"),
         _ => ("number", json!(5), "gte", json!(25), "numeric.v1"),
     };
-    let bundle = json!({
+    let mut bundle = json!({
         "classes":[{"key":"sample","label":"Sample"}],
         "attributes":[{"key":field,"label":"Measured","datatype":datatype,"unit":unit,"domains":["sample"]},
             {"key":"tag","label":"Tag","datatype":"text","domains":["sample"]}],
@@ -36,6 +36,27 @@ async fn release(
             "conditions":[{"group":0,"predicate":field,"op":op,"operand":operand}],
             "conclusion":{"kind":"attribute","predicate":"tag","value":"threshold"}}]
     });
+    let multiple = matches!(role, "mixed" | "all_allowed");
+    if multiple {
+        let mixed = role == "mixed";
+        if mixed {
+            bundle["attributes"].as_array_mut().unwrap().push(json!({"key":"extra","label":"Extra","datatype":"number","unit":"min","domains":["sample"]}));
+            bundle["attribute_facts"].as_array_mut().unwrap().push(json!({"record_id":"EX2","subject":"mapping-example","subject_type":"sample","attribute":"extra","value":45,"phrase":"extra mapping"}));
+        }
+        let mut rules = vec![];
+        for (name, key, value) in [
+            ("A", field, 20),
+            ("B", field, 25),
+            ("C", if mixed { "extra" } else { field }, 28),
+            ("Guard", field, if mixed { 30 } else { 50 }),
+            ("Shared", field, 60),
+        ] {
+            rules.push(json!({"rule_key":name,"name":name,"subject_type":"sample",
+               "conditions":[{"group":0,"predicate":key,"op":"gte","operand":value}],
+               "conclusion":{"kind":"attribute","predicate":"tag","value":name}}));
+        }
+        bundle["business_rules"] = json!(rules);
+    }
     let id = ctx
         .upload(
             "virtual",
@@ -58,7 +79,18 @@ async fn release(
         None,
     )
     .await?;
-    assert_eq!(list["total"], 2, "{list}");
+    assert_eq!(
+        list["total"],
+        if role == "mixed" {
+            7
+        } else if multiple {
+            6
+        } else {
+            2
+        },
+        "{list}"
+    );
+    let mut hashes = json!({});
     let mut required = vec![];
     let mut units = json!({});
     let mut effects = json!({});
@@ -76,15 +108,51 @@ async fn release(
         assert_eq!(code, S::OK, "{res}");
         if t["kind"] == "rule" {
             required.push(format!("rule:{}", t["rule"].as_str().unwrap()));
-            effects[sha] = json!(role);
+            let name = t["name"].as_str().unwrap();
+            hashes[name] = json!(sha);
+            effects[sha] = if multiple {
+                json!(match name {
+                    "Guard" => "prohibit",
+                    "Shared" => "review",
+                    _ => "support",
+                })
+            } else {
+                json!(role)
+            };
             review = res["id"].clone();
         } else {
             required.push(format!("attribute_fact:{}", t["fact"].as_str().unwrap()));
             units[t["predicate"].as_str().unwrap()] = json!(unit);
         }
     }
-    let policy = json!({"purpose":purpose,"scope":scope,"required":required,"signoff":"isolated engineering fixture",
+    let mut policy = json!({"purpose":purpose,"scope":scope,"required":required,"signoff":"isolated engineering fixture",
         "decision":{"schema":schema,"effects":effects,"units":units}});
+    if multiple {
+        let mut groups = json!({});
+        for key in ["A", "B", "C"] {
+            let support = hashes[key].as_str().unwrap();
+            groups[support] = json!([hashes["Shared"]]);
+            if key == "A" {
+                groups[support]
+                    .as_array_mut()
+                    .unwrap()
+                    .push(hashes["Guard"].clone());
+            }
+        }
+        policy["decision"]["schema"] = json!("candidates.v1");
+        policy["decision"]["constraints"] = groups;
+        for invalid in [
+            json!([]),
+            json!([hashes["Guard"], hashes["Guard"]]),
+            json!([hashes["B"]]),
+            json!(["0".repeat(64)]),
+        ] {
+            let mut bad = policy.clone();
+            bad["decision"]["constraints"][hashes["A"].as_str().unwrap()] = invalid;
+            let (code, _) = knowledge_call(ctx, "policies", Some(bad)).await?;
+            assert!(code.is_client_error(), "{code}");
+        }
+    }
     let (code, res) = knowledge_call(ctx, "policies", Some(policy)).await?;
     assert_eq!(code, S::OK, "{res}");
     let (_, draft) = knowledge_call(ctx, "snapshots", Some(json!({"context":context}))).await?;
@@ -313,7 +381,8 @@ async fn seed_virtual_browser() -> anyhow::Result<()> {
     } else {
         "walk"
     };
-    release(&c, scenario, "activity", "walk_minutes", "min", "support").await?;
+    let mode = std::env::var("VIRTUAL_CANDIDATE_TEST").unwrap_or_else(|_| "support".into());
+    release(&c, scenario, "activity", "walk_minutes", "min", &mode).await?;
     let hash = crate::auth::hash_password(&password)?;
     let other = Uuid::now_v7();
     sqlx::query("INSERT INTO knowledge_bases(id,workspace_id,name,kind) VALUES($1,$2,'切库对照','knowledge')")
@@ -764,7 +833,20 @@ async fn typed_pending_alternative_blocks_release_but_preserves_replay() -> anyh
         );
         let path = format!("reviews?import_id={id}&purpose=service&scope=virtual:sensor_v1");
         let (_, list) = knowledge_call(c, &path, None).await?;
-        let sha = &list["items"][0]["target_sha256"];
+        // The list also contains active rules and is sorted by digest, not by source.
+        let alternate_fact = list["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|i| {
+                let t = &i["target"];
+                t["kind"] == "attribute_fact"
+                    && t["source_import"] == id
+                    && t["predicate_key"] == "reading"
+                    && t["value"]["value"] == alternate
+            })
+            .expect("second import contains the alternate fact");
+        let sha = &alternate_fact["target_sha256"];
         assert!(clash["sources"].as_array().unwrap().contains(sha));
         let (code,res)=knowledge_call(c,"reviews",Some(json!({"context":context,"decision":"rejected","target_sha256":sha,"reason":"isolated alternate rejected"}))).await?;
         assert_eq!(code, S::OK, "{res}");
@@ -779,4 +861,50 @@ async fn typed_pending_alternative_blocks_release_but_preserves_replay() -> anyh
         s.cleanup().await?;
     }
     Ok(())
+}
+
+#[tokio::test]
+async fn bilingual_care_examples_keep_unknowns_and_separate_goals() -> anyhow::Result<()> {
+    let Some(s) = Setup::new().await? else {
+        return Ok(());
+    };
+    let pack: Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../examples/virtual-profiles/care.v1.json"
+    )))?;
+    let examples = pack["scenarios"].as_array().unwrap();
+    assert_eq!(examples.len(), 4);
+    for example in examples {
+        for key in ["label", "note"] {
+            for lang in ["zh", "en"] {
+                assert!(!example[key][lang].as_str().unwrap().is_empty());
+            }
+        }
+        let form = &example["define"];
+        s.admin(form.clone(), S::OK).await?;
+        let profile = s
+            .admin(
+                json!({"command":"create","scenario":form["scenario"]}),
+                S::OK,
+            )
+            .await?;
+        let purpose = form["purpose"].as_str().unwrap();
+        let read = s.issue_for(&profile, purpose, "read", 300).await?;
+        let expected = match purpose {
+            "activity" => json!({"duration":30,"local_hour":null}),
+            "diet" => json!({"servings":null}),
+            "observation" => json!({"weight":null}),
+            "goal" => json!({"goal_duration":null}),
+            _ => panic!("unexpected purpose"),
+        };
+        assert_eq!(s.user(read.clone(), S::OK).await?, expected);
+        let mut wrong = read;
+        wrong["purpose"] = json!(if purpose == "goal" {
+            "activity"
+        } else {
+            "goal"
+        });
+        s.user(wrong, S::FORBIDDEN).await?;
+    }
+    s.cleanup().await
 }

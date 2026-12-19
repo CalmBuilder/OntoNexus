@@ -1,0 +1,41 @@
+{
+  "id": "virtual-care.v1",
+  "name": {"zh": "康养虚拟档案", "en": "Synthetic care profiles"},
+  "scenarios": [
+    {
+      "label": {"zh": "活动时长与本地时段", "en": "Activity duration and local time window"},
+      "note": {"zh": "时区未知，不推断本地时段。", "en": "The time zone is unknown. Leave the local time window unset."},
+      "define": {
+        "command": "define", "scenario": "care_activity_v1", "domain": "care", "purpose": "activity",
+        "fields": [
+          {"source": "duration", "target": "walk_minutes", "unit": "min", "sample": "high"},
+          {"source": "local_hour", "target": "activity_hour", "unit": "h", "sample": "missing"}
+        ]
+      }
+    },
+    {
+      "label": {"zh": "膳食份量", "en": "Meal servings"},
+      "note": {"zh": "缺少份量，不能按一份计算。", "en": "Do not assume a single serving when the amount is unknown."},
+      "define": {
+        "command": "define", "scenario": "care_meal_v1", "domain": "care", "purpose": "diet",
+        "fields": [{"source": "servings", "target": "meal_servings", "unit": "serving", "sample": "missing"}]
+      }
+    },
+    {
+      "label": {"zh": "状况观测", "en": "Condition observation"},
+      "note": {"zh": "单位未核对，保留空值。目标单位只用于字段校验。", "en": "The source unit is unverified. Keep the value unknown. The expected unit is for validation only."},
+      "define": {
+        "command": "define", "scenario": "care_observation_v1", "domain": "care", "purpose": "observation",
+        "fields": [{"source": "weight", "target": "observed_weight", "unit": "kg", "sample": "missing"}]
+      }
+    },
+    {
+      "label": {"zh": "独立确认的活动目标", "en": "Independently confirmed activity goal"},
+      "note": {"zh": "尚未确认目标。不可复制活动读数或监测结果。", "en": "No goal has been confirmed. Never copy an activity reading or monitoring result."},
+      "define": {
+        "command": "define", "scenario": "care_goal_v1", "domain": "care", "purpose": "goal",
+        "fields": [{"source": "goal_duration", "target": "goal_minutes", "unit": "min", "sample": "missing"}]
+      }
+    }
+  ]
+}

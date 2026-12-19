@@ -159,28 +159,48 @@ async fn execute(
             fields: data.measurements(),
         },
     )?;
-    let checks = result["checks"].as_array().ok_or_else(conflict)?;
+    let grouped = result.get("items").is_some();
+    let rows = if grouped {
+        result["items"].as_array().ok_or_else(conflict)?.as_slice()
+    } else {
+        std::slice::from_ref(&result)
+    };
     let mut missing = Vec::new();
     let mut limits = Vec::new();
     let mut candidates = Vec::new();
-    for check in checks {
-        if check["status"] == "hit" {
-            let item = json!({"rule":check["rule"],"name":check["name"],"role":check["role"],
-                "conclusion":check["conclusion"]});
-            if check["role"] != "support" {
-                limits.push(item);
-            } else if result["verdict"] == "allow" {
-                candidates.push(item);
+    for row in rows {
+        let tag = |mut item: Value| {
+            if grouped {
+                item["candidate"] = row["subject"].clone();
             }
-        }
-        for input in check["readings"].as_array().ok_or_else(conflict)? {
-            if input["valid"] != true {
-                missing.push(json!({"predicate":input["input_id"],"field":input["field"],
-                    "issue":input["issue"],"expected_unit":input["expected_unit"]}));
+            item
+        };
+        for check in row["checks"].as_array().ok_or_else(conflict)? {
+            if check["status"] == "hit" {
+                let item = json!({"rule":check["rule"],"name":check["name"],"role":check["role"],
+                "conclusion":check["conclusion"]});
+                if check["role"] != "support" {
+                    limits.push(tag(item));
+                } else if row["verdict"] == "allow" {
+                    candidates.push(tag(item));
+                }
+            }
+            for input in check["readings"].as_array().ok_or_else(conflict)? {
+                if input["valid"] != true {
+                    missing.push(tag(
+                        json!({"predicate":input["input_id"],"field":input["field"],
+                    "issue":input["issue"],"expected_unit":input["expected_unit"]}),
+                    ));
+                }
             }
         }
     }
-    let report = json!({"template":"virtual-review.v1","status":"pending_review","deliverable":false,
+    let template = if grouped {
+        "virtual-review.v2"
+    } else {
+        "virtual-review.v1"
+    };
+    let report = json!({"template":template,"status":"pending_review","deliverable":false,
         "run_id":r.run_id,"request_id":r.request_id,"actor":actor,"kb":kb,"purpose":r.purpose,
         "profile_version":r.profile_version,"read_grant":r.read_grant,"execute_grant":r.execute_grant,
         "snapshot_id":r.snapshot_id,"snapshot_sha256":r.snapshot_sha256,
@@ -338,7 +358,7 @@ async fn lock_context(
         || live["policy"]["scope"] != format!("virtual:{scenario}")
         || !matches!(
             live["policy"]["decision"]["schema"].as_str(),
-            Some("numeric.v1" | "typed.v1")
+            Some("numeric.v1" | "typed.v1" | "candidates.v1")
         )
         || !live["rule_subject_types"]
             .as_object()
