@@ -930,3 +930,7 @@ HIP_REHAB_INPUT="$private/input.json" cargo test --locked --offline -p ontonexus
 ## 2026-12-19 修订规则接入虚拟业务流程
 
 [界面使用与复核边界](review-package.md)。8 条规则分别接入，5 组异常路径已回归。知识快照可发布，个人建议仍不开放。第三阶段真实个案业务验收未完成，第四阶段未启动。
+
+## 2026-12-19 第三阶段同库综合审核
+
+[同库实测与整改顺序](stage3-integration-audit.md)。单条演练通过，同库连续导入存在共享映射冲突。第三阶段组合联调和真实业务验收未通过。
