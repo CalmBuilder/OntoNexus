@@ -1,0 +1,11 @@
+{
+  "R1-next-day": ["allow", "as_tolerated"],
+  "R1-month4": ["needs_data", null],
+  "R2-discharge": ["needs_data", null],
+  "R3-supervised": ["needs_data", null],
+  "R4-day13": ["needs_data", null],
+  "R4-day16": ["exclude", null],
+  "R4-postop": ["allow", "as_tolerated"],
+  "R6-day7": ["exclude", null],
+  "R6-later": ["allow", "gradual"]
+}
