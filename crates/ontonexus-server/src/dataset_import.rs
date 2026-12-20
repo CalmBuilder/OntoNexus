@@ -420,14 +420,15 @@ pub async fn create_import(
         ));
     }
     let mut seen_sha: HashMap<String, Uuid> = HashMap::new();
-    let mut prepared: Vec<(
+    type PreparedUpload = (
         String,
         Vec<u8>,
         String,
         String,
         Option<st::DiscoveredFile>,
         bool,
-    )> = Vec::new();
+    );
+    let mut prepared: Vec<PreparedUpload> = Vec::new();
     for (idx, u) in uploads.into_iter().enumerate() {
         if u.bytes.is_empty() {
             return Err(AppError::invalid(
@@ -592,7 +593,7 @@ pub async fn create_import(
             hash_resources.push(DatasetImportResource {
                 id: Uuid::nil(),
                 import_id: Uuid::nil(),
-                file_id: file_id,
+                file_id,
                 position: ridx as i32,
                 resource_key: r.resource_key.clone(),
                 source_path: r.source_path.clone(),
@@ -1201,7 +1202,7 @@ fn headers_from_blob(
             let sheet = sheet_name.map(str::to_string).or_else(|| {
                 resource_key
                     .strip_prefix("sheet:")
-                    .and_then(|rest| rest.splitn(2, ':').nth(1))
+                    .and_then(|rest| rest.split_once(':').map(|x| x.1))
                     .map(str::to_string)
             })?;
             read_workbook_sheet(
@@ -5205,11 +5206,7 @@ pub(crate) async fn build_plan(
         .map(|r| (r.rule_id, (r.expected_matches, r.capped)))
         .collect();
     for rule in rules_plan.iter_mut() {
-        let lookup_id = if rule.action == "duplicate" {
-            rule.existing_id.unwrap_or(rule.preview_id)
-        } else {
-            rule.existing_id.unwrap_or(rule.preview_id)
-        };
+        let lookup_id = rule.existing_id.unwrap_or(rule.preview_id);
         if let Some((expected, capped)) = outcome_by_rule.get(&lookup_id).copied() {
             rule.computed_matches = Some(expected);
             rule.capped = capped;
@@ -5757,6 +5754,10 @@ fn fact_name_types(f: &FactPlan) -> Vec<(String, String)> {
     out
 }
 
+#[expect(
+    clippy::result_large_err,
+    reason = "Keep batch provenance in the typed import error"
+)]
 fn build_batch_payload(
     import_id: Uuid,
     resource_id: Uuid,
@@ -5871,6 +5872,10 @@ fn build_batch_payload(
 
 // A resource_key is local to its file. Two JSONL files can both be "table:0".
 // Use the persisted resource UUID for both preview sizing and idempotent writes.
+#[expect(
+    clippy::result_large_err,
+    reason = "Keep batch provenance in the typed import error"
+)]
 pub(crate) fn compile_resource_batches(
     import_id: Uuid,
     resource_id: Uuid,
@@ -6118,11 +6123,9 @@ async fn set_stage_checked(
     job_id: i64,
     stage: &str,
 ) -> anyhow::Result<bool> {
-    Ok(
-        imports_store::set_import_stage(&state.pool, kb_id, import_id, job_id, stage)
-            .await
-            .map_err(fail_app)?,
-    )
+    imports_store::set_import_stage(&state.pool, kb_id, import_id, job_id, stage)
+        .await
+        .map_err(fail_app)
 }
 
 async fn commit_inner(

@@ -1194,7 +1194,7 @@ pub async fn list_rule_definitions(
     pool: &PgPool,
     kb_id: Uuid,
 ) -> AppResult<Vec<StoredRuleDefinition>> {
-    let rows: Vec<(
+    type RuleDefinitionRow = (
         Uuid,
         String,
         String,
@@ -1208,7 +1208,8 @@ pub async fn list_rule_definitions(
         bool,
         Option<Uuid>,
         serde_json::Value,
-    )> = sqlx::query_as(&format!(
+    );
+    let rows: Vec<RuleDefinitionRow> = sqlx::query_as(&format!(
         "SELECT r.id, r.name, r.description, r.subject_type_id, r.conclusion,
                 r.conclude_type_id, r.conclude_predicate_id, r.conclude_value,
                 r.conclude_expr, r.join_predicate_id, r.enabled,
@@ -1223,7 +1224,7 @@ pub async fn list_rule_definitions(
     .fetch_all(pool)
     .await?;
     let ids: Vec<Uuid> = rows.iter().map(|r| r.0).collect();
-    let mut conds: Vec<(
+    type RuleConditionRow = (
         Uuid,
         i32,
         i32,
@@ -1231,7 +1232,8 @@ pub async fn list_rule_definitions(
         String,
         Option<serde_json::Value>,
         String,
-    )> = if ids.is_empty() {
+    );
+    let mut conds: Vec<RuleConditionRow> = if ids.is_empty() {
         Vec::new()
     } else {
         sqlx::query_as(
@@ -1298,6 +1300,10 @@ pub async fn list_rule_definitions(
 /// Build the exact `DEFINITION_SQL` JSON shape for a planned rule definition.
 /// `conditions` are in caller order; sequence numbers follow store insertion
 /// (0-based within each group in first-seen group order).
+#[expect(
+    clippy::too_many_arguments,
+    reason = "Mirror the persisted rule definition and keep the public signature stable"
+)]
 pub fn planned_rule_definition(
     subject_type_id: Uuid,
     conclusion: &str,

@@ -61,6 +61,10 @@ pub(super) fn field_limit() -> usize {
         .clamp(1, 64)
 }
 
+#[expect(
+    clippy::too_many_arguments,
+    reason = "Bind the template fields and vocabulary to one authorized scenario"
+)]
 pub(super) async fn define(
     c: &mut PgConnection,
     kb: Uuid,

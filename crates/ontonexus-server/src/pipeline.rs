@@ -184,7 +184,7 @@ async fn run(state: &AppState, input: &ProcessingInput) -> anyhow::Result<()> {
     }
 
     // 1. 解析（CPU 密集，放 blocking 线程）
-    if !documents::set_status_if_current(&state.pool, &input, "parsing").await? {
+    if !documents::set_status_if_current(&state.pool, input, "parsing").await? {
         return Ok(());
     }
     state.emit_document(doc.kb_id, document_id);
@@ -256,7 +256,7 @@ async fn run(state: &AppState, input: &ProcessingInput) -> anyhow::Result<()> {
     };
     let text_len = text.chars().count() as i32;
     let Some(chunk_pairs) =
-        documents::replace_chunks_if_current(&state.pool, &input, &pieces).await?
+        documents::replace_chunks_if_current(&state.pool, input, &pieces).await?
     else {
         // 读取期间源文档可能已更新或删除，丢弃过期结果，
         // 不再改写新任务的索引、状态和抽取队列。
@@ -277,7 +277,7 @@ async fn run(state: &AppState, input: &ProcessingInput) -> anyhow::Result<()> {
     }
 
     // 3. 全文索引（Tantivy）
-    if !documents::set_status_if_current(&state.pool, &input, "indexing").await? {
+    if !documents::set_status_if_current(&state.pool, input, "indexing").await? {
         return Ok(());
     }
     state.emit_document(doc.kb_id, document_id);

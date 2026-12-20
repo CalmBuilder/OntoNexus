@@ -795,7 +795,7 @@ fn utf16_csv_delimiters_json_limits_and_qualifier_merges() {
         r#"<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>key</t></is></c><c r="B1" t="inlineStr"><is><t>label</t></is></c></row></sheetData></worksheet>"#,
     );
     let f = upload("empty.xlsx", header_only);
-    let configs = discover_all(&[f.clone()]);
+    let configs = discover_all(std::slice::from_ref(&f));
     let v = validate_run(&[f], &configs, PreviewLimits::default());
     assert!(codes(&v).contains("sheet_empty"), "{:#?}", v.issues);
 
@@ -805,9 +805,9 @@ fn utf16_csv_delimiters_json_limits_and_qualifier_merges() {
         r#"<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>key</t></is></c><c r="B1" t="inlineStr"><is><t>label</t></is></c></row><row r="2"><c r="A2" t="inlineStr"><is><t>anchor</t></is></c><c r="B2" t="inlineStr"><is><t>Anchor</t></is></c></row><row r="4"><c r="A4" t="inlineStr"><is><t>other</t></is></c><c r="B4" t="inlineStr"><is><t>Other</t></is></c></row></sheetData><mergeCells count="1"><mergeCell ref="A2:A3"/></mergeCells></worksheet>"#,
     );
     let f = upload("merged_empty_row.xlsx", merged.clone());
-    let mut configs = discover_all(&[f.clone()]);
+    let mut configs = discover_all(std::slice::from_ref(&f));
     assert_eq!(configs.len(), 1);
-    let v = validate_run(&[f.clone()], &configs, PreviewLimits::default());
+    let v = validate_run(std::slice::from_ref(&f), &configs, PreviewLimits::default());
     let sheet = v.resources[0].clone();
     assert_eq!(
         sheet.stats.rows_read, 2,
@@ -828,7 +828,7 @@ fn utf16_csv_delimiters_json_limits_and_qualifier_merges() {
     // Qualifier merge: column + JSON object + mapping constant; conflicts block.
     let csv = "record_id,subject,subject_type,predicate,phrase,object,object_type,qualifiers,qualifiers.note\nF1,Apple,food,treats,helps,Banana,food,\"{\"\"a\"\":1,\"\"note\"\":\"\"same\"\"}\",same\n";
     let f = upload("facts.csv", csv.as_bytes().to_vec());
-    let mut configs = discover_all(&[f.clone()]);
+    let mut configs = discover_all(std::slice::from_ref(&f));
     assert_eq!(configs[0].role, Some(Role::RelationFacts));
     let mut schema: Schema = serde_json::from_value(configs[0].schema.clone()).unwrap();
     // Ensure the dotted header maps explicitly.
@@ -863,7 +863,7 @@ fn utf16_csv_delimiters_json_limits_and_qualifier_merges() {
 
     let conflict_csv = "record_id,subject,subject_type,predicate,phrase,object,object_type,qualifiers,qualifiers.note\nF1,Apple,food,treats,helps,Banana,food,\"{\"\"note\"\":\"\"a\"\"}\",b\n";
     let f = upload("facts.csv", conflict_csv.as_bytes().to_vec());
-    let mut configs = discover_all(&[f.clone()]);
+    let mut configs = discover_all(std::slice::from_ref(&f));
     let mut schema: Schema = serde_json::from_value(configs[0].schema.clone()).unwrap();
     if !schema.fields.iter().any(|f| f.target == "qualifiers.note") {
         schema.fields.push(Field {
@@ -973,7 +973,7 @@ fn coercion_headers_keys_qualifier_errors_and_empty_values() {
         }]))
         .unwrap(),
     );
-    let mut rule_configs = discover_all(&[rule_f.clone()]);
+    let mut rule_configs = discover_all(std::slice::from_ref(&rule_f));
     rule_configs[0].role = Some(Role::BusinessRules);
     rule_configs[0].schema = json!({"fields": [
         {"source_index": 0, "source_name": "name", "target": "name", "type": "string"},
@@ -1002,7 +1002,7 @@ fn coercion_headers_keys_qualifier_errors_and_empty_values() {
         }]))
         .unwrap(),
     );
-    let rel_configs = discover_all(&[rel_f.clone()]);
+    let rel_configs = discover_all(std::slice::from_ref(&rel_f));
     assert_eq!(rel_configs[0].role, Some(Role::OntologyRelations));
     let v = validate_run(&[rel_f], &rel_configs, PreviewLimits::default());
     assert!(
@@ -1020,7 +1020,7 @@ fn coercion_headers_keys_qualifier_errors_and_empty_values() {
         "entities.json",
         br#"[{"name":"A","type_key":"food","extra":"x"}]"#.to_vec(),
     );
-    let configs = discover_all(&[f.clone()]);
+    let configs = discover_all(std::slice::from_ref(&f));
     let v = validate_run(&[f], &configs, PreviewLimits::default());
     let fnp = v
         .issues
@@ -1036,7 +1036,7 @@ fn coercion_headers_keys_qualifier_errors_and_empty_values() {
         "value": "ignored", "qualifiers": {"Mood": "x", "arr": [1]}
     }]);
     let f = upload("facts.json", serde_json::to_vec(&bad_qual).unwrap());
-    let mut configs = discover_all(&[f.clone()]);
+    let mut configs = discover_all(std::slice::from_ref(&f));
     configs[0].role = Some(Role::RelationFacts);
     let v = validate_run(&[f], &configs, PreviewLimits::default());
     let found = codes(&v);
@@ -1049,7 +1049,7 @@ fn coercion_headers_keys_qualifier_errors_and_empty_values() {
         "classes.csv",
         b"key,label,domains\nfood,Food,not-json\n".to_vec(),
     );
-    let mut configs = discover_all(&[f.clone()]);
+    let mut configs = discover_all(std::slice::from_ref(&f));
     configs[0].role = Some(Role::OntologyClasses);
     configs[0].schema = json!({"fields": [
         {"source_index": 0, "source_name": "key", "target": "key", "type": "string", "required": true},
@@ -1066,7 +1066,7 @@ fn coercion_headers_keys_qualifier_errors_and_empty_values() {
     // primary_key_missing and composite unique_keys violation.
     let csv = "id,name,type_key,aliases\nE1,A,food,x\nE1,A,food,x2\n,Dup,food,x\n";
     let f = upload("entities.csv", csv.as_bytes().to_vec());
-    let mut configs = discover_all(&[f.clone()]);
+    let mut configs = discover_all(std::slice::from_ref(&f));
     configs[0].role = Some(Role::Entities);
     configs[0].schema = json!({
         "fields": [
@@ -1090,7 +1090,7 @@ fn coercion_headers_keys_qualifier_errors_and_empty_values() {
 
     // missing_values sentinel and required error.
     let f = upload("entities.csv", b"name,type_key\nNA,food\n".to_vec());
-    let mut configs = discover_all(&[f.clone()]);
+    let mut configs = discover_all(std::slice::from_ref(&f));
     configs[0].role = Some(Role::Entities);
     configs[0].schema = json!({"fields": [
         {"source_index": 0, "source_name": "name", "target": "name", "type": "string", "required": true, "missing_values": ["NA"]},
@@ -1113,7 +1113,7 @@ fn coercion_headers_keys_qualifier_errors_and_empty_values() {
     );
 
     let f = upload("generic.csv", b"a,b\n1,2\n".to_vec());
-    let configs = discover_all(&[f.clone()]);
+    let configs = discover_all(std::slice::from_ref(&f));
     assert!(configs[0].role.is_none());
     let v = validate_run(&[f], &configs, PreviewLimits::default());
     assert!(
@@ -1123,10 +1123,10 @@ fn coercion_headers_keys_qualifier_errors_and_empty_values() {
     );
 
     let f = upload("classes.csv", b"key,label\nfood,Food\n".to_vec());
-    let mut configs = discover_all(&[f.clone()]);
+    let mut configs = discover_all(std::slice::from_ref(&f));
     configs[0].role = Some(Role::OntologyClasses);
     configs[0].dialect = json!({"header_start_row": 0});
-    let v = validate_run(&[f.clone()], &configs, PreviewLimits::default());
+    let v = validate_run(std::slice::from_ref(&f), &configs, PreviewLimits::default());
     assert!(
         codes(&v).contains("resource_dialect_invalid"),
         "{:#?}",
@@ -1136,7 +1136,7 @@ fn coercion_headers_keys_qualifier_errors_and_empty_values() {
     configs[0].schema = json!({"fields": [
         {"source_index": 0, "source_name": "key", "target": "key", "type": "bogus"}
     ]});
-    let v = validate_run(&[f.clone()], &configs, PreviewLimits::default());
+    let v = validate_run(std::slice::from_ref(&f), &configs, PreviewLimits::default());
     assert!(
         codes(&v).contains("resource_schema_invalid"),
         "{:#?}",
@@ -1147,7 +1147,7 @@ fn coercion_headers_keys_qualifier_errors_and_empty_values() {
         "entities.json",
         br#"[{"name":"A","type_key":"food"}]"#.to_vec(),
     );
-    let mut body_configs = discover_all(&[body.clone()]);
+    let mut body_configs = discover_all(std::slice::from_ref(&body));
     body_configs[0].role = Some(Role::Entities);
     body_configs[0].schema = json!({"fields": [
         {"source_index": 0, "source_name": "name", "target": "name", "type": "string",
@@ -1160,7 +1160,7 @@ fn coercion_headers_keys_qualifier_errors_and_empty_values() {
     // Standard entity_attributes record_id falls back to knowledge_id (also kept as evidence).
     let line = r#"{"knowledge_id":"KY-1","subject_graph":"苹果","subject_type":"food","attribute_key":"score","value":"1"}"#;
     let f = upload("entity_attributes.jsonl", line.as_bytes().to_vec());
-    let configs = discover_all(&[f.clone()]);
+    let configs = discover_all(std::slice::from_ref(&f));
     assert_eq!(configs[0].role, Some(Role::AttributeFacts));
     let v = validate_run(&[f], &configs, PreviewLimits::default());
     let rec = &v.resources[0].records[0];
@@ -1185,7 +1185,7 @@ fn coercion_headers_keys_qualifier_errors_and_empty_values() {
         headers.iter().any(|h| h == "external_id"),
         "auto-schema headers must include keys from row 51: {headers:?}"
     );
-    let configs = discover_all(&[f.clone()]);
+    let configs = discover_all(std::slice::from_ref(&f));
     let v = validate_run(&[f], &configs, PreviewLimits::default());
     assert_eq!(v.resources[0].records.len(), 51);
     assert_eq!(v.resources[0].records[50].record["external_id"], "EXT50");
@@ -1197,19 +1197,21 @@ fn preview_byte_accounting_and_workbook_row_boundary() {
     // Non-workbook raw bytes count once per referenced file even with two resources.
     let bytes = b"name,type_key\nA,food\n".to_vec();
     let f = upload("entities.csv", bytes.clone());
-    let mut configs = discover_all(&[f.clone()]);
+    let mut configs = discover_all(std::slice::from_ref(&f));
     configs[0].role = Some(Role::Entities);
     let mut second = configs[0].clone();
     second.resource_key = "table:1".into();
     let v = validate_run(
-        &[f.clone()],
+        std::slice::from_ref(&f),
         &[configs[0].clone(), second],
         PreviewLimits::default(),
     );
     assert_eq!(v.bytes_read, bytes.len());
-    let mut tiny = PreviewLimits::default();
-    tiny.max_bytes = bytes.len() - 1;
-    let v = validate_run(&[f.clone()], &configs, tiny);
+    let tiny = PreviewLimits {
+        max_bytes: bytes.len() - 1,
+        ..PreviewLimits::default()
+    };
+    let v = validate_run(std::slice::from_ref(&f), &configs, tiny);
     assert!(v.limit_exceeded);
     assert!(v.issues.is_empty());
 
@@ -1224,7 +1226,7 @@ fn preview_byte_accounting_and_workbook_row_boundary() {
         "multi_sheet.xlsx",
         std::fs::read(fixtures().join("multi_sheet.xlsx")).unwrap(),
     );
-    let configs = discover_all(&[xlsx.clone()]);
+    let configs = discover_all(std::slice::from_ref(&xlsx));
     let expected: u64 = configs
         .iter()
         .filter(|c| !c.ignored)
@@ -1234,7 +1236,11 @@ fn preview_byte_accounting_and_workbook_row_boundary() {
                 .unwrap()
         })
         .sum();
-    let v = validate_run(&[xlsx.clone()], &configs, PreviewLimits::default());
+    let v = validate_run(
+        std::slice::from_ref(&xlsx),
+        &configs,
+        PreviewLimits::default(),
+    );
     assert_eq!(v.bytes_read as u64, expected);
     assert_ne!(v.bytes_read, xlsx.bytes.len());
 
@@ -1351,7 +1357,7 @@ fn workbook_error_cells_external_links_and_entity_name_errors() {
         {"record_id": "E2", "name": long, "type_key": "food"}
     ]);
     let f = upload("entities.json", serde_json::to_vec(&entities).unwrap());
-    let mut configs = discover_all(&[f.clone()]);
+    let mut configs = discover_all(std::slice::from_ref(&f));
     configs[0].role = Some(Role::Entities);
     let v = validate_run(&[f], &configs, PreviewLimits::default());
     let found = codes(&v);

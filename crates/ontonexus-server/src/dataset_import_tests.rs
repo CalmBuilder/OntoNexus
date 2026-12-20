@@ -3633,7 +3633,7 @@ impl Ctx {
             .into_iter()
             .map(|(filename, bytes)| crate::dataset_import::RawUpload { filename, bytes })
             .collect();
-        match crate::dataset_import::create_import(
+        crate::dataset_import::create_import(
             &self.state,
             self.user,
             self.kb,
@@ -3642,10 +3642,7 @@ impl Ctx {
             uploads,
         )
         .await
-        {
-            Ok(_) => None,
-            Err(e) => Some(e),
-        }
+        .err()
     }
 }
 
@@ -4574,7 +4571,7 @@ async fn validation_issue_code_matrix_ontology_facts_and_rules() -> anyhow::Resu
         "seeded_rel",
         "Seeded",
         "state",
-        ax.clone(),
+        ax,
         "",
         "relation",
         &[food_id],
@@ -4930,7 +4927,7 @@ async fn binding_and_entity_conflicts_use_contract_codes() -> anyhow::Result<()>
         "other_rel",
         "其他关系",
         "eternal",
-        ax.clone(),
+        ax,
         "",
         "relation",
         &[food_id],

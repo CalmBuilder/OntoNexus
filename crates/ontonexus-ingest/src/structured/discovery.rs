@@ -60,6 +60,10 @@ fn sample_for_objects(fields: &[Field], rows: &[RawRow], header_row: i64) -> Val
     })
 }
 
+#[expect(
+    clippy::too_many_arguments,
+    reason = "Keep source coordinates and parser options explicit when discovering a resource"
+)]
 fn resource_from_parsed(
     filename: &str,
     format: FormatKind,
@@ -100,8 +104,6 @@ fn resource_from_parsed(
     let mapping = standard_mapping();
     let headers: Vec<String> = if parsed.is_objects && !fields.is_empty() {
         fields.iter().map(|f| f.source_name.clone()).collect()
-    } else if parsed.is_objects {
-        parsed.headers.clone()
     } else {
         parsed.headers.clone()
     };

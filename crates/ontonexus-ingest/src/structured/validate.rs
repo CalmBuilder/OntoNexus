@@ -1,6 +1,11 @@
 //! Preview/validator: parse each resource, enforce table/schema/types/transforms,
 //! build canonical records and basic cross-resource constraints/hashes.
 
+#![expect(
+    clippy::result_large_err,
+    reason = "Structured imports expose Issue with row, column and raw value in the public API"
+)]
+
 use super::canonical::*;
 use super::limits::*;
 use super::model::*;
@@ -992,6 +997,10 @@ fn parse_file_bytes<'a>(files: &'a [UploadFile], filename: &str) -> Option<&'a U
     files.iter().find(|f| f.filename == filename)
 }
 
+#[expect(
+    clippy::too_many_arguments,
+    reason = "Pass source coordinates through to each validation issue"
+)]
 fn canonical_record(
     role: Role,
     targets: &Map<String, Value>,
@@ -1597,7 +1606,7 @@ pub fn validate_run_with_foreign_lookups(
                 let sheet = r.sheet_name.clone().or_else(|| {
                     r.resource_key
                         .strip_prefix("sheet:")
-                        .and_then(|rest| rest.splitn(2, ':').nth(1))
+                        .and_then(|rest| rest.split_once(':').map(|x| x.1))
                         .map(str::to_string)
                 });
                 let bytes = sheet
@@ -1753,7 +1762,7 @@ pub fn validate_run_with_foreign_lookups(
                 let sheet = cfg.sheet_name.clone().or_else(|| {
                     cfg.resource_key
                         .strip_prefix("sheet:")
-                        .and_then(|rest| rest.splitn(2, ':').nth(1))
+                        .and_then(|rest| rest.split_once(':').map(|x| x.1))
                         .map(str::to_string)
                 });
                 match sheet {
@@ -1924,17 +1933,15 @@ pub fn validate_run_with_foreign_lookups(
                 .list()
                 .iter()
                 .any(|t| matches!(t, Transform::FillMerged { .. }));
-            if fill_merged {
-                if parsed.is_objects || f.transform.list().len() > 1 {
-                    resource_issues.push(
-                        Issue::error(
-                            "invalid_transform",
-                            "fill_merged is a grid-level transform and cannot be combined with others",
-                        )
-                        .at(&filename, Some(file_position), Some(&resource_key))
-                        .row(1, Some(&f.source_name), None),
-                    );
-                }
+            if fill_merged && (parsed.is_objects || f.transform.list().len() > 1) {
+                resource_issues.push(
+                    Issue::error(
+                        "invalid_transform",
+                        "fill_merged is a grid-level transform and cannot be combined with others",
+                    )
+                    .at(&filename, Some(file_position), Some(&resource_key))
+                    .row(1, Some(&f.source_name), None),
+                );
             }
             for t in f.transform.list() {
                 if let Err(mut i) = validate_transform_shape(&t) {
@@ -2095,8 +2102,7 @@ pub fn validate_run_with_foreign_lookups(
             }
         }
         let mut seen_unique_fields: HashMap<String, HashMap<String, i64>> = HashMap::new();
-        let mut seen_unique_keys: Vec<HashMap<String, i64>> =
-            vec![HashMap::new(); unique_specs.len()];
+        let mut seen_unique_keys: Vec<HashSet<String>> = vec![HashSet::new(); unique_specs.len()];
         let mut records = Vec::new();
         let mut canonical_targets = Vec::new();
         let rows_total = parsed.rows.len();
@@ -2427,14 +2433,14 @@ pub fn validate_run_with_foreign_lookups(
                 }
                 let key =
                     canonical_json(&Value::Array(vals.into_iter().map(Value::String).collect()));
-                if seen_unique_keys[i].contains_key(&key) {
+                if seen_unique_keys[i].contains(&key) {
                     resource_issues.push(
                         Issue::error("constraint_unique_violation", "duplicate unique key")
                             .at(&filename, Some(file_position), Some(&resource_key))
                             .row(row.row_number, None, Some(Value::String(key))),
                     );
                 } else {
-                    seen_unique_keys[i].insert(key, row.row_number);
+                    seen_unique_keys[i].insert(key);
                 }
             }
             let qualifiers_value = Value::Object(qualifiers_map);
@@ -2554,15 +2560,13 @@ pub fn validate_run_with_foreign_lookups(
     }
 
     // Multiple resources mapped to the same role: schema compatibility signature.
-    let mut role_sigs: HashMap<
-        Role,
-        (
-            String,
-            String,
-            BTreeSet<(String, String, bool)>,
-            Vec<String>,
-        ),
-    > = HashMap::new();
+    type RoleSignature = (
+        String,
+        String,
+        BTreeSet<(String, String, bool)>,
+        Vec<String>,
+    );
+    let mut role_sigs: HashMap<Role, RoleSignature> = HashMap::new();
     for res in out.resources.iter() {
         if res.ignored {
             continue;

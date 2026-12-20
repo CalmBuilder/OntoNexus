@@ -1,5 +1,10 @@
 //! File format checks, decoding, tabular/JSON/workbook reading for structured import.
 
+#![expect(
+    clippy::result_large_err,
+    reason = "Structured imports expose Issue with row, column and raw value in the public API"
+)]
+
 use super::limits::*;
 use super::model::*;
 use calamine::{Data, Reader, SheetVisible, Sheets};
@@ -282,8 +287,7 @@ fn check_zip(archive: &mut zip::ZipArchive<Cursor<Vec<u8>>>) -> Result<Vec<Issue
     // Contract §7.3: metadata checks are not enough; read every entry through a
     // bounded reader so a header that lies about its size cannot bypass limits.
     let mut actual_total: u64 = 0;
-    for i in 0..archive.len() {
-        let (declared_size, comp) = declared[i];
+    for (i, (declared_size, comp)) in declared.into_iter().enumerate() {
         let mut f = archive
             .by_index(i)
             .map_err(|_| Issue::error("workbook_corrupt", "cannot read zip entry"))?;
@@ -1305,7 +1309,7 @@ pub fn read_workbook_sheet(
     let (start_row, start_col) = range.start().unwrap_or((0, 0));
     let max_row = start_row as usize + height;
     let max_col = start_col as usize + width;
-    let header_idx0_usize = dialect.header_start_row.saturating_sub(1) as usize;
+    let header_idx0_usize = dialect.header_start_row.saturating_sub(1);
     let data_height = max_row.saturating_sub(header_idx0_usize + 1);
     if data_height > MAX_SHEET_ROWS {
         return Err(Issue::error(

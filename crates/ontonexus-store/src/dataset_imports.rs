@@ -241,6 +241,10 @@ pub struct RecordMapWrite {
     pub target_id: Uuid,
 }
 
+#[expect(
+    clippy::too_many_arguments,
+    reason = "Preserve the public import creation API"
+)]
 pub async fn create_import(
     pool: &PgPool,
     kb_id: Uuid,
@@ -529,6 +533,10 @@ pub async fn replace_issues(
     Ok(total)
 }
 
+#[expect(
+    clippy::too_many_arguments,
+    reason = "Store the entire preview and its expected mapping version atomically"
+)]
 pub async fn store_preview(
     pool: &PgPool,
     kb_id: Uuid,
@@ -652,7 +660,7 @@ pub async fn page_issues(
     .bind(q.resource_id)
     .fetch_one(pool)
     .await?;
-    let rows: Vec<(
+    type ImportIssueRow = (
         Uuid,
         Option<Uuid>,
         Option<Uuid>,
@@ -666,7 +674,8 @@ pub async fn page_issues(
         chrono::DateTime<chrono::Utc>,
         Option<String>,
         Option<String>,
-    )> = sqlx::query_as(
+    );
+    let rows: Vec<ImportIssueRow> = sqlx::query_as(
         "SELECT i.id, i.file_id, i.resource_id, i.sheet_name, i.row_number, i.column_name,
                 i.severity, i.code, i.message, i.raw, i.created_at, f.filename, r.resource_key
            FROM dataset_import_issues i
@@ -1480,14 +1489,15 @@ pub async fn find_open_fact_for_batch(
 }
 
 pub async fn existing_open_statement_keys(pool: &PgPool, kb_id: Uuid) -> AppResult<Vec<Value>> {
-    let rows: Vec<(
+    type OpenFactRow = (
         String,
         Option<Uuid>,
         String,
         Option<String>,
         Option<String>,
         Option<Value>,
-    )> = sqlx::query_as(
+    );
+    let rows: Vec<OpenFactRow> = sqlx::query_as(
         "SELECT s.canonical_name, se.type_id, f.phrase,
                 oe.canonical_name, oe.type_id::text, f.object_value
            FROM facts f

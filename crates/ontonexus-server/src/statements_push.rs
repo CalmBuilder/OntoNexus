@@ -157,6 +157,10 @@ pub(crate) struct ImportIngestOutcome {
 
 /// Import-mode ingest: same identity/versioning semantics without enqueuing jobs or
 /// resurrecting soft-deleted/purged evidence.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "Keep the import source identity separate from the uploaded content and metadata"
+)]
 pub(crate) async fn ingest_for_import(
     state: &AppState,
     kb_id: Uuid,

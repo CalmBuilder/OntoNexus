@@ -195,7 +195,14 @@ mod tests {
         (row, e)
     }
     fn checked(pair: (Origin, Evidence)) -> VerifiedBatch {
-        reconcile(id(1), pair.0.batch, true, &[pair.0.clone()], &[pair]).unwrap()
+        reconcile(
+            id(1),
+            pair.0.batch,
+            true,
+            std::slice::from_ref(&pair.0),
+            std::slice::from_ref(&pair),
+        )
+        .unwrap()
     }
     #[test]
     fn cancelled_missing_duplicate_and_wrong_version_fail_closed() {

@@ -146,9 +146,7 @@ fn evaluate(
             } else if sample.is_some_and(|s| match s.kind {
                 "integer" | "decimal" => compatible != "number",
                 kind => kind != compatible,
-            }) {
-                Some("type_mismatch")
-            } else if expected
+            }) || expected
                 .and_then(|u| choices(vocabulary, u))
                 .is_some_and(|vs| quantity.is_some_and(|v| !vs.contains(v)))
             {

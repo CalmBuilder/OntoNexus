@@ -3469,11 +3469,7 @@ pub async fn match_import_entity(
     };
     Ok(ImportEntityMatch {
         action,
-        entity_id: if action == ImportEntityAction::Ambiguous {
-            None
-        } else {
-            None
-        },
+        entity_id: None,
         candidates,
     })
 }
