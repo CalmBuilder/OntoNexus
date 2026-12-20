@@ -350,11 +350,13 @@ fn compute_inner(m: &Value, profile: Option<&ProfileInputs<'_>>) -> AppResult<Va
             let key = (uid(&t["subject"])?, uid(&t["predicate"])?);
             if let Some(sources) = t["source_evidence"].as_array() {
                 for source in sources {
-                    if let (Some(id), Some(version)) = (
+                    if let (Some(id), Some(version), Some(url), Some(locator)) = (
                         source["knowledge_id"].as_str(),
                         source["source_version"].as_str(),
+                        source["source_url"].as_str(),
+                        source["locator"].as_str(),
                     ) {
-                        mappings.insert((key.1, id, version));
+                        mappings.insert((key.1, id, version, url, locator));
                     }
                 }
             }
@@ -375,10 +377,12 @@ fn compute_inner(m: &Value, profile: Option<&ProfileInputs<'_>>) -> AppResult<Va
                 let meta: Value = serde_json::from_str(raw).map_err(|_| conflict())?;
                 let id = meta["rule"]["id"].as_str().ok_or_else(conflict)?;
                 let version = meta["version"].as_str().ok_or_else(conflict)?;
+                let url = meta["url"].as_str().ok_or_else(conflict)?;
+                let locator = meta["locator"].as_str().ok_or_else(conflict)?;
                 if rule
                     .conditions
                     .iter()
-                    .any(|c| !mappings.contains(&(c.predicate, id, version)))
+                    .any(|c| !mappings.contains(&(c.predicate, id, version, url, locator)))
                 {
                     return Err(conflict());
                 }

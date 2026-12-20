@@ -156,7 +156,8 @@ fn allowed_items(rows: &[Value]) -> AppResult<Vec<Value>> {
         let checks = row["checks"].as_array().ok_or_else(conflict)?;
         if row["capped"] != 0
             || checks.iter().any(|c| {
-                !matches!(c["status"].as_str(), Some("hit" | "not_triggered"))
+                c.get("review_only").is_some()
+                    || !matches!(c["status"].as_str(), Some("hit" | "not_triggered"))
                     || (c["status"] == "hit" && c["role"] != "support")
             })
         {
@@ -283,7 +284,7 @@ async fn execute(
             item
         };
         for check in row["checks"].as_array().ok_or_else(conflict)? {
-            if check["status"] == "hit" {
+            if check["status"] == "hit" || check.get("review_only").is_some() {
                 let item = json!({"rule":check["rule"],"name":check["name"],"role":check["role"],
                 "conclusion":check["conclusion"]});
                 if check["role"] != "support" {

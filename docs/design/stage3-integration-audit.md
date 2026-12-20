@@ -60,3 +60,15 @@
 - 隔离库设置 ONTONEXUS_TEST_REQUIRE_DB=1 后，运行 cargo test --offline --locked -p ontonexus-server same_library -- --nocapture --test-threads=1 可复现组合测试。
 - 分组回归通过虚拟档案及导入冲突 30 项、知识审核 13 项、存储层专项 3 项、前端 371 项。另显式执行默认忽略的浏览器初始化，前端构建和 Chromium 演练通过。
 - 首次合跑中 FIB-01 查询超过两分钟，取消该测试查询，合跑记录为 42 通过、1 失败、1 忽略。FIB-01 在新库单跑 9.69 秒通过。原库执行 ANALYZE 后重跑 13 项知识审核全部通过。慢查询原因未定位，以上结果只确认功能。
+
+## 2026-12-20 P1 复验
+
+基线 5256454。[校验记录](../../crates/ontonexus-store/src/virtual_profiles/package/receipts.rs)在生成时登记标准输出摘要。文件预检核对本库整包。规则写入和审核读取时，把执行版本里的类型和条件编号还原为字段名，按组、顺序、条件侧、操作符、操作数、结论等核对单条摘要。审批目标包括该摘要和版本号。快照校验沿用相同的审核查询。求值时还核对来源网址和定位。仅复核限制不产生交付项。
+
+[隔离测试](../../crates/ontonexus-server/src/dataset_import_tests/virtual_profile/decisions/reviews/prepared_review/integrity.rs)验证跨库上传和八种改动，包括删除整段规则，均被拒绝。直接改条件、移除标记和伪造元数据均回滚。重新生成并合法修改截止时间后，旧报告复核返回 409，新版本待审。删除测试库中的生成记录模拟老数据，验证失效、拒绝审批及重新生成后待审。未执行生产升级。
+
+八组混合策略覆盖两项普通支持和一项仅关联 A 的限制。过期案例另测模拟签署、登记发布和交付，仅包含 B。浏览器另起隔离库，读取已落库的过期案例，界面显示待复核和过期原因。报告编号 01a290e9-3a67-7d33-88c1-f19c548cc2e8，报告 SHA-256 为 853d522e94d279972e4616fa3da961b33be60533be1e519c510f1096a1cdc6b8，与快照及生成记录联表回读一致。浏览器未执行签署。
+
+复跑使用一次性 PostgreSQL 17 + pgvector，ONTONEXUS_TEST_REQUIRE_DB=1。运行 cargo test --locked --offline -p ontonexus-server prepared_review::integrity -- --nocapture --test-threads=1。浏览器按原先的独立库方法，改用 seed_mixed_browser 和 VIRTUAL_MIXED_TEST=1。原浏览器建稿用例另有独立种子，不与混合用例共用账号。证据见本地《第三阶段规则一致性复验_20261220.zip》。
+
+本次确认了服务端生成结果与执行定义的对应关系。它不能证明上传原文的真实性、专业适用性或必查清单完备性。系统不会推断一条全新普通规则是否在语义上复制了某项限制。下一步按真实个案预标清单核验，保持个人交付关闭，第四阶段未启动。

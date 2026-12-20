@@ -145,4 +145,5 @@ async fn prepared_review_import_to_report() -> anyhow::Result<()> {
     Ok(())
 }
 
+mod integrity;
 mod same_library;

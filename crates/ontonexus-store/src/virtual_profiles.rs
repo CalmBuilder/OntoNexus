@@ -13,6 +13,7 @@ use uuid::Uuid;
 mod catalog;
 pub mod decisions;
 pub(crate) mod package;
+pub use package::receipts::{marked as review_marked, prepared_bundle};
 mod synthetic;
 #[cfg(feature = "uci287-bench")]
 pub mod uci287;
@@ -238,7 +239,9 @@ pub async fn apply(pool: &PgPool, kb: Uuid, actor: Uuid, cmd: Command) -> AppRes
             until,
         } => {
             crate::knowledge_reviews::check_admin(&mut tx, kb, actor).await?;
-            package::prepare_group(pack, &rule_id, additional_rule_ids, from, until)?
+            let out = package::prepare_group(pack, &rule_id, additional_rule_ids, from, until)?;
+            package::receipts::register(&mut tx, kb, actor, &out).await?;
+            out
         }
         Describe { scenario } => {
             crate::knowledge_reviews::check_admin(&mut tx, kb, actor).await?;

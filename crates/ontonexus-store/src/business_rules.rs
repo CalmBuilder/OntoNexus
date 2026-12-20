@@ -324,8 +324,15 @@ pub async fn update(
             ));
         }
     }
-    // 定义变了才开新版本；改名、改描述、开关不算（0060）
-    record_version(&mut tx, kb_id, rule_id).await?;
+    // An old unverified package must still be possible to disable.
+    if enabled != Some(false)
+        || conditions.is_some()
+        || conclusion.is_some()
+        || name.is_some()
+        || description.is_some()
+    {
+        record_version(&mut tx, kb_id, rule_id).await?;
+    }
     tx.commit().await?;
     Ok(())
 }
@@ -370,6 +377,18 @@ async fn record_version(
     .bind(rule_id)
     .fetch_optional(&mut **tx)
     .await?;
+    if current
+        .as_ref()
+        .is_some_and(|(_, _, d)| crate::virtual_profiles::review_marked(&d["conclude_value"]))
+        && !crate::virtual_profiles::review_marked(&now["conclude_value"])
+    {
+        return Err(AppError::Conflict(
+            "Cannot remove the review-only marker".into(),
+        ));
+    }
+    if crate::virtual_profiles::review_marked(&now["conclude_value"]) {
+        crate::virtual_profiles::package::receipts::verify(tx, kb_id, rule_id, &now).await?;
+    }
     let seq = match current {
         Some((id, _, definition)) if definition == now => return Ok(id),
         Some((id, seq, _)) => {

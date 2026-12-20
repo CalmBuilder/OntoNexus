@@ -1,5 +1,6 @@
 //! Translate review-only rules to the standard mapped import format. No write,
 //! approval or data connector. Every field starts as an unknown virtual sample.
+pub(crate) mod receipts;
 use super::*;
 use crate::knowledge_reviews::{conflict, field};
 use ontonexus_reason::decision::Finding;
@@ -233,10 +234,18 @@ pub(crate) fn constrain(
         "review" if matches!(finding, Finding::Prohibit) => Finding::Prohibit,
         _ => Finding::Uncertain,
     };
-    if matches!(reason, "future" | "expired" | "outside" | "mapping_only") {
-        detail["status"] = json!("not_triggered");
+    let effect = match finding {
+        Finding::Prohibit => "exclude",
+        Finding::Missing(_) => "needs_data",
+        _ => "needs_review",
+    };
+    if matches!(
+        reason,
+        "future" | "expired" | "outside" | "mapping_only" | "exception"
+    ) {
+        detail["status"] = json!("review_required");
     }
-    detail["review_only"] = json!({"reason":reason,"meta":meta,"evaluated_at":at});
+    detail["review_only"] = json!({"reason":reason,"effect":effect,"meta":meta,"evaluated_at":at});
     Ok(())
 }
 

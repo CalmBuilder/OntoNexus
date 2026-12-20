@@ -214,7 +214,22 @@ pub(crate) async fn items(conn: &mut PgConnection, kb: Uuid, c: &Context) -> App
         .bind(kb).bind(&c.purpose).bind(&c.scope).fetch_all(&mut *conn).await?
         .into_iter().map(|(k,v,s)|(k,(v,s))).collect();
     let mut result = Vec::with_capacity(rows.len());
-    for (selected_import, target, active) in rows {
+    for (selected_import, mut target, mut active) in rows {
+        if crate::virtual_profiles::review_marked(&target["definition"]["conclude_value"]) {
+            match crate::virtual_profiles::package::receipts::verify(
+                conn,
+                kb,
+                serde_json::from_value(target["rule"].clone()).map_err(|_| conflict())?,
+                &target["definition"],
+            )
+            .await
+            {
+                Ok(digest) => target["prepared_rule_sha256"] = json!(digest),
+                // Pre-receipt packages remain visible but cannot inherit approval.
+                Err(AppError::Conflict(_)) => active = false,
+                Err(e) => return Err(e),
+            }
+        }
         let target_sha256 = canonical_sha256(&target);
         let (review, mut state) = reviews
             .get(&target_sha256)

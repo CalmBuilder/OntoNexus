@@ -1885,7 +1885,7 @@ export type KnowledgeTrace = {
         readings?: RuleReading[]; proofs?: { group: number; premises: string[] }[];
         role?: "support" | "prohibit" | "review";
         rule: string; name: string; version: string; sources: string[]; premises: string[];
-        status: "hit" | "not_triggered" | "missing" | "truncated";
+        status: "hit" | "not_triggered" | "missing" | "truncated" | "review_required";
       })[];
     }[];
   };

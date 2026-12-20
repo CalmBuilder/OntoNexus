@@ -2458,6 +2458,46 @@ pub(crate) async fn build_plan(
         });
     }
 
+    // Validate each generated file once, before planning individual rows.
+    // Mapping evidence still identifies the package if the rule was removed.
+    let mut checked_packages = std::collections::HashSet::new();
+    for (vr, meta) in parser.resources.iter().zip(&meta_by_validated) {
+        let Some(meta) = meta else { continue };
+        if vr.ignored || checked_packages.contains(&meta.file_position) {
+            continue;
+        }
+        let marked = vr.records.iter().any(|row| {
+            let r = &row.record;
+            match vr.role {
+                Some(st::Role::BusinessRules) => {
+                    ontonexus_store::virtual_profiles::review_marked(&r["conclusion"]["value"])
+                        || (r["subject_type"] == "review_sample"
+                            && r["conclusion"]["predicate"] == "review_result")
+                }
+                Some(st::Role::AttributeFacts) => {
+                    r["subject"] == "review-mapping" && r["subject_type"] == "review_sample"
+                }
+                _ => false,
+            }
+        });
+        if marked {
+            checked_packages.insert(meta.file_position);
+            let bytes = file_by_pos
+                .get(&meta.file_position)
+                .and_then(|file| bytes_by_id.get(&file.id))
+                .ok_or_else(|| AppError::Validation("Missing review package".into()))?;
+            if !ontonexus_store::virtual_profiles::prepared_bundle(&state.pool, kb_id, bytes)
+                .await?
+            {
+                issues.push(issue_at_meta(
+                    meta,None,None,None,st::Severity::Error,
+                    "review_package_mismatch",
+                    "Prepare the original review package in this knowledge base and upload the unchanged bundle.",
+                ));
+            }
+        }
+    }
+
     // ---- Template schema drift checks ----
     for r in resources.iter().filter(|r| !r.ignored) {
         let Some(opts) = r.mapping.get("options").and_then(Value::as_object) else {

@@ -1013,8 +1013,8 @@ function ContentView({ content }: { content: Content }) {
                 </Td>
                 <Td>
                   {group.checks
-                    .filter((c) => c.role !== "support" && c.status === "hit")
-                    .map((c) => c.name)
+                    .filter((c) => c.role !== "support" && (c.status === "hit" || c.review_only))
+                    .map((c) => c.review_only ? c.name + " · " + w.reviewReasons[c.review_only.reason] : c.name)
                     .join(" · ") || w.none}
                 </Td>
                 <Td>
@@ -1097,7 +1097,7 @@ function ContentView({ content }: { content: Content }) {
           <div className="flex gap-2 flex-wrap items-center">
             <span className="font-medium">{check.name}</span>
             <Chip>{rule(check.role)}</Chip>
-            <Chip>{rule(check.status)}</Chip>
+            <Chip>{check.review_only?.effect ? w.reviewEffects[check.review_only.effect] : rule(check.status)}</Chip>
           </div>
           {check.review_only && <>
             <p className="text-small">{w.reviewReasons[check.review_only.reason]} · {localDateTime(check.review_only.evaluated_at)}</p>

@@ -56,6 +56,7 @@ type Reading = {
 };
 type Check = {
   review_only?: {
+    effect?: "exclude" | "needs_review" | "needs_data";
     reason: "future" | "expired" | "outside" | "exception" | "hold" | "missing" | "review";
     evaluated_at: string;
     meta: import("./pages/ReviewPackage").ReviewMeta;

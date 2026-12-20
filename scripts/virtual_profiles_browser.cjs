@@ -10,7 +10,8 @@ const {
   CHROME_PATH,
 } = process.env;
 assert.match(E2E_BASE, /^http:\/\/127\.0\.0\.1:\d+$/);
-assert(BROWSER_KB && OTHER_KB && VIRTUAL_TEST_PASSWORD);
+const mixed = process.env.VIRTUAL_MIXED_TEST === "1";
+assert(BROWSER_KB && (mixed || OTHER_KB) && VIRTUAL_TEST_PASSWORD);
 const mode = process.env.VIRTUAL_CANDIDATE_TEST;
 const custom = process.env.VIRTUAL_TEMPLATE_TEST === "1";
 const typed = custom && process.env.VIRTUAL_TYPED_TEST === "1";
@@ -88,6 +89,21 @@ async function clickPost(p, button, command) {
     return p;
   }
   try {
+    if (mixed) {
+      const owner = await login("owner", "light");
+      await area(owner).getByRole("tab", { name: /决策任务/ }).click();
+      const saved = await clickPost(owner, btn(area(owner), "查看报告"), "report");
+      assert.deepEqual(saved.report.candidates.map(item => item.name), ["B"]);
+      const d = dialog(owner);
+      await d.locator("summary").filter({hasText: /^A ·/}).click();
+      await d.getByText(/执行时已过期/).last().waitFor();
+      await d.getByText("待复核", {exact:true}).last().waitFor();
+      assert.equal(await d.getByText("未命中", {exact:true}).count(), 0);
+      await shot(owner, "mixed-report");
+      assert.deepEqual(errors, []);
+      console.log("mixed report verified", saved.report.run_id, saved.report_sha256);
+      return;
+    }
     const issuer = await login("issuer", "dark");
     if (process.env.VIRTUAL_PACKAGE_TEST === "1") {
       await btn(area(issuer), "配置字段").click();
