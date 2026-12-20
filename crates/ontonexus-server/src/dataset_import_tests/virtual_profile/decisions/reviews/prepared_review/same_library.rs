@@ -1,6 +1,6 @@
 use super::*;
 
-async fn import(s: &Setup, bundle: &Value) -> anyhow::Result<String> {
+pub(super) async fn import(s: &Setup, bundle: &Value) -> anyhow::Result<String> {
     let ctx = &s.ctx;
     let id = ctx
         .upload(

@@ -160,3 +160,6 @@ async fn release_prepared(
 
 #[cfg(feature = "rehab-bench")]
 mod public_cases;
+
+#[cfg(feature = "rehab-bench")]
+mod protected_mobility;

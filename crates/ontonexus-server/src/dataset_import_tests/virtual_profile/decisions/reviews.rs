@@ -372,7 +372,6 @@ async fn workspace_filters_profiles_grants_and_runs_by_session() -> anyhow::Resu
 
 #[tokio::test]
 async fn published_history_and_public_channels_are_separate() -> anyhow::Result<()> {
-    use tower::ServiceExt;
     let Some(c) = Case::new("support").await? else {
         return Ok(());
     };
@@ -401,62 +400,7 @@ async fn published_history_and_public_channels_are_separate() -> anyhow::Result<
     assert_eq!(replay["review_status"], receipt);
     assert!(replay["history"]["published"].is_string());
     assert!(replay.get("body").is_none());
-    let (_, pat) =
-        ontonexus_store::tokens::issue(&ctx.pool, ctx.user, "audit", "read", Some(&[ctx.kb]), None)
-            .await?;
-    call(ctx, &pat, history.clone(), S::UNAUTHORIZED).await?;
-    let public_only = |text: &str| {
-        for key in [
-            &hg,
-            &c.preview["run_id"],
-            &seen["report_sha256"],
-            &receipt["review_id"],
-            &c.s.profile["subject_id"],
-            &seen["body_sha256"],
-        ] {
-            assert!(!text.contains(key.as_str().unwrap()));
-        }
-    };
-    for format in ["turtle", "jsonld"] {
-        let response = ctx
-            .app
-            .clone()
-            .oneshot(
-                Request::get(format!("/api/v1/kbs/{}/export?format={format}", ctx.kb))
-                    .header(header::AUTHORIZATION, format!("Bearer {}", ctx.session))
-                    .body(Body::empty())?,
-            )
-            .await?;
-        assert_eq!(response.status(), S::OK);
-        let bytes = axum::body::to_bytes(response.into_body(), 8 * 1024 * 1024).await?;
-        let text = std::str::from_utf8(&bytes)?;
-        assert!(text.contains("mapping-example"));
-        public_only(text);
-    }
-    let req = Request::post(format!("/api/v1/kbs/{}/mcp", ctx.kb))
-        .header(header::AUTHORIZATION, format!("Bearer {pat}"))
-        .header(header::CONTENT_TYPE, "application/json")
-        .body(Body::from(
-            json!({"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}).to_string(),
-        ))?;
-    let (status, res) = send_json(&ctx.app, req).await?;
-    assert_eq!(status, S::OK);
-    let tools = res["result"]["tools"].as_array().unwrap();
-    assert!(!tools.is_empty());
-    assert!(tools
-        .iter()
-        .all(|t| !t["name"].as_str().unwrap().contains("virtual")));
-    public_only(&res.to_string());
-    let req=Request::post(format!("/api/v1/kbs/{}/mcp",ctx.kb))
-        .header(header::AUTHORIZATION,format!("Bearer {pat}")).header(header::CONTENT_TYPE,"application/json")
-        .body(Body::from(json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_rules","arguments":{}}}).to_string()))?;
-    let (status, rules) = send_json(&ctx.app, req).await?;
-    assert_eq!(status, S::OK);
-    assert!(
-        rules["result"]["content"].to_string().contains("Threshold"),
-        "{rules}"
-    );
-    public_only(&rules.to_string());
+    check_public_channels(&c, &seen, &receipt, &hg, "Threshold").await?;
     let locked = lock_revocation(&c.s, hg).await?;
     let (denied, ()) = tokio::try_join!(
         call(ctx, &ctx.session, history.clone(), S::CONFLICT),
@@ -851,3 +795,74 @@ async fn uci287_public_walk() -> anyhow::Result<()> {
 }
 
 mod prepared_review;
+
+async fn check_public_channels(
+    c: &Case,
+    seen: &Value,
+    receipt: &Value,
+    hg: &Value,
+    expected_rule: &str,
+) -> anyhow::Result<()> {
+    use tower::ServiceExt;
+    let ctx = &c.s.ctx;
+    let history = json!({"command":"history","run_id":c.preview["run_id"],"history_grant":hg});
+    let (_, pat) =
+        ontonexus_store::tokens::issue(&ctx.pool, ctx.user, "audit", "read", Some(&[ctx.kb]), None)
+            .await?;
+    call(ctx, &pat, history.clone(), S::UNAUTHORIZED).await?;
+    let public_only = |text: &str| {
+        for key in [
+            hg,
+            &c.preview["run_id"],
+            &seen["report_sha256"],
+            &receipt["review_id"],
+            &c.s.profile["subject_id"],
+            &seen["body_sha256"],
+        ] {
+            assert!(!text.contains(key.as_str().unwrap()));
+        }
+    };
+    for format in ["turtle", "jsonld"] {
+        let response = ctx
+            .app
+            .clone()
+            .oneshot(
+                Request::get(format!("/api/v1/kbs/{}/export?format={format}", ctx.kb))
+                    .header(header::AUTHORIZATION, format!("Bearer {}", ctx.session))
+                    .body(Body::empty())?,
+            )
+            .await?;
+        assert_eq!(response.status(), S::OK);
+        let bytes = axum::body::to_bytes(response.into_body(), 8 * 1024 * 1024).await?;
+        let text = std::str::from_utf8(&bytes)?;
+        assert!(text.contains("mapping-example"));
+        public_only(text);
+    }
+    let req = Request::post(format!("/api/v1/kbs/{}/mcp", ctx.kb))
+        .header(header::AUTHORIZATION, format!("Bearer {pat}"))
+        .header(header::CONTENT_TYPE, "application/json")
+        .body(Body::from(
+            json!({"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}).to_string(),
+        ))?;
+    let (status, res) = send_json(&ctx.app, req).await?;
+    assert_eq!(status, S::OK);
+    let tools = res["result"]["tools"].as_array().unwrap();
+    assert!(!tools.is_empty());
+    assert!(tools
+        .iter()
+        .all(|t| !t["name"].as_str().unwrap().contains("virtual")));
+    public_only(&res.to_string());
+    let req=Request::post(format!("/api/v1/kbs/{}/mcp",ctx.kb))
+        .header(header::AUTHORIZATION,format!("Bearer {pat}")).header(header::CONTENT_TYPE,"application/json")
+        .body(Body::from(json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_rules","arguments":{}}}).to_string()))?;
+    let (status, rules) = send_json(&ctx.app, req).await?;
+    assert_eq!(status, S::OK);
+    assert!(
+        rules["result"]["content"]
+            .to_string()
+            .contains(expected_rule),
+        "{rules}"
+    );
+    public_only(&rules.to_string());
+    Ok(())
+}
