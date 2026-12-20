@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
-import { Command, Search } from "lucide-react";
+import { Command, Download, Search } from "lucide-react";
 import { api } from "../api";
 import { S, lang } from "../i18n";
 import {
@@ -15,9 +15,12 @@ import {
   Row,
   rowClass,
   SectionMark,
-  buttonLike,} from "../ui";
+  buttonLike,
+} from "../ui";
 import { HeaderActions } from "./HeaderActions";
 import { usePageTitle } from "../useTitle";
+import demosMd from "../docs/demos.md?raw";
+import demosZhMd from "../docs/demos.zh.md?raw";
 import ingestMd from "../docs/ingest.md?raw";
 import ingestZhMd from "../docs/ingest.zh.md?raw";
 import storageMd from "../docs/storage.md?raw";
@@ -28,6 +31,11 @@ import { fetchMe } from "../authSession";
 
 /** 文档清单：slug → 标题 + 内容（构建期打进 bundle；正文和标题随界面语言切换） */
 const DOCS: { slug: string; title: string; body: string }[] = [
+  {
+    slug: "demos",
+    title: S.docs.articles.demos,
+    body: lang === "zh" ? demosZhMd : demosMd,
+  },
   {
     slug: "ingest",
     title: S.docs.articles.ingest,
@@ -46,19 +54,24 @@ const DOCS: { slug: string; title: string; body: string }[] = [
 ];
 
 /** 全文检索（客户端，文档已在 bundle 里）：命中行 → 文档 + 以命中词为中心的摘录 */
-function searchDocs(q: string): { slug: string; title: string; snippet: string }[] {
+function searchDocs(q: string) {
   const needle = q.trim().toLowerCase();
-  if (needle.length < 2) return [];
-  const hits: { slug: string; title: string; snippet: string }[] = [];
+  const hits: { slug: string; title: string; snippet: string; hash: string }[] = [];
+  if (needle.length < 2) return hits;
   for (const d of DOCS) {
+    let hash = "";
     for (const line of d.body.split("\n")) {
-      const cleaned = line.replace(/[#`*|>-]/g, " ").replace(/\s+/g, " ").trim();
+      // 图文入口的内容在对应章节中，优先定位到正文。
+      if (line.startsWith("[![")) continue;
+      const heading = headingOf(line);
+      if (heading) hash = heading.id;
+      const cleaned = line.replace(/\]\([^)]+\)/g, "]").replace(/[#`*|>]/g, " ").replace(/\s+/g, " ").trim();
       const idx = cleaned.toLowerCase().indexOf(needle);
       if (idx < 0) continue;
       // 摘录窗口以命中词为中心，避免命中被 90 字截断截丢
       const start = Math.max(0, idx - 30);
       const snippet = (start > 0 ? "…" : "") + cleaned.slice(start, start + 100);
-      hits.push({ slug: d.slug, title: d.title, snippet });
+      hits.push({ slug: d.slug, title: d.title, snippet, hash });
       if (hits.length >= 8) return hits;
     }
   }
@@ -107,14 +120,19 @@ function textOf(children: any): string {
   return "";
 }
 
+function headingOf(line: string) {
+  const m = /^(#{2,3})\s+(.+)$/.exec(line);
+  if (!m) return;
+  const text = m[2].replace(/[`*]/g, "").trim();
+  return { id: slugify(text), text, level: m[1].length as 2 | 3 };
+}
+
 /** 从 markdown 源提取 h2/h3 目录 */
 function tocOf(body: string): { id: string; text: string; level: 2 | 3 }[] {
   const out: { id: string; text: string; level: 2 | 3 }[] = [];
   for (const line of body.split("\n")) {
-    const m = /^(#{2,3})\s+(.+)$/.exec(line);
-    if (!m) continue;
-    const text = m[2].replace(/[`*]/g, "").trim();
-    out.push({ id: slugify(text), text, level: m[1].length as 2 | 3 });
+    const heading = headingOf(line);
+    if (heading) out.push(heading);
   }
   return out;
 }
@@ -195,12 +213,12 @@ export function DocsPage() {
 
   return (
     <div className="h-screen flex flex-col overflow-hidden">
-      <header className="glass-strong relative z-40 border-x-0 border-t-0 h-12 shrink-0 flex items-center px-2">
+      <header className="glass-strong relative z-40 border-x-0 border-t-0 min-h-12 shrink-0 flex flex-wrap items-center px-2 max-md:py-2">
         <SectionMark className="pl-3" text={S.docs.brand} title={S.docs.backTitle} />
         {/* 居中搜索：检索打包在本地的全部文档；宽度对齐正文栏（max-w-3xl 去掉 px-8） */}
         <div
           ref={searchRef}
-          className="absolute left-1/2 -translate-x-1/2 w-[min(44rem,55vw)]"
+          className="relative w-full max-md:order-last max-md:mt-2 md:absolute md:left-1/2 md:w-[min(44rem,calc(100%-38rem))] md:-translate-x-1/2"
         >
           <div className="relative">
             {/* 中号：与别处的搜索框同一个高度（32），小号在顶栏里显得矮一截 */}
@@ -222,7 +240,7 @@ export function DocsPage() {
             )}
           </div>
           {q.trim().length >= 2 && (
-            <div className="u-menu-glass u-pop-in u-pop-in-tl absolute inset-x-0 top-full mt-2 rounded-overlay u-lift-strong overflow-hidden">
+            <div className="u-menu-glass u-pop-in u-pop-in-tl absolute inset-x-0 top-full mt-2 rounded-overlay u-lift-strong max-h-[65dvh] overflow-y-auto u-scroll">
               {results.length === 0 ? (
                 <p className="px-4 py-3 text-small text-ink-2">{S.docs.noResults}</p>
               ) : (
@@ -233,7 +251,8 @@ export function DocsPage() {
                     className="border-b border-line px-4 py-3 last:border-0"
                     onClick={() => {
                       setQ("");
-                      navigate({ to: "/docs/$slug", params: { slug: r.slug } });
+                      if (!r.hash) mainRef.current?.scrollTo(0, 0);
+                      navigate({ to: "/docs/$slug", params: { slug: r.slug }, hash: r.hash });
                     }}
                   >
                     <div className="text-fine text-ink-2">{r.title}</div>
@@ -264,12 +283,13 @@ export function DocsPage() {
 
       {/* 整页滚动（滚动条贴窗口最右），侧栏 sticky 钉住——正规文档站布局 */}
       <main
+        key={doc.slug}
         ref={mainRef}
         onScroll={onScrollSpy}
         className="flex-1 min-h-0 overflow-y-auto u-scroll"
       >
-        <div className="flex items-start">
-          <aside className="w-64 shrink-0 sticky top-0 h-[calc(100vh-3.5rem)] glass-strong border-y-0 border-l-0 px-2 py-3 space-y-1">
+        <div className="flex flex-col items-start md:flex-row">
+          <aside className="glass-strong flex w-full shrink-0 flex-wrap border-x-0 border-t-0 px-2 py-2 max-md:[&>a]:w-auto md:sticky md:top-0 md:block md:h-[calc(100vh-3.5rem)] md:w-56 md:space-y-1 md:border-r md:border-b-0 md:py-3 xl:w-64">
             {DOCS.map((d) => (
               <Link
                 key={d.slug}
@@ -288,10 +308,35 @@ export function DocsPage() {
           {/* 排版走官方的 shadcn/typeset（src/typeset.css）：容器里的
               标题、列表、表格、代码全由它管，内容本身不带一个类；
               字号与字体在 `.typeset-docs` 那个预设里调，颜色接我们的令牌 */}
-          <article className="typeset typeset-docs [&_h1]:scroll-mt-6 [&_h2]:scroll-mt-6 [&_h3]:scroll-mt-6 flex-1 min-w-0 max-w-3xl mx-auto px-8 pt-16 pb-[40vh]">
+          <article className="typeset typeset-docs [&_h1]:scroll-mt-6 [&_h2]:scroll-mt-6 [&_h3]:scroll-mt-6 w-full min-w-0 max-w-3xl mx-auto px-4 pt-8 pb-[40vh] md:flex-1 md:px-8 md:pt-12">
             <ReactMarkdown
               remarkPlugins={[remarkGfm]}
               components={{
+                // 把同段的图文锚点排成案例导航，标题与链接仍由 Markdown 提供。
+                p: ({ node, children }) => {
+                  const first = node?.children[0];
+                  if (
+                    first?.type === "element" && first.tagName === "a" &&
+                    String(first.properties.href).startsWith("#") &&
+                    first.children[0]?.type === "element" && first.children[0].tagName === "img"
+                  ) {
+                    return (
+                      <nav
+                        aria-label={doc.title}
+                        className={cn(
+                          "not-typeset my-6 grid gap-4 sm:grid-cols-2",
+                          "[&_a]:text-small [&_a]:text-ink-2 [&_a:hover_strong]:underline",
+                          "[&_img]:aspect-video [&_img]:rounded-panel [&_img]:border [&_img]:border-line [&_img]:object-cover",
+                          "max-sm:[&_img]:float-left max-sm:[&_img]:mr-3 max-sm:[&_img]:w-1/3 sm:[&_img]:mb-2 sm:[&_img]:w-full",
+                          "[&_strong]:block [&_strong]:text-body [&_strong]:text-ink",
+                        )}
+                      >
+                        {children}
+                      </nav>
+                    );
+                  }
+                  return <p>{children}</p>;
+                },
                 h2: ({ children, ...p }) => (
                   <h2 id={slugify(textOf(children))} {...p}>
                     {children}
@@ -302,7 +347,20 @@ export function DocsPage() {
                     {children}
                   </h3>
                 ),
-                a: (p) => <a target="_blank" rel="noreferrer" {...p} />,
+                a: ({ href, children, title }) => {
+                  if (href?.startsWith("#")) {
+                    return <a href={href} title={title}>{children}</a>;
+                  }
+                  if (href?.startsWith("/import-templates/") && /\.(json|xlsx|zip)$/.test(href)) {
+                    return (
+                      <a href={href} download title={title}>
+                        <Download size={15} aria-hidden className="mr-1 inline-block align-middle" />
+                        {children}
+                      </a>
+                    );
+                  }
+                  return <a href={href} target="_blank" rel="noreferrer" title={title}>{children}</a>;
+                },
                 // 不加 u-scroll：overscroll-contain 会把竖向滚轮困在块内，页面滚不动
                 table: (p) => (
                   <div className="overflow-x-auto">
@@ -317,7 +375,7 @@ export function DocsPage() {
 
           {/* 右侧目录：sticky 钉住，与正文标题同一水平线起头 */}
           {toc.length > 0 && (
-            <aside className="hidden lg:block w-64 shrink-0 sticky top-0 pt-16 pr-8">
+            <aside className="hidden lg:block w-64 shrink-0 sticky top-0 max-h-[calc(100dvh-3rem)] overflow-y-auto u-scroll py-8 pr-6">
               <nav className="space-y-1">
                 {toc.map((h) => (
                   <Button variant="ghost" size="sm"

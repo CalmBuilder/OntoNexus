@@ -2,7 +2,7 @@
 
 OntoNexus 没有使用 Neo4j、NebulaGraph、JanusGraph 这类独立图数据库。知识图谱在**逻辑上是图模型**，物理上保存在一个 **PostgreSQL 数据库**中，并通过 **pgvector** 扩展提供向量检索。全文检索由内嵌的 **Tantivy** 负责，任务队列和审计账本也都在 PostgreSQL 里，不需要额外的 Redis、Kafka 或 Elasticsearch。
 
-在全新的 PostgreSQL 17 数据库上，v0.2.0 执行 **131 个迁移脚本**，最新编号为 0144。public 模式有 **109 张表、309 个索引和 60 个非内部触发器**，统计包含 SQLx 迁移表及其索引。
+在全新的 PostgreSQL 17 数据库上，v0.2.1 执行 **131 个迁移脚本**，最新编号为 0144。public 模式有 **109 张表、309 个索引和 60 个非内部触发器**，统计包含 SQLx 迁移表及其索引。
 
 整套部署只需要：
 

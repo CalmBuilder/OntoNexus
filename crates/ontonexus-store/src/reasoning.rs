@@ -3059,7 +3059,9 @@ async fn steps_for(
         bool,
     )> = sqlx::query_as(
         "SELECT x.ord - 1, f.id, f.subject_id, s.canonical_name,
-                f.predicate_id, r.label, f.object_id, o.canonical_name,
+                f.predicate_id, r.label, f.object_id,
+                COALESCE(o.canonical_name, f.object_value ->> 'value',
+                         f.object_value ->> 'summary'),
                 f.valid_from, f.valid_to, f.confidence,
                 f.invalidated_at IS NOT NULL
            FROM unnest($1::uuid[]) WITH ORDINALITY AS x(id, ord)

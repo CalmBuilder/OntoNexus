@@ -1214,6 +1214,7 @@ export const zh: Strings = {
     searchPlaceholder: "搜索文档…",
     noResults: "没有匹配。",
     articles: {
+      demos: "案例演示",
       ingest: "数据接入接口",
       storage: "数据库与知识图谱存储",
       mcp: "通过 MCP 使用智能体",

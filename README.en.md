@@ -9,7 +9,7 @@
 [![Website](https://img.shields.io/badge/WEBSITE-CALMBUILDER.GITHUB.IO%2FOntoNexus-4FD1C5?style=flat-square&labelColor=161B22&logo=githubpages&logoColor=FFFFFF)](https://calmbuilder.github.io/OntoNexus/)
 [![Rust](https://img.shields.io/badge/Rust-stable-F74C00?style=flat-square&labelColor=161B22&logo=rust&logoColor=FFFFFF)](https://www.rust-lang.org)
 [![Postgres](https://img.shields.io/badge/PostgreSQL-pgvector-4169E1?style=flat-square&labelColor=161B22&logo=postgresql&logoColor=FFFFFF)](https://www.postgresql.org)
-[![Version](https://img.shields.io/badge/version-v0.2.0-0B1118?style=flat-square&labelColor=161B22)](#status)
+[![Version](https://img.shields.io/badge/version-v0.2.1-0B1118?style=flat-square&labelColor=161B22)](#status)
 [![中文](https://img.shields.io/badge/LANG-%E4%B8%AD%E6%96%87-DA3633?style=flat-square&labelColor=161B22)](README.md)
 
 [Quick start](#quick-start) · [Decisions](#knowledge-based-decisions) · [Example](#example) · [Demos](#demos) · [Features](#features) · [Architecture](#architecture) · [Docs](#documentation) · [Upgrade](#status)
@@ -20,7 +20,7 @@
 
 Run one Rust service and PostgreSQL on your own network. The interface defaults to Chinese. Switch to English in the user menu.
 
-> **[v0.2.0 release notes](https://github.com/CalmBuilder/OntoNexus/releases/tag/v0.2.0)** · Review sources by purpose, publish knowledge snapshots, evaluate actions individually and rehearse the workflow with virtual profiles. See the [fan maintenance example](#example).
+> **[v0.2.1 release notes](https://github.com/CalmBuilder/OntoNexus/releases/tag/v0.2.1)** · Open **Docs → Case studies** to trace care and fan inspection results to their sources. This patch also fixes cross-workspace links and improves automatic upgrades with `app.sh`.
 
 ## Quick start
 
@@ -103,6 +103,8 @@ Virtual profiles use simulated sign-off. Only reviewed, allowed actions appear i
 For domains covered by the existing rule types and conversions, reuse the engine by configuring the ontology, knowledge, rules, profiles and templates. Compare the [equipment template](examples/virtual-profiles/equipment.v1.json) and the [care template](examples/virtual-profiles/care.v1.json) for field labels, enumerations and units. Templates define fields. A full run also needs reviewed, published rules.
 
 The [verification report and reproduction steps](docs/design/stage3-generic-verification.md) cover live model extraction, API import, three accounts in Chromium and database checks. The model extracts candidate conditions, the rules evaluate them and a reviewer confirms what can be delivered.
+
+Open **Docs → Case studies** (`/docs/demos`) to download the [examples](examples/README.md). Trace a food label to its nutrient data in the [care example](examples/kangyang/README.md), then follow a work order back to the readings and team in the [fan inspection example](examples/fan-inspection/README.md). Use a separate empty knowledge base for each exercise. Both work offline.
 
 ### Other use cases
 
@@ -234,9 +236,9 @@ The repository includes offline-reproducible public evaluation corpora and bench
 
 ## Status
 
-**v0.2.0** adds forward-only migrations `0128–0144`. Back up PostgreSQL and `data/` and keep your deployment configuration before upgrading. Existing `ONTONEXUS_IMAGE` settings in `docker/.env` override the new default.
+**v0.2.1** adds no database migrations over v0.2.0. Upgrading from v0.1.1 applies forward-only migrations `0128–0144`. Back up PostgreSQL and `data/` and keep your deployment configuration before upgrading. Existing `ONTONEXUS_IMAGE` settings in `docker/.env` override the new default.
 
-Pin `ghcr.io/calmbuilder/ontonexus:0.2.0` and run the following in `docker/`. The backend applies migrations on startup.
+Pin `ghcr.io/calmbuilder/ontonexus:0.2.1` and run the following in `docker/`. The backend applies migrations on startup.
 
 ```bash
 docker compose --profile app pull app

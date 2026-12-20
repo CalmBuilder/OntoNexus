@@ -53,7 +53,7 @@ export function Shell() {
     queryKey: ["health"],
     queryFn: api.health,
   });
-  const { kb, kbs, setKb, settled } = useKb();
+  const { kb, kbs, workspaces, setKb, settled } = useKb();
   // 标题跟随当前 tab：`Graph · OntoNexus`；文档查看页归入 Library
   const { pathname, href } = useRouterState({ select: (s) => s.location });
   const tabLabel =
@@ -114,7 +114,7 @@ export function Shell() {
             是库名；中号字与下面的标签同一个字号；箭头贴着名字，不顶到一个固定
             宽度的右边去。
             纯切换器：建库是管理动作，入口在 System settings › Knowledge bases */}
-        <KbSwitcher kb={kb} kbs={kbs} onChange={setKb} />
+        <KbSwitcher kb={kb} kbs={kbs} workspaces={workspaces} onChange={setKb} />
         {/* 右上那一组三个顶栏共用一份（HeaderActions）：换页时它不该动 */}
         <HeaderActions
           link={{ to: "/docs", label: S.nav.docs }}

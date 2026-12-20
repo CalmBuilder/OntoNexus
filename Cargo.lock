@@ -2900,7 +2900,7 @@ checksum = "269bca4c2591a28585d6bf10d9ed0332b7d76900a1b02bec41bdc3a2cdcda107"
 
 [[package]]
 name = "ontonexus-cli"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "chrono",
@@ -2919,7 +2919,7 @@ dependencies = [
 
 [[package]]
 name = "ontonexus-core"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "aes-gcm",
  "anyhow",
@@ -2937,7 +2937,7 @@ dependencies = [
 
 [[package]]
 name = "ontonexus-extract"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "chrono",
@@ -2949,7 +2949,7 @@ dependencies = [
 
 [[package]]
 name = "ontonexus-ingest"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "calamine",
@@ -2982,7 +2982,7 @@ dependencies = [
 
 [[package]]
 name = "ontonexus-llm"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "async-stream",
@@ -2998,7 +2998,7 @@ dependencies = [
 
 [[package]]
 name = "ontonexus-reason"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "chrono",
  "serde_json",
@@ -3007,7 +3007,7 @@ dependencies = [
 
 [[package]]
 name = "ontonexus-search"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "tantivy",
@@ -3017,7 +3017,7 @@ dependencies = [
 
 [[package]]
 name = "ontonexus-server"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "argon2",
@@ -3069,7 +3069,7 @@ dependencies = [
 
 [[package]]
 name = "ontonexus-store"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "chrono",

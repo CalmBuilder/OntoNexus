@@ -180,7 +180,7 @@ const docsIndexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/docs",
   beforeLoad: () => {
-    throw redirect({ to: "/docs/$slug", params: { slug: "ingest" } });
+    throw redirect({ to: "/docs/$slug", params: { slug: "demos" } });
   },
 });
 

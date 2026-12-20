@@ -1,0 +1,162 @@
+{
+  "classes": [
+    {
+      "key": "fan",
+      "label": "Fan"
+    }
+  ],
+  "attributes": [
+    {
+      "key": "plan",
+      "label": "Plan",
+      "datatype": "text",
+      "domains": [
+        "fan"
+      ]
+    },
+    {
+      "key": "elapsed",
+      "label": "elapsed",
+      "datatype": "number",
+      "unit": "min",
+      "domains": [
+        "fan"
+      ]
+    },
+    {
+      "key": "operating_mode",
+      "label": "operating_mode",
+      "datatype": "text",
+      "unit": "enum_mode",
+      "domains": [
+        "fan"
+      ]
+    },
+    {
+      "key": "velocity",
+      "label": "velocity",
+      "datatype": "number",
+      "unit": "mm_s",
+      "domains": [
+        "fan"
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "name": "mapping",
+      "type_key": "fan"
+    }
+  ],
+  "attribute_facts": [
+    {
+      "record_id": "elapsed",
+      "subject": "mapping",
+      "subject_type": "fan",
+      "attribute": "elapsed",
+      "value": 0,
+      "phrase": "map elapsed",
+      "evidence": {
+        "locator": "Synthetic mapping / elapsed / min"
+      }
+    },
+    {
+      "record_id": "operating_mode",
+      "subject": "mapping",
+      "subject_type": "fan",
+      "attribute": "operating_mode",
+      "value": "ready",
+      "phrase": "map operating_mode",
+      "evidence": {
+        "locator": "Synthetic mapping / operating_mode / enum_mode"
+      }
+    },
+    {
+      "record_id": "velocity",
+      "subject": "mapping",
+      "subject_type": "fan",
+      "attribute": "velocity",
+      "value": 1,
+      "phrase": "map velocity",
+      "evidence": {
+        "locator": "Synthetic mapping / velocity / mm_s"
+      }
+    }
+  ],
+  "business_rules": [
+    {
+      "rule_key": "Inspect",
+      "name": "Inspect",
+      "subject_type": "fan",
+      "conditions": [
+        {
+          "group": 0,
+          "predicate": "elapsed",
+          "op": "gte",
+          "operand": 120
+        }
+      ],
+      "conclusion": {
+        "kind": "attribute",
+        "predicate": "plan",
+        "value": "Inspect"
+      }
+    },
+    {
+      "rule_key": "Lubricate",
+      "name": "Lubricate",
+      "subject_type": "fan",
+      "conditions": [
+        {
+          "group": 0,
+          "predicate": "elapsed",
+          "op": "gte",
+          "operand": 150
+        }
+      ],
+      "conclusion": {
+        "kind": "attribute",
+        "predicate": "plan",
+        "value": "Lubricate"
+      }
+    },
+    {
+      "rule_key": "Measure",
+      "name": "Measure",
+      "subject_type": "fan",
+      "conditions": [
+        {
+          "group": 0,
+          "predicate": "velocity",
+          "op": "gte",
+          "operand": 4
+        }
+      ],
+      "conclusion": {
+        "kind": "attribute",
+        "predicate": "plan",
+        "value": "Measure"
+      }
+    },
+    {
+      "rule_key": "Lock",
+      "name": "Lock",
+      "subject_type": "fan",
+      "conditions": [
+        {
+          "group": 0,
+          "predicate": "operating_mode",
+          "op": "in",
+          "operand": [
+            "locked"
+          ]
+        }
+      ],
+      "conclusion": {
+        "kind": "attribute",
+        "predicate": "plan",
+        "value": "Lock"
+      }
+    }
+  ]
+}

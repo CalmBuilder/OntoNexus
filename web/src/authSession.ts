@@ -2,7 +2,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { api, type User } from "./api";
 import { liveAnswer } from "./liveAnswer";
 import { convMarks } from "./unread";
-import { kbStore, wsStore } from "./wsStore";
+import { kbStore, sharedKbStore, wsStore } from "./wsStore";
 
 /** 同标签页记忆：上次会话（按库）与未发送草稿——切页回来还原，新标签页从头开始 */
 const LAST_PREFIX = "chat:last:";
@@ -33,6 +33,7 @@ function clearShared() {
   convMarks.clear();
   wsStore.clear();
   kbStore.clear();
+  sharedKbStore.clear();
 }
 
 /** 登进来的是谁，就把东西认到谁名下；记着的不是这个人才清。会话过期后同一个人重新登录，

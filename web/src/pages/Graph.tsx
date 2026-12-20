@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import { fmtObjectValue } from "../objectValue";
+import { proofDisplay } from "./proofDisplay";
 import {
+  createContext,
+  useContext,
   useCallback,
   useEffect,
   useMemo,
@@ -2533,6 +2536,8 @@ function ProofChain({ kbId, d }: { kbId: string; d: DerivedFact }) {
   );
 }
 
+const ProofFacts = createContext<EntityFact[]>([]);
+
 /** 证明的步，落了地的与没落地的派生共用：前提是同一种东西。
  *
  * 递归：每一步的 `premises` 是它的子证明，在自己的 `<li>` 里再嵌一个
@@ -2633,6 +2638,7 @@ function ProofStepRow({
   step: ProofStep;
   depth: number;
 }) {
+  const display = proofDisplay(step, useContext(ProofFacts));
   return (
     <li className="text-fine">
       <div className="flex items-baseline gap-2 flex-wrap">
@@ -2642,7 +2648,7 @@ function ProofStepRow({
         <span className={step.retracted ? "text-ink-2 line-through" : "text-ink-2"}>
           {step.subject}
           <span className="text-ink-2"> — {step.predicate ?? "?"} → </span>
-          {step.object ?? "?"}
+          {display.object ?? "?"}
         </span>
         {step.retracted && (
           <Chip tone="warn" className="text-fine">{S.graph.proofRetracted}</Chip>
@@ -2658,7 +2664,7 @@ function ProofStepRow({
             className="u-hover-ink block text-ink-2"
           >
             <div className="line-clamp-2 italic">
-              {ev.quote ? `“${ev.quote}”` : S.graph.noQuote}
+              {ev.quote ? `“${ev.quote}”` : display.locator(ev.chunk_id) ?? S.graph.noQuote}
             </div>
             <div className="mt-1 text-ink-2">
               {S.graph.sectionRef(ev.filename, ev.seq + 1)}
@@ -3095,8 +3101,8 @@ function EntityPanel({
         {view === "history" && (
           <EntityHistory kbId={kbId} entityId={entityId} />
         )}
-{view === "derived" && (
-          <>
+        {view === "derived" && (
+          <ProofFacts.Provider value={detail.data?.facts ?? []}>
             <p className="px-2 pb-2 pt-1 text-fine leading-relaxed text-ink-2">
               {S.graph.derivedHint}
             </p>
@@ -3166,7 +3172,7 @@ function EntityPanel({
                 ))}
               </div>
             )}
-          </>
+          </ProofFacts.Provider>
         )}
         {view !== "history" &&
           view !== "derived" &&

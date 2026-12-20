@@ -1,0 +1,2896 @@
+{
+  "classes": [
+    {
+      "key": "fan",
+      "label": "风机"
+    },
+    {
+      "key": "vent_system",
+      "label": "系统"
+    },
+    {
+      "key": "fault_mode",
+      "label": "故障模式"
+    },
+    {
+      "key": "site",
+      "label": "作业区"
+    },
+    {
+      "key": "component",
+      "label": "部件"
+    },
+    {
+      "key": "instrument",
+      "label": "传感器"
+    },
+    {
+      "key": "survey",
+      "label": "巡检记录"
+    },
+    {
+      "key": "signal",
+      "label": "巡检发现"
+    },
+    {
+      "key": "hypothesis",
+      "label": "待核原因"
+    },
+    {
+      "key": "inspection_task",
+      "label": "核查项目"
+    },
+    {
+      "key": "work_order",
+      "label": "工单"
+    },
+    {
+      "key": "support_team",
+      "label": "责任班组"
+    },
+    {
+      "key": "spare",
+      "label": "备件"
+    },
+    {
+      "key": "permit",
+      "label": "作业约束"
+    },
+    {
+      "key": "maintenance",
+      "label": "维护项目"
+    }
+  ],
+  "attributes": [
+    {
+      "key": "runtime_minutes",
+      "label": "累计运行时长",
+      "datatype": "number",
+      "unit": "min",
+      "domains": [
+        "fan"
+      ]
+    },
+    {
+      "key": "inspection_status",
+      "label": "点检状态",
+      "datatype": "text",
+      "domains": [
+        "fan"
+      ]
+    },
+    {
+      "key": "velocity_rms",
+      "label": "振动读数",
+      "datatype": "number",
+      "domains": [
+        "fan"
+      ],
+      "unit": "mm/s"
+    },
+    {
+      "key": "bearing_deg",
+      "label": "轴承温度",
+      "datatype": "number",
+      "domains": [
+        "fan"
+      ],
+      "unit": "℃"
+    },
+    {
+      "key": "flow_ratio",
+      "label": "风量达成率",
+      "datatype": "number",
+      "domains": [
+        "fan"
+      ],
+      "unit": "%"
+    },
+    {
+      "key": "missing_points",
+      "label": "缺失测点数",
+      "datatype": "number",
+      "domains": [
+        "fan"
+      ],
+      "unit": "个"
+    },
+    {
+      "key": "vib_flag",
+      "label": "振动复核提示",
+      "datatype": "text",
+      "domains": [
+        "fan"
+      ]
+    },
+    {
+      "key": "heat_flag",
+      "label": "温度复核提示",
+      "datatype": "text",
+      "domains": [
+        "fan"
+      ]
+    },
+    {
+      "key": "flow_flag",
+      "label": "风量复核提示",
+      "datatype": "text",
+      "domains": [
+        "fan"
+      ]
+    },
+    {
+      "key": "collect_flag",
+      "label": "补录提示",
+      "datatype": "text",
+      "domains": [
+        "fan"
+      ]
+    },
+    {
+      "key": "link_flag",
+      "label": "联合复核提示",
+      "datatype": "text",
+      "domains": [
+        "fan"
+      ]
+    },
+    {
+      "key": "archive_flag",
+      "label": "巡检归档提示",
+      "datatype": "text",
+      "domains": [
+        "fan"
+      ]
+    },
+    {
+      "key": "survey_day",
+      "label": "巡检日期",
+      "datatype": "text",
+      "domains": [
+        "survey"
+      ]
+    },
+    {
+      "key": "ticket_state",
+      "label": "工单状态",
+      "datatype": "text",
+      "domains": [
+        "work_order"
+      ]
+    },
+    {
+      "key": "stock_units",
+      "label": "台账库存",
+      "datatype": "number",
+      "domains": [
+        "spare"
+      ],
+      "unit": "件"
+    },
+    {
+      "key": "point_code",
+      "label": "测点编号",
+      "datatype": "text",
+      "domains": [
+        "instrument"
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "name": "演示风机 A01",
+      "type_key": "fan"
+    },
+    {
+      "name": "示范通风系统",
+      "type_key": "vent_system"
+    },
+    {
+      "name": "东区送风站",
+      "type_key": "site"
+    },
+    {
+      "name": "西区排风站",
+      "type_key": "site"
+    },
+    {
+      "name": "南区试验站",
+      "type_key": "site"
+    },
+    {
+      "name": "A01 前轴承",
+      "type_key": "component"
+    },
+    {
+      "name": "A01 叶轮",
+      "type_key": "component"
+    },
+    {
+      "name": "A01 振动探头",
+      "type_key": "instrument"
+    },
+    {
+      "name": "巡检单 A01",
+      "type_key": "survey"
+    },
+    {
+      "name": "振动偏高",
+      "type_key": "signal"
+    },
+    {
+      "name": "振动趋势复测",
+      "type_key": "inspection_task"
+    },
+    {
+      "name": "工单 WX-101",
+      "type_key": "work_order"
+    },
+    {
+      "name": "机械班",
+      "type_key": "support_team"
+    },
+    {
+      "name": "转子清洁评估",
+      "type_key": "maintenance"
+    },
+    {
+      "name": "作业许可复核",
+      "type_key": "permit"
+    },
+    {
+      "name": "叶轮积尘待排查",
+      "type_key": "hypothesis"
+    },
+    {
+      "name": "转子不平衡",
+      "type_key": "fault_mode"
+    },
+    {
+      "name": "平衡配件包",
+      "type_key": "spare"
+    },
+    {
+      "name": "演示风机 A02",
+      "type_key": "fan"
+    },
+    {
+      "name": "A02 后轴承",
+      "type_key": "component"
+    },
+    {
+      "name": "A02 驱动电机",
+      "type_key": "component"
+    },
+    {
+      "name": "A02 测温探头",
+      "type_key": "instrument"
+    },
+    {
+      "name": "巡检单 A02",
+      "type_key": "survey"
+    },
+    {
+      "name": "温度偏高",
+      "type_key": "signal"
+    },
+    {
+      "name": "轴温记录比对",
+      "type_key": "inspection_task"
+    },
+    {
+      "name": "工单 WX-102",
+      "type_key": "work_order"
+    },
+    {
+      "name": "润滑计划复核",
+      "type_key": "maintenance"
+    },
+    {
+      "name": "润滑状态待核实",
+      "type_key": "hypothesis"
+    },
+    {
+      "name": "轴承润滑异常",
+      "type_key": "fault_mode"
+    },
+    {
+      "name": "轴承组件包",
+      "type_key": "spare"
+    },
+    {
+      "name": "演示风机 B01",
+      "type_key": "fan"
+    },
+    {
+      "name": "B01 进风滤网",
+      "type_key": "component"
+    },
+    {
+      "name": "B01 调节风阀",
+      "type_key": "component"
+    },
+    {
+      "name": "B01 风量计",
+      "type_key": "instrument"
+    },
+    {
+      "name": "巡检单 B01",
+      "type_key": "survey"
+    },
+    {
+      "name": "风量偏低",
+      "type_key": "signal"
+    },
+    {
+      "name": "风量曲线比对",
+      "type_key": "inspection_task"
+    },
+    {
+      "name": "工单 WX-103",
+      "type_key": "work_order"
+    },
+    {
+      "name": "通风班",
+      "type_key": "support_team"
+    },
+    {
+      "name": "滤网维护评估",
+      "type_key": "maintenance"
+    },
+    {
+      "name": "滤网积尘待排查",
+      "type_key": "hypothesis"
+    },
+    {
+      "name": "进风受阻",
+      "type_key": "fault_mode"
+    },
+    {
+      "name": "滤芯组件包",
+      "type_key": "spare"
+    },
+    {
+      "name": "演示风机 B02",
+      "type_key": "fan"
+    },
+    {
+      "name": "B02 风道",
+      "type_key": "component"
+    },
+    {
+      "name": "B02 驱动电机",
+      "type_key": "component"
+    },
+    {
+      "name": "B02 风量计",
+      "type_key": "instrument"
+    },
+    {
+      "name": "巡检单 B02",
+      "type_key": "survey"
+    },
+    {
+      "name": "基线对照",
+      "type_key": "signal"
+    },
+    {
+      "name": "对照样本核对",
+      "type_key": "inspection_task"
+    },
+    {
+      "name": "工单 WX-104",
+      "type_key": "work_order"
+    },
+    {
+      "name": "例行巡检归档",
+      "type_key": "maintenance"
+    },
+    {
+      "name": "归档双人复核",
+      "type_key": "permit"
+    },
+    {
+      "name": "演示风机 C01",
+      "type_key": "fan"
+    },
+    {
+      "name": "C01 采集网关",
+      "type_key": "component"
+    },
+    {
+      "name": "C01 前轴承",
+      "type_key": "component"
+    },
+    {
+      "name": "C01 振动探头",
+      "type_key": "instrument"
+    },
+    {
+      "name": "巡检单 C01",
+      "type_key": "survey"
+    },
+    {
+      "name": "振动数据缺失",
+      "type_key": "signal"
+    },
+    {
+      "name": "采集完整性复核",
+      "type_key": "inspection_task"
+    },
+    {
+      "name": "工单 WX-105",
+      "type_key": "work_order"
+    },
+    {
+      "name": "仪表班",
+      "type_key": "support_team"
+    },
+    {
+      "name": "测点校验计划",
+      "type_key": "maintenance"
+    },
+    {
+      "name": "数据变更留痕",
+      "type_key": "permit"
+    },
+    {
+      "name": "采集链路待核实",
+      "type_key": "hypothesis"
+    },
+    {
+      "name": "测点离线",
+      "type_key": "fault_mode"
+    },
+    {
+      "name": "传感器备件包",
+      "type_key": "spare"
+    }
+  ],
+  "attribute_facts": [
+    {
+      "record_id": "FAN-A01-150",
+      "subject": "演示风机 A01",
+      "subject_type": "fan",
+      "attribute": "runtime_minutes",
+      "value": 150,
+      "phrase": "累计运行时长",
+      "evidence": {
+        "locator": "合成巡检台账 A01 第 1 行"
+      }
+    },
+    {
+      "record_id": "INSP-V002",
+      "subject": "平衡配件包",
+      "subject_type": "spare",
+      "attribute": "stock_units",
+      "value": 3,
+      "phrase": "台账库存",
+      "evidence": {
+        "locator": "合成巡检台账第 2 行 · 平衡配件包 / 台账库存"
+      }
+    },
+    {
+      "record_id": "INSP-V003",
+      "subject": "巡检单 A01",
+      "subject_type": "survey",
+      "attribute": "survey_day",
+      "value": "2026-12-20",
+      "phrase": "巡检日期",
+      "evidence": {
+        "locator": "合成巡检台账第 3 行 · 巡检单 A01 / 巡检日期"
+      }
+    },
+    {
+      "record_id": "INSP-V004",
+      "subject": "工单 WX-101",
+      "subject_type": "work_order",
+      "attribute": "ticket_state",
+      "value": "复核中",
+      "phrase": "工单状态",
+      "evidence": {
+        "locator": "合成巡检台账第 4 行 · 工单 WX-101 / 工单状态"
+      }
+    },
+    {
+      "record_id": "INSP-V005",
+      "subject": "A01 振动探头",
+      "subject_type": "instrument",
+      "attribute": "point_code",
+      "value": "PT-A01",
+      "phrase": "测点编号",
+      "evidence": {
+        "locator": "合成巡检台账第 5 行 · A01 振动探头 / 测点编号"
+      }
+    },
+    {
+      "record_id": "INSP-V006",
+      "subject": "演示风机 A01",
+      "subject_type": "fan",
+      "attribute": "velocity_rms",
+      "value": 7.2,
+      "phrase": "振动读数",
+      "evidence": {
+        "locator": "合成巡检台账第 6 行 · 演示风机 A01 / 振动读数"
+      }
+    },
+    {
+      "record_id": "INSP-V007",
+      "subject": "演示风机 A01",
+      "subject_type": "fan",
+      "attribute": "bearing_deg",
+      "value": 62,
+      "phrase": "轴承温度",
+      "evidence": {
+        "locator": "合成巡检台账第 7 行 · 演示风机 A01 / 轴承温度"
+      }
+    },
+    {
+      "record_id": "INSP-V008",
+      "subject": "演示风机 A01",
+      "subject_type": "fan",
+      "attribute": "flow_ratio",
+      "value": 94,
+      "phrase": "风量达成率",
+      "evidence": {
+        "locator": "合成巡检台账第 8 行 · 演示风机 A01 / 风量达成率"
+      }
+    },
+    {
+      "record_id": "INSP-V009",
+      "subject": "演示风机 A01",
+      "subject_type": "fan",
+      "attribute": "missing_points",
+      "value": 0,
+      "phrase": "缺失测点数",
+      "evidence": {
+        "locator": "合成巡检台账第 9 行 · 演示风机 A01 / 缺失测点数"
+      }
+    },
+    {
+      "record_id": "INSP-V010",
+      "subject": "轴承组件包",
+      "subject_type": "spare",
+      "attribute": "stock_units",
+      "value": 4,
+      "phrase": "台账库存",
+      "evidence": {
+        "locator": "合成巡检台账第 10 行 · 轴承组件包 / 台账库存"
+      }
+    },
+    {
+      "record_id": "INSP-V011",
+      "subject": "巡检单 A02",
+      "subject_type": "survey",
+      "attribute": "survey_day",
+      "value": "2026-12-20",
+      "phrase": "巡检日期",
+      "evidence": {
+        "locator": "合成巡检台账第 11 行 · 巡检单 A02 / 巡检日期"
+      }
+    },
+    {
+      "record_id": "INSP-V012",
+      "subject": "工单 WX-102",
+      "subject_type": "work_order",
+      "attribute": "ticket_state",
+      "value": "已派单",
+      "phrase": "工单状态",
+      "evidence": {
+        "locator": "合成巡检台账第 12 行 · 工单 WX-102 / 工单状态"
+      }
+    },
+    {
+      "record_id": "INSP-V013",
+      "subject": "A02 测温探头",
+      "subject_type": "instrument",
+      "attribute": "point_code",
+      "value": "PT-A02",
+      "phrase": "测点编号",
+      "evidence": {
+        "locator": "合成巡检台账第 13 行 · A02 测温探头 / 测点编号"
+      }
+    },
+    {
+      "record_id": "INSP-V014",
+      "subject": "演示风机 A02",
+      "subject_type": "fan",
+      "attribute": "runtime_minutes",
+      "value": 80,
+      "phrase": "累计运行时长",
+      "evidence": {
+        "locator": "合成巡检台账第 14 行 · 演示风机 A02 / 累计运行时长"
+      }
+    },
+    {
+      "record_id": "INSP-V015",
+      "subject": "演示风机 A02",
+      "subject_type": "fan",
+      "attribute": "velocity_rms",
+      "value": 2.4,
+      "phrase": "振动读数",
+      "evidence": {
+        "locator": "合成巡检台账第 15 行 · 演示风机 A02 / 振动读数"
+      }
+    },
+    {
+      "record_id": "INSP-V016",
+      "subject": "演示风机 A02",
+      "subject_type": "fan",
+      "attribute": "bearing_deg",
+      "value": 82,
+      "phrase": "轴承温度",
+      "evidence": {
+        "locator": "合成巡检台账第 16 行 · 演示风机 A02 / 轴承温度"
+      }
+    },
+    {
+      "record_id": "INSP-V017",
+      "subject": "演示风机 A02",
+      "subject_type": "fan",
+      "attribute": "flow_ratio",
+      "value": 95,
+      "phrase": "风量达成率",
+      "evidence": {
+        "locator": "合成巡检台账第 17 行 · 演示风机 A02 / 风量达成率"
+      }
+    },
+    {
+      "record_id": "INSP-V018",
+      "subject": "演示风机 A02",
+      "subject_type": "fan",
+      "attribute": "missing_points",
+      "value": 0,
+      "phrase": "缺失测点数",
+      "evidence": {
+        "locator": "合成巡检台账第 18 行 · 演示风机 A02 / 缺失测点数"
+      }
+    },
+    {
+      "record_id": "INSP-V019",
+      "subject": "滤芯组件包",
+      "subject_type": "spare",
+      "attribute": "stock_units",
+      "value": 8,
+      "phrase": "台账库存",
+      "evidence": {
+        "locator": "合成巡检台账第 19 行 · 滤芯组件包 / 台账库存"
+      }
+    },
+    {
+      "record_id": "INSP-V020",
+      "subject": "巡检单 B01",
+      "subject_type": "survey",
+      "attribute": "survey_day",
+      "value": "2026-12-20",
+      "phrase": "巡检日期",
+      "evidence": {
+        "locator": "合成巡检台账第 20 行 · 巡检单 B01 / 巡检日期"
+      }
+    },
+    {
+      "record_id": "INSP-V021",
+      "subject": "工单 WX-103",
+      "subject_type": "work_order",
+      "attribute": "ticket_state",
+      "value": "待复测",
+      "phrase": "工单状态",
+      "evidence": {
+        "locator": "合成巡检台账第 21 行 · 工单 WX-103 / 工单状态"
+      }
+    },
+    {
+      "record_id": "INSP-V022",
+      "subject": "B01 风量计",
+      "subject_type": "instrument",
+      "attribute": "point_code",
+      "value": "PT-B01",
+      "phrase": "测点编号",
+      "evidence": {
+        "locator": "合成巡检台账第 22 行 · B01 风量计 / 测点编号"
+      }
+    },
+    {
+      "record_id": "INSP-V023",
+      "subject": "演示风机 B01",
+      "subject_type": "fan",
+      "attribute": "runtime_minutes",
+      "value": 235,
+      "phrase": "累计运行时长",
+      "evidence": {
+        "locator": "合成巡检台账第 23 行 · 演示风机 B01 / 累计运行时长"
+      }
+    },
+    {
+      "record_id": "INSP-V024",
+      "subject": "演示风机 B01",
+      "subject_type": "fan",
+      "attribute": "velocity_rms",
+      "value": 3.6,
+      "phrase": "振动读数",
+      "evidence": {
+        "locator": "合成巡检台账第 24 行 · 演示风机 B01 / 振动读数"
+      }
+    },
+    {
+      "record_id": "INSP-V025",
+      "subject": "演示风机 B01",
+      "subject_type": "fan",
+      "attribute": "bearing_deg",
+      "value": 59,
+      "phrase": "轴承温度",
+      "evidence": {
+        "locator": "合成巡检台账第 25 行 · 演示风机 B01 / 轴承温度"
+      }
+    },
+    {
+      "record_id": "INSP-V026",
+      "subject": "演示风机 B01",
+      "subject_type": "fan",
+      "attribute": "flow_ratio",
+      "value": 67,
+      "phrase": "风量达成率",
+      "evidence": {
+        "locator": "合成巡检台账第 26 行 · 演示风机 B01 / 风量达成率"
+      }
+    },
+    {
+      "record_id": "INSP-V027",
+      "subject": "演示风机 B01",
+      "subject_type": "fan",
+      "attribute": "missing_points",
+      "value": 0,
+      "phrase": "缺失测点数",
+      "evidence": {
+        "locator": "合成巡检台账第 27 行 · 演示风机 B01 / 缺失测点数"
+      }
+    },
+    {
+      "record_id": "INSP-V028",
+      "subject": "巡检单 B02",
+      "subject_type": "survey",
+      "attribute": "survey_day",
+      "value": "2026-12-20",
+      "phrase": "巡检日期",
+      "evidence": {
+        "locator": "合成巡检台账第 28 行 · 巡检单 B02 / 巡检日期"
+      }
+    },
+    {
+      "record_id": "INSP-V029",
+      "subject": "工单 WX-104",
+      "subject_type": "work_order",
+      "attribute": "ticket_state",
+      "value": "已归档",
+      "phrase": "工单状态",
+      "evidence": {
+        "locator": "合成巡检台账第 29 行 · 工单 WX-104 / 工单状态"
+      }
+    },
+    {
+      "record_id": "INSP-V030",
+      "subject": "B02 风量计",
+      "subject_type": "instrument",
+      "attribute": "point_code",
+      "value": "PT-B02",
+      "phrase": "测点编号",
+      "evidence": {
+        "locator": "合成巡检台账第 30 行 · B02 风量计 / 测点编号"
+      }
+    },
+    {
+      "record_id": "INSP-V031",
+      "subject": "演示风机 B02",
+      "subject_type": "fan",
+      "attribute": "runtime_minutes",
+      "value": 42,
+      "phrase": "累计运行时长",
+      "evidence": {
+        "locator": "合成巡检台账第 31 行 · 演示风机 B02 / 累计运行时长"
+      }
+    },
+    {
+      "record_id": "INSP-V032",
+      "subject": "演示风机 B02",
+      "subject_type": "fan",
+      "attribute": "velocity_rms",
+      "value": 2.1,
+      "phrase": "振动读数",
+      "evidence": {
+        "locator": "合成巡检台账第 32 行 · 演示风机 B02 / 振动读数"
+      }
+    },
+    {
+      "record_id": "INSP-V033",
+      "subject": "演示风机 B02",
+      "subject_type": "fan",
+      "attribute": "bearing_deg",
+      "value": 56,
+      "phrase": "轴承温度",
+      "evidence": {
+        "locator": "合成巡检台账第 33 行 · 演示风机 B02 / 轴承温度"
+      }
+    },
+    {
+      "record_id": "INSP-V034",
+      "subject": "演示风机 B02",
+      "subject_type": "fan",
+      "attribute": "flow_ratio",
+      "value": 98,
+      "phrase": "风量达成率",
+      "evidence": {
+        "locator": "合成巡检台账第 34 行 · 演示风机 B02 / 风量达成率"
+      }
+    },
+    {
+      "record_id": "INSP-V035",
+      "subject": "演示风机 B02",
+      "subject_type": "fan",
+      "attribute": "missing_points",
+      "value": 0,
+      "phrase": "缺失测点数",
+      "evidence": {
+        "locator": "合成巡检台账第 35 行 · 演示风机 B02 / 缺失测点数"
+      }
+    },
+    {
+      "record_id": "INSP-V036",
+      "subject": "传感器备件包",
+      "subject_type": "spare",
+      "attribute": "stock_units",
+      "value": 2,
+      "phrase": "台账库存",
+      "evidence": {
+        "locator": "合成巡检台账第 36 行 · 传感器备件包 / 台账库存"
+      }
+    },
+    {
+      "record_id": "INSP-V037",
+      "subject": "巡检单 C01",
+      "subject_type": "survey",
+      "attribute": "survey_day",
+      "value": "2026-12-20",
+      "phrase": "巡检日期",
+      "evidence": {
+        "locator": "合成巡检台账第 37 行 · 巡检单 C01 / 巡检日期"
+      }
+    },
+    {
+      "record_id": "INSP-V038",
+      "subject": "工单 WX-105",
+      "subject_type": "work_order",
+      "attribute": "ticket_state",
+      "value": "等待补录",
+      "phrase": "工单状态",
+      "evidence": {
+        "locator": "合成巡检台账第 38 行 · 工单 WX-105 / 工单状态"
+      }
+    },
+    {
+      "record_id": "INSP-V039",
+      "subject": "C01 振动探头",
+      "subject_type": "instrument",
+      "attribute": "point_code",
+      "value": "PT-C01",
+      "phrase": "测点编号",
+      "evidence": {
+        "locator": "合成巡检台账第 39 行 · C01 振动探头 / 测点编号"
+      }
+    },
+    {
+      "record_id": "INSP-V040",
+      "subject": "演示风机 C01",
+      "subject_type": "fan",
+      "attribute": "runtime_minutes",
+      "value": 60,
+      "phrase": "累计运行时长",
+      "evidence": {
+        "locator": "合成巡检台账第 40 行 · 演示风机 C01 / 累计运行时长"
+      }
+    },
+    {
+      "record_id": "INSP-V041",
+      "subject": "演示风机 C01",
+      "subject_type": "fan",
+      "attribute": "bearing_deg",
+      "value": 61,
+      "phrase": "轴承温度",
+      "evidence": {
+        "locator": "合成巡检台账第 41 行 · 演示风机 C01 / 轴承温度"
+      }
+    },
+    {
+      "record_id": "INSP-V042",
+      "subject": "演示风机 C01",
+      "subject_type": "fan",
+      "attribute": "flow_ratio",
+      "value": 91,
+      "phrase": "风量达成率",
+      "evidence": {
+        "locator": "合成巡检台账第 42 行 · 演示风机 C01 / 风量达成率"
+      }
+    },
+    {
+      "record_id": "INSP-V043",
+      "subject": "演示风机 C01",
+      "subject_type": "fan",
+      "attribute": "missing_points",
+      "value": 1,
+      "phrase": "缺失测点数",
+      "evidence": {
+        "locator": "合成巡检台账第 43 行 · 演示风机 C01 / 缺失测点数"
+      }
+    }
+  ],
+  "business_rules": [
+    {
+      "rule_key": "R1",
+      "name": "累计运行满 120 分钟触发点检",
+      "subject_type": "fan",
+      "conditions": [
+        {
+          "group": 0,
+          "predicate": "runtime_minutes",
+          "op": "gte",
+          "operand": 120
+        }
+      ],
+      "conclusion": {
+        "kind": "attribute",
+        "predicate": "inspection_status",
+        "value": "待点检"
+      }
+    },
+    {
+      "rule_key": "DEMO_VIB",
+      "name": "振动读数达到 6 时复测",
+      "description": "仅用于合成设备台账演练，阈值和结论不适用于真实设备。",
+      "subject_type": "fan",
+      "conditions": [
+        {
+          "group": 0,
+          "predicate": "velocity_rms",
+          "op": "gte",
+          "operand": 6
+        }
+      ],
+      "conclusion": {
+        "kind": "attribute",
+        "predicate": "vib_flag",
+        "value": "复核振动记录"
+      }
+    },
+    {
+      "rule_key": "DEMO_HEAT",
+      "name": "轴承温度达到 75 时复核",
+      "description": "仅用于合成设备台账演练，阈值和结论不适用于真实设备。",
+      "subject_type": "fan",
+      "conditions": [
+        {
+          "group": 0,
+          "predicate": "bearing_deg",
+          "op": "gte",
+          "operand": 75
+        }
+      ],
+      "conclusion": {
+        "kind": "attribute",
+        "predicate": "heat_flag",
+        "value": "复核温度记录"
+      }
+    },
+    {
+      "rule_key": "DEMO_FLOW",
+      "name": "风量达成率低于 80% 时核查",
+      "description": "仅用于合成设备台账演练，阈值和结论不适用于真实设备。",
+      "subject_type": "fan",
+      "conditions": [
+        {
+          "group": 0,
+          "predicate": "flow_ratio",
+          "op": "lt",
+          "operand": 80
+        }
+      ],
+      "conclusion": {
+        "kind": "attribute",
+        "predicate": "flow_flag",
+        "value": "核查风量偏差"
+      }
+    },
+    {
+      "rule_key": "DEMO_GAP",
+      "name": "存在空缺时标记补录",
+      "description": "仅用于合成设备台账演练，阈值和结论不适用于真实设备。",
+      "subject_type": "fan",
+      "conditions": [
+        {
+          "group": 0,
+          "predicate": "missing_points",
+          "op": "gt",
+          "operand": 0
+        }
+      ],
+      "conclusion": {
+        "kind": "attribute",
+        "predicate": "collect_flag",
+        "value": "待补测点数据"
+      }
+    },
+    {
+      "rule_key": "DEMO_CROSS",
+      "name": "运行满 120 分钟且振动达到 6",
+      "description": "仅用于合成设备台账演练，阈值和结论不适用于真实设备。",
+      "subject_type": "fan",
+      "conditions": [
+        {
+          "group": 0,
+          "predicate": "runtime_minutes",
+          "op": "gte",
+          "operand": 120
+        },
+        {
+          "group": 0,
+          "predicate": "velocity_rms",
+          "op": "gte",
+          "operand": 6
+        }
+      ],
+      "conclusion": {
+        "kind": "attribute",
+        "predicate": "link_flag",
+        "value": "时长与振动联合复核"
+      }
+    },
+    {
+      "rule_key": "DEMO_NORMAL",
+      "name": "读数齐全且各项在演示基线内",
+      "description": "仅用于合成设备台账演练，阈值和结论不适用于真实设备。",
+      "subject_type": "fan",
+      "conditions": [
+        {
+          "group": 0,
+          "predicate": "runtime_minutes",
+          "op": "lt",
+          "operand": 120
+        },
+        {
+          "group": 0,
+          "predicate": "velocity_rms",
+          "op": "lt",
+          "operand": 6
+        },
+        {
+          "group": 0,
+          "predicate": "bearing_deg",
+          "op": "lt",
+          "operand": 75
+        },
+        {
+          "group": 0,
+          "predicate": "flow_ratio",
+          "op": "gte",
+          "operand": 80
+        },
+        {
+          "group": 0,
+          "predicate": "missing_points",
+          "op": "lte",
+          "operand": 0
+        }
+      ],
+      "conclusion": {
+        "kind": "attribute",
+        "predicate": "archive_flag",
+        "value": "可归档的对照样本"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "key": "covers_area",
+      "kind": "relation",
+      "label": "覆盖区域",
+      "temporal": "state",
+      "domains": [
+        "vent_system"
+      ],
+      "ranges": [
+        "site"
+      ]
+    },
+    {
+      "key": "located_at",
+      "kind": "relation",
+      "label": "所在区域",
+      "temporal": "state",
+      "domains": [
+        "fan"
+      ],
+      "ranges": [
+        "site"
+      ]
+    },
+    {
+      "key": "has_part",
+      "kind": "relation",
+      "label": "包含部件",
+      "temporal": "state",
+      "domains": [
+        "fan"
+      ],
+      "ranges": [
+        "component"
+      ]
+    },
+    {
+      "key": "observes_component",
+      "kind": "relation",
+      "label": "监测部件",
+      "temporal": "state",
+      "domains": [
+        "instrument"
+      ],
+      "ranges": [
+        "component"
+      ]
+    },
+    {
+      "key": "uses_meter",
+      "kind": "relation",
+      "label": "关联测点",
+      "temporal": "state",
+      "domains": [
+        "fan"
+      ],
+      "ranges": [
+        "instrument"
+      ]
+    },
+    {
+      "key": "has_survey",
+      "kind": "relation",
+      "label": "巡检记录",
+      "temporal": "state",
+      "domains": [
+        "fan"
+      ],
+      "ranges": [
+        "survey"
+      ]
+    },
+    {
+      "key": "reported_by",
+      "kind": "relation",
+      "label": "引用测点",
+      "temporal": "state",
+      "domains": [
+        "survey"
+      ],
+      "ranges": [
+        "instrument"
+      ]
+    },
+    {
+      "key": "records_signal",
+      "kind": "relation",
+      "label": "记录发现",
+      "temporal": "state",
+      "domains": [
+        "survey"
+      ],
+      "ranges": [
+        "signal"
+      ]
+    },
+    {
+      "key": "checked_by",
+      "kind": "relation",
+      "label": "核查项目",
+      "temporal": "state",
+      "domains": [
+        "signal"
+      ],
+      "ranges": [
+        "inspection_task"
+      ]
+    },
+    {
+      "key": "for_fan",
+      "kind": "relation",
+      "label": "对应设备",
+      "temporal": "state",
+      "domains": [
+        "work_order"
+      ],
+      "ranges": [
+        "fan"
+      ]
+    },
+    {
+      "key": "source_sheet",
+      "kind": "relation",
+      "label": "依据巡检单",
+      "temporal": "state",
+      "domains": [
+        "work_order"
+      ],
+      "ranges": [
+        "survey"
+      ]
+    },
+    {
+      "key": "assigned_team",
+      "kind": "relation",
+      "label": "负责班组",
+      "temporal": "state",
+      "domains": [
+        "work_order"
+      ],
+      "ranges": [
+        "support_team"
+      ]
+    },
+    {
+      "key": "requests_check",
+      "kind": "relation",
+      "label": "要求核查",
+      "temporal": "state",
+      "domains": [
+        "work_order"
+      ],
+      "ranges": [
+        "inspection_task"
+      ]
+    },
+    {
+      "key": "action_plan",
+      "kind": "relation",
+      "label": "维护项目",
+      "temporal": "state",
+      "domains": [
+        "work_order"
+      ],
+      "ranges": [
+        "maintenance"
+      ]
+    },
+    {
+      "key": "subject_to",
+      "kind": "relation",
+      "label": "受约束于",
+      "temporal": "state",
+      "domains": [
+        "work_order"
+      ],
+      "ranges": [
+        "permit"
+      ]
+    },
+    {
+      "key": "concerns_part",
+      "kind": "relation",
+      "label": "涉及部件",
+      "temporal": "state",
+      "domains": [
+        "maintenance"
+      ],
+      "ranges": [
+        "component"
+      ]
+    },
+    {
+      "key": "suspect_fault",
+      "kind": "relation",
+      "label": "待排查模式",
+      "temporal": "state",
+      "domains": [
+        "signal"
+      ],
+      "ranges": [
+        "fault_mode"
+      ]
+    },
+    {
+      "key": "potential_cause",
+      "kind": "relation",
+      "label": "候选原因",
+      "temporal": "state",
+      "domains": [
+        "fault_mode"
+      ],
+      "ranges": [
+        "hypothesis"
+      ]
+    },
+    {
+      "key": "related_task",
+      "kind": "relation",
+      "label": "对应核查项",
+      "temporal": "state",
+      "domains": [
+        "fault_mode"
+      ],
+      "ranges": [
+        "inspection_task"
+      ]
+    },
+    {
+      "key": "possible_reason",
+      "kind": "relation",
+      "label": "可能原因",
+      "temporal": "state",
+      "domains": [
+        "signal"
+      ],
+      "ranges": [
+        "hypothesis"
+      ]
+    },
+    {
+      "key": "verify_via",
+      "kind": "relation",
+      "label": "核实方法",
+      "temporal": "state",
+      "domains": [
+        "hypothesis"
+      ],
+      "ranges": [
+        "inspection_task"
+      ]
+    },
+    {
+      "key": "suspected_part",
+      "kind": "relation",
+      "label": "相关部件",
+      "temporal": "state",
+      "domains": [
+        "hypothesis"
+      ],
+      "ranges": [
+        "component"
+      ]
+    },
+    {
+      "key": "reference_spare",
+      "kind": "relation",
+      "label": "备件参考",
+      "temporal": "state",
+      "domains": [
+        "maintenance"
+      ],
+      "ranges": [
+        "spare"
+      ]
+    },
+    {
+      "key": "fits_part",
+      "kind": "relation",
+      "label": "对应部件",
+      "temporal": "state",
+      "domains": [
+        "spare"
+      ],
+      "ranges": [
+        "component"
+      ]
+    }
+  ],
+  "relation_facts": [
+    {
+      "record_id": "INSP-R001",
+      "subject": "示范通风系统",
+      "subject_type": "vent_system",
+      "predicate": "covers_area",
+      "phrase": "覆盖区域",
+      "object": "东区送风站",
+      "object_type": "site",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 1 行 · 示范通风系统 / 覆盖区域 / 东区送风站"
+      }
+    },
+    {
+      "record_id": "INSP-R002",
+      "subject": "示范通风系统",
+      "subject_type": "vent_system",
+      "predicate": "covers_area",
+      "phrase": "覆盖区域",
+      "object": "西区排风站",
+      "object_type": "site",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 2 行 · 示范通风系统 / 覆盖区域 / 西区排风站"
+      }
+    },
+    {
+      "record_id": "INSP-R003",
+      "subject": "示范通风系统",
+      "subject_type": "vent_system",
+      "predicate": "covers_area",
+      "phrase": "覆盖区域",
+      "object": "南区试验站",
+      "object_type": "site",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 3 行 · 示范通风系统 / 覆盖区域 / 南区试验站"
+      }
+    },
+    {
+      "record_id": "INSP-R004",
+      "subject": "演示风机 A01",
+      "subject_type": "fan",
+      "predicate": "located_at",
+      "phrase": "所在区域",
+      "object": "东区送风站",
+      "object_type": "site",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 4 行 · 演示风机 A01 / 所在区域 / 东区送风站"
+      }
+    },
+    {
+      "record_id": "INSP-R005",
+      "subject": "演示风机 A01",
+      "subject_type": "fan",
+      "predicate": "has_part",
+      "phrase": "包含部件",
+      "object": "A01 前轴承",
+      "object_type": "component",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 5 行 · 演示风机 A01 / 包含部件 / A01 前轴承"
+      }
+    },
+    {
+      "record_id": "INSP-R006",
+      "subject": "演示风机 A01",
+      "subject_type": "fan",
+      "predicate": "has_part",
+      "phrase": "包含部件",
+      "object": "A01 叶轮",
+      "object_type": "component",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 6 行 · 演示风机 A01 / 包含部件 / A01 叶轮"
+      }
+    },
+    {
+      "record_id": "INSP-R007",
+      "subject": "A01 振动探头",
+      "subject_type": "instrument",
+      "predicate": "observes_component",
+      "phrase": "监测部件",
+      "object": "A01 前轴承",
+      "object_type": "component",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 7 行 · A01 振动探头 / 监测部件 / A01 前轴承"
+      }
+    },
+    {
+      "record_id": "INSP-R008",
+      "subject": "演示风机 A01",
+      "subject_type": "fan",
+      "predicate": "uses_meter",
+      "phrase": "关联测点",
+      "object": "A01 振动探头",
+      "object_type": "instrument",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 8 行 · 演示风机 A01 / 关联测点 / A01 振动探头"
+      }
+    },
+    {
+      "record_id": "INSP-R009",
+      "subject": "演示风机 A01",
+      "subject_type": "fan",
+      "predicate": "has_survey",
+      "phrase": "巡检记录",
+      "object": "巡检单 A01",
+      "object_type": "survey",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 9 行 · 演示风机 A01 / 巡检记录 / 巡检单 A01"
+      }
+    },
+    {
+      "record_id": "INSP-R010",
+      "subject": "巡检单 A01",
+      "subject_type": "survey",
+      "predicate": "reported_by",
+      "phrase": "引用测点",
+      "object": "A01 振动探头",
+      "object_type": "instrument",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 10 行 · 巡检单 A01 / 引用测点 / A01 振动探头"
+      }
+    },
+    {
+      "record_id": "INSP-R011",
+      "subject": "巡检单 A01",
+      "subject_type": "survey",
+      "predicate": "records_signal",
+      "phrase": "记录发现",
+      "object": "振动偏高",
+      "object_type": "signal",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 11 行 · 巡检单 A01 / 记录发现 / 振动偏高"
+      }
+    },
+    {
+      "record_id": "INSP-R012",
+      "subject": "振动偏高",
+      "subject_type": "signal",
+      "predicate": "checked_by",
+      "phrase": "核查项目",
+      "object": "振动趋势复测",
+      "object_type": "inspection_task",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 12 行 · 振动偏高 / 核查项目 / 振动趋势复测"
+      }
+    },
+    {
+      "record_id": "INSP-R013",
+      "subject": "工单 WX-101",
+      "subject_type": "work_order",
+      "predicate": "for_fan",
+      "phrase": "对应设备",
+      "object": "演示风机 A01",
+      "object_type": "fan",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 13 行 · 工单 WX-101 / 对应设备 / 演示风机 A01"
+      }
+    },
+    {
+      "record_id": "INSP-R014",
+      "subject": "工单 WX-101",
+      "subject_type": "work_order",
+      "predicate": "source_sheet",
+      "phrase": "依据巡检单",
+      "object": "巡检单 A01",
+      "object_type": "survey",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 14 行 · 工单 WX-101 / 依据巡检单 / 巡检单 A01"
+      }
+    },
+    {
+      "record_id": "INSP-R015",
+      "subject": "工单 WX-101",
+      "subject_type": "work_order",
+      "predicate": "assigned_team",
+      "phrase": "负责班组",
+      "object": "机械班",
+      "object_type": "support_team",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 15 行 · 工单 WX-101 / 负责班组 / 机械班"
+      }
+    },
+    {
+      "record_id": "INSP-R016",
+      "subject": "工单 WX-101",
+      "subject_type": "work_order",
+      "predicate": "requests_check",
+      "phrase": "要求核查",
+      "object": "振动趋势复测",
+      "object_type": "inspection_task",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 16 行 · 工单 WX-101 / 要求核查 / 振动趋势复测"
+      }
+    },
+    {
+      "record_id": "INSP-R017",
+      "subject": "工单 WX-101",
+      "subject_type": "work_order",
+      "predicate": "action_plan",
+      "phrase": "维护项目",
+      "object": "转子清洁评估",
+      "object_type": "maintenance",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 17 行 · 工单 WX-101 / 维护项目 / 转子清洁评估"
+      }
+    },
+    {
+      "record_id": "INSP-R018",
+      "subject": "工单 WX-101",
+      "subject_type": "work_order",
+      "predicate": "subject_to",
+      "phrase": "受约束于",
+      "object": "作业许可复核",
+      "object_type": "permit",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 18 行 · 工单 WX-101 / 受约束于 / 作业许可复核"
+      }
+    },
+    {
+      "record_id": "INSP-R019",
+      "subject": "转子清洁评估",
+      "subject_type": "maintenance",
+      "predicate": "concerns_part",
+      "phrase": "涉及部件",
+      "object": "A01 叶轮",
+      "object_type": "component",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 19 行 · 转子清洁评估 / 涉及部件 / A01 叶轮"
+      }
+    },
+    {
+      "record_id": "INSP-R020",
+      "subject": "振动偏高",
+      "subject_type": "signal",
+      "predicate": "suspect_fault",
+      "phrase": "待排查模式",
+      "object": "转子不平衡",
+      "object_type": "fault_mode",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 20 行 · 振动偏高 / 待排查模式 / 转子不平衡"
+      }
+    },
+    {
+      "record_id": "INSP-R021",
+      "subject": "转子不平衡",
+      "subject_type": "fault_mode",
+      "predicate": "potential_cause",
+      "phrase": "候选原因",
+      "object": "叶轮积尘待排查",
+      "object_type": "hypothesis",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 21 行 · 转子不平衡 / 候选原因 / 叶轮积尘待排查"
+      }
+    },
+    {
+      "record_id": "INSP-R022",
+      "subject": "转子不平衡",
+      "subject_type": "fault_mode",
+      "predicate": "related_task",
+      "phrase": "对应核查项",
+      "object": "振动趋势复测",
+      "object_type": "inspection_task",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 22 行 · 转子不平衡 / 对应核查项 / 振动趋势复测"
+      }
+    },
+    {
+      "record_id": "INSP-R023",
+      "subject": "振动偏高",
+      "subject_type": "signal",
+      "predicate": "possible_reason",
+      "phrase": "可能原因",
+      "object": "叶轮积尘待排查",
+      "object_type": "hypothesis",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 23 行 · 振动偏高 / 可能原因 / 叶轮积尘待排查"
+      }
+    },
+    {
+      "record_id": "INSP-R024",
+      "subject": "叶轮积尘待排查",
+      "subject_type": "hypothesis",
+      "predicate": "verify_via",
+      "phrase": "核实方法",
+      "object": "振动趋势复测",
+      "object_type": "inspection_task",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 24 行 · 叶轮积尘待排查 / 核实方法 / 振动趋势复测"
+      }
+    },
+    {
+      "record_id": "INSP-R025",
+      "subject": "叶轮积尘待排查",
+      "subject_type": "hypothesis",
+      "predicate": "suspected_part",
+      "phrase": "相关部件",
+      "object": "A01 叶轮",
+      "object_type": "component",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 25 行 · 叶轮积尘待排查 / 相关部件 / A01 叶轮"
+      }
+    },
+    {
+      "record_id": "INSP-R026",
+      "subject": "转子清洁评估",
+      "subject_type": "maintenance",
+      "predicate": "reference_spare",
+      "phrase": "备件参考",
+      "object": "平衡配件包",
+      "object_type": "spare",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 26 行 · 转子清洁评估 / 备件参考 / 平衡配件包"
+      }
+    },
+    {
+      "record_id": "INSP-R027",
+      "subject": "平衡配件包",
+      "subject_type": "spare",
+      "predicate": "fits_part",
+      "phrase": "对应部件",
+      "object": "A01 叶轮",
+      "object_type": "component",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 27 行 · 平衡配件包 / 对应部件 / A01 叶轮"
+      }
+    },
+    {
+      "record_id": "INSP-R028",
+      "subject": "演示风机 A02",
+      "subject_type": "fan",
+      "predicate": "located_at",
+      "phrase": "所在区域",
+      "object": "东区送风站",
+      "object_type": "site",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 28 行 · 演示风机 A02 / 所在区域 / 东区送风站"
+      }
+    },
+    {
+      "record_id": "INSP-R029",
+      "subject": "演示风机 A02",
+      "subject_type": "fan",
+      "predicate": "has_part",
+      "phrase": "包含部件",
+      "object": "A02 后轴承",
+      "object_type": "component",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 29 行 · 演示风机 A02 / 包含部件 / A02 后轴承"
+      }
+    },
+    {
+      "record_id": "INSP-R030",
+      "subject": "演示风机 A02",
+      "subject_type": "fan",
+      "predicate": "has_part",
+      "phrase": "包含部件",
+      "object": "A02 驱动电机",
+      "object_type": "component",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 30 行 · 演示风机 A02 / 包含部件 / A02 驱动电机"
+      }
+    },
+    {
+      "record_id": "INSP-R031",
+      "subject": "A02 测温探头",
+      "subject_type": "instrument",
+      "predicate": "observes_component",
+      "phrase": "监测部件",
+      "object": "A02 后轴承",
+      "object_type": "component",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 31 行 · A02 测温探头 / 监测部件 / A02 后轴承"
+      }
+    },
+    {
+      "record_id": "INSP-R032",
+      "subject": "演示风机 A02",
+      "subject_type": "fan",
+      "predicate": "uses_meter",
+      "phrase": "关联测点",
+      "object": "A02 测温探头",
+      "object_type": "instrument",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 32 行 · 演示风机 A02 / 关联测点 / A02 测温探头"
+      }
+    },
+    {
+      "record_id": "INSP-R033",
+      "subject": "演示风机 A02",
+      "subject_type": "fan",
+      "predicate": "has_survey",
+      "phrase": "巡检记录",
+      "object": "巡检单 A02",
+      "object_type": "survey",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 33 行 · 演示风机 A02 / 巡检记录 / 巡检单 A02"
+      }
+    },
+    {
+      "record_id": "INSP-R034",
+      "subject": "巡检单 A02",
+      "subject_type": "survey",
+      "predicate": "reported_by",
+      "phrase": "引用测点",
+      "object": "A02 测温探头",
+      "object_type": "instrument",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 34 行 · 巡检单 A02 / 引用测点 / A02 测温探头"
+      }
+    },
+    {
+      "record_id": "INSP-R035",
+      "subject": "巡检单 A02",
+      "subject_type": "survey",
+      "predicate": "records_signal",
+      "phrase": "记录发现",
+      "object": "温度偏高",
+      "object_type": "signal",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 35 行 · 巡检单 A02 / 记录发现 / 温度偏高"
+      }
+    },
+    {
+      "record_id": "INSP-R036",
+      "subject": "温度偏高",
+      "subject_type": "signal",
+      "predicate": "checked_by",
+      "phrase": "核查项目",
+      "object": "轴温记录比对",
+      "object_type": "inspection_task",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 36 行 · 温度偏高 / 核查项目 / 轴温记录比对"
+      }
+    },
+    {
+      "record_id": "INSP-R037",
+      "subject": "工单 WX-102",
+      "subject_type": "work_order",
+      "predicate": "for_fan",
+      "phrase": "对应设备",
+      "object": "演示风机 A02",
+      "object_type": "fan",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 37 行 · 工单 WX-102 / 对应设备 / 演示风机 A02"
+      }
+    },
+    {
+      "record_id": "INSP-R038",
+      "subject": "工单 WX-102",
+      "subject_type": "work_order",
+      "predicate": "source_sheet",
+      "phrase": "依据巡检单",
+      "object": "巡检单 A02",
+      "object_type": "survey",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 38 行 · 工单 WX-102 / 依据巡检单 / 巡检单 A02"
+      }
+    },
+    {
+      "record_id": "INSP-R039",
+      "subject": "工单 WX-102",
+      "subject_type": "work_order",
+      "predicate": "assigned_team",
+      "phrase": "负责班组",
+      "object": "机械班",
+      "object_type": "support_team",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 39 行 · 工单 WX-102 / 负责班组 / 机械班"
+      }
+    },
+    {
+      "record_id": "INSP-R040",
+      "subject": "工单 WX-102",
+      "subject_type": "work_order",
+      "predicate": "requests_check",
+      "phrase": "要求核查",
+      "object": "轴温记录比对",
+      "object_type": "inspection_task",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 40 行 · 工单 WX-102 / 要求核查 / 轴温记录比对"
+      }
+    },
+    {
+      "record_id": "INSP-R041",
+      "subject": "工单 WX-102",
+      "subject_type": "work_order",
+      "predicate": "action_plan",
+      "phrase": "维护项目",
+      "object": "润滑计划复核",
+      "object_type": "maintenance",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 41 行 · 工单 WX-102 / 维护项目 / 润滑计划复核"
+      }
+    },
+    {
+      "record_id": "INSP-R042",
+      "subject": "工单 WX-102",
+      "subject_type": "work_order",
+      "predicate": "subject_to",
+      "phrase": "受约束于",
+      "object": "作业许可复核",
+      "object_type": "permit",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 42 行 · 工单 WX-102 / 受约束于 / 作业许可复核"
+      }
+    },
+    {
+      "record_id": "INSP-R043",
+      "subject": "润滑计划复核",
+      "subject_type": "maintenance",
+      "predicate": "concerns_part",
+      "phrase": "涉及部件",
+      "object": "A02 后轴承",
+      "object_type": "component",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 43 行 · 润滑计划复核 / 涉及部件 / A02 后轴承"
+      }
+    },
+    {
+      "record_id": "INSP-R044",
+      "subject": "温度偏高",
+      "subject_type": "signal",
+      "predicate": "suspect_fault",
+      "phrase": "待排查模式",
+      "object": "轴承润滑异常",
+      "object_type": "fault_mode",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 44 行 · 温度偏高 / 待排查模式 / 轴承润滑异常"
+      }
+    },
+    {
+      "record_id": "INSP-R045",
+      "subject": "轴承润滑异常",
+      "subject_type": "fault_mode",
+      "predicate": "potential_cause",
+      "phrase": "候选原因",
+      "object": "润滑状态待核实",
+      "object_type": "hypothesis",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 45 行 · 轴承润滑异常 / 候选原因 / 润滑状态待核实"
+      }
+    },
+    {
+      "record_id": "INSP-R046",
+      "subject": "轴承润滑异常",
+      "subject_type": "fault_mode",
+      "predicate": "related_task",
+      "phrase": "对应核查项",
+      "object": "轴温记录比对",
+      "object_type": "inspection_task",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 46 行 · 轴承润滑异常 / 对应核查项 / 轴温记录比对"
+      }
+    },
+    {
+      "record_id": "INSP-R047",
+      "subject": "温度偏高",
+      "subject_type": "signal",
+      "predicate": "possible_reason",
+      "phrase": "可能原因",
+      "object": "润滑状态待核实",
+      "object_type": "hypothesis",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 47 行 · 温度偏高 / 可能原因 / 润滑状态待核实"
+      }
+    },
+    {
+      "record_id": "INSP-R048",
+      "subject": "润滑状态待核实",
+      "subject_type": "hypothesis",
+      "predicate": "verify_via",
+      "phrase": "核实方法",
+      "object": "轴温记录比对",
+      "object_type": "inspection_task",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 48 行 · 润滑状态待核实 / 核实方法 / 轴温记录比对"
+      }
+    },
+    {
+      "record_id": "INSP-R049",
+      "subject": "润滑状态待核实",
+      "subject_type": "hypothesis",
+      "predicate": "suspected_part",
+      "phrase": "相关部件",
+      "object": "A02 后轴承",
+      "object_type": "component",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 49 行 · 润滑状态待核实 / 相关部件 / A02 后轴承"
+      }
+    },
+    {
+      "record_id": "INSP-R050",
+      "subject": "润滑计划复核",
+      "subject_type": "maintenance",
+      "predicate": "reference_spare",
+      "phrase": "备件参考",
+      "object": "轴承组件包",
+      "object_type": "spare",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 50 行 · 润滑计划复核 / 备件参考 / 轴承组件包"
+      }
+    },
+    {
+      "record_id": "INSP-R051",
+      "subject": "轴承组件包",
+      "subject_type": "spare",
+      "predicate": "fits_part",
+      "phrase": "对应部件",
+      "object": "A02 后轴承",
+      "object_type": "component",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 51 行 · 轴承组件包 / 对应部件 / A02 后轴承"
+      }
+    },
+    {
+      "record_id": "INSP-R052",
+      "subject": "演示风机 B01",
+      "subject_type": "fan",
+      "predicate": "located_at",
+      "phrase": "所在区域",
+      "object": "西区排风站",
+      "object_type": "site",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 52 行 · 演示风机 B01 / 所在区域 / 西区排风站"
+      }
+    },
+    {
+      "record_id": "INSP-R053",
+      "subject": "演示风机 B01",
+      "subject_type": "fan",
+      "predicate": "has_part",
+      "phrase": "包含部件",
+      "object": "B01 进风滤网",
+      "object_type": "component",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 53 行 · 演示风机 B01 / 包含部件 / B01 进风滤网"
+      }
+    },
+    {
+      "record_id": "INSP-R054",
+      "subject": "演示风机 B01",
+      "subject_type": "fan",
+      "predicate": "has_part",
+      "phrase": "包含部件",
+      "object": "B01 调节风阀",
+      "object_type": "component",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 54 行 · 演示风机 B01 / 包含部件 / B01 调节风阀"
+      }
+    },
+    {
+      "record_id": "INSP-R055",
+      "subject": "B01 风量计",
+      "subject_type": "instrument",
+      "predicate": "observes_component",
+      "phrase": "监测部件",
+      "object": "B01 进风滤网",
+      "object_type": "component",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 55 行 · B01 风量计 / 监测部件 / B01 进风滤网"
+      }
+    },
+    {
+      "record_id": "INSP-R056",
+      "subject": "演示风机 B01",
+      "subject_type": "fan",
+      "predicate": "uses_meter",
+      "phrase": "关联测点",
+      "object": "B01 风量计",
+      "object_type": "instrument",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 56 行 · 演示风机 B01 / 关联测点 / B01 风量计"
+      }
+    },
+    {
+      "record_id": "INSP-R057",
+      "subject": "演示风机 B01",
+      "subject_type": "fan",
+      "predicate": "has_survey",
+      "phrase": "巡检记录",
+      "object": "巡检单 B01",
+      "object_type": "survey",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 57 行 · 演示风机 B01 / 巡检记录 / 巡检单 B01"
+      }
+    },
+    {
+      "record_id": "INSP-R058",
+      "subject": "巡检单 B01",
+      "subject_type": "survey",
+      "predicate": "reported_by",
+      "phrase": "引用测点",
+      "object": "B01 风量计",
+      "object_type": "instrument",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 58 行 · 巡检单 B01 / 引用测点 / B01 风量计"
+      }
+    },
+    {
+      "record_id": "INSP-R059",
+      "subject": "巡检单 B01",
+      "subject_type": "survey",
+      "predicate": "records_signal",
+      "phrase": "记录发现",
+      "object": "风量偏低",
+      "object_type": "signal",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 59 行 · 巡检单 B01 / 记录发现 / 风量偏低"
+      }
+    },
+    {
+      "record_id": "INSP-R060",
+      "subject": "风量偏低",
+      "subject_type": "signal",
+      "predicate": "checked_by",
+      "phrase": "核查项目",
+      "object": "风量曲线比对",
+      "object_type": "inspection_task",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 60 行 · 风量偏低 / 核查项目 / 风量曲线比对"
+      }
+    },
+    {
+      "record_id": "INSP-R061",
+      "subject": "工单 WX-103",
+      "subject_type": "work_order",
+      "predicate": "for_fan",
+      "phrase": "对应设备",
+      "object": "演示风机 B01",
+      "object_type": "fan",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 61 行 · 工单 WX-103 / 对应设备 / 演示风机 B01"
+      }
+    },
+    {
+      "record_id": "INSP-R062",
+      "subject": "工单 WX-103",
+      "subject_type": "work_order",
+      "predicate": "source_sheet",
+      "phrase": "依据巡检单",
+      "object": "巡检单 B01",
+      "object_type": "survey",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 62 行 · 工单 WX-103 / 依据巡检单 / 巡检单 B01"
+      }
+    },
+    {
+      "record_id": "INSP-R063",
+      "subject": "工单 WX-103",
+      "subject_type": "work_order",
+      "predicate": "assigned_team",
+      "phrase": "负责班组",
+      "object": "通风班",
+      "object_type": "support_team",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 63 行 · 工单 WX-103 / 负责班组 / 通风班"
+      }
+    },
+    {
+      "record_id": "INSP-R064",
+      "subject": "工单 WX-103",
+      "subject_type": "work_order",
+      "predicate": "requests_check",
+      "phrase": "要求核查",
+      "object": "风量曲线比对",
+      "object_type": "inspection_task",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 64 行 · 工单 WX-103 / 要求核查 / 风量曲线比对"
+      }
+    },
+    {
+      "record_id": "INSP-R065",
+      "subject": "工单 WX-103",
+      "subject_type": "work_order",
+      "predicate": "action_plan",
+      "phrase": "维护项目",
+      "object": "滤网维护评估",
+      "object_type": "maintenance",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 65 行 · 工单 WX-103 / 维护项目 / 滤网维护评估"
+      }
+    },
+    {
+      "record_id": "INSP-R066",
+      "subject": "工单 WX-103",
+      "subject_type": "work_order",
+      "predicate": "subject_to",
+      "phrase": "受约束于",
+      "object": "作业许可复核",
+      "object_type": "permit",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 66 行 · 工单 WX-103 / 受约束于 / 作业许可复核"
+      }
+    },
+    {
+      "record_id": "INSP-R067",
+      "subject": "滤网维护评估",
+      "subject_type": "maintenance",
+      "predicate": "concerns_part",
+      "phrase": "涉及部件",
+      "object": "B01 进风滤网",
+      "object_type": "component",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 67 行 · 滤网维护评估 / 涉及部件 / B01 进风滤网"
+      }
+    },
+    {
+      "record_id": "INSP-R068",
+      "subject": "风量偏低",
+      "subject_type": "signal",
+      "predicate": "suspect_fault",
+      "phrase": "待排查模式",
+      "object": "进风受阻",
+      "object_type": "fault_mode",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 68 行 · 风量偏低 / 待排查模式 / 进风受阻"
+      }
+    },
+    {
+      "record_id": "INSP-R069",
+      "subject": "进风受阻",
+      "subject_type": "fault_mode",
+      "predicate": "potential_cause",
+      "phrase": "候选原因",
+      "object": "滤网积尘待排查",
+      "object_type": "hypothesis",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 69 行 · 进风受阻 / 候选原因 / 滤网积尘待排查"
+      }
+    },
+    {
+      "record_id": "INSP-R070",
+      "subject": "进风受阻",
+      "subject_type": "fault_mode",
+      "predicate": "related_task",
+      "phrase": "对应核查项",
+      "object": "风量曲线比对",
+      "object_type": "inspection_task",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 70 行 · 进风受阻 / 对应核查项 / 风量曲线比对"
+      }
+    },
+    {
+      "record_id": "INSP-R071",
+      "subject": "风量偏低",
+      "subject_type": "signal",
+      "predicate": "possible_reason",
+      "phrase": "可能原因",
+      "object": "滤网积尘待排查",
+      "object_type": "hypothesis",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 71 行 · 风量偏低 / 可能原因 / 滤网积尘待排查"
+      }
+    },
+    {
+      "record_id": "INSP-R072",
+      "subject": "滤网积尘待排查",
+      "subject_type": "hypothesis",
+      "predicate": "verify_via",
+      "phrase": "核实方法",
+      "object": "风量曲线比对",
+      "object_type": "inspection_task",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 72 行 · 滤网积尘待排查 / 核实方法 / 风量曲线比对"
+      }
+    },
+    {
+      "record_id": "INSP-R073",
+      "subject": "滤网积尘待排查",
+      "subject_type": "hypothesis",
+      "predicate": "suspected_part",
+      "phrase": "相关部件",
+      "object": "B01 进风滤网",
+      "object_type": "component",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 73 行 · 滤网积尘待排查 / 相关部件 / B01 进风滤网"
+      }
+    },
+    {
+      "record_id": "INSP-R074",
+      "subject": "滤网维护评估",
+      "subject_type": "maintenance",
+      "predicate": "reference_spare",
+      "phrase": "备件参考",
+      "object": "滤芯组件包",
+      "object_type": "spare",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 74 行 · 滤网维护评估 / 备件参考 / 滤芯组件包"
+      }
+    },
+    {
+      "record_id": "INSP-R075",
+      "subject": "滤芯组件包",
+      "subject_type": "spare",
+      "predicate": "fits_part",
+      "phrase": "对应部件",
+      "object": "B01 进风滤网",
+      "object_type": "component",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 75 行 · 滤芯组件包 / 对应部件 / B01 进风滤网"
+      }
+    },
+    {
+      "record_id": "INSP-R076",
+      "subject": "演示风机 B02",
+      "subject_type": "fan",
+      "predicate": "located_at",
+      "phrase": "所在区域",
+      "object": "西区排风站",
+      "object_type": "site",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 76 行 · 演示风机 B02 / 所在区域 / 西区排风站"
+      }
+    },
+    {
+      "record_id": "INSP-R077",
+      "subject": "演示风机 B02",
+      "subject_type": "fan",
+      "predicate": "has_part",
+      "phrase": "包含部件",
+      "object": "B02 风道",
+      "object_type": "component",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 77 行 · 演示风机 B02 / 包含部件 / B02 风道"
+      }
+    },
+    {
+      "record_id": "INSP-R078",
+      "subject": "演示风机 B02",
+      "subject_type": "fan",
+      "predicate": "has_part",
+      "phrase": "包含部件",
+      "object": "B02 驱动电机",
+      "object_type": "component",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 78 行 · 演示风机 B02 / 包含部件 / B02 驱动电机"
+      }
+    },
+    {
+      "record_id": "INSP-R079",
+      "subject": "B02 风量计",
+      "subject_type": "instrument",
+      "predicate": "observes_component",
+      "phrase": "监测部件",
+      "object": "B02 风道",
+      "object_type": "component",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 79 行 · B02 风量计 / 监测部件 / B02 风道"
+      }
+    },
+    {
+      "record_id": "INSP-R080",
+      "subject": "演示风机 B02",
+      "subject_type": "fan",
+      "predicate": "uses_meter",
+      "phrase": "关联测点",
+      "object": "B02 风量计",
+      "object_type": "instrument",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 80 行 · 演示风机 B02 / 关联测点 / B02 风量计"
+      }
+    },
+    {
+      "record_id": "INSP-R081",
+      "subject": "演示风机 B02",
+      "subject_type": "fan",
+      "predicate": "has_survey",
+      "phrase": "巡检记录",
+      "object": "巡检单 B02",
+      "object_type": "survey",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 81 行 · 演示风机 B02 / 巡检记录 / 巡检单 B02"
+      }
+    },
+    {
+      "record_id": "INSP-R082",
+      "subject": "巡检单 B02",
+      "subject_type": "survey",
+      "predicate": "reported_by",
+      "phrase": "引用测点",
+      "object": "B02 风量计",
+      "object_type": "instrument",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 82 行 · 巡检单 B02 / 引用测点 / B02 风量计"
+      }
+    },
+    {
+      "record_id": "INSP-R083",
+      "subject": "巡检单 B02",
+      "subject_type": "survey",
+      "predicate": "records_signal",
+      "phrase": "记录发现",
+      "object": "基线对照",
+      "object_type": "signal",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 83 行 · 巡检单 B02 / 记录发现 / 基线对照"
+      }
+    },
+    {
+      "record_id": "INSP-R084",
+      "subject": "基线对照",
+      "subject_type": "signal",
+      "predicate": "checked_by",
+      "phrase": "核查项目",
+      "object": "对照样本核对",
+      "object_type": "inspection_task",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 84 行 · 基线对照 / 核查项目 / 对照样本核对"
+      }
+    },
+    {
+      "record_id": "INSP-R085",
+      "subject": "工单 WX-104",
+      "subject_type": "work_order",
+      "predicate": "for_fan",
+      "phrase": "对应设备",
+      "object": "演示风机 B02",
+      "object_type": "fan",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 85 行 · 工单 WX-104 / 对应设备 / 演示风机 B02"
+      }
+    },
+    {
+      "record_id": "INSP-R086",
+      "subject": "工单 WX-104",
+      "subject_type": "work_order",
+      "predicate": "source_sheet",
+      "phrase": "依据巡检单",
+      "object": "巡检单 B02",
+      "object_type": "survey",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 86 行 · 工单 WX-104 / 依据巡检单 / 巡检单 B02"
+      }
+    },
+    {
+      "record_id": "INSP-R087",
+      "subject": "工单 WX-104",
+      "subject_type": "work_order",
+      "predicate": "assigned_team",
+      "phrase": "负责班组",
+      "object": "通风班",
+      "object_type": "support_team",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 87 行 · 工单 WX-104 / 负责班组 / 通风班"
+      }
+    },
+    {
+      "record_id": "INSP-R088",
+      "subject": "工单 WX-104",
+      "subject_type": "work_order",
+      "predicate": "requests_check",
+      "phrase": "要求核查",
+      "object": "对照样本核对",
+      "object_type": "inspection_task",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 88 行 · 工单 WX-104 / 要求核查 / 对照样本核对"
+      }
+    },
+    {
+      "record_id": "INSP-R089",
+      "subject": "工单 WX-104",
+      "subject_type": "work_order",
+      "predicate": "action_plan",
+      "phrase": "维护项目",
+      "object": "例行巡检归档",
+      "object_type": "maintenance",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 89 行 · 工单 WX-104 / 维护项目 / 例行巡检归档"
+      }
+    },
+    {
+      "record_id": "INSP-R090",
+      "subject": "工单 WX-104",
+      "subject_type": "work_order",
+      "predicate": "subject_to",
+      "phrase": "受约束于",
+      "object": "归档双人复核",
+      "object_type": "permit",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 90 行 · 工单 WX-104 / 受约束于 / 归档双人复核"
+      }
+    },
+    {
+      "record_id": "INSP-R091",
+      "subject": "例行巡检归档",
+      "subject_type": "maintenance",
+      "predicate": "concerns_part",
+      "phrase": "涉及部件",
+      "object": "B02 风道",
+      "object_type": "component",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 91 行 · 例行巡检归档 / 涉及部件 / B02 风道"
+      }
+    },
+    {
+      "record_id": "INSP-R092",
+      "subject": "演示风机 C01",
+      "subject_type": "fan",
+      "predicate": "located_at",
+      "phrase": "所在区域",
+      "object": "南区试验站",
+      "object_type": "site",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 92 行 · 演示风机 C01 / 所在区域 / 南区试验站"
+      }
+    },
+    {
+      "record_id": "INSP-R093",
+      "subject": "演示风机 C01",
+      "subject_type": "fan",
+      "predicate": "has_part",
+      "phrase": "包含部件",
+      "object": "C01 采集网关",
+      "object_type": "component",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 93 行 · 演示风机 C01 / 包含部件 / C01 采集网关"
+      }
+    },
+    {
+      "record_id": "INSP-R094",
+      "subject": "演示风机 C01",
+      "subject_type": "fan",
+      "predicate": "has_part",
+      "phrase": "包含部件",
+      "object": "C01 前轴承",
+      "object_type": "component",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 94 行 · 演示风机 C01 / 包含部件 / C01 前轴承"
+      }
+    },
+    {
+      "record_id": "INSP-R095",
+      "subject": "C01 振动探头",
+      "subject_type": "instrument",
+      "predicate": "observes_component",
+      "phrase": "监测部件",
+      "object": "C01 采集网关",
+      "object_type": "component",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 95 行 · C01 振动探头 / 监测部件 / C01 采集网关"
+      }
+    },
+    {
+      "record_id": "INSP-R096",
+      "subject": "演示风机 C01",
+      "subject_type": "fan",
+      "predicate": "uses_meter",
+      "phrase": "关联测点",
+      "object": "C01 振动探头",
+      "object_type": "instrument",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 96 行 · 演示风机 C01 / 关联测点 / C01 振动探头"
+      }
+    },
+    {
+      "record_id": "INSP-R097",
+      "subject": "演示风机 C01",
+      "subject_type": "fan",
+      "predicate": "has_survey",
+      "phrase": "巡检记录",
+      "object": "巡检单 C01",
+      "object_type": "survey",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 97 行 · 演示风机 C01 / 巡检记录 / 巡检单 C01"
+      }
+    },
+    {
+      "record_id": "INSP-R098",
+      "subject": "巡检单 C01",
+      "subject_type": "survey",
+      "predicate": "reported_by",
+      "phrase": "引用测点",
+      "object": "C01 振动探头",
+      "object_type": "instrument",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 98 行 · 巡检单 C01 / 引用测点 / C01 振动探头"
+      }
+    },
+    {
+      "record_id": "INSP-R099",
+      "subject": "巡检单 C01",
+      "subject_type": "survey",
+      "predicate": "records_signal",
+      "phrase": "记录发现",
+      "object": "振动数据缺失",
+      "object_type": "signal",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 99 行 · 巡检单 C01 / 记录发现 / 振动数据缺失"
+      }
+    },
+    {
+      "record_id": "INSP-R100",
+      "subject": "振动数据缺失",
+      "subject_type": "signal",
+      "predicate": "checked_by",
+      "phrase": "核查项目",
+      "object": "采集完整性复核",
+      "object_type": "inspection_task",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 100 行 · 振动数据缺失 / 核查项目 / 采集完整性复核"
+      }
+    },
+    {
+      "record_id": "INSP-R101",
+      "subject": "工单 WX-105",
+      "subject_type": "work_order",
+      "predicate": "for_fan",
+      "phrase": "对应设备",
+      "object": "演示风机 C01",
+      "object_type": "fan",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 101 行 · 工单 WX-105 / 对应设备 / 演示风机 C01"
+      }
+    },
+    {
+      "record_id": "INSP-R102",
+      "subject": "工单 WX-105",
+      "subject_type": "work_order",
+      "predicate": "source_sheet",
+      "phrase": "依据巡检单",
+      "object": "巡检单 C01",
+      "object_type": "survey",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 102 行 · 工单 WX-105 / 依据巡检单 / 巡检单 C01"
+      }
+    },
+    {
+      "record_id": "INSP-R103",
+      "subject": "工单 WX-105",
+      "subject_type": "work_order",
+      "predicate": "assigned_team",
+      "phrase": "负责班组",
+      "object": "仪表班",
+      "object_type": "support_team",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 103 行 · 工单 WX-105 / 负责班组 / 仪表班"
+      }
+    },
+    {
+      "record_id": "INSP-R104",
+      "subject": "工单 WX-105",
+      "subject_type": "work_order",
+      "predicate": "requests_check",
+      "phrase": "要求核查",
+      "object": "采集完整性复核",
+      "object_type": "inspection_task",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 104 行 · 工单 WX-105 / 要求核查 / 采集完整性复核"
+      }
+    },
+    {
+      "record_id": "INSP-R105",
+      "subject": "工单 WX-105",
+      "subject_type": "work_order",
+      "predicate": "action_plan",
+      "phrase": "维护项目",
+      "object": "测点校验计划",
+      "object_type": "maintenance",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 105 行 · 工单 WX-105 / 维护项目 / 测点校验计划"
+      }
+    },
+    {
+      "record_id": "INSP-R106",
+      "subject": "工单 WX-105",
+      "subject_type": "work_order",
+      "predicate": "subject_to",
+      "phrase": "受约束于",
+      "object": "数据变更留痕",
+      "object_type": "permit",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 106 行 · 工单 WX-105 / 受约束于 / 数据变更留痕"
+      }
+    },
+    {
+      "record_id": "INSP-R107",
+      "subject": "测点校验计划",
+      "subject_type": "maintenance",
+      "predicate": "concerns_part",
+      "phrase": "涉及部件",
+      "object": "C01 采集网关",
+      "object_type": "component",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 107 行 · 测点校验计划 / 涉及部件 / C01 采集网关"
+      }
+    },
+    {
+      "record_id": "INSP-R108",
+      "subject": "振动数据缺失",
+      "subject_type": "signal",
+      "predicate": "suspect_fault",
+      "phrase": "待排查模式",
+      "object": "测点离线",
+      "object_type": "fault_mode",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 108 行 · 振动数据缺失 / 待排查模式 / 测点离线"
+      }
+    },
+    {
+      "record_id": "INSP-R109",
+      "subject": "测点离线",
+      "subject_type": "fault_mode",
+      "predicate": "potential_cause",
+      "phrase": "候选原因",
+      "object": "采集链路待核实",
+      "object_type": "hypothesis",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 109 行 · 测点离线 / 候选原因 / 采集链路待核实"
+      }
+    },
+    {
+      "record_id": "INSP-R110",
+      "subject": "测点离线",
+      "subject_type": "fault_mode",
+      "predicate": "related_task",
+      "phrase": "对应核查项",
+      "object": "采集完整性复核",
+      "object_type": "inspection_task",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 110 行 · 测点离线 / 对应核查项 / 采集完整性复核"
+      }
+    },
+    {
+      "record_id": "INSP-R111",
+      "subject": "振动数据缺失",
+      "subject_type": "signal",
+      "predicate": "possible_reason",
+      "phrase": "可能原因",
+      "object": "采集链路待核实",
+      "object_type": "hypothesis",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 111 行 · 振动数据缺失 / 可能原因 / 采集链路待核实"
+      }
+    },
+    {
+      "record_id": "INSP-R112",
+      "subject": "采集链路待核实",
+      "subject_type": "hypothesis",
+      "predicate": "verify_via",
+      "phrase": "核实方法",
+      "object": "采集完整性复核",
+      "object_type": "inspection_task",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 112 行 · 采集链路待核实 / 核实方法 / 采集完整性复核"
+      }
+    },
+    {
+      "record_id": "INSP-R113",
+      "subject": "采集链路待核实",
+      "subject_type": "hypothesis",
+      "predicate": "suspected_part",
+      "phrase": "相关部件",
+      "object": "C01 采集网关",
+      "object_type": "component",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 113 行 · 采集链路待核实 / 相关部件 / C01 采集网关"
+      }
+    },
+    {
+      "record_id": "INSP-R114",
+      "subject": "测点校验计划",
+      "subject_type": "maintenance",
+      "predicate": "reference_spare",
+      "phrase": "备件参考",
+      "object": "传感器备件包",
+      "object_type": "spare",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 114 行 · 测点校验计划 / 备件参考 / 传感器备件包"
+      }
+    },
+    {
+      "record_id": "INSP-R115",
+      "subject": "传感器备件包",
+      "subject_type": "spare",
+      "predicate": "fits_part",
+      "phrase": "对应部件",
+      "object": "C01 采集网关",
+      "object_type": "component",
+      "marks": "none",
+      "evidence": {
+        "locator": "合成关系台账第 115 行 · 传感器备件包 / 对应部件 / C01 采集网关"
+      }
+    }
+  ]
+}

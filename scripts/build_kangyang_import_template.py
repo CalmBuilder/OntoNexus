@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the downloadable structured-import template zip from examples/kangyang.
+"""Build the downloadable structured-import template zip and demo workbook from examples/kangyang.
 
 The archive is checked in under web/public/import-templates/ so the running
 application can serve it as a static download.  Re-run from the repository root
@@ -454,9 +454,12 @@ def main() -> None:
         (sheet_name, [headers[role], *rows[role]])
         for sheet_name, role in sheet_roles
     ]
-    entries.append(("tables/kangyang_tables.xlsx", xlsx_bytes(sheets)))
+    workbook = xlsx_bytes(sheets)
+    entries.append(("tables/kangyang_tables.xlsx", workbook))
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
+    # The case studies page offers the same small example as a single download.
+    OUT.with_name("kangyang_tables.xlsx").write_bytes(workbook)
     with zipfile.ZipFile(
         OUT, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9
     ) as z:

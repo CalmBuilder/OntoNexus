@@ -26,3 +26,4 @@ function makeStore(key: string) {
 
 export const wsStore = makeStore("ontonexus.ws");
 export const kbStore = makeStore("ontonexus.kb");
+export const sharedKbStore = makeStore("ontonexus.sharedKb");

@@ -2,7 +2,7 @@
 
 OntoNexus does not use a standalone graph database such as Neo4j, NebulaGraph or JanusGraph. The knowledge graph is a **graph model logically**, stored physically in a single **PostgreSQL database** with the **pgvector** extension for vector search. Full-text search is provided by embedded **Tantivy**; the job queue and audit ledger also live in PostgreSQL, so no extra Redis, Kafka or Elasticsearch is required.
 
-On a fresh PostgreSQL 17 database, v0.2.0 applies **131 migration scripts** through migration 0144. The public schema has **109 tables, 309 indexes and 60 non-internal triggers**, including the SQLx migration table and its index.
+On a fresh PostgreSQL 17 database, v0.2.1 applies **131 migration scripts** through migration 0144. The public schema has **109 tables, 309 indexes and 60 non-internal triggers**, including the SQLx migration table and its index.
 
 The whole deployment needs only:
 

@@ -16,6 +16,18 @@ struct Article {
 
 const ARTICLES: &[Article] = &[
     Article {
+        slug: "demos",
+        title: "Case studies",
+        file: "demos.md",
+        body: include_str!("../../../web/src/docs/demos.md"),
+    },
+    Article {
+        slug: "demos",
+        title: "案例演示",
+        file: "demos.zh.md",
+        body: include_str!("../../../web/src/docs/demos.zh.md"),
+    },
+    Article {
         slug: "ingest",
         title: "Ingest interfaces",
         file: "ingest.md",
@@ -131,6 +143,19 @@ mod tests {
             "api-source-the-push-interface"
         );
         assert_eq!(slugify("共享语义 Shared"), "共享语义-shared");
+    }
+
+    #[test]
+    fn demo_sections_link_to_both_cases_in_each_language() {
+        let secs = sections();
+        for anchor in [
+            "康养数据案例",
+            "风机巡检案例",
+            "care-data",
+            "fan-inspection",
+        ] {
+            assert!(secs.iter().any(|s| s.slug == "demos" && s.anchor == anchor));
+        }
     }
 
     #[test]

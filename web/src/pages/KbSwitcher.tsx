@@ -10,7 +10,8 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { ChevronDown, Layers, Plus } from "lucide-react";
-import { api, type Kb } from "../api";
+import { api, type Kb, type Workspace } from "../api";
+import { useSwitcherKbs } from "./useSwitcherKbs";
 import { S } from "../i18n";
 import { Button, Input, Row } from "../ui";
 import {
@@ -24,10 +25,12 @@ import { fetchMe } from "../authSession";
 export function KbSwitcher({
   kb,
   kbs,
+  workspaces,
   onChange,
 }: {
   kb: Kb | null | undefined;
   kbs: Kb[];
+  workspaces: Workspace[];
   onChange: (id: string) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -49,10 +52,11 @@ export function KbSwitcher({
     setQ("");
     close();
   };
+  const options = useSwitcherKbs(open, kb, kbs, workspaces);
   const needle = q.trim().toLowerCase();
   const shown = needle
-    ? kbs.filter((k) => k.name.toLowerCase().includes(needle))
-    : kbs;
+    ? options.filter((k) => k.name.toLowerCase().includes(needle))
+    : options;
 
   return (
     /* 库切换器。**弹层是 shadcn 的 Popover**，与顶栏另外两个面板同一副：

@@ -301,6 +301,9 @@ async fn a_conclusion_is_a_premise_for_the_next_rule() -> anyhow::Result<()> {
             .expect("证明里有一步是推出来的");
         assert_eq!(step.premises.len(), 1, "那一步自己也有前提，再往下一层");
         assert!(!step.premises[0].derived, "再下一层是断言，链到此为止");
+        assert_eq!(step.premises[0].object.as_deref(), Some("12.3"));
+        let direct = proof.steps.iter().find(|s| s.fact_id == done).unwrap();
+        assert_eq!(direct.object.as_deref(), Some("yes"));
 
         // 重跑不该多出行，也不该把自己判成陈旧——链上那一行认的是上一轮留下的
         // 那个行 id，认错了这里会看见「作废一条、插入一条」

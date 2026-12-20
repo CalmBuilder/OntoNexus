@@ -1240,6 +1240,7 @@ export const en = {
     searchPlaceholder: "Search the docs…",
     noResults: "No matches.",
     articles: {
+      demos: "Case studies",
       ingest: "Ingest interfaces",
       storage: "Database and graph storage",
       mcp: "Agents over MCP",

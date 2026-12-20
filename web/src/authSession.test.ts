@@ -8,7 +8,7 @@ import { liveAnswer, type LiveHandle } from "./liveAnswer";
 import { Login } from "./pages/Login";
 import { UserMenu } from "./pages/UserMenu";
 import { convMarks } from "./unread";
-import { kbStore, wsStore } from "./wsStore";
+import { kbStore, sharedKbStore, wsStore } from "./wsStore";
 
 // 不挂载界面，直接调登录页、用户菜单和 `me` 取数里真实的代码；QueryClient 和聊天的几个 store 都是真的。
 const hooks = vi.hoisted(() => ({
@@ -66,6 +66,7 @@ async function seedPreviousAccount() {
   client.setQueryData(["me"], await fetchMe());
   wsStore.set("previous-workspace");
   kbStore.set("shared-kb");
+  sharedKbStore.set("external-kb");
   sessionStorage.setItem("chat:draft", "unsent question");
   sessionStorage.setItem("chat:last:shared-kb", "private-conversation");
   convMarks.view(null);
@@ -85,6 +86,8 @@ function expectTabCleared() {
 function expectSharedCleared() {
   expect([...convMarks.unread()]).toEqual([]);
   expect(localStorage.getItem("ontonexus.unread")).toBeNull();
+  expect(sharedKbStore.get()).toBeNull();
+  expect(localStorage.getItem("ontonexus.sharedKb")).toBeNull();
   expect(wsStore.get()).toBeNull();
   expect(kbStore.get()).toBeNull();
   expect(localStorage.getItem("ontonexus.ws")).toBeNull();
@@ -157,6 +160,7 @@ describe("a tab keeps a person's chat state only for that person", () => {
     expect(sessionStorage.getItem("chat:last:shared-kb")).toBe("private-conversation");
     expect(liveAnswer.get()).toHaveLength(2);
     expect(kbStore.get()).toBe("shared-kb");
+    expect(sharedKbStore.get()).toBe("external-kb");
   });
 
   it("drops a tab's draft on reload after another account signed in in another tab", async () => {

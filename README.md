@@ -9,7 +9,7 @@
 [![官网](https://img.shields.io/badge/OFFICIAL-CALMBUILDER.GITHUB.IO%2FOntoNexus-4FD1C5?style=flat-square&labelColor=161B22&logo=githubpages&logoColor=FFFFFF)](https://calmbuilder.github.io/OntoNexus/)
 [![Rust](https://img.shields.io/badge/Rust-stable-F74C00?style=flat-square&labelColor=161B22&logo=rust&logoColor=FFFFFF)](https://www.rust-lang.org)
 [![Postgres](https://img.shields.io/badge/PostgreSQL-pgvector-4169E1?style=flat-square&labelColor=161B22&logo=postgresql&logoColor=FFFFFF)](https://www.postgresql.org)
-[![Version](https://img.shields.io/badge/version-v0.2.0-0B1118?style=flat-square&labelColor=161B22)](#当前状态)
+[![Version](https://img.shields.io/badge/version-v0.2.1-0B1118?style=flat-square&labelColor=161B22)](#当前状态)
 [![English](https://img.shields.io/badge/LANG-ENGLISH-DA3633?style=flat-square&labelColor=161B22)](README.en.md)
 
 [快速开始](#快速开始) · [知识决策](#知识决策) · [场景示例](#场景示例) · [演示](#演示) · [功能](#功能亮点) · [架构](#架构) · [文档](#文档) · [升级](#当前状态)
@@ -20,7 +20,7 @@
 
 一个 Rust 服务加 PostgreSQL 即可部署，支持内网运行。界面默认中文，可在用户菜单切换成英文。
 
-> **[v0.2.0 发布说明](https://github.com/CalmBuilder/OntoNexus/releases/tag/v0.2.0)** · 新增按用途审核、知识快照、候选规则预演和虚拟档案演练。可从[风机维护示例](#场景示例)了解这几项能力怎样配合。
+> **[v0.2.1 发布说明](https://github.com/CalmBuilder/OntoNexus/releases/tag/v0.2.1)** · 打开 **文档 → 案例演示**，用康养和风机样例复现规则推理、核对原始记录。本版还修复跨工作区跳转，并改进 `app.sh` 的自动升级。
 
 ## 快速开始
 
@@ -103,6 +103,8 @@ Docker 部署使用 `docker/.env`，本机后端使用根目录 `.env`。修改�
 在已有规则和换算能力范围内，切换行业可以复用决策引擎，按需配置本体、知识、规则、档案字段和业务模板。对照[风机模板](examples/virtual-profiles/equipment.v1.json)和[康养模板](examples/virtual-profiles/care.v1.json)，可以看到字段名称、枚举和单位的差异。模板只定义字段，完整演练还需要审核并发布对应规则。
 
 [风机验证记录与复跑步骤](docs/design/stage3-generic-verification.md)包含真实模型抽取、接口导入、三账号浏览器操作和数据库回读。模型负责提取候选条件，规则引擎负责计算，复核人确认交付范围。
+
+打开站点的 **文档 → 案例演示**（`/docs/demos`），可直接下载[示例文件](examples/README.md)。用[康养数据](examples/kangyang/README.md)从营养标签查到原始含量，用[风机巡检台账](examples/fan-inspection/README.md)从工单查到班组和触发规则的读数。两份图谱分别建库，均可离线复现。
 
 ### 更多场景
 
@@ -234,9 +236,9 @@ flowchart LR
 
 ## 当前状态
 
-**v0.2.0** 新增数据库迁移 `0128–0144`。迁移只向前执行。升级前请备份数据库和 `data/` 目录，保存原部署配置。Docker 用户请检查现有 `docker/.env` 中的 `ONTONEXUS_IMAGE`，旧配置会覆盖新版默认值。
+**v0.2.1** 从 v0.2.0 升级无需新增数据库迁移。从 v0.1.1 升级会执行迁移 `0128–0144`。迁移只向前执行。升级前请备份数据库和 `data/` 目录，保存原部署配置。Docker 用户请检查现有 `docker/.env` 中的 `ONTONEXUS_IMAGE`，旧配置会覆盖新版默认值。
 
-在 `docker/` 目录将镜像固定到 `ghcr.io/calmbuilder/ontonexus:0.2.0` 后运行以下命令。首次启动时后端会自动执行迁移。
+在 `docker/` 目录将镜像固定到 `ghcr.io/calmbuilder/ontonexus:0.2.1` 后运行以下命令。首次启动时后端会自动执行迁移。
 
 ```bash
 docker compose --profile app pull app
