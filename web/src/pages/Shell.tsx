@@ -55,7 +55,7 @@ export function Shell() {
   });
   const { kb, kbs, setKb, settled } = useKb();
   // 标题跟随当前 tab：`Graph · OntoNexus`；文档查看页归入 Library
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { pathname, href } = useRouterState({ select: (s) => s.location });
   const tabLabel =
     TABS.find((t) => pathname.startsWith(t.to))?.label ??
     (pathname.startsWith("/doc/") ? S.nav.library : undefined);
@@ -70,8 +70,11 @@ export function Shell() {
   const unauthorized =
     me.isError && me.error instanceof ApiError && me.error.status === 401;
   useEffect(() => {
-    if (unauthorized) navigate({ to: "/login" });
-  }, [unauthorized, navigate]);
+    // 路由先变，Shell 随后才卸载。避免第二次跳转把原始地址覆盖成 /login。
+    if (unauthorized && pathname !== "/login") {
+      navigate({ to: "/login", replace: true, state: { returnToKb: href } });
+    }
+  }, [unauthorized, navigate, pathname, href]);
 
   if (me.isPending) {
     return (

@@ -341,6 +341,9 @@ export const router = createRouter({
 });
 
 declare module "@tanstack/react-router" {
+  interface HistoryState {
+    returnToKb?: string;
+  }
   interface Register {
     router: typeof router;
   }

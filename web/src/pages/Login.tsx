@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { kbReturnHref } from "../kbSelection";
 
 /* lucide 已移除品牌图标，GitHub mark 内联（官方 mark 路径，fill=currentColor） */
 function GithubMark({ size = 16 }: { size?: number }) {
@@ -32,6 +33,9 @@ import { claimFor } from "../authSession";
 export function Login() {
   usePageTitle(S.app.name, S.login.signIn);
   const navigate = useNavigate();
+  const returnTo = useLocation({
+    select: ({ state }) => kbReturnHref(state.returnToKb),
+  });
   const [mode, setMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -54,9 +58,12 @@ export function Login() {
       queryClient.clear();
       // 缓存外的草稿、上次会话和回答只在换了人时清：同一个人重新登录，它们还在（authSession.ts）
       claimFor(user.id);
-      // 谢幕：卡片上浮淡出、巨构放大穿越，再进入图谱首页
+      // 等登录卡片淡出后回到原知识库，普通登录仍进入首页。
       setLeaving(true);
-      window.setTimeout(() => navigate({ to: "/" }), 650);
+      window.setTimeout(() => {
+        if (returnTo) navigate({ href: returnTo, replace: true });
+        else navigate({ to: "/" });
+      }, 650);
     },
   });
 

@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { STREAM_KEYS } from "./queryDefaults";
 import { api, type Kb, type Workspace } from "./api";
 import { kbStore, wsStore } from "./wsStore";
+import { resolveKb } from "./kbSelection";
 
 /** 当前路径里的知识库 id。**页面都在 /kb/$kbId 之下，所以直接从路径取**——
  *  不必等库列表加载完，链接里写的是谁就是谁。不在作用域内（账户页等）时
@@ -81,7 +82,24 @@ export function useKb(): {
      数据不同而界面一模一样 */
   const routeParams = useParams({ strict: false }) as { kbId?: string };
   const wantedKbId = routeParams.kbId ?? selectedKbId;
-  const kb = kbList.find((k) => k.id === wantedKbId) ?? kbList[0] ?? null;
+  const listed = kbList.find((k) => k.id === wantedKbId);
+  const listsReady = workspaces.isFetched && (!ws || kbs.isFetched);
+  // 工作区列表只含成员工作区，直接获准访问的库可能不在其中。
+  // 和 KbScope 共用同一个详情查询，切换时不拿别的库填充顶栏或图谱。
+  const detail = useQuery({
+    queryKey: ["kbOne", wantedKbId],
+    queryFn: () => api.kbDetail(wantedKbId!),
+    enabled: !!wantedKbId && (!!routeParams.kbId || (listsReady && !listed)),
+    retry: false,
+  });
+  const kb = resolveKb({
+    routeId: routeParams.kbId,
+    rememberedId: selectedKbId,
+    listed,
+    first: kbList[0],
+    detail: detail.data,
+    failed: detail.isError,
+  });
 
   /* **换库是一次导航，不只是记一笔。**
      上面那条"URL 优先"是对的，代价是：作用域内每一页的地址里都写着 kbId，
@@ -117,11 +135,11 @@ export function useKb(): {
 
   return {
     kb,
-    kbs: kbList,
+    kbs: kb && !listed && kb.id === wantedKbId ? [kb, ...kbList] : kbList,
     workspace: ws,
     workspaces: list,
     setWorkspace: wsStore.set,
     setKb,
-    settled: workspaces.isFetched && (!ws || kbs.isFetched),
+    settled: listsReady && (!wantedKbId || !!kb || detail.isError),
   };
 }

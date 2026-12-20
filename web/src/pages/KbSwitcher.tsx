@@ -41,7 +41,7 @@ export function KbSwitcher({
   const wsRole = useQuery({
     queryKey: ["workspaceRole", kb?.workspace_id],
     queryFn: () => api.workspaceRole(kb!.workspace_id),
-    enabled: !!kb?.workspace_id,
+    enabled: !!kb?.workspace_id && me.isSuccess && !me.data.is_admin,
   });
 
   // 关掉就把查找词丢掉：下次打开是从头挑，不是接着上次的筛选结果

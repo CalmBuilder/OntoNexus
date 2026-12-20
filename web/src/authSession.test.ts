@@ -15,6 +15,7 @@ const hooks = vi.hoisted(() => ({
   client: undefined as unknown,
   mutation: undefined as { onSuccess: (data: { user: { id: string } }) => void } | undefined,
   navigate: vi.fn(),
+  returnToKb: undefined as string | undefined,
 }));
 vi.mock("react", async (importOriginal) => ({
   ...await importOriginal<typeof import("react")>(),
@@ -33,6 +34,8 @@ vi.mock("@tanstack/react-query", async (importOriginal) => ({
 vi.mock("@tanstack/react-router", async (importOriginal) => ({
   ...await importOriginal<typeof import("@tanstack/react-router")>(),
   useNavigate: () => hooks.navigate,
+  useLocation: ({ select }: { select: (loc: { state: { returnToKb?: string } }) => unknown }) =>
+    select({ state: { returnToKb: hooks.returnToKb } }),
 }));
 
 class MemoryStorage {
@@ -96,6 +99,7 @@ beforeEach(() => {
   client = new QueryClient();
   hooks.client = client;
   hooks.navigate.mockReset();
+  hooks.returnToKb = undefined;
 });
 afterEach(() => {
   for (const handle of handles.splice(0)) handle.discard();
@@ -118,6 +122,23 @@ describe("a tab keeps a person's chat state only for that person", () => {
     expect(sessionStorage.getItem("ontonexus.account")).toBeNull();
     expect(localStorage.getItem("ontonexus.account")).toBeNull();
     expect(hooks.navigate).toHaveBeenCalledWith({ to: "/login" });
+  });
+
+  it("opens the requested KB after login, even when replacing a previous account", async () => {
+    await seedPreviousAccount();
+    hooks.returnToKb = "/kb/00000000-0000-4000-8000-000000000001/ontology?panel=rules";
+    Login();
+    hooks.mutation!.onSuccess({ user: { id: "next-user" } });
+    vi.advanceTimersByTime(700);
+    expect(hooks.navigate).toHaveBeenCalledWith({ href: hooks.returnToKb, replace: true });
+    expectSharedCleared();
+  });
+
+  it("uses home after a normal login without a KB link", () => {
+    Login();
+    hooks.mutation!.onSuccess({ user: { id: "new-user" } });
+    vi.advanceTimersByTime(700);
+    expect(hooks.navigate).toHaveBeenCalledWith({ to: "/" });
   });
 
   it("clears it when another account signs in", async () => {
