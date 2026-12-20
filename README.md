@@ -51,14 +51,21 @@ docker compose --profile app up -d
 docker compose -f docker-compose.yml -f docker-compose.build.yml --profile app up -d --build
 ```
 
-本机开发需要 Docker、Rust stable、Node.js 20+ 和 pnpm。回到仓库根目录运行 `./app.sh start`，首次启动会构建后端并启动数据库和 Vite。后端端口为 `1516`，开发界面为 <http://localhost:5173>。启动前请确认端口空闲，脚本会尝试结束当前用户占用这些端口的进程。
+本机开发需要 Linux、Docker Compose v2、Python 3、Rust stable、Node.js 20+ 和 pnpm。在仓库根目录执行 `./app.sh` 即可启动，更新本地代码后再次执行同一命令。后端端口为 `1516`，开发界面为 <http://localhost:5173>。启动前请确认端口空闲，脚本会尝试结束当前用户占用这些端口的进程。
 
 ```bash
-./app.sh status
+./app.sh              # 与 ./app.sh start 等价
+./app.sh status       # 核对实际进程、前端、代理、后端和数据库迁移
 ./app.sh logs api
-./app.sh restart api  # 发现后端变更时先构建，再重启
+./app.sh restart api  # 仅重启后端，适用于修改运行配置后
+./app.sh restart      # 重启全部组件
 ./app.sh stop         # 保留数据库卷
 ```
+
+- **按需升级**。脚本检查本地源码、迁移、内置文档和后端程序。即使旧服务健康，程序有变化也会更新。编译期间旧服务继续运行。再次执行时，若版本和进程都已对齐，会保留运行中的服务。脚本不会拉取 Git 更新。
+- **磁盘检查**。编译区预留 3 GiB。空间不足时，在 Linux 内存充足且 `/dev/shm` 可执行的情况下使用临时内存目录。也可用 `CARGO_TARGET_DIR` 指定编译目录。内置数据库复用容器里的 PostgreSQL 客户端，外部数据库需要本机安装匹配的 `psql`、`pg_dump` 和 `pg_restore`。
+- **升级前备份**。已有库需要迁移或后端程序发生变化时，脚本先核对已执行的迁移和备份空间，暂停本机后端写入，再将数据库和数据目录保存到 `.app/backups/`。若另有写入进程，请先暂停它们。首次初始化空库无需备份。
+- **恢复**。请单独保存 `data/secret.key` 或自定义密钥，以及环境配置。归档不含密钥。进入备份目录执行 `sha256sum -c <归档名>.sha256` 校验，再用 `ontonexus restore --from <归档路径> --target-data-dir <空目录> --dry-run` 在独立目标库试验恢复。若迁移失败，脚本会报错并保留备份，不自动覆盖数据库。
 
 </details>
 

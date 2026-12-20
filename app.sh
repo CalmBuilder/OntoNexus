@@ -34,15 +34,15 @@ usage() {
   cat <<'EOF'
 OntoNexus 一键启停脚本
 
-用法：./app.sh {build|start|stop|restart [api]|status|logs|help}
+用法 ./app.sh [start|build|stop|restart [api]|status|logs|help]
 
   build          编译 release 后端并安装到 .app/bin/，不重启服务
-  start          启动 Docker 组件、后端和前端，首次启动自动构建后端；
+  start          默认命令。按需构建，升级前备份，启动并校验前后端和数据库。
                  自动清理遗留孤儿进程并结束占用应用端口的进程
   stop           停止前端、后端和数据库容器（保留数据卷），清理遗留进程
   restart        后端源码有变化时先构建，再重启全部组件
   restart api    后端源码有变化时先构建，再只重启后端
-  status         查看数据库、进程与健康检查状态
+  status         查看进程、前后端版本与数据库迁移状态
   logs [组件]    持续查看日志：api、web、db、all（默认 all），Ctrl-C 退出
   help           显示本帮助
 
@@ -142,7 +142,7 @@ database_url() {
   port="${bind##*:}"
   password="$(docker_env_value ONTONEXUS_DB_PASSWORD ontonexus)"
   if command -v python3 >/dev/null 2>&1; then
-    encoded="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$password")"
+    encoded="$(printf '%s' "$password" | python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.stdin.read(), safe=""))')"
   else
     encoded="$password"
   fi
@@ -461,7 +461,7 @@ release_port() {
 
 service_ready() {
   local name="$1"
-  local pid_file="$STATE_DIR/$name.pid" pid port url
+  local pid_file="$STATE_DIR/$name.pid" pid port url timeout=2
   case "$name" in
     api)
       port="$API_PORT"
@@ -470,18 +470,20 @@ service_ready() {
     web)
       port="$WEB_PORT"
       url="$WEB_READY_URL"
+      timeout=10
       ;;
     *) return 1 ;;
   esac
   pid_is_ours "$pid_file" || return 1
   read -r pid <"$pid_file" || return 1
+  # 刚启动 Vite 时可能仍在优化依赖，单次短超时不应触发重启。
   pid_listens_on_port "$pid" "$port" || return 1
-  curl --noproxy '*' --silent --fail --location --max-time 2 "$url" >/dev/null 2>&1
+  curl --noproxy '*' --silent --fail --location --max-time "$timeout" "$url" >/dev/null 2>&1
 }
 
 start_database() {
   echo "启动 Docker 组件（PostgreSQL + pgvector）..."
-  compose up -d --wait --wait-timeout 180 db
+  compose up -d --no-recreate --wait --wait-timeout 180 db
 }
 
 stop_database() {
@@ -533,7 +535,7 @@ clean_workspace_release() {
 
 build_backend() (
   prepare_path
-  local target_dir="${CARGO_TARGET_DIR:-$ROOT_DIR/target}" staged_bin
+  local target_dir="${CARGO_TARGET_DIR:-$ROOT_DIR/target}" staged_bin="" scratch=""
   local source_digest verified_digest current_record
   mkdir -p "$BIN_DIR"
   source_digest="$(backend_source_digest)"
@@ -546,6 +548,23 @@ build_backend() (
   fi
 
   command -v cargo >/dev/null 2>&1 || die "未找到 cargo，请先安装 Rust 1.85+。"
+  # 安装目录保留二进制及其替换空间。编译区不足时只使用新建的专属临时目录。
+  upgrade_tool space "$BIN_DIR" 256
+  mkdir -p "$target_dir"
+  trap 'if [[ -n "$staged_bin" ]]; then rm -f -- "$staged_bin" "$staged_bin.build"; fi
+        if [[ -n "$scratch" ]]; then rm -rf -- "$scratch"; fi' EXIT
+  if ! upgrade_tool space "$target_dir" 3072 2>/dev/null; then
+    if [[ -n "${CARGO_TARGET_DIR:-}" || ! -w /dev/shm || ! -x /dev/shm ]] ||
+        ! findmnt -n -T /dev/shm -o OPTIONS | grep -Eqv '(^|,)noexec(,|$)' ||
+        ! awk '/MemAvailable:/ {ok=$2 >= 10485760} END {exit !ok}' /proc/meminfo ||
+        ! upgrade_tool space /dev/shm 3072; then
+      die "编译空间不足，请指定有充足空间的 CARGO_TARGET_DIR。"
+    fi
+    scratch="$(mktemp -d /dev/shm/ontonexus-release.XXXXXXXX)"
+    target_dir="$scratch"
+    export TMPDIR="$scratch" CARGO_BUILD_JOBS=4
+    echo "编译区可用空间不足 3 GiB，改用临时内存目录，结束后自动释放。"
+  fi
   echo "构建 release 后端 ontonexus-server..."
   if [[ -d "$target_dir/release" ]]; then
     clean_workspace_release "$target_dir"
@@ -556,7 +575,6 @@ build_backend() (
 
   # 先在运行目录写入完整文件，再替换路径。已运行的后端继续使用原程序。
   staged_bin="$(mktemp "$BIN_DIR/.ontonexus-server.XXXXXX")"
-  trap 'rm -f -- "$staged_bin" "$staged_bin.build"' EXIT
   install -m 0755 -- "$target_dir/release/ontonexus-server" "$staged_bin"
   backend_build_record "$source_digest" "$staged_bin" >"$staged_bin.build"
   mv -fT -- "$staged_bin" "$SERVER_BIN"
@@ -592,7 +610,7 @@ launch_api() {
     ONTONEXUS_APP_SERVICE=api \
     ONTONEXUS_DATABASE_URL="$db_url" \
     ONTONEXUS_BIND_ADDR="$API_BIND" \
-    "$SERVER_BIN" >>"$LOG_DIR/api.log" 2>&1 </dev/null 9>&- &
+    "${1:-$SERVER_BIN}" >>"$LOG_DIR/api.log" 2>&1 </dev/null 9>&- &
   local pid=$!
   write_state api "$pid"
 }
@@ -672,8 +690,11 @@ print_access_info() {
   local host_ip
   host_ip="$(hostname -I 2>/dev/null | awk '{print $1}' || true)"
   host_ip="${host_ip:-<虚拟机IP>}"
-  printf '后端：http://%s:%s（监听 %s）\n' "$host_ip" "$API_PORT" "$API_BIND"
-  printf '前端：http://%s:%s（监听 %s:%s）\n' "$host_ip" "$WEB_PORT" "$WEB_HOST" "$WEB_PORT"
+  local api_host="$API_CONNECT_HOST" web_host="$WEB_CONNECT_HOST"
+  case "${API_BIND%:*}" in 0.0.0.0 | :: | \[::\] | "") api_host="$host_ip" ;; esac
+  case "$WEB_HOST" in 0.0.0.0 | :: | \[::\] | "") web_host="$host_ip" ;; esac
+  printf '后端：http://%s:%s（监听 %s）\n' "$api_host" "$API_PORT" "$API_BIND"
+  printf '前端：http://%s:%s（监听 %s:%s）\n' "$web_host" "$WEB_PORT" "$WEB_HOST" "$WEB_PORT"
   printf '日志：./app.sh logs [api|web|db]；停止：./app.sh stop\n'
 }
 
@@ -696,57 +717,142 @@ start_api() {
   fi
 }
 
+upgrade_tool() {
+  python3 -I -B "$ROOT_DIR/scripts/app_upgrade.py" "$@"
+}
+
+# 同一条业务连接用于检查与启动。内置 Compose 实例复用容器自带的 PostgreSQL 工具。
+database_tool() {
+  local url container=""
+  url="$(database_url)" || return 1
+  if [[ -z "${ONTONEXUS_DATABASE_URL:-}" ]]; then
+    container="$(compose ps -q db)" || return 1
+    [[ -n "$container" ]] || { echo "找不到正在运行的 Compose 数据库。" >&2; return 1; }
+  fi
+  if pid_is_ours "$STATE_DIR/api.pid" && ! proc_environ_has "$(cat "$STATE_DIR/api.pid")" "ONTONEXUS_DATABASE_URL=$url"; then
+    echo "运行中后端的数据库连接与当前配置不一致，请核对配置。" >&2
+    return 1
+  fi
+  APP_DB_CONTAINER="$container" ONTONEXUS_DATABASE_URL="$url" upgrade_tool "$@"
+}
+
+served_version() {
+  curl --noproxy '*' --silent --show-error --fail --max-time 10 "$1" | upgrade_tool "$2"
+}
+
+# 先前单独执行 build 可能已经替换磁盘文件，旧进程仍然运行原来的可执行文件。
+running_binary_matches() {
+  local pid
+  pid_is_ours "$STATE_DIR/api.pid" || return 1
+  read -r pid < "$STATE_DIR/api.pid" || return 1
+  cmp -s "/proc/$pid/exe" "$SERVER_BIN"
+}
+
+verify_versions() {
+  local expected="$1" mode="$2" api web proxy
+  api="$(served_version "$API_HEALTH_URL" health)" || return 1
+  printf '后端 v%s，源码目标 v%s\n' "$api" "$expected"
+  if [[ "$mode" != api ]] || service_ready web; then
+    web="$(served_version "${WEB_READY_URL}package.json" web)" || return 1
+    proxy="$(served_version "${WEB_READY_URL}api/v1/health" health)" || return 1
+    printf '前端 v%s，前端代理连接的后端 v%s\n' "$web" "$proxy"
+    [[ "$web" == "$expected" && "$proxy" == "$expected" ]] || return 1
+  fi
+  [[ "$api" == "$expected" ]] && running_binary_matches || return 1
+  local source_digest
+  source_digest="$(backend_source_digest)" || return 1
+  if ! backend_build_record "$source_digest" "$SERVER_BIN" | cmp -s - "$SERVER_BIN.build"; then
+    echo "后端源码或程序与已记录的构建不一致。" >&2
+    return 1
+  fi
+}
+
+backup_before_upgrade() {
+  local previous="$1" old="" pid
+  if service_ready api; then
+    read -r pid < "$STATE_DIR/api.pid"
+    old="$(mktemp "$BIN_DIR/.before-upgrade.XXXXXXXX")"
+    install -m 700 "/proc/$pid/exe" "$old"
+  fi
+  # 原始文件与数据库必须来自同一个停写窗口。
+  stop_component api
+  cleanup_managed_processes api "后端" || die "无法停止后端写入。"
+  if ! database_tool backup "$previous"; then
+    if [[ -n "$old" ]]; then
+      echo "备份失败，尚未执行迁移，恢复原后端。" >&2
+      launch_api "$old"
+      wait_for_ready 后端 "$API_HEALTH_URL" "$STATE_DIR/api.pid" 120 "$LOG_DIR/api.log" "$API_PORT" ||
+        die "旧后端未能恢复，保留程序 $old"
+      rm -f -- "$old"
+    fi
+    die "升级前备份失败，已取消升级。"
+  fi
+  if [[ -n "$old" ]]; then
+    mv -fT -- "$old" "$BIN_DIR/ontonexus-server.previous"
+  fi
+}
+
 start_command() {
+  local mode="${1:-start}" expected previous=unknown change=changed plan
   prepare_path
   verify_ports
-  if ! service_ready api && [[ ! -f "$SERVER_BIN" || ! -x "$SERVER_BIN" ]]; then
-    build_backend if-needed
-  fi
+  expected="$(upgrade_tool version)"
   mkdir -p "$STATE_DIR" "$LOG_DIR"
+  # 校验、编译和安装全部完成前，保留当前服务和数据库。
+  build_backend if-needed
+  if [[ "$mode" != api ]]; then ensure_web_dependencies; fi
   clear_stale_state api
   clear_stale_state web
+  if [[ "$mode" != api ]]; then start_database; fi
 
-  start_database
-
-  local started_api=0 started_web=0
+  if cmp -s "$SERVER_BIN.build" "$STATE_DIR/verified.build"; then change=current; fi
   if service_ready api; then
-    echo "后端已在运行，跳过启动。"
-  else
-    if pid_is_ours "$STATE_DIR/api.pid"; then
-      echo "检测到后端进程存在但服务未就绪，自动重启："
-    fi
+    previous="$(served_version "$API_HEALTH_URL" health)"
+    if ! running_binary_matches || [[ "$previous" != "$expected" ]]; then change=changed; fi
+  fi
+  plan="$(database_tool plan "$change")"
+  case "$plan" in
+    backup) backup_before_upgrade "$previous" ;;
+    init|current) ;;
+    *) die "数据库升级计划无效。" ;;
+  esac
+
+  if [[ "$mode" == restart ]]; then
+    stop_command
+    start_database
+  fi
+  if [[ "$mode" == start && "$plan" == current && "$previous" == "$expected" ]] &&
+      service_ready api && running_binary_matches; then
+    echo "后端已运行当前程序，保留现有进程。"
+  elif [[ "$mode" == start ]]; then
     start_api
-    started_api=1
-  fi
-
-  if service_ready web; then
-    echo "前端已在运行，跳过启动。"
   else
-    if pid_is_ours "$STATE_DIR/web.pid"; then
-      echo "检测到前端进程存在但服务未就绪，自动重启："
-    fi
-    stop_component web
-    cleanup_managed_processes web "前端" || die "无法清理遗留的前端进程。"
-    release_port "$WEB_PORT" "前端"
-    ensure_web_dependencies
-    launch_web
-    started_web=1
-    echo "等待前端就绪..."
-    if ! wait_for_ready "前端" "$WEB_READY_URL" \
-      "$STATE_DIR/web.pid" 90 "$LOG_DIR/web.log" "$WEB_PORT"; then
+    start_api restart
+  fi
+
+  if [[ "$mode" != api ]]; then
+    if service_ready web && proc_environ_has "$(cat "$STATE_DIR/web.pid")" "ONTONEXUS_DEV_API=http://${API_CONNECT_HOST}:${API_PORT}"; then
+      echo "前端已在运行，保留现有进程。"
+    else
       stop_component web
-      cleanup_managed_processes web "前端" || true
-      if ((started_api)); then
-        stop_component api
-        cleanup_managed_processes api "后端" || true
+      cleanup_managed_processes web "前端" || die "无法清理遗留的前端进程。"
+      release_port "$WEB_PORT" "前端"
+      launch_web
+      echo "等待前端就绪..."
+      if ! wait_for_ready "前端" "$WEB_READY_URL" "$STATE_DIR/web.pid" 90 "$LOG_DIR/web.log" "$WEB_PORT"; then
+        stop_component web
+        die "前端未能启动，后端仍在运行。"
       fi
-      exit 1
     fi
   fi
 
-  echo "OntoNexus 已启动。"
-  print_access_info
+  verify_versions "$expected" "$mode" || die "服务版本不一致，请检查端口与代理。"
+  database_tool verify
+  cp -- "$SERVER_BIN.build" "$STATE_DIR/verified.build"
+  echo "OntoNexus v$expected 启动校验通过。"
+  if [[ "$mode" != api ]]; then print_access_info; fi
 }
+
 
 stop_command() {
   prepare_path
@@ -766,21 +872,9 @@ stop_command() {
   echo "已停止。"
 }
 
-restart_command() {
-  prepare_path
-  verify_ports
-  build_backend if-needed
-  if [[ "${1:-}" == api ]]; then
-    start_api restart
-    return
-  fi
-  stop_command
-  start_command
-}
-
 show_status() {
   prepare_path
-  local rc=0 pid orphans
+  local rc=0 pid orphans expected
   echo "Docker 组件："
   if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1 && [[ -f "$DOCKER_ENV" ]]; then
     if [[ "$(compose ps --status running --services db 2>/dev/null | tr -d '[:space:]')" == "db" ]]; then
@@ -823,6 +917,12 @@ show_status() {
   fi
 
   if ((rc == 0)); then
+    expected="$(upgrade_tool version)" || return 1
+    if ! verify_versions "$expected" status; then rc=1; fi
+    if ! database_tool verify; then rc=1; fi
+    if ((rc)); then
+      echo "版本或数据库未对齐，执行 ./app.sh 可按需升级。" >&2
+    fi
     print_access_info
   else
     echo "日志目录：$LOG_DIR"
@@ -867,7 +967,7 @@ case "${1:-start}" in
     ;;
   restart)
     [[ $# -le 2 && "${2-api}" == api ]] || die "用法：./app.sh restart [api]"
-    with_app_lock restart_command "${2-}"
+    with_app_lock start_command "${2:-restart}"
     ;;
   status)
     [[ $# -le 1 ]] || die "status 不接受额外参数。"

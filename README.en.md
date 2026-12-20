@@ -51,14 +51,21 @@ To build from the current checkout, run this in `docker/`.
 docker compose -f docker-compose.yml -f docker-compose.build.yml --profile app up -d --build
 ```
 
-Local development requires Docker, stable Rust, Node.js 20+ and pnpm. Run `./app.sh start` from the repository root to build the backend and start the database and Vite. The API listens on port `1516` and the development UI is at <http://localhost:5173>. Check the ports first. The script may stop processes that you own if they occupy these ports.
+Local development requires Linux, Docker Compose v2, Python 3, stable Rust, Node.js 20+ and pnpm. Run `./app.sh` from the repository root for the first start and again after updating your local checkout. The API listens on port `1516` and the development UI is at <http://localhost:5173>. Check the ports first. The script may stop processes that you own if they occupy these ports.
 
 ```bash
-./app.sh status
+./app.sh              # equivalent to ./app.sh start
+./app.sh status       # check processes, frontend, proxy, API and migrations
 ./app.sh logs api
-./app.sh restart api  # rebuild changed backend inputs before restarting
+./app.sh restart api  # restart only the API after changing runtime settings
+./app.sh restart      # restart all components
 ./app.sh stop         # keep database volumes
 ```
+
+- **Local updates**. The launcher checks source files, migrations, embedded manuals and the backend executable. It keeps the old service running during compilation, replaces an outdated process even if healthy and reuses current processes on repeat starts. It never pulls Git updates.
+- **Capacity**. The build directory requires 3 GiB of free space. On Linux the launcher can use temporary storage in an executable `/dev/shm` when memory is sufficient. Set `CARGO_TARGET_DIR` to choose another location. The bundled database uses PostgreSQL clients in its container. External databases need compatible `psql`, `pg_dump` and `pg_restore` on the host.
+- **Before upgrades**. For an existing database with pending migrations or a changed backend, the launcher checks the migration history and backup space, stops the local API and archives PostgreSQL and the data directory under `.app/backups/`. Pause any other writers first. A new empty database needs no backup.
+- **Recovery**. Keep `data/secret.key` or your configured key and environment settings separately. The archive excludes the key. Run `sha256sum -c <archive-name>.sha256` in the backup directory. Point the CLI at a separate target database and check the restore plan with `ontonexus restore --from <archive-path> --target-data-dir <empty-directory> --dry-run`. If migration fails, the launcher reports the error and preserves the backup without overwriting the database.
 
 </details>
 
