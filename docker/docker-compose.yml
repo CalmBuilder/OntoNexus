@@ -46,7 +46,7 @@ services:
     # 写一个不存在的标签，clone 下来第一步就是 manifest unknown。
     # 所以撤掉一个版本时必须连它一起改；正式发布后指向该版本标签
     # （或改成 latest 让它自动跟随）。
-    image: ${ONTONEXUS_IMAGE:-ghcr.io/calmbuilder/ontonexus:0.1.1}
+    image: ${ONTONEXUS_IMAGE:-ghcr.io/calmbuilder/ontonexus:0.2.0}
     profiles: ["app"]
     environment:
       # 默认以 owner 身份运行。要启用受限角色（业务表随便读写、台账只增不改），
@@ -71,6 +71,10 @@ services:
       # 请求变慢而不是报错说池子不够，所以调并发时别忘了它。
       # 上调前先确认 Postgres 的 max_connections（默认 100）容得下。
       ONTONEXUS_DB_MAX_CONNECTIONS: ${ONTONEXUS_DB_MAX_CONNECTIONS:-32}
+      # 未配置时沿用服务端默认值。虚拟档案仅用于隔离演练。
+      ONTONEXUS_DECISION_PREVIEW:
+      ONTONEXUS_VIRTUAL_PROFILES:
+      ONTONEXUS_VIRTUAL_FIELD_LIMIT:
       # 不设：被取代的分块一直留着向量。只写键名，理由同上面三条。
       ONTONEXUS_SUPERSEDED_VECTOR_DAYS:
     volumes:

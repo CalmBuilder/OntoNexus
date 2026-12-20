@@ -1,56 +1,116 @@
 <div align="center">
 
-<img src="assets/banner.webp" alt="OntoNexus — Enterprise ontology-driven trusted knowledge graph platform" width="1000">
+<img src="assets/banner.webp" alt="OntoNexus — Knowledge graphs and rule-based decision support" width="1000">
 
 # OntoNexus
 
-**The enterprise ontology-driven trusted knowledge graph platform**
-Ontology-driven. Evidence-backed.
+**A general-purpose platform for knowledge graphs and rule-based decisions**
 
 [![Website](https://img.shields.io/badge/WEBSITE-CALMBUILDER.GITHUB.IO%2FOntoNexus-4FD1C5?style=flat-square&labelColor=161B22&logo=githubpages&logoColor=FFFFFF)](https://calmbuilder.github.io/OntoNexus/)
-[![Rust](https://img.shields.io/badge/Rust-1.85%2B-F74C00?style=flat-square&labelColor=161B22&logo=rust&logoColor=FFFFFF)](https://www.rust-lang.org)
+[![Rust](https://img.shields.io/badge/Rust-stable-F74C00?style=flat-square&labelColor=161B22&logo=rust&logoColor=FFFFFF)](https://www.rust-lang.org)
 [![Postgres](https://img.shields.io/badge/PostgreSQL-pgvector-4169E1?style=flat-square&labelColor=161B22&logo=postgresql&logoColor=FFFFFF)](https://www.postgresql.org)
-[![Version](https://img.shields.io/badge/version-v0.1.1-0B1118?style=flat-square&labelColor=161B22)](#status)
+[![Version](https://img.shields.io/badge/version-v0.2.0-0B1118?style=flat-square&labelColor=161B22)](#status)
 [![中文](https://img.shields.io/badge/LANG-%E4%B8%AD%E6%96%87-DA3633?style=flat-square&labelColor=161B22)](README.md)
 
-[Why OntoNexus](#why-ontonexus) · [Demos](#demos) · [Features](#features) · [Use cases](#use-cases) · [Quick start](#quick-start) · [Architecture](#architecture) · [Benchmarks](#benchmarks) · [Roadmap](#roadmap)
+[Quick start](#quick-start) · [Decisions](#knowledge-based-decisions) · [Example](#example) · [Demos](#demos) · [Features](#features) · [Architecture](#architecture) · [Docs](#documentation) · [Upgrade](#status)
 
 </div>
 
-**OntoNexus (元图中枢)** is the ontology and knowledge-graph hub of the CalmBuilder Nexus family. It puts **ontology**, **bitemporal time awareness** and **evidence provenance** in the base layer, so the knowledge system evolves as material arrives and conflict detection, reasoning and decision making all run against the same editable ontology.
+**OntoNexus** turns documents, spreadsheets and business data into a knowledge graph with dates and source evidence. Ask which contract clause applied on a given day, or check which actions a set of rules allows and what evidence is missing. Each decision can be traced to the knowledge and rule versions used at the time.
 
-It deploys offline as one Rust binary and one Postgres. An organization can stand up a knowledge foundation, a decision core its agents can trust, and a compliance audit trail on hardware it controls. **The UI defaults to Chinese**; switch to English from the user menu.
+Run one Rust service and PostgreSQL on your own network. The interface defaults to Chinese. Switch to English in the user menu.
 
-## Why OntoNexus
+> **[v0.2.0 release notes](https://github.com/CalmBuilder/OntoNexus/releases/tag/v0.2.0)** · Review sources by purpose, publish knowledge snapshots, evaluate actions individually and rehearse the workflow with virtual profiles. See the [fan maintenance example](#example).
 
-- **Ontology-driven** — The ontology is not a decorative taxonomy: it is the contract shared by extraction, relation constraints, rule inference and conflict detection. Built-in packs include schema.org, W3C Org, PROV-O, FOAF and IOF Core, with an online workbench for editing and versioning.
-- **Bitemporal graph** — Every fact records both **world time** (when it held) and **record time** (when the system learned it). Corrections close old versions and link to their replacements instead of overwriting history; the graph at any moment can be replayed.
-- **Evidence-backed** — Facts carry provenance and evidence quotes; edges are reified and can hold attributes of their own. Review queues, agent adjudication and an append-only decision ledger form an auditable governance chain.
-- **A complete application** — System console, graph browser, ontology workbench, chat and MCP server ship in one ready-to-use web application — not a pile of libraries to assemble yourself.
+## Quick start
+
+### Run with Docker Compose
+
+For a new installation, use Docker and Compose v2.
+
+```bash
+git clone https://github.com/CalmBuilder/OntoNexus.git
+cd OntoNexus/docker
+cp .env.example .env
+# Set a unique ONTONEXUS_DB_PASSWORD in .env before the first start
+docker compose --profile app up -d
+```
+
+Register at <http://localhost:1516>. The first account becomes the system administrator. A public knowledge base is created that everyone can read. Use a restricted knowledge base for sensitive material. For existing installations, keep your `.env` and read the [upgrade notes](#status).
+
+- **Try an import** by downloading the [example dataset](examples/kangyang/README.md) from the structured import wizard. Preview the mappings and validation results before submitting. This works without a model.
+- **Ask questions** by configuring chat and embedding models under **Administration → Models**, then uploading a document and waiting for processing to finish.
+- **Review the evidence** under **Review → Overview → Review knowledge by purpose**. Select a completed import or a document linked to facts, enter the purpose and scope, then load the entries.
+
+<details>
+<summary>Build a Docker image from source or develop locally</summary>
+
+To build from the current checkout, run this in `docker/`.
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.build.yml --profile app up -d --build
+```
+
+Local development requires Docker, stable Rust, Node.js 20+ and pnpm. Run `./app.sh start` from the repository root to build the backend and start the database and Vite. The API listens on port `1516` and the development UI is at <http://localhost:5173>. Check the ports first. The script may stop processes that you own if they occupy these ports.
+
+```bash
+./app.sh status
+./app.sh logs api
+./app.sh restart api  # rebuild changed backend inputs before restarting
+./app.sh stop         # keep database volumes
+```
+
+</details>
+
+## Knowledge-based decisions
+
+| Step | What you do | What you can verify |
+|---|---|---|
+| Review sources | Check text, facts and rules for a purpose and scope. Specify mandatory checks. | Import batches, document versions, quotes and review reasons |
+| Publish a snapshot | Check for conflicts, missing items and invalid approvals before publishing inside the knowledge base. | The original evidence, later corrections or withdrawals and current validity |
+| Preview rules | Select a date and scope supporting rules, prohibitions and warnings to individual actions. | Which conditions matched, which restrictions applied and which values were missing |
+| Rehearse with virtual profiles | Grant access by object, purpose and action. Use separate submitter and reviewer accounts. | Profile versions, unit conversions, review records and simulated delivery |
+
+### Configuration and limits
+
+Docker uses `docker/.env`. The local backend uses `.env` at the repository root. Apply changes with `docker compose --profile app up -d` or `./app.sh restart api`, respectively.
+
+| Setting | Default | Effect |
+|---|---|---|
+| `ONTONEXUS_DECISION_PREVIEW` | `true` | Enable rule previews and date-specific lookup |
+| `ONTONEXUS_VIRTUAL_PROFILES` | `false` | Enable virtual profile rehearsals on an isolated test database with synthetic data |
+| `ONTONEXUS_VIRTUAL_FIELD_LIMIT` | `64` | Limit new templates and combined rule packages to 1–64 fields |
+
+Virtual profiles use simulated sign-off. Only reviewed, allowed actions appear in the simulated delivery. Production use of real personal profiles remains disabled. See the [acceptance scope](docs/design/knowledge-acceptance.md).
+
+## Example
+
+**Why can a technician inspect a fan but not lubricate it?** In this synthetic example the fan has run for five 30-minute cycles, or 150 minutes. The fan is locked and no vibration reading is available.
+
+| Action | Result | Evidence |
+|---|---|---|
+| Inspect | Allowed | Runtime meets the 120-minute threshold |
+| Lubricate | Excluded | Runtime meets the 150-minute threshold, but the lock prohibits lubrication alone |
+| Check vibration | Insufficient data | The missing measurement stays unknown until supplied |
+
+For domains covered by the existing rule types and conversions, reuse the engine by configuring the ontology, knowledge, rules, profiles and templates. Compare the [equipment template](examples/virtual-profiles/equipment.v1.json) and the [care template](examples/virtual-profiles/care.v1.json) for field labels, enumerations and units. Templates define fields. A full run also needs reviewed, published rules.
+
+The [verification report and reproduction steps](docs/design/stage3-generic-verification.md) cover live model extraction, API import, three accounts in Chromium and database checks. The model extracts candidate conditions, the rules evaluate them and a reviewer confirms what can be delivered.
+
+### Other use cases
+
+| Scenario | What you can ask | Reference |
+|---|---|---|
+| Contract amendments | Which payment terms applied on a given day and which amendment introduced them? | [Contract corpus](scripts/bench/corpora/contracts/README.md) |
+| Personnel records | Who led the project then? When did the system learn of the change? | [Temporal QA benchmarks](scripts/bench/README.md) |
+| Agent integration | Can an agent read entities, paths and changes in one knowledge base and propose writes for review? | [MCP guide](web/src/docs/mcp.md) |
+| Observations | How can an external system push timestamped statements and preserve history? | [Push contract](docs/decisions/0054-a-source-may-push-statements-in-the-open-contract.md) |
 
 ## Demos
 
-> Recorded against the bundled sample knowledge base. **The interface defaults to Chinese**; English is available from the user menu. Click any preview to open the MP4 clip.
+[![Login and graph overview, click for MP4](assets/videos/01-login-and-graph.gif)](assets/videos/01-login-and-graph.mp4)
 
-### 1. Login and graph overview
-
-![Login and graph overview demo](assets/videos/01-login-and-graph.gif)
-
-[▶ Watch the HD MP4](assets/videos/01-login-and-graph.mp4)
-
-### 2. Entity search and record history
-
-![Entity search and record history demo](assets/videos/02-entity-and-history.gif)
-
-[▶ Watch the HD MP4](assets/videos/02-entity-and-history.mp4)
-
-### 3. Ontology workbench and governance review
-
-![Ontology workbench and governance review demo](assets/videos/03-ontology-and-review.gif)
-
-[▶ Watch the HD MP4](assets/videos/03-ontology-and-review.mp4)
-
-Source clips live in [`assets/videos/`](assets/videos/); each clip is available as both `.mp4` and `.gif` (GIFs are compressed for inline loading on GitHub).
+[Login and graph overview](assets/videos/01-login-and-graph.mp4) · [Entity search and history](assets/videos/02-entity-and-history.mp4) · [Ontology workbench and governance review](assets/videos/03-ontology-and-review.mp4)
 
 ## Features
 
@@ -63,6 +123,8 @@ Source clips live in [`assets/videos/`](assets/videos/); each clip is available 
 - **Hybrid search and chat**: Tantivy full-text plus pgvector embeddings fused with RRF; streamed answers carry inline citations that open the source passage.
 
 ### Ontology, graph and reasoning
+
+Built-in ontology packs include schema.org, W3C Org, PROV-O, FOAF and IOF Core. The bitemporal graph tracks when each fact held and when the system learned it. Corrections preserve previous versions.
 
 - **Online ontology workbench**: edit class hierarchies, relations, attributes, disjointness and axioms visually; ontology packs are ready at creation, and new terms surface for confirmation.
 - **Semantic extraction**: entities, relations and temporal normalization; every fact carries an evidence quote; vector + ontology recall with LLM adjudication resolves ambiguity, traceable and reversible.
@@ -83,61 +145,6 @@ Source clips live in [`assets/videos/`](assets/videos/); each clip is available 
 - **Multi-user and permissions**: per-knowledge-base members and roles (owner / admin / editor / viewer); open or invitation-only restricted bases.
 - **One complete web app**: system console, graph browser, ontology workbench, review center, data mappings and library in one UI.
 - **Lean stack**: one Rust service and one Postgres with pgvector; full-text index embedded and job queue is a table — no extra middleware.
-- **Decision intelligence (in development)**: decision records, replay of understanding and decision course, and scenario-overlay reasoning.
-
-## Use cases
-
-| Who and what | Input | Question and answer | What the base adds over search / RAG |
-|---|---|---|---|
-| **A contract chain**: legal or procurement facing a master agreement amended several times | Agreement and amendments (PDF / Word) | *Which payment terms applied on 15 March 2024, and who were the parties?* The terms in force that day, the amendment and the original sentence | Facts carry when they held and where they came from; later amendments close earlier terms instead of overwriting them. [Contracts corpus](scripts/bench/corpora/contracts/README.md) |
-| **Who held what, when**: HR, finance or research records that change | Announcements, minutes, filings with dates | *Who led project X in Q2 2023, and what did the base know then?* Holder for that period and what was believed at the time, reported separately | Two timelines: when something was true and when the base learned it; corrections link back to replaced records. [Temporal QA bench](scripts/bench/README.md) |
-| **An agent that reads the base**: teams using Claude Desktop, Cursor or a custom agent | An existing base; a token scoped to that base over MCP | *Facts about an entity as of a date; the path between two things; what changed last week?* Structured answers with stable identifiers and evidence | Typed, dated facts rather than passages; writes are proposals awaiting human confirmation. [MCP guide](web/src/docs/mcp.md) |
-| **Observations from a system**: robotics, monitoring or security tools pushing observations | One push per observation in the extraction contract, with observation time | *Where was this object at 08:05, and where is it now?* The value valid at that moment and the observation behind it | No model between the system and the graph; functional attributes close earlier values when a new observation arrives. [Walkthrough](docs/walkthrough.md) |
-
-## Quick start
-
-Requirements: Docker (local development also needs Rust 1.85+, Node 20+, pnpm).
-
-```bash
-git clone https://github.com/CalmBuilder/OntoNexus.git
-cd OntoNexus
-cd docker
-docker compose -f docker-compose.yml -f docker-compose.build.yml --profile app up -d --build
-```
-
-Open <http://localhost:1516> and register. The first account automatically becomes the system administrator, and a public knowledge base readable by everyone is created at the same time. Before extracting business documents, configure chat and embedding model endpoints under **Administration → Models**.
-
-> The database password (`ONTONEXUS_DB_PASSWORD` in `docker/.env`, default `ontonexus`) is applied when the data volume is first initialised. To change it on a running deployment, update the database as well: `cd docker && docker compose exec db psql -U ontonexus -c "ALTER USER ontonexus PASSWORD '<new password>'"`; or start over with `cd docker && docker compose --profile app down -v` (deletes all data).
-
-### Local development
-
-`./app.sh` at the repository root builds and installs the release backend at `.app/bin/ontonexus-server` on first start. Restart after changing the backend source. The script checks the source, migrations, bundled docs and build configuration, and rebuilds changed inputs before stopping the old service. Run `./app.sh build` to prepare the release binary separately. You can clean Cargo's `target/` when no build or test is using it. The database starts through Docker Compose under `docker/`, with the first start creating `docker/.env` from `docker/.env.example`. The local frontend uses the Vite dev server.
-
-```bash
-./app.sh start       # start database, backend and frontend
-./app.sh restart api # rebuild if needed, then restart the backend only
-./app.sh status      # show database, process and health status
-./app.sh logs api    # follow logs: api, web, db or all
-./app.sh restart     # rebuild the backend if needed, then restart all components
-./app.sh stop        # stop backend, frontend and database container (volume kept)
-```
-
-Both services listen on `0.0.0.0` by default: backend `1516`, frontend `5173`. From the host open `http://<VM-IP>:5173`. Override the backend bind with `ONTONEXUS_BIND_ADDR` and the frontend with `ONTONEXUS_WEB_HOST` / `ONTONEXUS_WEB_PORT`; database port and password live in `docker/.env`. Docker components can also be managed directly with `docker compose up -d db` inside `docker/`.
-
-When `start` finds managed orphan processes left by a previous crash (identified by checkout and service markers), it cleans them up automatically. If the backend or frontend port is held by a local process owned by the current user, it terminates that process (TERM first, then KILL; protected system processes and processes owned by other users are refused) before starting. A recorded process that is alive but fails its readiness check is restarted automatically. `stop` also cleans up managed leftovers without PID records.
-
-Equivalent manual startup:
-
-```bash
-# 1. Postgres with pgvector
-cd docker && docker compose up -d db && cd ..
-
-# 2. Backend on :1516, runs migrations on startup
-cargo run -p ontonexus-server
-
-# 3. Frontend on :5173, proxying /api to the backend, on all interfaces
-cd web && pnpm install && pnpm dev -- --host 0.0.0.0
-```
 
 ## Architecture
 
@@ -156,6 +163,9 @@ flowchart LR
     Graph["Bitemporal knowledge graph"]
     Ontology["Ontology workbench · axiom reasoning · conflict detection"]
     Review["Review queue · agent adjudication · decision ledger"]
+    Snapshot["Purpose review · frozen snapshot"]
+    Evaluate["Rule preview · review"]
+    Profile["Virtual profile (optional)"]
     Interface["Web console · Chat · MCP · Ontology2SQL"]
   end
 
@@ -169,6 +179,8 @@ flowchart LR
   Ingest --> Extract --> Graph
   Graph --> Ontology
   Ontology --> Review
+  Graph --> Snapshot --> Evaluate --> Interface
+  Profile --> Evaluate
   Graph --> Interface
   Review --> Interface
   Server --> DB
@@ -198,7 +210,9 @@ The repository includes offline-reproducible public evaluation corpora and bench
 
 ## Documentation
 
-- [MCP guide](web/src/docs/mcp.md) · [Ingestion contract](web/src/docs/ingest.md)
+- [Structured import](docs/design/structured-import.md) · [Knowledge review and snapshots](docs/design/knowledge-acceptance.md) · [Review packages](docs/design/review-package.md) · [Fan rehearsal](docs/design/stage3-generic-verification.md)
+
+- [Database and graph storage](web/src/docs/storage.md) · [MCP guide](web/src/docs/mcp.md) · [Ingestion contract](web/src/docs/ingest.md)
 - [Design documents](docs/design/README.md) · [Architecture decision records (ADRs)](docs/decisions/README.md) · [Kangyang example dataset](examples/kangyang/README.md)
 - [Benchmark guide](scripts/bench/README.md) · [Public benchmark corpus](scripts/bench/corpora/README.md)
 - [Brand and trademark assets](assets/brand/README.md)
@@ -206,19 +220,24 @@ The repository includes offline-reproducible public evaluation corpora and bench
 
 ## Roadmap
 
-- [ ] **Decision reasoning**: constraint computation and replaying a decision after the fact
-- [ ] **Business rules**: human-written rules over entity attribute facts (thresholds, category sets) that classify entities as derived facts with the rule and premises as explanation
-- [ ] **Execution gate**: checking agent calls against ontology rules and symbolic logic
-- [ ] **Lakehouse mappings and querying**: mapping exploration and Ontology2SQL over Iceberg / Delta Lake, Databricks, Snowflake and MaxCompute
-- [ ] **More sources**: a Feishu connector
-- [ ] **Agent memory over MCP**: episode writes, retrieve endpoint and MCP server
-- [ ] **Enterprise**: OIDC SSO, backup and restore commands, benchmarks at 100k documents
+- [x] Purpose-based review, frozen snapshots, date lookup and replay
+- [x] Per-action rules, field templates and virtual profile rehearsals
+- [ ] Check agent tool calls against ontology constraints and rules
+- [ ] Expand connectors and large-scale document benchmarks
 
 ## Status
 
-OntoNexus is at **v0.1.1**. The database schema evolves between versions and migrations only roll forward with no rollback. Pin a specific version with `ONTONEXUS_IMAGE` in production, and back up the database along with the `data` directory before upgrading.
+**v0.2.0** adds forward-only migrations `0128–0144`. Back up PostgreSQL and `data/` and keep your deployment configuration before upgrading. Existing `ONTONEXUS_IMAGE` settings in `docker/.env` override the new default.
 
-Please read [SECURITY.md](SECURITY.md) before exposing it to the public internet.
+Pin `ghcr.io/calmbuilder/ontonexus:0.2.0` and run the following in `docker/`. The backend applies migrations on startup.
+
+```bash
+docker compose --profile app pull app
+docker compose --profile app up -d
+docker compose --profile app logs --tail 80 app
+```
+
+The database password is applied when the volume is first initialized. Update the database role as well if you change it later. Read the [security policy](SECURITY.md) before exposing the service publicly.
 
 ## Community and contributing
 

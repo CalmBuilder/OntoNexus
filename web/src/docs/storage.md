@@ -2,7 +2,7 @@
 
 OntoNexus does not use a standalone graph database such as Neo4j, NebulaGraph or JanusGraph. The knowledge graph is a **graph model logically**, stored physically in a single **PostgreSQL database** with the **pgvector** extension for vector search. Full-text search is provided by embedded **Tantivy**; the job queue and audit ledger also live in PostgreSQL, so no extra Redis, Kafka or Elasticsearch is required.
 
-The v0.1.1 database contains **89 tables, 274 indexes and 49 triggers**, built incrementally by **114 migration scripts**. Table counts will continue to grow in later versions.
+On a fresh PostgreSQL 17 database, v0.2.0 applies **131 migration scripts** through migration 0144. The public schema has **109 tables, 309 indexes and 60 non-internal triggers**, including the SQLx migration table and its index.
 
 The whole deployment needs only:
 
@@ -238,6 +238,12 @@ Main tables:
 - `dataset_import_templates`: saved column-mapping templates reused for matching headers.
 - `dataset_import_record_map`: record keys and their target objects, used to skip identical re-imports, detect conflicts and resume failed runs from a batch boundary.
 
+### Knowledge review and virtual profiles
+
+- `dataset_import_fact_inputs` retains the origin of each imported fact. `knowledge_reviews` records review events by purpose and scope.
+- `knowledge_snapshots` freezes the evidence for a release. `knowledge_rule_traces` records rule checks so reviewers can replay the reasoning.
+- `virtual_profile_versions` and `virtual_profile_grants` separate profile history from permissions. Reports, review decisions and simulated deliveries are stored separately in `virtual_decision_reports`, `virtual_decision_reviews` and `virtual_decision_publications`. Virtual profiles are disabled by default.
+
 ## 7. Background jobs, review, chat and governance
 
 Main tables:
@@ -254,8 +260,8 @@ Main tables:
 
 The database is not just passive storage; it has built-in guards:
 
-- **274 indexes** accelerate common lookups by knowledge base, entity, relation, time and status. `facts` has partial indexes only over currently valid rows (`WHERE invalidated_at IS NULL`), keeping the index smaller and queries faster.
-- **49 triggers** automatically enforce invariants on write, such as blocking cross-knowledge-base evidence references and protecting the audit ledger from modification.
+- **309 indexes** accelerate common lookups by knowledge base, entity, relation, time and status. `facts` has partial indexes only over currently valid rows (`WHERE invalidated_at IS NULL`), keeping the index smaller and queries faster.
+- **60 triggers** automatically enforce invariants on write, such as blocking cross-knowledge-base evidence references and protecting the audit ledger from modification.
 - **Foreign keys** ensure facts point to real entities, rule conditions point to real attributes, and so on.
 - **CHECK constraints** validate temporal ordering, enumeration values and other domain rules.
 - **Unique constraints** protect record keys and namespace keys.

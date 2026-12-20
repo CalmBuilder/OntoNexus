@@ -2,7 +2,7 @@
 
 OntoNexus 没有使用 Neo4j、NebulaGraph、JanusGraph 这类独立图数据库。知识图谱在**逻辑上是图模型**，物理上保存在一个 **PostgreSQL 数据库**中，并通过 **pgvector** 扩展提供向量检索。全文检索由内嵌的 **Tantivy** 负责，任务队列和审计账本也都在 PostgreSQL 里，不需要额外的 Redis、Kafka 或 Elasticsearch。
 
-当前版本（v0.1.1）的数据库包含 **89 张表、274 个索引、49 个触发器**，由 **114 个迁移脚本**逐步演进而来；表数量会随着后续版本继续增加。
+在全新的 PostgreSQL 17 数据库上，v0.2.0 执行 **131 个迁移脚本**，最新编号为 0144。public 模式有 **109 张表、309 个索引和 60 个非内部触发器**，统计包含 SQLx 迁移表及其索引。
 
 整套部署只需要：
 
@@ -244,6 +244,12 @@ OntoNexus 没有使用 Neo4j、NebulaGraph、JanusGraph 这类独立图数据库
 - `dataset_import_templates`：保存的列映射模板，供表头相同的后续文件复用。
 - `dataset_import_record_map`：导入过的记录键与目标对象之间的对应关系，用于重复导入时跳过相同记录、检测内容冲突，并支持失败后从批次边界继续。
 
+### 知识审核与虚拟档案
+
+- `dataset_import_fact_inputs` 逐条保留导入事实的来源。`knowledge_reviews` 记录按用途和范围作出的审核决定。
+- `knowledge_snapshots` 冻结发布时采用的依据。`knowledge_rule_traces` 保存规则检查结果，供事后回放。
+- `virtual_profile_versions` 与 `virtual_profile_grants` 分开保存档案版本和授权。演练报告、复核结果和模拟交付分别存入 `virtual_decision_reports`、`virtual_decision_reviews` 与 `virtual_decision_publications`。虚拟档案默认关闭。
+
 ## 七、后台任务、审核、对话和治理
 
 主要表：
@@ -260,8 +266,8 @@ OntoNexus 没有使用 Neo4j、NebulaGraph、JanusGraph 这类独立图数据库
 
 数据库不只是被动存数据，它有一套内置的“门卫”：
 
-- **274 个索引**：加速按知识库、实体、关系、时间、状态等常用条件查找。例如 `facts` 上有只针对当前有效事实的部分索引（`WHERE invalidated_at IS NULL`），索引更小、查询更快。
-- **49 个触发器**：在写入时自动检查跨知识库引用、保护审计账本不被修改、维护证据和时间约束等。例如禁止一条事实引用另一个知识库的实体或分块。
+- **309 个索引**：加速按知识库、实体、关系、时间、状态等常用条件查找。例如 `facts` 上有只针对当前有效事实的部分索引（`WHERE invalidated_at IS NULL`），索引更小、查询更快。
+- **60 个触发器**：在写入时自动检查跨知识库引用、保护审计账本不被修改、维护证据和时间约束等。例如禁止一条事实引用另一个知识库的实体或分块。
 - **外键（Foreign Key）**：例如事实的主语、宾语必须指向 `entities` 中的真实实体；规则条件必须引用真实属性。
 - **CHECK 约束**：例如时间起止顺序必须合法、双时态精度必须是允许的枚举、来源类型必须是合法值。
 - **唯一约束**：例如同一次导入内记录键唯一、同一知识库中实体类型/关系键不能重复。
