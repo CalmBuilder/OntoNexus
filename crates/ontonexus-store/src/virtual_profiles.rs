@@ -52,6 +52,8 @@ pub enum Command {
         domain: Key,
         purpose: Key,
         fields: Vec<catalog::Mapping>,
+        #[serde(default)]
+        display: std::collections::BTreeMap<String, String>,
     },
     Create {
         scenario: Key,
@@ -249,7 +251,7 @@ pub async fn apply(pool: &PgPool, kb: Uuid, actor: Uuid, cmd: Command) -> AppRes
             crate::knowledge_reviews::check_admin(&mut tx, kb, actor).await?;
             let rows: Vec<Value> = sqlx::query_scalar(
                 "SELECT jsonb_build_object('purpose',purpose,'source',field_key,
-               'target',predicate_key,'unit',unit,'kind',kind,'target_unit',target_unit) FROM virtual_scoped_features
+               'target',predicate_key,'unit',unit,'kind',kind,'target_unit',target_unit,'factor',factor,'label',label) FROM virtual_scoped_features
                WHERE kb_id=$1 AND scenario=$2 ORDER BY purpose,field_key",
             )
             .bind(kb)
@@ -263,7 +265,13 @@ pub async fn apply(pool: &PgPool, kb: Uuid, actor: Uuid, cmd: Command) -> AppRes
             domain,
             purpose,
             fields,
-        } => catalog::define(&mut tx, kb, actor, scenario, domain, purpose, fields).await?,
+            display,
+        } => {
+            catalog::define(
+                &mut tx, kb, actor, scenario, domain, purpose, fields, display,
+            )
+            .await?
+        }
         Create { ref scenario } | Revise { ref scenario, .. } => {
             let domain = catalog::domain(&mut tx, kb, scenario).await?;
             let version = Uuid::now_v7();

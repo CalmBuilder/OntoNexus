@@ -242,11 +242,9 @@ async fn execute(
         );
     }
     let data = synthetic::load(c, r.binding(kb, actor, Action::Execute)).await?;
-    #[cfg(feature = "uci287-bench")]
-    let data = super::uci287::project(r.binding(kb, actor, Action::Execute), data)?;
-    #[cfg(feature = "rehab-bench")]
+    #[cfg(any(feature = "uci287-bench", feature = "rehab-bench"))]
     let (data, proof) =
-        super::rehab::project(r.binding(kb, actor, Action::Execute), r.snapshot_id, data)?;
+        super::catalog::bench::project(r.binding(kb, actor, Action::Execute), r.snapshot_id, data)?;
     let mut result = traces::compute_profile(
         live,
         &traces::ProfileInputs {
@@ -254,11 +252,7 @@ async fn execute(
             fields: data.measurements(),
         },
     )?;
-    #[cfg(feature = "uci287-bench")]
-    if let Some(origin) = super::uci287::provenance() {
-        result["benchmark"] = origin;
-    }
-    #[cfg(feature = "rehab-bench")]
+    #[cfg(any(feature = "uci287-bench", feature = "rehab-bench"))]
     if let Some(proof) = proof {
         result["benchmark"] = proof;
     }

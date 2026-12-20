@@ -95,7 +95,7 @@ pub(super) fn prepare_group(
                 }
             }
         }
-        if out["fields"].as_array().ok_or_else(invalid)?.len() > 16 {
+        if out["fields"].as_array().ok_or_else(invalid)?.len() > catalog::field_limit() {
             return Err(invalid());
         }
     }
@@ -125,7 +125,8 @@ fn prepare_rule(
                 && u.password().is_none()
         })
         || r.when.is_empty()
-        || r.when.len() + r.unless.len() + usize::from(pack.minimum_age.is_some()) > 15
+        || r.when.len() + r.unless.len() + usize::from(pack.minimum_age.is_some())
+            >= catalog::field_limit()
         || r.when.keys().any(|k| r.unless.contains_key(k))
     {
         return Err(invalid());
@@ -176,7 +177,46 @@ fn prepare_rule(
 
 // A support assignment may group this check for display, but it can never
 // authorize delivery. Freeze reasons in the signed report, not in UI state.
-pub(crate) fn constrain(
+pub(crate) struct ReviewOnly;
+impl crate::knowledge_snapshots::extensions::RuleExtension for ReviewOnly {
+    fn prefix(&self) -> &'static str {
+        PREFIX
+    }
+    fn verify(
+        &self,
+        value: &Value,
+        rule: &ontonexus_reason::rules::BusinessRule,
+        sources: &crate::knowledge_snapshots::extensions::Sources<'_>,
+    ) -> AppResult<()> {
+        let raw = value
+            .as_str()
+            .and_then(|v| v.strip_prefix(PREFIX))
+            .ok_or_else(conflict)?;
+        let meta: Value = serde_json::from_str(raw).map_err(|_| conflict())?;
+        let id = meta["rule"]["id"].as_str().ok_or_else(conflict)?;
+        let version = meta["version"].as_str().ok_or_else(conflict)?;
+        let url = meta["url"].as_str().ok_or_else(conflict)?;
+        let locator = meta["locator"].as_str().ok_or_else(conflict)?;
+        if rule
+            .conditions
+            .iter()
+            .any(|c| !sources.contains(&(c.predicate, id, version, url, locator)))
+        {
+            return Err(conflict());
+        }
+        Ok(())
+    }
+    fn apply(
+        &self,
+        value: &Value,
+        detail: &mut Value,
+        finding: &mut Finding,
+        at: Option<DateTime<Utc>>,
+    ) -> AppResult<()> {
+        constrain(value, detail, finding, at)
+    }
+}
+fn constrain(
     value: &Value,
     detail: &mut Value,
     finding: &mut Finding,
@@ -267,7 +307,17 @@ mod tests {
             .iter()
             .map(|r| r["id"].as_str().unwrap().to_owned())
             .collect();
-        assert!(prepare_group(pack.clone(), &ids[0], ids[1..].to_vec(), a, b).is_err());
+        if catalog::field_limit() >= 26 {
+            let all = prepare_group(pack.clone(), &ids[0], ids[1..].to_vec(), a, b).unwrap();
+            assert_eq!(all["fields"].as_array().unwrap().len(), 26);
+        }
+        let mut huge = pack.clone();
+        for (n, r) in huge["rules"].as_array_mut().unwrap().iter_mut().enumerate() {
+            r["when"] = json!((0..10)
+                .map(|k| (format!("p{n}_{k}"), json!("yes")))
+                .collect::<serde_json::Map<_, _>>());
+        }
+        assert!(prepare_group(huge, &ids[0], ids[1..].to_vec(), a, b).is_err());
         assert!(prepare_group(pack.clone(), &ids[0], ids[..1].to_vec(), a, b).is_err());
         pack["rules"][0]["when"] = json!({"a_b":"c"});
         pack["rules"][1]["when"] = json!({"a":"b_c"});

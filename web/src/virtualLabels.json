@@ -1,0 +1,4 @@
+{
+  "fields": ["walk_minutes", "meal_servings", "runtime_hours", "last_service_hours", "consumption_kwh"],
+  "purposes": ["activity", "diet", "maintenance", "energy"]
+}

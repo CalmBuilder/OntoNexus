@@ -1,0 +1,11 @@
+{
+  "scenario": "fan_v1",
+  "domain": "equipment",
+  "purpose": "maintenance",
+  "display": {"scenario": "风机巡检", "purpose": "预防性维护"},
+  "fields": [
+    {"source":"cycles","target":"elapsed","label":"累计运行时长","kind":"integer","unit":"block","target_unit":"min","factor":30,"sample":"low"},
+    {"source":"mode","target":"operating_mode","label":"设备状态","kind":"enum","unit":"enum_mode","choices":["ready","locked","standby"],"sample":"locked"},
+    {"source":"vibration","target":"velocity","label":"振动速度","kind":"integer","unit":"mm_s","sample":"missing"}
+  ]
+}

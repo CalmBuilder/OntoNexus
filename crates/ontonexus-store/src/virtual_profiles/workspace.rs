@@ -18,6 +18,10 @@ pub async fn list(pool: &PgPool, kb: Uuid, actor: Uuid) -> AppResult<Value> {
     .await?;
     let catalog: Vec<Value> = sqlx::query_scalar(
         "SELECT jsonb_build_object('scenario',scenario,'domain',domain,
+        'display',coalesce((SELECT display FROM virtual_field_templates t WHERE t.kb_id=$1
+                   AND t.scenario=virtual_scoped_features.scenario),'{}'::jsonb),
+        'source_labels',coalesce(jsonb_object_agg(field_key,label) FILTER (WHERE label IS NOT NULL),'{}'::jsonb)
+          ,'labels',coalesce(jsonb_object_agg(predicate_key,label) FILTER (WHERE label IS NOT NULL),'{}'::jsonb),
         'purposes',array_agg(DISTINCT purpose ORDER BY purpose))
         FROM virtual_scoped_features
         WHERE kb_id=$1 GROUP BY scenario,domain ORDER BY scenario",
@@ -91,7 +95,7 @@ pub async fn list(pool: &PgPool, kb: Uuid, actor: Uuid) -> AppResult<Value> {
         .bind(kb).bind(actor).fetch_all(&mut *tx).await?;
     tx.commit().await?;
     Ok(
-        json!({"actor":actor,"issuer":issuer,"catalog":catalog,"members":members,"profiles":profiles,
+        json!({"field_limit":super::catalog::field_limit(),"actor":actor,"issuer":issuer,"catalog":catalog,"members":members,"profiles":profiles,
         "snapshots":snapshots,"runs":runs}),
     )
 }

@@ -1,5 +1,6 @@
 //! Diagnostic only. An unmapped numeric tag never constitutes a prohibition
 //! or permission. Only the frozen definition and supported inputs participate.
+use super::extensions::choices;
 use super::*;
 use ontonexus_reason::{
     decision::{decide, Verdict},
@@ -16,11 +17,12 @@ fn uid(v: &Value) -> AppResult<Uuid> {
 const CANDIDATE_ENGINE: &str = "candidate-check.v1";
 const TYPED_ENGINE: &str = "typed-check.v1";
 
-fn state(value: &Value) -> bool {
-    matches!(value.as_str(), Some("idle" | "running" | "fault"))
-}
-
-fn approved_rule(t: &Value, typed: bool, units: &BTreeMap<Uuid, String>) -> Option<BusinessRule> {
+fn approved_rule(
+    t: &Value,
+    typed: bool,
+    units: &BTreeMap<Uuid, String>,
+    vocabulary: &Value,
+) -> Option<BusinessRule> {
     let d = &t["definition"];
     let raw = d["conditions"].as_array()?;
     if raw.is_empty()
@@ -39,7 +41,8 @@ fn approved_rule(t: &Value, typed: bool, units: &BTreeMap<Uuid, String>) -> Opti
         let operand = crate::reasoning::parse_operand(op, Some(&c["operand"]))?;
         let predicate = uid(&c["predicate_id"]).ok()?;
         let unit = units.get(&predicate).map(String::as_str);
-        if typed && matches!(unit, Some("bool" | "state_v1")) {
+        let options = unit.and_then(|u| choices(vocabulary, u));
+        if typed && (unit == Some("bool") || options.is_some()) {
             // Check the original JSON before parse_operand can stringify or trim it.
             let allowed = c["operand"].as_array()?;
             if !matches!(op, Op::In | Op::NotIn)
@@ -47,7 +50,7 @@ fn approved_rule(t: &Value, typed: bool, units: &BTreeMap<Uuid, String>) -> Opti
                     if unit == Some("bool") {
                         v.is_boolean()
                     } else {
-                        state(v)
+                        options.is_some_and(|values| values.contains(v))
                     }
                 })
             {
@@ -86,6 +89,7 @@ fn bound(v: &Value) -> AppResult<Option<i64>> {
 }
 
 struct Evaluation<'a> {
+    vocabulary: &'a Value,
     inputs: &'a Inputs<'a>,
     typed: bool,
     profile: Option<&'a ProfileInputs<'a>>,
@@ -103,6 +107,7 @@ fn evaluate(
     report: &mut rules::RuleReport,
 ) -> AppResult<(Value, Finding)> {
     let Evaluation {
+        vocabulary,
         inputs,
         typed,
         profile,
@@ -128,7 +133,7 @@ fn evaluate(
             let quantity = sample.and_then(|s| s.value);
             let compatible = match (typed, expected.map(String::as_str)) {
                 (true, Some("bool")) => "boolean",
-                (true, Some("state_v1")) => "enum",
+                (true, Some(u)) if choices(vocabulary, u).is_some() => "enum",
                 _ => "number",
             };
             let issue = if sample.is_none() {
@@ -142,6 +147,11 @@ fn evaluate(
                 "integer" | "decimal" => compatible != "number",
                 kind => kind != compatible,
             }) {
+                Some("type_mismatch")
+            } else if expected
+                .and_then(|u| choices(vocabulary, u))
+                .is_some_and(|vs| quantity.is_some_and(|v| !vs.contains(v)))
+            {
                 Some("type_mismatch")
             } else if quantity.is_none() {
                 Some("missing_value")
@@ -180,7 +190,10 @@ fn evaluate(
             let valid_type = if typed {
                 match expected.map(String::as_str) {
                     Some("bool") => fact["datatype"] == "bool" && value.is_boolean(),
-                    Some("state_v1") => fact["datatype"] == "text" && state(value),
+                    Some(u) if choices(vocabulary, u).is_some() => {
+                        fact["datatype"] == "text"
+                            && choices(vocabulary, u).is_some_and(|vs| vs.contains(value))
+                    }
                     _ => fact["datatype"] == "number" && value.is_number(),
                 }
             } else {
@@ -341,7 +354,7 @@ fn compute_inner(m: &Value, profile: Option<&ProfileInputs<'_>>) -> AppResult<Va
             return Err(conflict());
         }
         if is_rule {
-            let Some(rule) = approved_rule(t, typed, &units) else {
+            let Some(rule) = approved_rule(t, typed, &units, &m["vocabulary"]) else {
                 skipped.push(json!({"rule":id,"reason":"unsupported"}));
                 continue;
             };
@@ -370,22 +383,9 @@ fn compute_inner(m: &Value, profile: Option<&ProfileInputs<'_>>) -> AppResult<Va
     if configured {
         // Two rules can share a fact, never each other's approval for its source.
         for (rule, target, _) in &rules {
-            if let Some(raw) = target["definition"]["conclude_value"]
-                .as_str()
-                .and_then(|v| v.strip_prefix(crate::virtual_profiles::package::PREFIX))
-            {
-                let meta: Value = serde_json::from_str(raw).map_err(|_| conflict())?;
-                let id = meta["rule"]["id"].as_str().ok_or_else(conflict)?;
-                let version = meta["version"].as_str().ok_or_else(conflict)?;
-                let url = meta["url"].as_str().ok_or_else(conflict)?;
-                let locator = meta["locator"].as_str().ok_or_else(conflict)?;
-                if rule
-                    .conditions
-                    .iter()
-                    .any(|c| !mappings.contains(&(c.predicate, id, version, url, locator)))
-                {
-                    return Err(conflict());
-                }
+            let value = &target["definition"]["conclude_value"];
+            if let Some(extension) = extensions::resolve(value) {
+                extension.verify(value, rule, &mappings)?;
             }
         }
         let predicates: BTreeSet<_> = rules
@@ -426,6 +426,7 @@ fn compute_inner(m: &Value, profile: Option<&ProfileInputs<'_>>) -> AppResult<Va
         ));
     }
     let context = Evaluation {
+        vocabulary: &m["vocabulary"],
         inputs: &inputs,
         typed,
         profile,
@@ -484,12 +485,10 @@ fn compute_inner(m: &Value, profile: Option<&ProfileInputs<'_>>) -> AppResult<Va
                     .unwrap_or(Role::Review);
                 let (mut detail, mut finding) =
                     evaluate(subject, rule, t, &context, role, &mut report)?;
-                crate::virtual_profiles::package::constrain(
-                    &t["definition"]["conclude_value"],
-                    &mut detail,
-                    &mut finding,
-                    evaluated_at,
-                )?;
+                let value = &t["definition"]["conclude_value"];
+                if let Some(extension) = extensions::resolve(value) {
+                    extension.apply(value, &mut detail, &mut finding, evaluated_at)?;
+                }
                 detail["sha256"] = (*sha).clone();
                 if profile.is_some() && detail["status"] == "hit" {
                     detail["conclusion"] = json!({"predicate":t["definition"]["conclude_predicate_id"],
@@ -632,6 +631,22 @@ mod tests {
     use super::*;
 
     #[test]
+    fn custom_dictionary_is_snapshot_scoped() {
+        let predicate = Uuid::now_v7();
+        let units = BTreeMap::from([(predicate, "enum_risk".to_owned())]);
+        let rule = json!({"enabled":true,"rule":Uuid::now_v7(),
+            "definition":{"conclusion":"attribute","conclude_predicate_id":Uuid::now_v7(),
+                "conditions":[{"side":"x","group":0,"predicate_id":predicate,"op":"in","operand":["high"]}]}});
+        for (v, valid) in [
+            (json!({"enum_risk":["low","high"]}), true),
+            (json!({"enum_risk":["low","normal"]}), false),
+            (Value::Null, false),
+        ] {
+            assert_eq!(approved_rule(&rule, true, &units, &v).is_some(), valid);
+        }
+    }
+
+    #[test]
     fn typed_sets_never_coerce_or_widen_numeric_plans() {
         let predicate = Uuid::now_v7();
         for (unit, op, operand, accepted) in [
@@ -651,12 +666,12 @@ mod tests {
                     "conditions":[{"side":"x","group":0,"predicate_id":predicate,
                       "op":op,"operand":operand}]}});
             assert_eq!(
-                approved_rule(&rule, true, &units).is_some(),
+                approved_rule(&rule, true, &units, &Value::Null).is_some(),
                 accepted,
                 "{rule}"
             );
             if matches!(op, "in" | "not_in") {
-                assert!(approved_rule(&rule, false, &units).is_none());
+                assert!(approved_rule(&rule, false, &units, &Value::Null).is_none());
             }
         }
     }

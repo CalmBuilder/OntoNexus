@@ -10,6 +10,7 @@ const {
   CHROME_PATH,
 } = process.env;
 assert.match(E2E_BASE, /^http:\/\/127\.0\.0\.1:\d+$/);
+const equipment = process.env.VIRTUAL_EQUIPMENT_TEST === "1";
 const mixed = process.env.VIRTUAL_MIXED_TEST === "1";
 assert(BROWSER_KB && (mixed || OTHER_KB) && VIRTUAL_TEST_PASSWORD);
 const mode = process.env.VIRTUAL_CANDIDATE_TEST;
@@ -91,53 +92,145 @@ async function clickPost(p, button, command) {
   try {
     if (mixed) {
       const owner = await login("owner", "light");
-      await area(owner).getByRole("tab", { name: /决策任务/ }).click();
-      const saved = await clickPost(owner, btn(area(owner), "查看报告"), "report");
-      assert.deepEqual(saved.report.candidates.map(item => item.name), ["B"]);
+      await area(owner)
+        .getByRole("tab", { name: /决策任务/ })
+        .click();
+      const saved = await clickPost(
+        owner,
+        btn(area(owner), "查看报告"),
+        "report",
+      );
+      assert.deepEqual(
+        saved.report.candidates.map((item) => item.name),
+        ["B"],
+      );
       const d = dialog(owner);
-      await d.locator("summary").filter({hasText: /^A ·/}).click();
-      await d.getByText(/执行时已过期/).last().waitFor();
-      await d.getByText("待复核", {exact:true}).last().waitFor();
-      assert.equal(await d.getByText("未命中", {exact:true}).count(), 0);
+      await d.locator("summary").filter({ hasText: /^A ·/ }).click();
+      await d
+        .getByText(/执行时已过期/)
+        .last()
+        .waitFor();
+      await d.getByText("待复核", { exact: true }).last().waitFor();
+      assert.equal(await d.getByText("未命中", { exact: true }).count(), 0);
       await shot(owner, "mixed-report");
       assert.deepEqual(errors, []);
-      console.log("mixed report verified", saved.report.run_id, saved.report_sha256);
+      console.log(
+        "mixed report verified",
+        saved.report.run_id,
+        saved.report_sha256,
+      );
       return;
     }
     const issuer = await login("issuer", "dark");
+    if (process.env.VIRTUAL_FORM_TEST === "1") {
+      page = issuer;
+      await btn(area(issuer), "配置字段").click();
+      const d = dialog(issuer);
+      const fill = (name, value) =>
+        d.getByLabel(name, { exact: true }).last().fill(value);
+      async function select(label, choice) {
+        await d.getByText(label, { exact: true }).last().click();
+        await issuer
+          .getByRole("menuitemradio", { name: choice, exact: true })
+          .click();
+      }
+      const scenario = "fan_ui_v" + Date.now();
+      for (const [key, value] of Object.entries({
+        场景版本: scenario,
+        行业代号: "equipment",
+        用途代号: "maintenance",
+        场景名称: "风机模板",
+        用途名称: "机组保养",
+        档案字段: "cycles",
+        规则字段: "elapsed",
+        字段名称: "运行周期",
+        单位代号: "block",
+        "换算倍数（正整数）": "30",
+        规则单位: "min",
+      }))
+        await fill(key, value);
+      await select("缺失", "5");
+      await btn(d, "添加字段").click();
+      await fill("档案字段", "mode");
+      await fill("规则字段", "operating_mode");
+      await fill("字段名称", "工作状态");
+      await select("整数", "枚举");
+      await btn(d, "自定义枚举").click();
+      await fill("可选值（英文逗号分隔）", "ready,ready");
+      assert(await btn(d, "保存模板").isDisabled());
+      await fill("可选值（英文逗号分隔）", "ready,locked,standby");
+      await select("缺失", "locked");
+      await shot(issuer, "custom-template");
+      const saved = await clickPost(issuer, btn(d, "保存模板"), "define");
+      assert.equal(saved.scenario, scenario);
+      await d.getByText(/cycles → elapsed/).waitFor();
+      await shot(issuer, "custom-mapping");
+      assert.deepEqual(errors, []);
+      console.log(
+        "validated duplicate rejection, saved custom enum, factor and labels",
+        scenario,
+      );
+      return;
+    }
     if (process.env.VIRTUAL_PACKAGE_TEST === "1") {
       await btn(area(issuer), "配置字段").click();
       const d = dialog(issuer);
-      await d.locator("summary").filter({hasText:"从规则包创建导入草稿"}).click();
-      await d.locator('input[type=file]').setInputFiles("examples/kangyang/review/walking-v2.json");
-      const dates = d.locator('input[type=datetime-local]');
+      await d
+        .locator("summary")
+        .filter({ hasText: "从规则包创建导入草稿" })
+        .click();
+      await d
+        .locator("input[type=file]")
+        .setInputFiles("examples/kangyang/review/walking-v2.json");
+      const dates = d.locator("input[type=datetime-local]");
       await dates.first().fill("2025-01-01T00:00");
       await dates.last().fill("2099-01-01T00:00");
-      for (const id of ["KY-EXERCISE-000252","KY-CONTRA-000155","KY-CONTRA-000299"]) {
-        await d.getByText(id,{exact:true}).click();
+      for (const id of [
+        "KY-EXERCISE-000252",
+        "KY-CONTRA-000155",
+        "KY-CONTRA-000299",
+      ]) {
+        await d.getByText(id, { exact: true }).click();
       }
-      const preview = await clickPost(issuer,btn(d,"检查规则与依据"),"prepare_review");
-      assert.equal(preview.meta.rule.id,"KY-CONTRA-000155");
-      assert.equal(preview.additional_meta[0].rule.id,"KY-CONTRA-000299");
-      assert.equal(preview.fields.length,11);
-      assert.equal(preview.bundle.attribute_facts.length,13);
-      await d.getByText(preview.additional_meta[0].rule.text,{exact:true}).waitFor();
-      assert(preview.fields.every(f => f.sample==="missing"));
-      await d.getByText(preview.meta.rule.text,{exact:true}).waitFor();
-      const upload=issuer.waitForResponse(r=>r.request().method()==="POST" && r.url().endsWith("/dataset-imports"));
-      await btn(d,"创建导入草稿并填入模板").click();
-      const response=await upload;
-      assert(response.ok(),String(response.status()));
-      const draft=(await response.json()).import;
-      await d.getByText(draft.id,{exact:false}).waitFor();
-      for (const [key,value] of [["场景版本","demo_rule_v1"],["行业代号","care"],["用途代号","activity"]]){
-        await d.getByLabel(key,{exact:true}).fill(value);
+      const preview = await clickPost(
+        issuer,
+        btn(d, "检查规则与依据"),
+        "prepare_review",
+      );
+      assert.equal(preview.meta.rule.id, "KY-CONTRA-000155");
+      assert.equal(preview.additional_meta[0].rule.id, "KY-CONTRA-000299");
+      assert.equal(preview.fields.length, 11);
+      assert.equal(preview.bundle.attribute_facts.length, 13);
+      await d
+        .getByText(preview.additional_meta[0].rule.text, { exact: true })
+        .waitFor();
+      assert(preview.fields.every((f) => f.sample === "missing"));
+      await d.getByText(preview.meta.rule.text, { exact: true }).waitFor();
+      const upload = issuer.waitForResponse(
+        (r) =>
+          r.request().method() === "POST" &&
+          r.url().endsWith("/dataset-imports"),
+      );
+      await btn(d, "创建导入草稿并填入模板").click();
+      const response = await upload;
+      assert(response.ok(), String(response.status()));
+      const draft = (await response.json()).import;
+      await d.getByText(draft.id, { exact: false }).waitFor();
+      for (const [key, value] of [
+        ["场景版本", "demo_rule_v1"],
+        ["行业代号", "care"],
+        ["用途代号", "activity"],
+      ]) {
+        await d.getByLabel(key, { exact: true }).fill(value);
       }
-      assert.equal(await d.getByLabel("档案字段",{exact:true}).count(),preview.fields.length);
-      await shot(issuer,"package-draft");
-      await clickPost(issuer,btn(d,"保存模板"),"define");
-      assert.deepEqual(errors,[]);
-      console.log("review package draft and template verified",draft.id);
+      assert.equal(
+        await d.getByLabel("档案字段", { exact: true }).count(),
+        preview.fields.length,
+      );
+      await shot(issuer, "package-draft");
+      await clickPost(issuer, btn(d, "保存模板"), "define");
+      assert.deepEqual(errors, []);
+      console.log("review package draft and template verified", draft.id);
       return;
     }
     if (custom) {
@@ -191,7 +284,7 @@ async function clickPost(p, button, command) {
       await shot(issuer, "mapping");
     } else {
       await btn(area(issuer), "新建档案").click();
-      await choose(issuer, "散步");
+      await choose(issuer, equipment ? "风机巡检 (fan_v1)" : "散步");
     }
     const profile = await clickPost(
       issuer,
@@ -230,7 +323,13 @@ async function clickPost(p, button, command) {
     await clickPost(owner, btn(dialog(owner), "查看档案"));
     await dialog(owner)
       .getByText(
-        typed ? /duration.*0\.5/ : custom ? /duration.*30/ : /散步时长.*30/,
+        equipment
+          ? /累计运行时长.*5/
+          : typed
+            ? /duration.*0\.5/
+            : custom
+              ? /duration.*30/
+              : /散步时长.*30/,
       )
       .waitFor();
     if (typed) {
@@ -248,6 +347,29 @@ async function clickPost(p, button, command) {
       .getByRole("heading", { name: "规则与证据", exact: true })
       .first()
       .waitFor();
+    if (equipment) {
+      const table = dialog(owner).getByRole("table").first();
+      for (const [name, verdict] of [
+        ["Inspect", "允许"],
+        ["Lubricate", "排除"],
+        ["Measure", "待补资料"],
+      ]) {
+        await table
+          .getByRole("row")
+          .filter({ hasText: name + " ·" })
+          .getByText(verdict, { exact: true })
+          .waitFor();
+      }
+      await dialog(owner)
+        .locator("summary")
+        .filter({ hasText: "Inspect ·" })
+        .first()
+        .click();
+      await dialog(owner)
+        .getByText(/5 block → 150 min/)
+        .first()
+        .waitFor();
+    }
     if (mode) {
       const table = dialog(owner).getByRole("table").first();
       for (const [name, verdict] of [
@@ -290,6 +412,30 @@ async function clickPost(p, button, command) {
       .click();
     const preview = await clickPost(reviewer, btn(row(reviewer), "查看复核"));
     assert.equal(preview.report_sha256, receipt.report_sha256);
+    if (equipment) {
+      const items = preview.report.decision.items;
+      assert.deepEqual(
+        Object.fromEntries(items.map((i) => [i.name, i.verdict])),
+        { Inspect: "allow", Lubricate: "exclude", Measure: "needs_data" },
+      );
+      const guard = items
+        .find((i) => i.name === "Lubricate")
+        .checks.find((c) => c.name === "Lock");
+      assert.equal(guard.status, "hit");
+      assert.equal(guard.readings[0].value, "locked");
+      assert.equal(preview.report.missing[0].field, "velocity");
+      assert.deepEqual(
+        preview.body.items.map((i) => i.name),
+        ["Inspect"],
+      );
+      console.log(
+        "fan verified",
+        preview.report.run_id,
+        preview.report.snapshot_sha256,
+        preview.report_sha256,
+        preview.body_sha256,
+      );
+    }
     if (custom) {
       const decision = preview.report.decision;
       const reading = (
@@ -398,7 +544,7 @@ async function clickPost(p, button, command) {
     assert.equal(await area(owner).getByText(run.run_id.slice(-8)).count(), 0);
     assert.equal(
       await area(owner)
-        .getByText(/散步|movement_v1/)
+        .getByText(/散步|movement_v1|fan_v1|风机巡检/)
         .count(),
       0,
     );

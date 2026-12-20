@@ -155,3 +155,15 @@ class SnapshotTests(unittest.TestCase):
             with self.assertRaises(IntakeError):
                 run()
             obj[key] = old
+
+    def test_template_dictionary_and_factor(self):
+        self.assertEqual(tool.reading("text", "已提供", "locked", ["ready", "locked"]), "locked")
+        with self.assertRaises(IntakeError):
+            tool.reading("text", "已提供", "running", ["ready", "locked"])
+        scale = dict(source="cycles", unit="block", target_unit="min", factor=30)
+        actual = dict(source_field="cycles", field="elapsed", source_unit="block",
+                      unit="min", source_value=5, value=150)
+        tool.check_conversion(scale, actual)
+        for bad in [dict(source_value=4), dict(source_field="wrong"), dict(source_value=None, value=0)]:
+            with self.assertRaises(IntakeError):
+                tool.check_conversion(scale, {**actual, **bad})

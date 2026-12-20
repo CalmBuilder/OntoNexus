@@ -7,7 +7,7 @@ pub(super) async fn load(c: &mut PgConnection, b: Binding<'_>) -> AppResult<Proj
     let rows = sqlx::query_as::<_, Feature>(
         "SELECT field_key,predicate_key,unit,kind,target_unit,raw_value,
          CASE WHEN unit=target_unit THEN raw_value
-              ELSE to_jsonb((raw_value::text)::numeric * virtual_unit_factor(unit,target_unit)) END AS converted
+              ELSE to_jsonb((raw_value::text)::numeric * factor) END AS converted
          FROM virtual_profile_versions
          JOIN virtual_scoped_features USING(kb_id,scenario)
          WHERE kb_id=$1 AND subject_id=$2 AND profile_version=$3 AND purpose=$4

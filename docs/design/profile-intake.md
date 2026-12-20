@@ -54,7 +54,7 @@ python3 profile_intake.py check 个案.xlsx --expect-sha256 原工作簿摘要
 
 ## 已发布候选策略的通用核对
 
-固定场景继续使用原工具。多规则场景使用 [snapshot_intake.py](../../scripts/bench/snapshot_intake.py)，与 profile_intake.py 放在一起。只在隔离环境从可信接口取得完整 ready 快照，核对库、用途、场景和摘要。工具支持无警告的 virtual 场景 candidates.v1，最多 16 个字段。摘要按排序紧凑 JSON 重算，遇到数字表示不兼容等差异会拒绝。文件本身不能证明授权有效或标定独立。
+固定场景继续使用原工具。多规则场景使用 [snapshot_intake.py](../../scripts/bench/snapshot_intake.py)，与 profile_intake.py 放在一起。只在隔离环境从可信接口取得完整 ready 快照，核对库、用途、场景和摘要。工具支持无警告的 virtual 场景 candidates.v1，最多 64 个字段。摘要按排序紧凑 JSON 重算，遇到数字表示不兼容等差异会拒绝。文件本身不能证明授权有效或标定独立。
 
 在 scripts/bench 目录运行。演练时三个命令都加 --demo。收尾包中的 blank-9.xlsx 和 blank-11.xlsx 已按对应的 snapshot 文件生成，都是演练表。
 
@@ -64,7 +64,7 @@ python3 snapshot_intake.py check snapshot.json input.xlsx
 python3 snapshot_intake.py compare snapshot.json input.xlsx --expect-sha256 "$FROZEN_SHA256" --report report.json
 ```
 
-1. 黄色单元格由复核人填写。个案代号须与受限报告 subject_id 相同。按文本填写日期与带时区时间。授权须覆盖核对日和计划执行日。目标读数按已核准单位填写，数字用非负十进制，最多 15 位，布尔用 true 或 false，枚举用 idle、running 或 fault。缺失留空，仍填写来源摘要和行号。
+1. 黄色单元格由复核人填写。个案代号须与受限报告 subject_id 相同。按文本填写日期与带时区时间。授权须覆盖核对日和计划执行日。目标读数按已核准单位填写，数字用非负十进制，最多 15 位，布尔用 true 或 false，内置状态枚举用 idle、running 或 fault，自定义枚举以快照 vocabulary 中该单位的字典为准。缺失留空，仍填写来源摘要和行号。
 2. 运行前独立填写每个核查项的原因。普通规则使用 hit、not_triggered、missing。预置规则使用 future、expired、outside、exception、missing、hold、review。生效时刻包含在内，失效时刻不包含。普通提示不能单独支持排除。执行时遇到时间边界变化须保留差异。
 3. 已分类填写允许、排除、资料不足之一。待复核留空业务分类，单独标流程状态。每行须有标定人、日期、独立依据摘要。预检后把文件摘要与时间存入独立记录，再运行并取得包含 report 和 report_sha256 的原始报告。禁止按系统答案倒填。
-4. compare 核对范围、候选集合、版本、角色、映射来源、目标读数、原因、裁定和允许清单。另用原工具的运行核对表核对原始换算、授权版本、独立标定时间、正文、模拟签署及撤权隔离。工具不连接数据库，不检查凭证签发方，不导入个人资料。演练通过不计真实个案通过。
+4. compare 核对范围、候选集合、版本、角色、映射来源、目标读数、原因、裁定和允许清单。自定义倍数也会核对源字段、单位和原始值。另用原工具的运行核对表核对其他原始换算、授权版本、独立标定时间、正文、模拟签署及撤权隔离。工具不连接数据库，不检查凭证签发方，不导入个人资料。演练通过不计真实个案通过。

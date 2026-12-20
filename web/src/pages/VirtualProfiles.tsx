@@ -1,3 +1,4 @@
+import builtin from "../virtualLabels.json";
 import { ReviewSource } from "./ReviewPackage";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -47,21 +48,33 @@ const label = (key: string) => {
   const text = w[key as keyof typeof w];
   return Object.hasOwn(w, key) && typeof text === "string" ? text : key;
 };
-// User-defined keys may coincide with unrelated UI strings such as "duration".
-const fieldName = (key: string) =>
-  [
-    "walk_minutes",
-    "meal_servings",
-    "runtime_hours",
-    "last_service_hours",
-    "consumption_kwh",
-  ].includes(key)
-    ? label(key)
-    : key;
-const purposeName = (key: string) =>
-  ["activity", "diet", "maintenance", "energy"].includes(key)
-    ? label(key)
-    : key;
+type CatalogItem = Workspace["catalog"][number];
+const named = (name: string | undefined, key: string) =>
+  name ? name + " (" + key + ")" : key;
+const scenarioOption = (item: CatalogItem) => ({
+  value: item.scenario,
+  label: item.display?.scenario
+    ? named(item.display.scenario, item.scenario)
+    : label(item.scenario),
+});
+function names(item?: CatalogItem, source = false) {
+  const dictionary = source ? item?.source_labels : item?.labels;
+  return {
+    fieldName: (key: string) => {
+      const custom =
+        dictionary && Object.hasOwn(dictionary, key)
+          ? dictionary[key]
+          : undefined;
+      return custom ? named(custom, key) : builtinLabel("fields", key);
+    },
+    purposeName: (key: string) =>
+      item?.display?.purpose
+        ? named(item.display.purpose, key)
+        : builtinLabel("purposes", key),
+  };
+}
+const builtinLabel = (group: keyof typeof builtin, key: string) =>
+  builtin[group].includes(key) ? label(key) : key;
 const rule = (key: string) =>
   (S.review.knowledge.ruleStatus as Record<string, string>)[key] ?? key;
 const short = (id: string) => id.slice(-8);
@@ -72,7 +85,14 @@ const permission = (key: string) =>
     : key === "publish"
       ? w.publishGrant
       : label(key);
-const entry = (p: Profile) => label(p.scenario) + " · " + short(p.subject_id);
+const entry = (data: Workspace, p: Profile) => {
+  const item = data.catalog.find((i) => i.scenario === p.scenario);
+  return (
+    (item ? scenarioOption(item).label : p.scenario) +
+    " · " +
+    short(p.subject_id)
+  );
+};
 const message = (e: unknown) =>
   e instanceof ApiError && e.status === 403
     ? w.denied
@@ -378,7 +398,7 @@ function WorkspaceView({ kb }: { kb: string }) {
                 return (
                   <Tr key={item.subject_id}>
                     <Td>
-                      <span title={item.subject_id}>{entry(item)}</span>
+                      <span title={item.subject_id}>{entry(data, item)}</span>
                     </Td>
                     <Td>
                       <span title={item.profile_version}>
@@ -396,7 +416,15 @@ function WorkspaceView({ kb }: { kb: string }) {
                     </Td>
                     <Td>
                       {[
-                        ...new Set(active.map((g) => purposeName(g.purpose))),
+                        ...new Set(
+                          active.map((g) =>
+                            names(
+                              data.catalog.find(
+                                (i) => i.scenario === item.scenario,
+                              ),
+                            ).purposeName(g.purpose),
+                          ),
+                        ),
                       ].join(" · ") || "—"}
                     </Td>
                     <Td>
@@ -436,10 +464,20 @@ function WorkspaceView({ kb }: { kb: string }) {
                 </Td>
                 <Td>
                   {entry(
+                    data,
                     data.profiles.find((i) => i.subject_id === r.subject_id)!,
                   )}
                 </Td>
-                <Td className="whitespace-nowrap">{purposeName(r.purpose)}</Td>
+                <Td className="whitespace-nowrap">
+                  {names(
+                    data.catalog.find(
+                      (i) =>
+                        i.scenario ===
+                        data.profiles.find((v) => v.subject_id === r.subject_id)
+                          ?.scenario,
+                    ),
+                  ).purposeName(r.purpose)}
+                </Td>
                 <Td className="hidden lg:table-cell">
                   {localDateTime(r.submitted)}
                 </Td>
@@ -497,6 +535,7 @@ function WorkspaceView({ kb }: { kb: string }) {
         <VirtualTemplateDialog
           kb={kb}
           catalog={data.catalog}
+          limit={data.field_limit ?? 16}
           close={close}
           busy={busy}
           save={(payload) =>
@@ -547,7 +586,7 @@ function WorkspaceView({ kb }: { kb: string }) {
           <Field label={w.scenario}>
             <Dropdown
               className="w-full"
-              options={data.catalog.map((c) => option(c.scenario))}
+              options={data.catalog.map(scenarioOption)}
               placeholder={w.choose}
               value={scenario}
               onChange={setScenario}
@@ -612,6 +651,8 @@ function MappingSummary({
     unit: string;
     target_unit: string;
     kind: string;
+    factor?: number;
+    label?: string;
   };
   const { data, error } = useQuery({
     queryKey: ["virtualMapping", kb, scenario],
@@ -632,8 +673,10 @@ function MappingSummary({
         ?.filter((m) => !purpose || m.purpose === purpose)
         .map((m) => (
           <p key={m.purpose + "." + m.source}>
-            {m.purpose} · {m.source} → {m.target} · {label(m.kind)} · {m.unit}
-            {m.target_unit !== m.unit && " → " + m.target_unit}
+            {m.purpose} · {m.label && m.label + " · "}
+            {m.source} → {m.target} · {label(m.kind)} · {m.unit}
+            {m.target_unit !== m.unit &&
+              " × " + m.factor + " → " + m.target_unit}
           </p>
         ))}
     </div>
@@ -657,6 +700,7 @@ function ProfileDialog({
   submitted: () => Promise<void>;
 }) {
   const item = data.catalog.find((i) => i.scenario === p.scenario)!;
+  const { fieldName, purposeName } = names(item, true);
   const [purpose, setPurpose] = useState(item.purposes[0]);
   const [member, setMember] = useState("");
   const [operation, setOperation] = useState("");
@@ -738,7 +782,7 @@ function ProfileDialog({
     <>
       <Dialog
         open
-        title={entry(p)}
+        title={entry(data, p)}
         width="lg"
         description={w.version + " · " + short(p.profile_version)}
         onOpenChange={close}
@@ -943,7 +987,7 @@ function ProfileDialog({
                   value={scenario}
                   options={data.catalog
                     .filter((i) => i.domain === item.domain)
-                    .map((i) => option(i.scenario))}
+                    .map(scenarioOption)}
                   onChange={setScenario}
                 />
                 <Button disabled={busy} onClick={() => setConfirm("revise")}>
@@ -989,7 +1033,14 @@ function ProfileDialog({
   );
 }
 
-function ContentView({ content }: { content: Content }) {
+function ContentView({
+  content,
+  catalogItem,
+}: {
+  content: Content;
+  catalogItem?: CatalogItem;
+}) {
+  const { fieldName } = names(catalogItem);
   if (content.groups) {
     return (
       <>
@@ -1013,8 +1064,16 @@ function ContentView({ content }: { content: Content }) {
                 </Td>
                 <Td>
                   {group.checks
-                    .filter((c) => c.role !== "support" && (c.status === "hit" || c.review_only))
-                    .map((c) => c.review_only ? c.name + " · " + w.reviewReasons[c.review_only.reason] : c.name)
+                    .filter(
+                      (c) =>
+                        c.role !== "support" &&
+                        (c.status === "hit" || c.review_only),
+                    )
+                    .map((c) =>
+                      c.review_only
+                        ? c.name + " · " + w.reviewReasons[c.review_only.reason]
+                        : c.name,
+                    )
                     .join(" · ") || w.none}
                 </Td>
                 <Td>
@@ -1045,6 +1104,7 @@ function ContentView({ content }: { content: Content }) {
             </summary>
             <div className="space-y-3 pt-3">
               <ContentView
+                catalogItem={catalogItem}
                 content={{
                   items: content.items.filter((i) => i.rule === group.subject),
                   evidence: group.checks,
@@ -1097,12 +1157,21 @@ function ContentView({ content }: { content: Content }) {
           <div className="flex gap-2 flex-wrap items-center">
             <span className="font-medium">{check.name}</span>
             <Chip>{rule(check.role)}</Chip>
-            <Chip>{check.review_only?.effect ? w.reviewEffects[check.review_only.effect] : rule(check.status)}</Chip>
+            <Chip>
+              {check.review_only?.effect
+                ? w.reviewEffects[check.review_only.effect]
+                : rule(check.status)}
+            </Chip>
           </div>
-          {check.review_only && <>
-            <p className="text-small">{w.reviewReasons[check.review_only.reason]} · {localDateTime(check.review_only.evaluated_at)}</p>
-            <ReviewSource meta={check.review_only.meta} />
-          </>}
+          {check.review_only && (
+            <>
+              <p className="text-small">
+                {w.reviewReasons[check.review_only.reason]} ·{" "}
+                {localDateTime(check.review_only.evaluated_at)}
+              </p>
+              <ReviewSource meta={check.review_only.meta} />
+            </>
+          )}
           <Table>
             <THead>
               <Tr>
@@ -1173,6 +1242,8 @@ function ReportDialog({
   const [opinion, setOpinion] = useState("");
   const { run } = detail;
   const p = data.profiles.find((i) => i.subject_id === run.subject_id)!;
+  const catalogItem = data.catalog.find((i) => i.scenario === p.scenario);
+  const { fieldName, purposeName } = names(catalogItem);
   const g = grants(data, p, run.purpose);
   const saved = "saved" in detail ? detail.saved : undefined;
   const receipt = saved?.review_status;
@@ -1198,7 +1269,7 @@ function ReportDialog({
       closeLabel={w.close}
       description={[
         w.simulation,
-        entry(p),
+        entry(data, p),
         purposeName(run.purpose),
         short(run.id),
       ].join(" · ")}
@@ -1207,7 +1278,7 @@ function ReportDialog({
       <div className="space-y-3 text-small">
         {"body" in detail && (
           <>
-            <ContentView content={detail.body} />
+            <ContentView catalogItem={catalogItem} content={detail.body} />
             <p className="text-fine text-ink-2 break-all">
               {w.bodyHash} · {detail.body_sha256}
             </p>
@@ -1222,6 +1293,7 @@ function ReportDialog({
               <Chip>{label(receipt?.decision ?? "pending")}</Chip>
             </div>
             <ContentView
+              catalogItem={catalogItem}
               content={{
                 items: saved.report.candidates,
                 evidence: saved.report.decision.checks,
@@ -1233,7 +1305,7 @@ function ReportDialog({
             {saved.body && (
               <section className="border-t border-line pt-3 space-y-2">
                 <h3 className="font-medium">{w.body}</h3>
-                <ContentView content={saved.body} />
+                <ContentView catalogItem={catalogItem} content={saved.body} />
               </section>
             )}
             {saved.report.input_sha256 && (

@@ -459,7 +459,11 @@ async fn seed_virtual_browser() -> anyhow::Result<()> {
         "walk"
     };
     let mode = std::env::var("VIRTUAL_CANDIDATE_TEST").unwrap_or_else(|_| "support".into());
-    release(&c, scenario, "activity", "walk_minutes", "min", &mode).await?;
+    if let Ok(path) = std::env::var("EQUIPMENT_DRAFT") {
+        equipment::prepare(&c, &path).await?;
+    } else {
+        release(&c, scenario, "activity", "walk_minutes", "min", &mode).await?;
+    }
     let hash = crate::auth::hash_password(&password)?;
     let other = Uuid::now_v7();
     sqlx::query("INSERT INTO knowledge_bases(id,workspace_id,name,kind) VALUES($1,$2,'切库对照','knowledge')")
@@ -985,3 +989,4 @@ async fn bilingual_care_examples_keep_unknowns_and_separate_goals() -> anyhow::R
     }
     s.cleanup().await
 }
+mod equipment;

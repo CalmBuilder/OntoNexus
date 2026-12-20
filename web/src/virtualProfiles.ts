@@ -31,7 +31,15 @@ export type Workspace = {
   profiles: Profile[];
   runs: Run[];
   members: { id: string; name: string; email: string }[];
-  catalog: { scenario: string; domain: string; purposes: string[] }[];
+  field_limit?: number;
+  catalog: {
+    scenario: string;
+    domain: string;
+    purposes: string[];
+    display?: { scenario?: string; purpose?: string };
+    labels?: Record<string, string>;
+    source_labels?: Record<string, string>;
+  }[];
   snapshots: {
     id: string;
     sha: string;
@@ -57,7 +65,14 @@ type Reading = {
 type Check = {
   review_only?: {
     effect?: "exclude" | "needs_review" | "needs_data";
-    reason: "future" | "expired" | "outside" | "exception" | "hold" | "missing" | "review";
+    reason:
+      | "future"
+      | "expired"
+      | "outside"
+      | "exception"
+      | "hold"
+      | "missing"
+      | "review";
     evaluated_at: string;
     meta: import("./pages/ReviewPackage").ReviewMeta;
   };

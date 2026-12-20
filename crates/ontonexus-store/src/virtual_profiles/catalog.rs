@@ -39,28 +39,26 @@ pub struct Mapping {
     source: Key,
     target: Key,
     unit: Key,
-    sample: Sample,
+    sample: Key,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    label: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    choices: Option<Vec<Key>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    factor: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     kind: Option<Key>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     target_unit: Option<Key>,
 }
 
-#[derive(Deserialize, serde::Serialize)]
-#[serde(rename_all = "snake_case")]
-enum Sample {
-    Zero,
-    Low,
-    High,
-    Missing,
-    Tenth,
-    Half,
-    Fraction,
-    Yes,
-    No,
-    Idle,
-    Running,
-    Fault,
+// Operators may lower the template limit without invalidating existing snapshots.
+pub(super) fn field_limit() -> usize {
+    std::env::var("ONTONEXUS_VIRTUAL_FIELD_LIMIT")
+        .ok()
+        .and_then(|n| n.parse().ok())
+        .unwrap_or(64usize)
+        .clamp(1, 64)
 }
 
 pub(super) async fn define(
@@ -71,12 +69,16 @@ pub(super) async fn define(
     domain: Key,
     purpose: Key,
     fields: Vec<Mapping>,
+    display: std::collections::BTreeMap<String, String>,
 ) -> AppResult<Value> {
     crate::knowledge_reviews::check_admin(&mut *c, kb, actor).await?;
+    if fields.len() > field_limit() {
+        return Err(AppError::Validation("Template field limit exceeded".into()));
+    }
     let fields = json!(fields);
     let result = sqlx::query(
-        "INSERT INTO virtual_field_templates(kb_id,scenario,domain,purpose,fields,created_by)
-        VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING",
+        "INSERT INTO virtual_field_templates(kb_id,scenario,domain,purpose,fields,created_by,display)
+        VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT DO NOTHING",
     )
     .bind(kb)
     .bind(scenario.name())
@@ -84,6 +86,7 @@ pub(super) async fn define(
     .bind(purpose.name())
     .bind(fields)
     .bind(actor)
+    .bind(json!(display))
     .execute(c)
     .await
     .map_err(
@@ -221,85 +224,7 @@ mod tests {
     }
 }
 
-#[cfg(feature = "uci287-bench")]
-impl Projection {
-    pub(super) fn bind_walk(&mut self, value: Value) -> AppResult<()> {
-        let f = &mut self.0[0];
-        if f.field_key != "uci287_duration"
-            || f.predicate_key != "walk_minutes"
-            || f.kind != "decimal"
-            || f.unit.as_deref() != Some("min")
-            || f.target_unit != "min"
-            || f.raw_value.is_some()
-            || f.converted.is_some()
-        {
-            return Err(AppError::Forbidden);
-        }
-        f.raw_value = Some(value.clone());
-        f.converted = Some(value);
-        Ok(())
-    }
-}
-
-// Bound to one isolated benchmark execution. Never store observations in a
-// shared template, accept them in an API, or override an existing sample.
+#[cfg(any(feature = "uci287-bench", feature = "rehab-bench"))]
+pub(super) mod bench;
 #[cfg(feature = "rehab-bench")]
-pub mod rehab {
-    use super::*;
-    use ontonexus_core::profile_access::Binding;
-    use std::collections::BTreeMap;
-
-    pub struct Observation {
-        pub kb: Uuid,
-        pub actor: Uuid,
-        pub subject: Uuid,
-        pub version: Uuid,
-        pub snapshot: Uuid,
-        pub fields: BTreeMap<String, Option<bool>>,
-        pub source: String,
-    }
-    tokio::task_local! {pub static OBSERVATION:Observation;}
-    pub(in crate::virtual_profiles) fn project(
-        b: Binding<'_>,
-        snapshot: Uuid,
-        mut data: Projection,
-    ) -> AppResult<(Projection, Option<Value>)> {
-        let proof = OBSERVATION
-            .try_with(|o| {
-                if (
-                    b.scope.kb,
-                    b.scope.actor,
-                    b.scope.subject,
-                    b.profile_version,
-                    b.scope.purpose,
-                    snapshot,
-                ) != (o.kb, o.actor, o.subject, o.version, "activity", o.snapshot)
-                    || data.0.len() != o.fields.len()
-                {
-                    return Err(AppError::Forbidden);
-                }
-                for field in &mut data.0 {
-                    if field.kind != "boolean"
-                        || field.field_key != field.predicate_key
-                        || field.unit.as_deref() != Some("bool")
-                        || field.target_unit != "bool"
-                        || field.raw_value.is_some()
-                        || field.converted.is_some()
-                    {
-                        return Err(AppError::Forbidden);
-                    }
-                    let reading = o
-                        .fields
-                        .get(&field.field_key)
-                        .ok_or(AppError::Forbidden)?
-                        .map(Value::Bool);
-                    field.raw_value = reading.clone();
-                    field.converted = reading;
-                }
-                Ok(json!({"source_sha256":o.source,"purpose":"public_case_retrospective_only"}))
-            })
-            .ok()
-            .transpose()?;
-        Ok((data, proof))
-    }
-}
+pub use bench::rehab;

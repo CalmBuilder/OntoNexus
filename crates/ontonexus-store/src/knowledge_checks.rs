@@ -34,7 +34,10 @@ impl Checks {
         ) {
             if let Some(units) = decision["units"].as_object() {
                 for (predicate, unit) in units {
-                    if matches!(unit.as_str(), Some("bool" | "state_v1")) {
+                    if unit
+                        .as_str()
+                        .is_some_and(|u| matches!(u, "bool" | "state_v1") || u.starts_with("enum_"))
+                    {
                         checks.categories.insert(predicate.clone());
                     }
                 }

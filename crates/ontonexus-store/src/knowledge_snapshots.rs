@@ -1,4 +1,5 @@
 //! A draft and its release are distinct immutable records. A replay never authorizes use.
+pub(crate) mod extensions;
 pub mod traces;
 use crate::knowledge_checks::{simulated, Checks};
 use crate::knowledge_reviews::{begin, conflict, field, items, Context, Item};
@@ -340,6 +341,30 @@ async fn current(conn: &mut PgConnection, kb: Uuid, c: &Context) -> AppResult<Va
     let rules = policy(conn, kb, c).await?;
     let checks = Checks::load(conn, kb, &candidates, &rules).await?;
     let mut m = assemble(kb, c, &candidates, &rules, at, Some(&checks))?;
+    // Pin enum membership and custom scale factors without copying sample readings.
+    if let Some(scenario) = c.scope.strip_prefix("virtual:") {
+        let specs: Vec<Value> = sqlx::query_scalar(
+            "SELECT f-'sample'-'label' FROM virtual_field_templates
+             CROSS JOIN LATERAL jsonb_array_elements(fields) f
+             WHERE kb_id=$1 AND scenario=$2 AND purpose=$3 AND (f ? 'choices' OR f ? 'factor')
+             ORDER BY f->>'target'",
+        )
+        .bind(kb)
+        .bind(scenario)
+        .bind(&c.purpose)
+        .fetch_all(&mut *conn)
+        .await?;
+        if !specs.is_empty() {
+            let mut vocabulary = json!({});
+            for field in &specs {
+                if let Some(choices) = field.get("choices") {
+                    vocabulary[field["unit"].as_str().ok_or_else(conflict)?] = choices.clone();
+                }
+            }
+            m["vocabulary"] = vocabulary;
+            m["field_specs"] = json!(specs);
+        }
+    }
     // Rule applicability is part of this snapshot, not a live lookup at replay.
     let ids: BTreeSet<Uuid> = candidates
         .iter()
@@ -575,7 +600,15 @@ async fn checked(
         // Legacy releases remain readable, but cannot supply a frozen rule scope.
         live["rule_subject_types"] = Value::Null;
     }
-    for key in ["policy", "items", "support", "excluded", "warnings"] {
+    for key in [
+        "policy",
+        "items",
+        "support",
+        "excluded",
+        "warnings",
+        "vocabulary",
+        "field_specs",
+    ] {
         if live[key] != m[key] {
             return Err(conflict());
         }

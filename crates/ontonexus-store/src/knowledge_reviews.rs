@@ -176,7 +176,7 @@ pub(crate) async fn items(conn: &mut PgConnection, kb: Uuid, c: &Context) -> App
          FROM attribute_rules r LEFT JOIN attribute_rule_versions v
            ON v.kb_id=r.kb_id AND v.rule_id=r.id AND v.superseded_at IS NULL
          WHERE r.kb_id=$1 AND (
-            NOT $4 OR COALESCE(v.definition->>'conclude_value','') NOT LIKE 'review-only.v1:%'
+            NOT $4 OR NOT starts_with(COALESCE(v.definition->>'conclude_value',''),$5)
             OR NOT EXISTS (SELECT 1 FROM dataset_import_record_map rm
                 WHERE rm.kb_id=r.kb_id AND rm.record_type='rule' AND rm.target_id=r.id)
             OR EXISTS (SELECT 1 FROM dataset_import_record_map rm
@@ -191,7 +191,8 @@ pub(crate) async fn items(conn: &mut PgConnection, kb: Uuid, c: &Context) -> App
         .bind(kb).bind(&batches).bind(now)
         // Only imported review-only rules follow virtual batch selection. Keep
         // ordinary and untracked guards. Reuploads reuse original evidence.
-        .bind(c.scope.starts_with("virtual:") && !batches.is_empty()).fetch_all(&mut *conn).await?;
+        .bind(c.scope.starts_with("virtual:") && !batches.is_empty())
+        .bind(crate::virtual_profiles::package::PREFIX).fetch_all(&mut *conn).await?;
     // Check each batch before collapsing reuploads. Never let a second
     // batch compensate for a missing row in the first.
     for (batch, _, _) in &rows {

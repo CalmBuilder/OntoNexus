@@ -4,6 +4,7 @@ import json
 import re
 from collections import Counter
 from datetime import date, datetime
+from decimal import Decimal
 from pathlib import Path
 
 import profile_intake as base
@@ -42,7 +43,7 @@ def plan(s):
     for key in ("kb_id", "id"):
         check_id(s[key], key, True)
     units, roles = d["units"], d["effects"]
-    require(0 < len(units) <= 16, "字段数量不支持")
+    require(0 < len(units) <= 64, "字段数量不支持")
     fields, rules = {}, {}
     support = m["support"]
     require(set(policy["required"]) == set(support), "必查项与快照不一致")
@@ -58,7 +59,8 @@ def plan(s):
             descriptor = (t["predicate_key"], t["datatype"], units[p])
             require(base.key(descriptor[0]) and base.key(units[p]) and
                     t["unit"] == units[p] and
-                    descriptor[1] == {"bool": "bool", "state_v1": "text"}.get(units[p], "number"), "字段类型或单位不支持")
+                    descriptor[1] == ("text" if units[p] in m.get("vocabulary", {}) else
+                                      {"bool": "bool", "state_v1": "text"}.get(units[p], "number")), "字段类型或单位不支持")
             previous, sources = fields.setdefault(p, (descriptor, set()))
             require(previous == descriptor, "字段定义冲突")
             sources.add(h)
@@ -136,7 +138,7 @@ def template(s, demo=False):
     return book
 
 
-def reading(kind, status, value):
+def reading(kind, status, value, choices=("idle", "running", "fault")):
     if status == "缺失":
         require(value is None, "缺失不能填值")
         return None
@@ -145,7 +147,7 @@ def reading(kind, status, value):
         require(value in ("true", "false"), "布尔值只接受 true、false")
         return value == "true"
     if kind == "text":
-        require(value in ("idle", "running", "fault"), "枚举值不符")
+        require(value in choices, "枚举值不符")
         return value
     require(re.fullmatch(r"(0|[1-9][0-9]*)(\.[0-9]+)?", value)
             and len(value.replace(".", "")) <= 15, "数值格式或精度不符")
@@ -175,11 +177,12 @@ def validate(s, book, demo=False):
     require(all(v == "已核对" for _, v in rows("准备清单")), "准备清单未核对")
     values, reasons, expected = {}, {}, {}
     names = {}
-    for p, name, kind, _, _, state, raw, source, line in rows("字段映射"):
+    for p, name, kind, unit, _, state, raw, source, line in rows("字段映射"):
         names[p] = name
         check_hash(source, "来源", demo)
         require(re.fullmatch("[1-9][0-9]{0,8}", str(line)), "缺少来源行号")
-        values[p] = reading(kind, state, raw)
+        choices = s["manifest"].get("vocabulary", {}).get(unit, ("idle", "running", "fault"))
+        values[p] = reading(kind, state, raw, choices)
     blocked, gaps, pending = set(), set(), set()
     for subject, rule, _, role, _, keys, action, lo, hi, reason in rows("候选核查"):
         ids = keys.split(",")
@@ -229,8 +232,24 @@ def validate(s, book, demo=False):
     return case, values, reasons, expected
 
 
+def check_conversion(spec, actual):
+    """Check the frozen input key and scale, including the distinction between zero and missing."""
+    require(actual.get("source_field", actual["field"]) == spec["source"]
+            and actual.get("source_unit") == spec["unit"], "原始字段或单位不符")
+    raw, value = actual["source_value"], actual["value"]
+    if "choices" in spec:
+        require(raw == value and (raw is None or raw in spec["choices"]), "枚举与原始记录不符")
+    elif raw is None:
+        require(value is None, "缺失读数不能换算为零")
+    else:
+        require(type(raw) in (int, float) and type(value) in (int, float)
+                and spec["target_unit"] == actual["unit"]
+                and Decimal(str(raw)) * spec["factor"] == Decimal(str(value)), "换算倍数或结果不符")
+
+
 def compare(s, result, saved):
     case, values, reasons, expected = result
+    specs = {f["target"]: f for f in s["manifest"].get("field_specs", [])}
     fields, checks = plan(s)
     r = saved["report"]
     require(saved["report_sha256"] == sha(r) and r["subject_id"] == case
@@ -262,6 +281,8 @@ def compare(s, result, saved):
                 p = a["input_id"]
                 (name, _, unit), sources = fields[p]
                 value = values[p]
+                if name in specs:
+                    check_conversion(specs[name], a)
                 require(a["field"] == name and a["unit"] == a["expected_unit"] == unit
                         and sorted(a["mapping_sources"]) == sorted(sources)
                         and a["valid"] is (value is not None)
