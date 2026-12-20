@@ -11,6 +11,8 @@ use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
 mod catalog;
+#[cfg(feature = "rehab-bench")]
+pub use catalog::rehab;
 pub mod decisions;
 pub(crate) mod package;
 pub use package::receipts::{marked as review_marked, prepared_bundle};

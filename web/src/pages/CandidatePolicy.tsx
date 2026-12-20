@@ -49,6 +49,7 @@ export function CandidatePolicy({
   const [links, setLinks] = useState<Record<string, string[]>>(
     previous?.constraints ?? {},
   );
+  const [reason, setReason] = useState("");
   const [signoff, setSignoff] = useState("");
   const rules = items.filter((i) => i.target.kind === "rule");
   const facts = items.filter(
@@ -67,13 +68,26 @@ export function CandidatePolicy({
   const units = Object.fromEntries(
     facts.map((i) => [i.target.predicate, i.target.unit]),
   );
+  const missingRequired = policy?.required.some((k) => !required.includes(k));
+  const shared = guards.map(g => g.target_sha256).filter(g => global.includes(g));
+  const constraints = Object.fromEntries(
+    supports.map(({ target_sha256: key }) => [
+      key, guards.map(g => g.target_sha256).filter(g => shared.includes(g) || links[key]?.includes(g)),
+    ]),
+  );
+  const changesGuard = previous?.schema === "candidates.v1" && (
+    Object.entries(previous.effects).some(([key, role]) =>
+      !rules.some(r => r.target_sha256 === key) || effects[key] !== role) ||
+    previous.global?.some(g => !shared.includes(g)) ||
+    Object.entries(previous.constraints).some(([key, ids]) => ids.some(g => !constraints[key]?.includes(g)))
+  );
   const valid =
     items.length === total &&
     supports.length > 0 &&
     facts.length > 0 &&
     facts.every((f) => f.target.predicate && f.target.unit) &&
     rules.every((r) => r.state === "approved" && effects[r.target_sha256]) &&
-    !policy?.required.some((k) => !required.includes(k)) &&
+    !missingRequired && (!changesGuard || !!reason.trim()) &&
     guards.every(
       (g) =>
         global.includes(g.target_sha256) ||
@@ -81,14 +95,6 @@ export function CandidatePolicy({
     );
   const save = useMutation({
     mutationFn: () => {
-      const constraints = Object.fromEntries(
-        supports.map(({ target_sha256: key }) => [
-          key,
-          guards
-            .map((g) => g.target_sha256)
-            .filter((g) => global.includes(g) || links[key]?.includes(g)),
-        ]),
-      );
       return api.saveCandidatePolicy(
         kb,
         context,
@@ -102,10 +108,9 @@ export function CandidatePolicy({
           effects: Object.fromEntries(
             rules.map(({ target_sha256: h }) => [h, effects[h]]),
           ),
-          global: guards
-            .map((g) => g.target_sha256)
-            .filter((g) => global.includes(g)),
+          global: shared,
         },
+        changesGuard ? reason.trim() : undefined,
       );
     },
     onSuccess: saved,
@@ -179,7 +184,10 @@ export function CandidatePolicy({
               )}
             </div>
           ))}
-          {!valid && <p className="text-ink-2">{w.incompletePlan}</p>}
+          {missingRequired && <p role="alert" className="text-danger">{w.keepMandatory}</p>}
+          {changesGuard && <Input aria-label={w.changeReason} placeholder={w.changeReason}
+            maxLength={512} value={reason} onChange={e => setReason(e.target.value)} />}
+          {!valid && !missingRequired && <p className="text-ink-2">{w.incompletePlan}</p>}
           <Input
             placeholder={w.signoff}
             maxLength={512}

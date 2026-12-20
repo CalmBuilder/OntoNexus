@@ -144,7 +144,7 @@ async fn combined_review() -> anyhow::Result<()> {
         );
         assert_eq!(required.len(), fields.len() + group.len());
         let policy = json!({"purpose":"activity","scope":SCOPE,"required":required,"signoff":"isolated review only","decision":{"schema":"candidates.v1","units":units,"effects":effects,"constraints":constraints}});
-        let (code, res) = knowledge_call(ctx, "policies", Some(policy)).await?;
+        let (code, res) = knowledge_call(ctx, "policies", Some(policy.clone())).await?;
         assert_eq!(code, S::OK, "{res}");
         let (_, draft) = knowledge_call(ctx, "snapshots", Some(json!({"context":context}))).await?;
         let (code, ready) = snapshot_action(ctx, &draft, "publish").await?;
@@ -162,6 +162,14 @@ async fn combined_review() -> anyhow::Result<()> {
         assert_eq!(
             snapshot_action(ctx, &subset, "publish").await?.0,
             S::CONFLICT
+        );
+        let mut shorter = policy;
+        shorter["previous_id"] = res["id"].clone();
+        shorter["revision_reason"] = json!("attempted silent removal");
+        shorter["required"].as_array_mut().unwrap().pop();
+        assert_eq!(
+            knowledge_call(ctx, "policies", Some(shorter)).await?.0,
+            S::UNPROCESSABLE_ENTITY
         );
         let c = Case::published(s, ready.clone(), review).await?;
         let seen = c.review(c.preview.clone(), S::OK).await?;
@@ -249,4 +257,64 @@ async fn combined_review() -> anyhow::Result<()> {
         c.cleanup().await?;
     }
     Ok(())
+}
+
+#[tokio::test]
+async fn virtual_policy_revision_requires_complete_scope() -> anyhow::Result<()> {
+    let Some(s) = Setup::new().await? else {
+        return Ok(());
+    };
+    let ctx = &s.ctx;
+    sqlx::query("UPDATE users SET is_admin=true WHERE id=$1")
+        .bind(ctx.user)
+        .execute(&ctx.pool)
+        .await?;
+    let a = "a".repeat(64);
+    let b = "b".repeat(64);
+    let guard = "c".repeat(64);
+    let mut policy = json!({"purpose":"activity","scope":SCOPE,"required":[format!("rule:{}",Uuid::now_v7()),format!("rule:{}",Uuid::now_v7())],
+        "signoff":"isolated approval","decision":{"schema":"candidates.v1","units":{(Uuid::now_v7().to_string()):"bool"},
+        "effects":{(&a):"support",(&b):"support",(&guard):"review"},"constraints":{(&a):[guard],(&b):[guard]},"global":[guard]}});
+    let (status, first) = knowledge_call(ctx, "policies", Some(policy.clone())).await?;
+    assert_eq!(status, S::OK, "{first}");
+    policy["previous_id"] = first["id"].clone();
+    for change in ["remove", "replace", "downgrade", "global", "role", "blank"] {
+        let mut altered = policy.clone();
+        match change {
+            "remove" => {
+                altered["required"].as_array_mut().unwrap().pop();
+            }
+            "replace" => altered["required"][0] = json!(format!("rule:{}", Uuid::now_v7())),
+            "downgrade" => altered["decision"] = Value::Null,
+            "global" => altered["decision"]["global"] = json!([]),
+            "role" => altered["decision"]["effects"][&guard] = json!("prohibit"),
+            _ => {
+                altered["decision"]["global"] = json!([]);
+                altered["revision_reason"] = json!(" ");
+            }
+        }
+        let (status, res) = knowledge_call(ctx, "policies", Some(altered)).await?;
+        assert_eq!(status, S::UNPROCESSABLE_ENTITY, "{change}: {res}");
+    }
+    policy["decision"]["global"] = json!([]);
+    policy["decision"]["constraints"][&b] = json!([]);
+    assert_eq!(
+        knowledge_call(ctx, "policies", Some(policy.clone()))
+            .await?
+            .0,
+        S::UNPROCESSABLE_ENTITY
+    );
+    policy["revision_reason"] = json!("approved local scope for A");
+    policy["required"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!(format!("rule:{}", Uuid::now_v7())));
+    let (left, right) = tokio::join!(
+        knowledge_call(ctx, "policies", Some(policy.clone())),
+        knowledge_call(ctx, "policies", Some(policy))
+    );
+    let mut codes = [left?.0.as_u16(), right?.0.as_u16()];
+    codes.sort();
+    assert_eq!(codes, [200, 409]);
+    s.cleanup().await
 }

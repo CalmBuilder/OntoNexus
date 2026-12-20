@@ -20,7 +20,7 @@ async fn prepared_review_import_to_report() -> anyhow::Result<()> {
     for (r, mode) in normal
         .chain(["missing", "exception", "expired", "future", "outside"].map(|m| (&rules[5], m)))
     {
-        let Some(mut s) = Setup::new().await? else {
+        let Some(s) = Setup::new().await? else {
             return Ok(());
         };
         let mut cmd = json!({"command":"prepare_review","pack":pack,"rule_id":r["id"],"from":"2020-01-01T00:00:00Z","until":"2099-01-01T00:00:00Z"});
@@ -46,64 +46,7 @@ async fn prepared_review_import_to_report() -> anyhow::Result<()> {
                 "yes"
             });
         }
-        s.admin(json!({"command":"define","scenario":scenario,"domain":"care","purpose":"activity","fields":out["fields"]}),S::OK).await?;
-        s.profile = s
-            .admin(json!({"command":"create","scenario":scenario}), S::OK)
-            .await?;
-        let ctx = &s.ctx;
-        let id = ctx
-            .upload(
-                "review",
-                Some("mapped"),
-                vec![("bundle.json".into(), serde_json::to_vec(&out["bundle"])?)],
-            )
-            .await?;
-        let preview = ctx.preview(&id).await?;
-        assert_eq!(preview["validation"]["valid"], true, "{preview}");
-        ctx.commit(&id).await?;
-        sqlx::query("UPDATE users SET is_admin=true WHERE id=$1")
-            .bind(ctx.user)
-            .execute(&ctx.pool)
-            .await?;
-        let scope = format!("virtual:{scenario}");
-        let context = json!({"import_id":id,"purpose":"activity","scope":scope});
-        let (_, list) = knowledge_call(
-            ctx,
-            &format!("reviews?import_id={id}&purpose=activity&scope={scope}"),
-            None,
-        )
-        .await?;
-        assert_eq!(
-            list["total"],
-            out["fields"].as_array().unwrap().len() + 1,
-            "{list}"
-        );
-        let mut required = vec![];
-        let mut units = json!({});
-        let mut review = Value::Null;
-        let mut rule = String::new();
-        for item in list["items"].as_array().unwrap() {
-            let sha = item["target_sha256"].as_str().unwrap();
-            let t = &item["target"];
-            let (code,res)=knowledge_call(ctx,"reviews",Some(json!({"context":context,"decision":"approved","target_sha256":sha,"reason":"isolated mapping check"}))).await?;
-            assert_eq!(code, S::OK, "{res}");
-            if t["kind"] == "rule" {
-                rule = sha.into();
-                required.push(format!("rule:{}", t["rule"].as_str().unwrap()));
-                review = res["id"].clone();
-            } else {
-                required.push(format!("attribute_fact:{}", t["fact"].as_str().unwrap()));
-                units[t["predicate"].as_str().unwrap()] = t["unit"].clone();
-                assert_eq!(t["source_evidence"][0]["knowledge_id"], r["id"]);
-            }
-        }
-        let policy = json!({"purpose":"activity","scope":scope,"required":required,"signoff":"isolated review only",
-            "decision":{"schema":"candidates.v1","units":units,"effects":{(rule.clone()):"support"},"constraints":{(rule):[]}}});
-        let (code, res) = knowledge_call(ctx, "policies", Some(policy)).await?;
-        assert_eq!(code, S::OK, "{res}");
-        let (_, draft) = knowledge_call(ctx, "snapshots", Some(json!({"context":context}))).await?;
-        let (code, ready) = snapshot_action(ctx, &draft, "publish").await?;
-        assert_eq!(code, S::OK, "{draft} {ready}");
+        let (s, ready, review) = release_prepared(s, r, &out, scenario).await?;
         let c = Case::published(s, ready, review).await?;
         let seen = c.review(c.preview.clone(), S::OK).await?;
         let row = &seen["report"]["decision"]["items"][0];
@@ -147,3 +90,73 @@ async fn prepared_review_import_to_report() -> anyhow::Result<()> {
 
 mod integrity;
 mod same_library;
+
+async fn release_prepared(
+    mut s: Setup,
+    r: &Value,
+    out: &Value,
+    scenario: &str,
+) -> anyhow::Result<(Setup, Value, Value)> {
+    s.admin(json!({"command":"define","scenario":scenario,"domain":"care","purpose":"activity","fields":out["fields"]}),S::OK).await?;
+    s.profile = s
+        .admin(json!({"command":"create","scenario":scenario}), S::OK)
+        .await?;
+    let ctx = &s.ctx;
+    let id = ctx
+        .upload(
+            "review",
+            Some("mapped"),
+            vec![("bundle.json".into(), serde_json::to_vec(&out["bundle"])?)],
+        )
+        .await?;
+    let preview = ctx.preview(&id).await?;
+    assert_eq!(preview["validation"]["valid"], true, "{preview}");
+    ctx.commit(&id).await?;
+    sqlx::query("UPDATE users SET is_admin=true WHERE id=$1")
+        .bind(ctx.user)
+        .execute(&ctx.pool)
+        .await?;
+    let scope = format!("virtual:{scenario}");
+    let context = json!({"import_id":id,"purpose":"activity","scope":scope});
+    let (_, list) = knowledge_call(
+        ctx,
+        &format!("reviews?import_id={id}&purpose=activity&scope={scope}"),
+        None,
+    )
+    .await?;
+    assert_eq!(
+        list["total"],
+        out["fields"].as_array().unwrap().len() + 1,
+        "{list}"
+    );
+    let mut required = vec![];
+    let mut units = json!({});
+    let mut review = Value::Null;
+    let mut rule = String::new();
+    for item in list["items"].as_array().unwrap() {
+        let sha = item["target_sha256"].as_str().unwrap();
+        let t = &item["target"];
+        let (code,res)=knowledge_call(ctx,"reviews",Some(json!({"context":context,"decision":"approved","target_sha256":sha,"reason":"isolated mapping check"}))).await?;
+        assert_eq!(code, S::OK, "{res}");
+        if t["kind"] == "rule" {
+            rule = sha.into();
+            required.push(format!("rule:{}", t["rule"].as_str().unwrap()));
+            review = res["id"].clone();
+        } else {
+            required.push(format!("attribute_fact:{}", t["fact"].as_str().unwrap()));
+            units[t["predicate"].as_str().unwrap()] = t["unit"].clone();
+            assert_eq!(t["source_evidence"][0]["knowledge_id"], r["id"]);
+        }
+    }
+    let policy = json!({"purpose":"activity","scope":scope,"required":required,"signoff":"isolated review only",
+            "decision":{"schema":"candidates.v1","units":units,"effects":{(rule.clone()):"support"},"constraints":{(rule):[]}}});
+    let (code, res) = knowledge_call(ctx, "policies", Some(policy)).await?;
+    assert_eq!(code, S::OK, "{res}");
+    let (_, draft) = knowledge_call(ctx, "snapshots", Some(json!({"context":context}))).await?;
+    let (code, ready) = snapshot_action(ctx, &draft, "publish").await?;
+    assert_eq!(code, S::OK, "{draft} {ready}");
+    Ok((s, ready, review))
+}
+
+#[cfg(feature = "rehab-bench")]
+mod public_cases;

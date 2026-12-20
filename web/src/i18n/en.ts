@@ -3216,6 +3216,8 @@ export const en = {
       critical_constraints_not_verified: "No requirements registered", no_approved_support: "No approved support",
       signoff: "Business signoff reference", addRequired: "Add required object", required: "Required objects",
       configure: "Configure candidate rules",
+      changeReason: "Reason for changing roles or narrowing constraints (no personal data)",
+      keepMandatory: "Keep all mandatory items. For removal or replacement, create a new scenario version and obtain fresh approval.",
       configureNote: "Each support rule defines a candidate. Assign prohibitions and review rules to candidates. Saving updates requirements and retires the previous policy. Publish a new snapshot before use.",
       allCandidates: "All candidates",
       incompletePlan: "Check approvals, units and requirements. Choose support rules and assign every constraint.",

@@ -19,11 +19,12 @@ pub struct Policy {
     scope: String,
     required: Vec<String>,
     signoff: String,
+    revision_reason: Option<String>,
     previous_id: Option<Uuid>,
     decision: Option<DecisionPlan>,
 }
 
-#[derive(Serialize, Deserialize, Clone, Copy)]
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq)]
 #[serde(rename_all = "snake_case")]
 enum Role {
     Support,
@@ -153,6 +154,54 @@ pub(crate) async fn policy(conn: &mut PgConnection, kb: Uuid, c: &Context) -> Ap
     .unwrap_or(Value::Null))
 }
 
+// Revisions may extend a virtual checklist, never silently narrow it.
+// A distinct scenario version is needed to replace mandatory object keys.
+fn check_virtual_revision(old: &[String], plan: Option<Value>, p: &Policy) -> AppResult<()> {
+    if old.iter().any(|key| p.required.binary_search(key).is_err()) {
+        return Err(AppError::Validation(
+            "Keep all mandatory objects or create a new scenario version".into(),
+        ));
+    }
+    let Some(DecisionPlan::Candidates {
+        effects,
+        constraints,
+        global,
+        ..
+    }) = plan
+        .map(serde_json::from_value)
+        .transpose()
+        .map_err(|_| conflict())?
+    else {
+        return Ok(());
+    };
+    let Some(DecisionPlan::Candidates {
+        effects: next,
+        constraints: links,
+        global: shared,
+        ..
+    }) = &p.decision
+    else {
+        return Err(AppError::Validation(
+            "Cannot remove the candidate plan".into(),
+        ));
+    };
+    let changed = effects
+        .iter()
+        .any(|(sha, role)| next.get(sha) != Some(role))
+        || global.iter().any(|sha| !shared.contains(sha))
+        || constraints.iter().any(|(id, guards)| {
+            guards
+                .iter()
+                .any(|g| !links.get(id).is_some_and(|v| v.contains(g)))
+        });
+    if changed && p.revision_reason.is_none() {
+        return Err(AppError::Validation(
+            "Record why existing roles or constraints changed".into(),
+        ));
+    }
+    Ok(())
+}
+
 pub async fn set_policy(pool: &PgPool, kb: Uuid, actor: Uuid, mut p: Policy) -> AppResult<Value> {
     let mut tx = begin(pool, kb, actor).await?;
     if !sqlx::query_scalar::<_, bool>("SELECT is_admin FROM users WHERE id=$1")
@@ -172,6 +221,7 @@ pub async fn set_policy(pool: &PgPool, kb: Uuid, actor: Uuid, mut p: Policy) -> 
     if !field(&p.purpose, 128)
         || !field(&p.scope, 256)
         || !field(&p.signoff, 512)
+        || p.revision_reason.as_deref().is_some_and(|v| !field(v, 512))
         || (matches!(p.decision, Some(DecisionPlan::Candidates { .. }))
             && !p.scope.starts_with("virtual:"))
         || p.decision.as_ref().is_some_and(|d| !d.valid())
@@ -187,6 +237,13 @@ pub async fn set_policy(pool: &PgPool, kb: Uuid, actor: Uuid, mut p: Policy) -> 
             "Expected scope, purpose, signoff and mandatory object keys".into(),
         ));
     }
+    if let Some(prev) = p.previous_id.filter(|_| p.scope.starts_with("virtual:")) {
+        let (keys,plan):(Vec<String>,Option<Value>)=sqlx::query_as(
+            "SELECT required,decision FROM knowledge_policies WHERE kb_id=$1 AND purpose=$2 AND scope=$3 AND id=$4")
+            .bind(kb).bind(&p.purpose).bind(&p.scope).bind(prev)
+            .fetch_optional(&mut *tx).await?.ok_or_else(conflict)?;
+        check_virtual_revision(&keys, plan, &p)?;
+    }
     let id = Uuid::now_v7();
     let row:Value=sqlx::query_scalar("INSERT INTO knowledge_policies AS p
         (id,kb_id,purpose,scope,required,signoff,actor_id,previous_id,decision) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)
@@ -199,7 +256,7 @@ pub async fn set_policy(pool: &PgPool, kb: Uuid, actor: Uuid, mut p: Policy) -> 
         "knowledge.policy",
         "knowledge_policy",
         Some(id),
-        json!({"previous_id":p.previous_id}),
+        json!({"previous_id":p.previous_id,"revision_reason":p.revision_reason}),
     )
     .await?;
     tx.commit().await?;

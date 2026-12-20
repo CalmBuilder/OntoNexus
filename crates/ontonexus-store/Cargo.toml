@@ -25,3 +25,4 @@ url = "2.5.8"
 
 [features]
 uci287-bench = []
+rehab-bench = []

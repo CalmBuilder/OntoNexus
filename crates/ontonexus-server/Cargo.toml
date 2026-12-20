@@ -62,3 +62,4 @@ tower = { version = "0.5", features = ["util"] }
 
 [features]
 uci287-bench = ["ontonexus-store/uci287-bench"]
+rehab-bench = ["ontonexus-store/rehab-bench"]

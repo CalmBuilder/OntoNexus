@@ -240,3 +240,66 @@ impl Projection {
         Ok(())
     }
 }
+
+// Bound to one isolated benchmark execution. Never store observations in a
+// shared template, accept them in an API, or override an existing sample.
+#[cfg(feature = "rehab-bench")]
+pub mod rehab {
+    use super::*;
+    use ontonexus_core::profile_access::Binding;
+    use std::collections::BTreeMap;
+
+    pub struct Observation {
+        pub kb: Uuid,
+        pub actor: Uuid,
+        pub subject: Uuid,
+        pub version: Uuid,
+        pub snapshot: Uuid,
+        pub fields: BTreeMap<String, Option<bool>>,
+        pub source: String,
+    }
+    tokio::task_local! {pub static OBSERVATION:Observation;}
+    pub(in crate::virtual_profiles) fn project(
+        b: Binding<'_>,
+        snapshot: Uuid,
+        mut data: Projection,
+    ) -> AppResult<(Projection, Option<Value>)> {
+        let proof = OBSERVATION
+            .try_with(|o| {
+                if (
+                    b.scope.kb,
+                    b.scope.actor,
+                    b.scope.subject,
+                    b.profile_version,
+                    b.scope.purpose,
+                    snapshot,
+                ) != (o.kb, o.actor, o.subject, o.version, "activity", o.snapshot)
+                    || data.0.len() != o.fields.len()
+                {
+                    return Err(AppError::Forbidden);
+                }
+                for field in &mut data.0 {
+                    if field.kind != "boolean"
+                        || field.field_key != field.predicate_key
+                        || field.unit.as_deref() != Some("bool")
+                        || field.target_unit != "bool"
+                        || field.raw_value.is_some()
+                        || field.converted.is_some()
+                    {
+                        return Err(AppError::Forbidden);
+                    }
+                    let reading = o
+                        .fields
+                        .get(&field.field_key)
+                        .ok_or(AppError::Forbidden)?
+                        .map(Value::Bool);
+                    field.raw_value = reading.clone();
+                    field.converted = reading;
+                }
+                Ok(json!({"source_sha256":o.source,"purpose":"public_case_retrospective_only"}))
+            })
+            .ok()
+            .transpose()?;
+        Ok((data, proof))
+    }
+}

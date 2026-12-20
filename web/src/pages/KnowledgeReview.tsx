@@ -130,7 +130,7 @@ function Items({ kb, context, owner }: { kb: string; context: KnowledgeContext; 
   const previousFact = item?.target.correction?.previous_fact;
   const previousKey = previousFact && item && previousFact !== item.target.fact
     ? `${item.target.kind}:${previousFact}` : undefined;
-  const replaceKey = previousKey && item?.state === "approved" && list.data?.policy?.required.includes(previousKey)
+  const replaceKey = !context.scope.startsWith("virtual:") && previousKey && item?.state === "approved" && list.data?.policy?.required.includes(previousKey)
     ? previousKey : undefined;
   const requirement = useMutation({
     mutationFn: (replace: boolean) => api.addKnowledgeRequirement(kb, context, list.data!.policy, target!, signoff.trim(), replace ? replaceKey : undefined),
@@ -204,6 +204,7 @@ function Items({ kb, context, owner }: { kb: string; context: KnowledgeContext; 
         <details>
           <summary className="cursor-pointer">{word.required} · {list.data.policy?.required.length ?? 0}</summary>
           <p className="text-ink-2">{word.policyNote}</p>
+          {context.scope.startsWith("virtual:") && <p>{word.keepMandatory}</p>}
           {list.data.policy?.required.map(k => <p key={k} className="break-all">{k}</p>)}
           {owner && target && (replaceKey || !list.data.policy?.required.includes(target)) &&
             <div className="flex flex-wrap gap-2 mt-2">

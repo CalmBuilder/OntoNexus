@@ -179,13 +179,12 @@ def day(value, label):
         raise IntakeError(label + " 日期格式应为 YYYY-MM-DD") from None
 
 
-def validate(book, demo, today):
+def check_layout(book, columns, limit):
     require(not book.defined_names, "请移除定义名称与外部引用")
-    multi = "候选核查" in book.sheetnames
-    require(book.sheetnames == list(layout(multi)), "工作表清单不符")
+    require(book.sheetnames == list(columns), "工作表清单不符")
     for page in book:
-        headers = layout(multi)[page.title]
-        last = row_limit(page.title, multi)
+        headers = columns[page.title]
+        last = limit(page.title)
         require(page.sheet_state == "visible" and not page.merged_cells
                 and page.max_column == len(headers) and 2 <= page.max_row <= last
                 and not any(d.hidden for d in page.row_dimensions.values())
@@ -197,6 +196,10 @@ def validate(book, demo, today):
                         page.title + " " + cell.coordinate + " 禁止公式、批注、链接和错误值")
         require(tuple(c.value for c in page[1]) == headers, page.title + " 列名或顺序不符")
 
+
+def validate(book, demo, today):
+    multi = "候选核查" in book.sheetnames
+    check_layout(book, layout(multi), lambda name: row_limit(name, multi))
     kind, case, kb, scenario, purpose, grant, start, end, snapshot, sha = list(book["范围"].values)[1]
     require(kind == (DEMO if demo else REAL), "材料类型不符，虚拟演练需单独使用 --demo")
     for label, value in [("个案", case), ("知识库", kb), ("快照", snapshot)]:
@@ -291,7 +294,7 @@ def validate_links(page, states, expected, demo):
         require(verdict != "排除" or candidate in guards, "排除项缺少限制")
 
 
-def inspect(data, demo=False, expected=None):
+def load_checked(data, expected=None):
     require(len(data) <= MAX_BYTES, "文件过大")
     if expected is not None:
         require(digest(data) == expected, "工作簿与预先保存的摘要不符")
@@ -306,7 +309,11 @@ def inspect(data, demo=False, expected=None):
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         book = load_workbook(io.BytesIO(data), data_only=False)
-    return validate(book, demo, date.today())
+    return book
+
+
+def inspect(data, demo=False, expected=None):
+    return validate(load_checked(data, expected), demo, date.today())
 
 
 def acceptance_sheet():
@@ -323,6 +330,7 @@ def acceptance_sheet():
         ("允许", "逐项匹配规则 UUID、版本与允许候选，无额外候选"),
         ("排除", "限制、排除理由及依据齐全，排除结果无候选"),
         ("资料不足", "逐项匹配缺项及原因，不将缺失作为零值"),
+        ("待复核", "分开核查流程状态、动作和原因，待复核不计为允许"),
         ("最终结果", "核对最终裁定、规则证据、报告摘要与页面输出"),
         ("复核与交付", "登记复核人代号、日期、意见、模拟标记及正文摘要"),
         ("回放与撤权", "核对历史版本，撤权后重试、回放和交付均被拒"),

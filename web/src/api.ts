@@ -3202,9 +3202,9 @@ export const api = {
       }),
     });
   },
-  saveCandidatePolicy: (kb:string, context:KnowledgeContext, previous_id:string|undefined, required:string[], signoff:string, decision:unknown) =>
+  saveCandidatePolicy: (kb:string, context:KnowledgeContext, previous_id:string|undefined, required:string[], signoff:string, decision:unknown, revision_reason?:string) =>
     request<KnowledgePolicy>(`/api/v1/kbs/${kb}/knowledge-policies`, {
-      method:"POST", body:JSON.stringify({purpose:context.purpose,scope:context.scope,previous_id,required,signoff,decision}),
+      method:"POST", body:JSON.stringify({purpose:context.purpose,scope:context.scope,previous_id,required,signoff,decision,revision_reason}),
     }),
   addKnowledgeRequirement: (kb: string, context: KnowledgeContext, policy: KnowledgePolicy | null,
     required: string, signoff: string, replace?: string) => request<KnowledgePolicy>(`/api/v1/kbs/${kb}/knowledge-policies`, {

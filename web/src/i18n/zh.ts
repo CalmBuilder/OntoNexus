@@ -2954,6 +2954,8 @@ export const zh: Strings = {
       critical_constraints_not_verified: "尚未登记必查清单", no_approved_support: "没有有效支持",
       signoff: "业务签署凭证编号", addRequired: "将此对象加入必查清单", required: "必查对象",
       configure: "配置候选规则",
+      changeReason: "更改角色或缩小限制范围的原因（请勿填写个人信息）",
+      keepMandatory: "同一虚拟场景须保留原必查项。删减或替换请新建场景版本并重新审批。",
       configureNote: "每条支持规则代表一个候选。为禁止和提示规则勾选适用候选。保存后更新必查清单，旧策略停止使用，须重新发布知识快照。",
       allCandidates: "全部候选",
       incompletePlan: "请核对规则审批、字段单位和必查清单，选择支持规则并为每条限制指定适用范围。",
