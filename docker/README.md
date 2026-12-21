@@ -12,6 +12,16 @@
 | `.env` | 本机实际配置（自动生成，不纳入版本控制） |
 | `init-app-role.sh` | 首次初始化时创建可选受限数据库角色 |
 
+## PostgreSQL 版本
+
+新部署默认使用 `pgvector/pgvector:pg17`。已有部署请先在运行中的数据库容器内执行
+`docker compose exec db psql -U ontonexus -d ontonexus -c 'SHOW server_version;'` 核对实际版本。
+已运行 PG17 的实例可继续使用原卷。
+
+如果旧卷来自 PG16，请先在 `docker/.env` 固定 `ONTONEXUS_DB_IMAGE=pgvector/pgvector:pg16`。
+跨主版本升级时应先备份，再将数据恢复到独立的 PG17 新卷，核对数据和权限后切换。
+直接修改镜像标签不会迁移旧卷。`app.sh` 的数据库迁移只更新应用表结构。
+
 ## 本地启动
 
 首次使用可复制模板（根目录执行 `./app.sh start` 时若缺少 `.env` 也会自动生成）：
