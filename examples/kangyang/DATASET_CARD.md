@@ -34,7 +34,7 @@ v2 相比 v1（7300 条 / 1540 实体）的主要增量：
 - 纳入国家卫健委 2026 标准扩展临床知识（NHC 来源 1359 条）；
 - 保留 v1 已存在的 knowledge_id（6774 条原编号不变），新增条目按域递增；
 - 所有实体最小度 ≥ 2，**无孤儿实体**。
-- 本体规则：`ontology.json` 中 `IS_A`（属于）声明 `is_transitive=true`；数据集保留 113 条显式 IS_A 事实，导入 Utopia 后由规则引擎物化 79 条传递闭包派生事实（`derived_facts`，带 `[rule: transitive of is_a]` 标记，可解释、可撤销）。
+- 本体规则：`ontology.json` 中 `IS_A`（属于）声明 `is_transitive=true`；数据集保留 113 条显式 IS_A 事实，导入 OntoNexus 后由规则引擎物化 79 条传递闭包派生事实（`derived_facts`，带 `[rule: transitive of is_a]` 标记，可解释、可撤销）。
 
 ### 1.2 业务属性与业务规则数据集
 
@@ -44,7 +44,7 @@ v2 相比 v1（7300 条 / 1540 实体）的主要增量：
 |---|---|
 | `entity_attributes.jsonl` | 983 条食物营养数值属性事实（239 种食物）：钾含量、钠含量、蛋白质含量、膳食纤维含量、钙含量；均保留 `knowledge_id`、USDA 来源链接与定位，`review_status=pending` |
 | `business_rules.json` / `business_rules.md` | 7 个业务属性定义 + 5 条阈值型业务规则定义、阈值依据与预期命中数 |
-| `business_rule_conclusions.jsonl` | 已导入 Utopia 后物化的 280 条规则结论及前提（可解释，含 `rule_id` / `derived_id`） |
+| `business_rule_conclusions.jsonl` | 已导入 OntoNexus 后物化的 280 条规则结论及前提（可解释，含 `rule_id` / `derived_id`） |
 
 业务规则（均为演示规则，阈值需营养/临床专业人员复核）：
 
@@ -56,7 +56,7 @@ v2 相比 v1（7300 条 / 1540 实体）的主要增量：
 | 高膳食纤维食物标识 | 膳食纤维含量（g/100g）≥ 3 | 基于规则的营养标签 = 高膳食纤维食物：有助于改善排便功能 | 60 |
 | 高钙食物标识 | 钙含量（mg/100g）≥ 120 | 基于规则的营养标签 = 高钙食物：有助于骨骼健康，骨质疏松老年人可优先选择 | 29 |
 
-导入后由 Utopia 规则引擎物化 280 条 `derived_facts`，问答工具 `list_rules` / `rule_matches` / `entity_facts` 可解释展示规则条件、命中结论和触发前提；`validate_business_rules.py` 离线校验 20/20 通过。
+导入后由 OntoNexus 规则引擎物化 280 条 `derived_facts`，问答工具 `list_rules` / `rule_matches` / `entity_facts` 可解释展示规则条件、命中结论和触发前提；`validate_business_rules.py` 离线校验 20/20 通过。
 
 ### 1.3 国家卫健委 2026 老年健康标准图谱（`examples/kangyang/nhc_standards/dataset/`）
 
@@ -123,7 +123,7 @@ examples/kangyang/
 │   ├── ontology.json           # 14 类 + 24 关系本体定义
 │   ├── stats.json              # v2 统计与质量指标
 │   ├── gnn_nodes.csv / gnn_edges.csv / causal_edges.jsonl  # GNN/因果数据
-│   ├── utopia_export.ttl       # Utopia RDF 导出（导入后更新）
+│   ├── ontonexus_export.ttl    # OntoNexus RDF 导出（导入后更新）
 │   └── manifest.json           # 版本/文件校验清单
 ├── nhc_standards/dataset/
 │   ├── knowledge_atoms.jsonl   # 国家卫健委标准图谱 3280 条
@@ -132,7 +132,7 @@ examples/kangyang/
 │   ├── ontology.json
 │   ├── stats.json
 │   ├── manifest.json
-│   └── utopia_export.ttl
+│   └── ontonexus_export.ttl
 ├── DATASET_CARD.md             # 本数据卡
 ├── reports/                    # 技术方案/验收报告/多角色审核报告
 └── scripts/                    # 可复现构建、校验、导入脚本
@@ -155,7 +155,7 @@ for a in atoms:
 ```
 
 - **图神经网络**：直接使用 `gnn_nodes.csv` / `gnn_edges.csv`；关系类别可作为边特征；建议按实体切分 train/val/test 防止泄漏。
-- **知识图谱数据库**：使用 `ontology.json` 定义 schema，按 JSONL 导入；或直接使用 `utopia_export.ttl`（已含证据、时间与限定属性）。
+- **知识图谱数据库**：使用 `ontology.json` 定义 schema，按 JSONL 导入；或直接使用 `ontonexus_export.ttl`（已含证据、时间与限定属性）。
 - **因果推理**：只读取 `relation_category = causal` 或 `causal_edges.jsonl`，保留 `evidence` 与限定条件；不要把 `statistical_association` 与 `recommendation` 自动转换为因果。
 - **个性化方案生成**：按疾病/症状/风险因素/目标匹配 `RECOMMENDED_FOR`、`REDUCES_RISK_OF`、`PREVENTS`、`ACHIEVES`、`IMPROVES`、`MANAGES`，并用 `CONTRAINDICATED_FOR`、`HAS_CONTRAINDICATION` 过滤安全约束。
 - **标准合规**：使用 `nhc_standards/dataset/` 查询具体标准的要求、评估、服务项目、健康教育内容、管理要求与适用机构。

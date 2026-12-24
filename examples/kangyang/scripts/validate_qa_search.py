@@ -9,8 +9,8 @@ from urllib.parse import quote
 import requests
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BASE = os.environ.get("UTOPIA_BASE", "http://127.0.0.1:1516")
-PUBLIC_BASE = os.environ.get("UTOPIA_PUBLIC_BASE", "http://192.168.124.229:1516")
+BASE = os.environ.get("ONTONEXUS_BASE", "http://127.0.0.1:1516")
+PUBLIC_BASE = os.environ.get("ONTONEXUS_PUBLIC_BASE", "http://192.168.124.229:1516")
 EMAIL = "admin@kangyang.local"
 PASSWORD = "kangyang12345"
 DEMO_DIR = os.path.join(ROOT, "demo")

@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
-"""把 business_rules.json / entity_attributes.jsonl 写入 Utopia 图谱并物化规则结论。
+"""把 business_rules.json / entity_attributes.jsonl 写入 OntoNexus 图谱并物化规则结论。
 
 旧版 CLI 参考：OntoNexus 的「导入」页已支持直接导入 business_rules.json 与
 entity_attributes.jsonl，无需运行本脚本或直接写数据库。
 
-可复用于新知识库：先 import_to_utopia.py 创建图谱并导入本体/知识原子，再运行本脚本。
+可复用于新知识库：先 import_to_ontonexus.py 创建图谱并导入本体/知识原子，再运行本脚本。
   python3 examples/kangyang/scripts/import_business_rules.py --kb-name "新图谱" --dataset-dir path/to/dataset
 
 - 属性本体通过 REST API 创建（带审计）；
-- 属性事实直接写入 Utopia PostgreSQL 的 typed 事实通道（幂等去重）；
+- 属性事实直接写入 OntoNexus PostgreSQL 的 typed 事实通道（幂等去重）；
 - 业务规则通过 REST API 创建（带版本历史）；
 - 调用 /inference/run 物化全部规则结论，并导出派生结论数据集。
 """
@@ -21,7 +21,7 @@ import requests
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATASET = os.path.join(ROOT, "dataset")
-BASE = os.environ.get("UTOPIA_BASE", "http://127.0.0.1:1516")
+BASE = os.environ.get("ONTONEXUS_BASE", "http://127.0.0.1:1516")
 EMAIL = "admin@kangyang.local"
 PASSWORD = "kangyang12345"
 KB_ID = "01a27a6c-ac4c-74d0-b596-b364904a9729"
@@ -31,7 +31,7 @@ def sql_lit(s):
     return "'" + str(s).replace("'", "''") + "'"
 
 
-def psql(container, sql, *, user="utopia", db="utopia", tuples=True):
+def psql(container, sql, *, user="ontonexus", db="ontonexus", tuples=True):
     cmd = ["docker", "exec", "-i", container, "psql", "-U", user, "-d", db,
            "-v", "ON_ERROR_STOP=1"]
     if tuples:
@@ -161,7 +161,7 @@ def resolve_kb(s, base, kb_id, kb_name):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default=BASE)
-    ap.add_argument("--db-container", default="utopia-kangyang-db")
+    ap.add_argument("--db-container", default="ontonexus-kangyang-db")
     ap.add_argument("--dataset-dir", default=DATASET)
     ap.add_argument("--kb-id", default=None, help="目标知识库 ID；缺省按 --kb-name 查找")
     ap.add_argument("--kb-name", default="康养轻量级知识图谱")

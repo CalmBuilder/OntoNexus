@@ -33,7 +33,7 @@
 ```bash
 python3 examples/kangyang/scripts/build_business_rules_dataset.py      # 重新生成属性/规则数据集
 python3 examples/kangyang/scripts/validate_business_rules.py            # 离线校验
-python3 examples/kangyang/scripts/import_business_rules.py              # 写入 Utopia 并物化规则结论
+python3 examples/kangyang/scripts/import_business_rules.py              # 写入 OntoNexus 并物化规则结论
 ```
 
 > 所有规则与结论均为知识图谱能力演示，不构成临床或营养处方；`review_status=pending`。

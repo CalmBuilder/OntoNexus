@@ -7,7 +7,7 @@
   examples/kangyang/dataset/entities.json          —— 实体词表（12 类实例 + 2 类本体）
   examples/kangyang/dataset/ontology.json          —— 本体类/关系/定义域/值域
   examples/kangyang/dataset/stats.json             —— 配额、去重、来源与质量统计
-  examples/kangyang/ontology/kangyang-ontology.ttl —— 可导入 Utopia 的 OWL/Turtle 本体
+  examples/kangyang/ontology/kangyang-ontology.ttl —— 可导入 OntoNexus 的 OWL/Turtle 本体
 
 数据来源快照（examples/kangyang/raw/）：
   - MedlinePlus XML 2026-12-15
@@ -1815,7 +1815,7 @@ def build_ontology_json():
             "description": desc,
         }
         # HPO 表型上下位关系是传递关系：A IS_A B 且 B IS_A C ⇒ A IS_A C。
-        # 供 Utopia 规则推理机（materialize_inferences）生成 derived_facts。
+        # 供 OntoNexus 规则推理机（materialize_inferences）生成 derived_facts。
         if key == "IS_A":
             rel["is_transitive"] = True
         rels.append(rel)
@@ -1849,13 +1849,13 @@ def ttl_escape(s):
 
 def write_ttl(onto):
     lines = [
-        "@prefix : <https://utopia.bi/kangyang/ontology#> .",
+        "@prefix : <https://ontonexus.local/kangyang/ontology#> .",
         "@prefix owl: <http://www.w3.org/2002/07/owl#> .",
         "@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .",
         "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .",
         "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .",
         "",
-        "<https://utopia.bi/kangyang/ontology> a owl:Ontology ;",
+        "<https://ontonexus.local/kangyang/ontology> a owl:Ontology ;",
         '  rdfs:label "康养轻量级知识图谱本体"@zh ;',
         '  rdfs:comment "面向老年健康风险评估与个性化康养方案生成的轻量级领域本体。"@zh .',
         "",

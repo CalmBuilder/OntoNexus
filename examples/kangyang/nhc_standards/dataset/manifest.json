@@ -62,14 +62,14 @@
       "sha256": "85ba59e3ba3be8aab17d259a4c9aac3f8a737fa7ddf5afcd048d5b4809c0b507"
     },
     {
+      "name": "ontonexus_export.ttl",
+      "bytes": 5331881,
+      "sha256": "8f62f1f0d0ee3d9e552eab6fd08ead88d63f4ccaa5ca2dabddf7060b62e21efe"
+    },
+    {
       "name": "stats.json",
       "bytes": 2834,
       "sha256": "e129a45dab6e0fc1bc094170c38eaccacc6cfb581a55fe61489623c66e3f6e01"
-    },
-    {
-      "name": "utopia_export.ttl",
-      "bytes": 5168825,
-      "sha256": "86835cf77a01097791ef1c88aba1ecd20b801166470a430318afefb92fdb19c6"
     }
   ],
   "source_versions": {

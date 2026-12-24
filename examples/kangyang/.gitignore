@@ -1,10 +1,10 @@
 # Local runtime state, secrets and generated caches belong to an operator's
 # checkout, not to this tracked example dataset.
-utopia-state/
+*-state/
 logs/
 *.log
 *.pid
 *_state.json
-utopia_push_state_*.json
+*_push_state_*.json
 __pycache__/
 *.pyc

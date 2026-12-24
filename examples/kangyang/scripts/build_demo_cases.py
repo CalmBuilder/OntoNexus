@@ -6,7 +6,7 @@ import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEMO = os.path.join(ROOT, "demo")
-PUBLIC_BASE = os.environ.get("UTOPIA_PUBLIC_BASE", "http://192.168.124.229:1516")
+PUBLIC_BASE = os.environ.get("ONTONEXUS_PUBLIC_BASE", "http://192.168.124.229:1516")
 LOGIN = {"email": "admin@kangyang.local", "password": "kangyang12345"}
 MODELS = {
     "chat": "deepseek-v4.1-flash-1214",

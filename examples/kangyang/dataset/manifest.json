@@ -69,8 +69,8 @@
     },
     {
       "name": "business_rules.md",
-      "bytes": 2855,
-      "sha256": "401bc8d0cffa887f0af4e69ec60c29a3f585896957acc456688b76804804b910"
+      "bytes": 2858,
+      "sha256": "2ce74f91077753fd0bfd55542b0ae58d7fa026527b8bb27be6e2eb64362dda5b"
     },
     {
       "name": "causal_edges.jsonl",
@@ -113,14 +113,14 @@
       "sha256": "69dec78442d3fdc8334f5fd19feec5ffa92e0e282290227c0e857efcdc689fa2"
     },
     {
+      "name": "ontonexus_export.ttl",
+      "bytes": 22782589,
+      "sha256": "8a330b6b1ec6690a7bde26dfba2877c4700aadc1797702720a3cc03bcb1a4cc9"
+    },
+    {
       "name": "stats.json",
       "bytes": 2238,
       "sha256": "ce8282ef58dae1af442a75a813d2416dc2e54bbcb5718e0d302844005a7007aa"
-    },
-    {
-      "name": "utopia_export.ttl",
-      "bytes": 22085308,
-      "sha256": "9a29c7e77e71681fb09691d09da829a79ad1e0f552d94e5cfeafaac4e68ff842"
     }
   ],
   "source_versions": {

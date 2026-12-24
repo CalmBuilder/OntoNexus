@@ -21,7 +21,7 @@
 - 21 类关系：标准适用于人群/评估/干预/服务/健康教育/管理要求/目标/机构，以及评估用于疾病/指标、干预降低风险/预防/改善/实现目标、服务由机构提供、健康教育面向人群等；
 - 全部知识原子带来源标准编号、标准名称、版本（国卫通〔2026〕2 号）、定位与 `pending_fulltext_review` 状态。
 
-## Utopia 知识库
+## OntoNexus 知识库
 
 - 知识库名称：`国家卫健委2026老年健康标准图谱`
 - 知识库 ID：`01a27c72-d382-7ed3-a2a2-9330a6b91ee9`
@@ -34,18 +34,18 @@
 - `dataset/ontology.json`：独立本体
 - `dataset/entities.json`：541 个实体
 - `dataset/stats.json`：统计与连通性
-- `dataset/utopia_export.ttl`：导入 Utopia 后的 RDF 导出
+- `dataset/ontonexus_export.ttl`：导入 OntoNexus 后的 RDF 导出
 - `reports/nhc_standards_validation.json`：10 项校验结果
-- `reports/nhc_standards_import_report.json`：Utopia 导入报告
+- `reports/nhc_standards_import_report.json`：OntoNexus 导入报告
 
-## 导入 Utopia
+## 导入 OntoNexus
 
 ```bash
-python3 examples/kangyang/scripts/import_to_utopia.py \
+python3 examples/kangyang/scripts/import_to_ontonexus.py \
   --dataset examples/kangyang/nhc_standards/dataset/knowledge_atoms.jsonl \
   --ontology examples/kangyang/nhc_standards/dataset/ontology.json \
   --kb-name "国家卫健委2026老年健康标准图谱" \
-  --state examples/kangyang/nhc_standards/utopia_import_state.json \
+  --state examples/kangyang/nhc_standards/ontonexus_import_state.json \
   --report examples/kangyang/reports/nhc_standards_import_report.json \
   --batch-size 70
 ```

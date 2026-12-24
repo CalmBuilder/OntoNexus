@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""把康养知识图谱数据集导入 Utopia。
+"""把康养知识图谱数据集导入 OntoNexus。
 
 旧版 CLI 参考：OntoNexus 的「导入」页已支持结构化数据集导入，无需运行本脚本。
 
@@ -12,7 +12,7 @@
   6. 校验节点/边/类型化事实/证据与来源，输出导入报告
 
 用法：
-  python3 import_to_utopia.py --base http://127.0.0.1:1516 \
+  python3 import_to_ontonexus.py --base http://127.0.0.1:1516 \
       --dataset ../dataset/knowledge_atoms.jsonl --kb-name "康养轻量级知识图谱"
 """
 import argparse
@@ -79,7 +79,7 @@ class Client:
 def db_query(container, sql):
     import subprocess
     p = subprocess.run(
-        ["docker", "exec", container, "psql", "-U", "utopia", "-d", "utopia", "-tAc", sql],
+        ["docker", "exec", container, "psql", "-U", "ontonexus", "-d", "ontonexus", "-tAc", sql],
         capture_output=True, text=True,
     )
     if p.returncode != 0:
@@ -153,19 +153,19 @@ def build_payload(atoms_batch, batch_idx):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base", default=os.environ.get("UTOPIA_BASE", "http://127.0.0.1:1516"))
+    ap.add_argument("--base", default=os.environ.get("ONTONEXUS_BASE", "http://127.0.0.1:1516"))
     ap.add_argument("--dataset", default=os.path.join(ROOT, "dataset", "knowledge_atoms.jsonl"))
     ap.add_argument("--ontology", default=os.path.join(ROOT, "dataset", "ontology.json"))
     ap.add_argument("--kb-name", default="康养轻量级知识图谱")
-    ap.add_argument("--state", default=os.path.join(ROOT, "utopia_import_state.json"))
+    ap.add_argument("--state", default=os.path.join(ROOT, "ontonexus_import_state.json"))
     ap.add_argument("--email", default=DEFAULT_EMAIL)
     ap.add_argument("--password", default=DEFAULT_PASSWORD)
     ap.add_argument("--limit", type=int, default=0, help="仅导入前 N 条（测试用）")
-    ap.add_argument("--db-container", default=os.environ.get("UTOPIA_DB_CONTAINER", "utopia-kangyang-db"))
+    ap.add_argument("--db-container", default=os.environ.get("ONTONEXUS_DB_CONTAINER", "ontonexus-kangyang-db"))
     ap.add_argument("--batch-size", type=int, default=30)
     ap.add_argument("--skip-push", action="store_true")
     ap.add_argument("--wait-timeout", type=int, default=1200)
-    ap.add_argument("--report", default=os.path.join(ROOT, "reports", "utopia_import_report.json"))
+    ap.add_argument("--report", default=os.path.join(ROOT, "reports", "ontonexus_import_report.json"))
     args = ap.parse_args()
 
     atoms = []
@@ -289,7 +289,7 @@ def main():
     print("statements source:", source_id)
 
     # --- push batches ---
-    pushed_file = os.path.join(ROOT, f"utopia_push_state_{source_id[:8]}.json")
+    pushed_file = os.path.join(ROOT, f"ontonexus_push_state_{source_id[:8]}.json")
     pushed = set()
     if os.path.exists(pushed_file):
         pushed = set(json.load(open(pushed_file, encoding="utf-8")))
